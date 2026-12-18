@@ -55,7 +55,7 @@ for(const [entry,asset] of [['demo/index.js','/demo/workspace.js'],['demo/desk/i
   assert.match(res.headers.get('Cache-Control')||'',/max-age=86400.*immutable/)
   assert.equal(sha().update(new Uint8Array(await res.arrayBuffer())).digest('hex'),v)
 }
-assert.deepEqual(await release.json(),{version:'6.5.0',build,channel:'preview',available:false,notarized:false})
+assert.deepEqual(await release.json(),{version:'7.7.7',build,channel:'preview',available:false,notarized:false})
 let count=0,bytes=0
 async function lane(){
   while(fresh.length){

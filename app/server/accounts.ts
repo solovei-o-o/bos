@@ -1,3 +1,4 @@
+import { storedStrings as ids } from './stored-json.ts';
 import {assignmentSQL,assignedBuyingLead,danMetaMember,type AstraAssignment} from './astra-assignment.ts';
 import { readTeamPrincipal } from './team/session.ts';
 import { z } from 'zod';
@@ -35,7 +36,6 @@ const statement = (db: D1Database, sql: string, values: Param[] = []) => db.prep
 const first = (db: D1Database, sql: string, values: Param[] = []) => statement(db, sql, values).first<Row>();
 const all = async (db: D1Database, sql: string, values: Param[] = []) => (await statement(db, sql, values).all<Row>()).results || [];
 const now = () => new Date().toISOString();
-const ids = (value: unknown): string[] => { try { const parsed = JSON.parse(String(value)); return Array.isArray(parsed) ? parsed.filter(item => typeof item === 'string') : []; } catch { return []; } };
 const adminCapabilities = ['workspace.read', 'workspace.manage', 'technical.read', 'projects.manage', 'teams.manage', 'sources.manage', 'tools.manage', 'clients.manage', 'leads.work', 'calls.log', 'feedback.write', 'reports.read', 'team.dot.assign'] as const;
 const salesCapabilities = ['leads.work', 'calls.log', 'feedback.write', 'reports.own', 'jobs.assign.own', 'team.dot.work'] as const;
 export const roleTemplates = [

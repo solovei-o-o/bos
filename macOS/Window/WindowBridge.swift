@@ -70,8 +70,9 @@ final class WindowBridge: NSObject, ObservableObject, WKScriptMessageHandler, WK
     private var parkedPanel:OutsideAccount?
     var otherDesk:OutsideDesk?{parkedPanel?.desk}
     private var outsideStores: [OutsideDesk:WKWebsiteDataStore] = [:]
+    private(set) var forgettingOutside=false
     func openOutside(_ route: OutsideRoute) {
-        guard authenticated, !offline, let seat=credentials, !models, !wallet,
+        guard !forgettingOutside, authenticated, !offline, let seat=credentials, !models, !wallet,
               ["space","aio","adspower","insights","traffic","campaigns"].contains(active) || route.desk == otherDesk,
               AstraAddress.inside(web.url) else {toast(.permission);return}
         pendingOutside?.cancel()
@@ -79,10 +80,14 @@ final class WindowBridge: NSObject, ObservableObject, WKScriptMessageHandler, WK
         pendingOutside=Task { [weak self] in
             guard let self else {return}
             do {
-                try await OutsideAccount.allow(seat,route.desk)
+                let profile=try await OutsideAccount.allow(seat,route.desk)
                 guard !Task.isCancelled,id==requestID,seat===credentials,authenticated,!offline else{return}
+                if let current=outsideStores[route.desk],current.identifier != profile {
+                    endOutside(clear:true,report:false)
+                    toast(.permission);return
+                }
                 if let active=outside,active.desk==route.desk {
-                    if route != active.desk.home {active.visit(route)}
+                    if route != active.desk.home || route == .ads {active.visit(route)}
                     return
                 }
                 // Retain one isolated, suspended panel for the other app.
@@ -98,7 +103,7 @@ final class WindowBridge: NSObject, ObservableObject, WKScriptMessageHandler, WK
                 previous?.stop(report:false)
                 desk.hide()
                 reading=nil
-                let store=outsideStores[route.desk] ?? WKWebsiteDataStore.nonPersistent()
+                let store=outsideStores[route.desk] ?? profile.map { WKWebsiteDataStore(forIdentifier:$0) } ?? .nonPersistent()
                 outsideStores[route.desk]=store
                 let pane=OutsideAccount(route,seat,store) { [weak self] in
                     self?.endOutside(clear:true);self?.toast(.permission)
@@ -118,6 +123,18 @@ final class WindowBridge: NSObject, ObservableObject, WKScriptMessageHandler, WK
         let current=outside
         outside=nil
         current?.stop(report:report)
+    }
+    func forgetOutside(){
+        guard !forgettingOutside else{return}
+        forgettingOutside=true
+        let stores=Array(outsideStores.values)
+        endOutside(clear:true)
+        Task { [weak self] in
+            defer {self?.forgettingOutside=false}
+            for store in stores {
+                await store.removeData(ofTypes:WKWebsiteDataStore.allWebsiteDataTypes(),modifiedSince:.distantPast)
+            }
+        }
     }
     func endOutside(clear:Bool=false,report:Bool=true) {
         pendingOutside?.cancel()

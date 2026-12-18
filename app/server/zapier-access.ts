@@ -1,6 +1,5 @@
 import {z} from 'zod';
 import {maxQuestions,parseZapId} from '../lib/buyer-zapier.ts';
-import {danFormReplacements} from './meta-lead-forms.ts';
 import {RequestDenied} from './identity.ts';
 
 const clean=(max:number)=>z.string().trim().min(1).max(max)
@@ -27,10 +26,6 @@ export const selectedCabinet=(channel:string|null)=>channel??'personal';
 
 // The caller cannot nominate a member or a target desk. Revalidate the stored
 // relationship at receipt time, even when a Zap was copied into another account.
-const predecessors=danFormReplacements.map(f=>
-  "(z.form_id='"+f.id+"' AND z.project_id='"+f.projectId+"' AND z.intake_id='"+f.sourceId+
-  "' AND r.form_id='"+f.previous+"' AND z.subid='the channel lead' AND z.workspace_id='leadgen-sites-v1' AND z.member_id='00000000-0000-4000-8000-68215698d875')").join(' OR ');
-
 export const linkAccess=`EXISTS (
  SELECT 1 FROM lg_members m
  JOIN lg_sources s ON s.workspace_id=m.workspace_id AND s.id=z.source_id AND s.project_id=z.project_id AND s.active=1
@@ -49,11 +44,7 @@ export const linkAccess=`EXISTS (
    AND EXISTS(SELECT 1 FROM lg_buyer_channel_members b WHERE b.workspace_id=s.workspace_id AND b.channel_id='meta' AND b.member_id=m.id)
    AND EXISTS(SELECT 1 FROM lg_buyer_channel_sources b WHERE b.workspace_id=s.workspace_id AND b.project_id=p.id
      AND b.channel_id='meta' AND b.source_id=s.id)
-   AND (s.id=target.id OR (z.approval='registered' AND z.subid='the channel lead' AND z.workspace_id='leadgen-sites-v1' AND z.member_id='00000000-0000-4000-8000-68215698d875'
-    AND NOT EXISTS(SELECT 1 FROM lg_buyer_channel_sources x WHERE x.workspace_id=s.workspace_id AND x.source_id=target.id)
-    AND EXISTS(SELECT 1 FROM lg_buyer_report_sources r WHERE r.workspace_id=s.workspace_id AND r.project_id=p.id
-     AND r.source_id=target.id AND r.channel_id='meta' AND r.subid=z.subid
-     AND (r.form_id=z.form_id OR ${predecessors})))))
+   AND s.id=target.id)
  ))`;
 
 export const sourceKeyActive=`EXISTS (SELECT 1 FROM lg_intake_keys k WHERE k.workspace_id=z.workspace_id

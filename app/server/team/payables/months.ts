@@ -3,7 +3,7 @@ import {kyivDay,type Currency} from '../../../lib/team.ts'
 import {periodActions,type Monthly,type Posting} from '../../../lib/payables.ts'
 import {body,conflict,fail,forbidden,input,now,parse,type Team} from '../access.ts'
 import {sign} from './private.ts'
-import {atomic,history,replay,token,verifyRecord,writeAudit,type Trail} from './trail.ts'
+import {broken as integrity,atomic,history,replay,token,verifyRecord,writeAudit,type Trail} from './trail.ts'
 
 const monthId=z.string().regex(/^20\d\d-(?:0[1-9]|1[0-2])$/u).refine(s=>s<=kyivDay().slice(0,7))
 const query=z.object({month:monthId,page:z.coerce.number().int().min(1).max(10000).default(1)}).strict()
@@ -11,7 +11,6 @@ const change=z.object({month:monthId,nonce:z.uuid(),revision:z.int().nonnegative
   action:z.enum(periodActions),reason:body(500)}).strict()
 type Period={status:Monthly['state'];proposal:string|null;actor:string;fingerprint:string;revision:number;mutation:string}
 type Row=Trail&{payload:string}
-const integrity=()=>fail(409,'evidence','Не вдалося підтвердити цілісність журналу.')
 const pending=`SELECT count(*) FROM lg_ap_cases WHERE workspace_id=? AND stage='verify' AND booked<=?`
 const count=`SELECT count(*) FROM lg_ap_entries WHERE workspace_id=? AND day<=?`
 const later=`SELECT 1 FROM lg_ap_periods WHERE workspace_id=? AND status<>'open' AND month>?`

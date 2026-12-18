@@ -4,7 +4,7 @@ import {distribution} from './worker.mjs'
 test('Public Worker drops provider state, isolates the demo and never serves an office route or a native update',async()=>{
   const origin='https://office.example'
   const files=['/index.html','/guide/index.html','/demo/index.html','/demo/desk/index.html','/download/test.bundle','/download/test.mjs']
-  const app=distribution({origin,files,version:'6.5.0',build:6504})
+  const app=distribution({origin,files,version:'7.7.7',build:7777})
   let reads=0
   const env={ASSETS:{async fetch(req){
     const u=new URL(req.url)
@@ -36,7 +36,7 @@ test('Public Worker drops provider state, isolates the demo and never serves an 
 
 test('www is opt-in. Canonical links keep install and demo parameters and never use an untrusted redirect target',async()=>{
   const origin='https://office.example'
-  const common={origin,files:['/install/index.html','/demo/index.html'],version:'6.5.0',build:6504}
+  const common={origin,files:['/install/index.html','/demo/index.html'],version:'7.7.7',build:7777}
   const env={ASSETS:{fetch:()=>assert.fail('No request for a redirect or invalid host')}}
   const get=(u,method='GET',www=true)=>distribution({...common,www}).fetch(new Request(u,{method}),env)
   for(const protocol of ['http','https'])for(const method of ['GET','HEAD']){
@@ -66,7 +66,7 @@ test('Only versioned public demo code is reusable. No caching of navigation, upd
     return new Response('public')
   }}}
   const versions={[asset]:digest,[style]:digest,'/demo/index.js':digest}
-  const app=distribution({origin,files,version:'6.5.0',build:6504,versions})
+  const app=distribution({origin,files,version:'7.7.7',build:7777,versions})
   const get=async(path,backend=env)=>(await app.fetch(new Request(origin+path),backend)).headers.get('Cache-Control')
   const v='?v='+digest
   for(const name of [asset+v,style+v,chunk])assert.equal(await get(name),'public, max-age=86400, immutable')

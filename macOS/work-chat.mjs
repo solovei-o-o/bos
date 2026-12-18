@@ -115,7 +115,7 @@ export async function launch(binary,notify,closed) {
     })
   }
   try {
-    await call('initialize',{clientInfo:{name:'bos_desktop',title:'bOS Work',version:'6.5.0'},capabilities:{experimentalApi:true}})
+    await call('initialize',{clientInfo:{name:'bos_desktop',title:'bOS Work',version:'7.7.7'},capabilities:{experimentalApi:true}})
     send({method:'initialized'})
     return {call,close,config}
   } catch(e) {close();throw e}

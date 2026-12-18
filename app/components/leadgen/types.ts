@@ -3,7 +3,7 @@ import type {DeskStatus} from '../../lib/desk-status'
 import type {CommentAudience} from '../../lib/lead-comments'
 export type Role = 'admin' | 'tech' | 'operator' | 'sales_head' | 'supervisor' | 'worker' | 'affiliate_manager' | 'affiliate' | 'team' | 'client' | 'finance'
 export type AppRole = 'shift_lead' | 'owner' | 'admin' | 'buying_head' | 'tech' | 'manager' | 'sales_head' | 'supervisor' | 'worker' | 'affiliate_manager' | 'affiliate' | 'finance'
-export type Session = { replica?:'office'|'crm'; primaryDesk?:string; chatgptLinked?:boolean; needsDotPairing?:boolean; membershipRole?:'desk_supervisor'|'founder_assistant'|'devops'|'project_manager'|'buying_head'; role: Role; appRole?: AppRole; userId?: string; tenantId?: string; scopeId?: string; label: string; csrfToken?: string; projectIds?: string[]; capabilities?: string[]; email?: string }
+export type Session = { managed?:boolean; replica?:'office'|'crm'; primaryDesk?:string; chatgptLinked?:boolean; needsDotPairing?:boolean; membershipRole?:'desk_supervisor'|'founder_assistant'|'devops'|'project_manager'|'buying_head'; role: Role; appRole?: AppRole; userId?: string; tenantId?: string; scopeId?: string; label: string; csrfToken?: string; projectIds?: string[]; capabilities?: string[]; email?: string }
 export type QualificationField = { key: string; label: string; type: 'text' | 'number' | 'boolean' | 'select'; required: boolean; options?: string[] }
 export type Project = { id: string; name: string; niche: string; active: boolean; revision: number; qualificationFields: QualificationField[]; duplicateWindowDays?: number }
 export type Team = { id: string; name: string; active: boolean; revision: number }

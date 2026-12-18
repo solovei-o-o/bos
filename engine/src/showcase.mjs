@@ -1,4 +1,4 @@
-// Local, reproducible Money Station experience. Launch only from a new demo
+// Local, reproducible Orbit Studio experience. Launch only from a new demo
 // process. No saved credentials, real workspace directory or provider access.
 import {randomBytes,randomInt,randomUUID} from 'node:crypto'
 import {tmpdir} from 'node:os'
@@ -20,7 +20,7 @@ const newId=randomUUID
 
 export async function showcase(lang='uk'){
   check(Object.hasOwn(copy,lang))
-  const base=mkdtempSync(join(tmpdir(),'bos-moneystation-')),dir=join(base,'workspace')
+  const base=mkdtempSync(join(tmpdir(),'bos-orbit-studio-')),dir=join(base,'workspace')
   const master=randomBytes(32)
   let run,store,timer,beacon,closing
   async function dispose(){
@@ -31,7 +31,7 @@ export async function showcase(lang='uk'){
   }
   const close=()=>closing??=dispose()
   try{
-    const account={company:'Money Station · DEMO',email:'employee@company.example',password:newId(),
+    const account={company:'Orbit Studio · DEMO',email:'employee@company.example',password:newId(),
       origin:'https://localhost:'+randomInt(22000,45099),strictHybrid:process.env.BOS_LOOPBACK_HYBRID==='required'}
     await init(dir,master,account,newId())
     store=open(dir,master)

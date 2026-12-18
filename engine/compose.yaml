@@ -6,7 +6,7 @@ services:
       dockerfile: docker/Dockerfile
       args:
         BOS_RELEASE_PIN: "${BOS_RELEASE_PIN:?Pin the SHA-256 fingerprint of the ML-DSA release key}"
-    image: workspace-bos:6.5.0
+    image: workspace-bos:7.7.7
     user: "${BOS_UID:-1000}:${BOS_GID:-1000}"
     init: true
     read_only: true

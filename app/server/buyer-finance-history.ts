@@ -1,18 +1,9 @@
-import {historyEligible,workspace,projects} from './buyer-history-access.ts';
+import {historyEligible} from './buyer-history-access.ts';
 import type {BuyerFinanceHistory} from '../lib/buyer-finance-history.ts';
 import type {ResolvedSiteActor} from './accounts.ts';
 import {resolveBuyerCabinet} from './buyer-cabinets.ts';
 import {RequestDenied,privateHeaders} from './identity.ts';
 
-const cabinet='member:00000000-0000-4000-8000-acccc9f2576c';
-// Primary ledger identities and the publication cutoff were verified before closing this buyer cabinet.
-const wallet='00000000-0000-4000-8000-767a7da5a710';
-const topup='00000000-0000-4000-8000-00522a18e116';
-const capturedAt='2026-12-09T13:50:08.672Z';
-const oldGarage='00000000-0000-4000-8000-27f64c226fad';
-const oldAdu='00000000-0000-4000-8000-308895eca3bf';
-const garageSpend=['00000000-0000-4000-8000-1267d1b8ec89','00000000-0000-4000-8000-500281af43c2'];
-const aduSpend='00000000-0000-4000-8000-076390dd7683';
 const forbidden=()=>new RequestDenied(403,'finance_history_forbidden','Finance history is unavailable for this cabinet.');
 type Wallet=BuyerFinanceHistory['funding'][number];
 type Topup=BuyerFinanceHistory['topups'][number];
@@ -22,7 +13,9 @@ type Snapshot=BuyerFinanceHistory['snapshots'][number];
 export async function buyerFinanceHistory(request:Request,db:D1Database,actor:ResolvedSiteActor) {
   if(request.method!=='GET')return new Response(null,{status:405,headers:{...privateHeaders,Allow:'GET'}});
   const params=new URL(request.url).searchParams;
-  if(!historyEligible(actor)||params.size!==1||params.get('channel')!=='meta')throw forbidden();
+  const book=historyEligible(actor);
+  if(!book||params.size!==1||params.get('channel')!=='meta')throw forbidden();
+  const {workspace,projects,cabinet,wallet,topup,capturedAt,firstSource,secondSource,firstEntries,secondEntry}=book;
   const buyer=await resolveBuyerCabinet(request,db,actor);
   const [allowed,funding,topups,spend,snapshots]=await db.batch([
     db.prepare('SELECT 1 WHERE '+buyer.fence.sql).bind(...buyer.fence.values),
@@ -38,7 +31,7 @@ export async function buyerFinanceHistory(request:Request,db:D1Database,actor:Re
       JOIN lg_buyer_funding_sources f ON f.workspace_id=s.workspace_id AND f.cabinet=s.buyer_cabinet AND f.id=s.buyer_funding_id
       WHERE s.workspace_id=? AND s.buyer_cabinet=? AND f.id=? AND s.currency='USD'
         AND ((s.project_id=? AND s.source_id=? AND s.id IN (?,?)) OR (s.project_id=? AND s.source_id=? AND s.id=?))
-      ORDER BY day DESC,s.id`).bind(workspace,cabinet,wallet,projects[0],oldGarage,...garageSpend,projects[1],oldAdu,aduSpend),
+      ORDER BY day DESC,s.id`).bind(workspace,cabinet,wallet,projects[0],firstSource,...firstEntries,projects[1],secondSource,secondEntry),
     db.prepare(`SELECT id,report_id AS reportId,version,kind,occurred_at AS occurredAt,
       json_extract(body,'$.from') AS "from",json_extract(body,'$.to') AS "to",json_extract(body,'$.fundingId') AS fundingId,
       json_extract(body,'$.legacyTopupId') AS legacyTopupId,json_extract(body,'$.topupMinor') AS topupMinor,
@@ -47,7 +40,7 @@ export async function buyerFinanceHistory(request:Request,db:D1Database,actor:Re
       FROM lg_traffic_report_events WHERE workspace_id=? AND cabinet=? AND occurred_at<=?
         AND json_extract(body,'$.fundingId')=? AND (json_extract(body,'$.legacyTopupId') IS NULL OR json_extract(body,'$.legacyTopupId')=?)
         AND NOT EXISTS(SELECT 1 FROM json_each(body,'$.lines') l WHERE coalesce(json_extract(l.value,'$.sourceId'),'') NOT IN (?,?))
-      ORDER BY occurred_at DESC,rowid DESC`).bind(workspace,cabinet,capturedAt,wallet,topup,oldAdu,oldGarage),
+      ORDER BY occurred_at DESC,rowid DESC`).bind(workspace,cabinet,capturedAt,wallet,topup,secondSource,firstSource),
   ]);
   if(!allowed.results.length)throw forbidden();
   await actor.validate(db);

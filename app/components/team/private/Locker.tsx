@@ -2,6 +2,8 @@ import {useEffect,useRef,useState,type FormEvent} from 'react'
 import {CirclePlus,Eye,EyeOff,History,KeyRound,LockKeyhole,RefreshCw,ShieldCheck,Trash2,X} from 'lucide-react'
 import {words} from '../../../lib/journey'
 import {useI18n} from '../../i18n'
+import {Passphrase} from '../server-panel'
+import {serverSeat} from '../../../lib/server-seat'
 import {officePost} from '../../work-activity'
 import './private.css'
 
@@ -34,7 +36,7 @@ function LockSheet({step,close}:{step:Step;close:()=>void}){
   const request=useRef<AbortController|undefined>(undefined)
   const [error,fail]=useState(''),[busy,wait]=useState(false),[display,show]=useState<Value>()
   const saving=action==='create'||action==='rotate'
-  const proof=w('Ваш пароль bOS','Ваш пароль bOS','Your bOS password','סיסמת bOS שלך')
+  const proof=serverSeat?w('Пароль сховища','Пароль хранилища','Vault passphrase','סיסמה לכספת'):w('Ваш пароль bOS','Ваш пароль bOS','Your bOS password','סיסמת bOS שלך')
   const cancel=w('Закрити','Закрыть','Close','סגירה')
   const login=w('Логін','Логин','Login','שם משתמש')
   const secret=w('Пароль сервісу','Пароль сервиса','Service password','סיסמת השירות')
@@ -139,6 +141,7 @@ export default function Locker({preferred}:{preferred?:string|null}){
           'В демо ввод паролей выключен. В личном пространстве просмотр требует пароль bOS и длится 15 секунд.',
           'Password input is disabled in this demo. In your own workspace your bOS password unlocks an entry for 15 seconds.',
           'הזנת סיסמאות אינה זמינה בהדגמה. במרחב האישי סיסמת bOS פותחת רשומה ל־15 שניות.')}</p></div></article>:
+      !info.available&&serverSeat?<Passphrase saved={refresh}/>:
       !info.available?<p>{w('Спочатку налаштуйте пароль входу bOS.','Сначала настройте пароль bOS.','Set up a bOS login password first.','תחילה יש להגדיר סיסמת כניסה ל־bOS.')}</p>:
       info.changed?<article><div><b>{w('Пароль входу змінився','Пароль входа изменился','Your sign-in password changed','סיסמת הכניסה השתנתה')}</b>
         <p>{w('Для розблокування потрібні попередній і поточний паролі bOS.','Для разблокировки нужны предыдущий и текущий пароли bOS.',

@@ -1,9 +1,3 @@
-CREATE TABLE corporation_import_receipts (
-  installation INTEGER PRIMARY KEY CHECK(installation = 1),
-  digest TEXT NOT NULL CHECK(length(digest) = 64),
-  completed_at TEXT NOT NULL,
-  validation INTEGER NOT NULL CHECK(validation = 1)
-);
 CREATE TABLE `lg_access_audit` (
 	`id` text PRIMARY KEY NOT NULL,
 	`workspace_id` text NOT NULL,
@@ -997,31 +991,6 @@ CREATE TABLE `lg_mobile_dot_pairing` (
 	PRIMARY KEY(`workspace_id`, `member_id`),
 	CONSTRAINT "mobile_pairing_purpose" CHECK("lg_mobile_dot_pairing"."purpose" IN ('code','site_owner'))
 );
-CREATE TABLE `corp_vault_audit` (
-	`id` text PRIMARY KEY NOT NULL,
-	`workspace_id` text NOT NULL,
-	`actor_id` text NOT NULL,
-	`channel` text NOT NULL,
-	`event` text NOT NULL,
-	`entry_id` text NOT NULL,
-	`revision` integer NOT NULL,
-	`recorded_at` text NOT NULL,
-	CONSTRAINT "vault_channels" CHECK("corp_vault_audit"."channel" IN ('owner','dot')),
-	CONSTRAINT "vault_events" CHECK("corp_vault_audit"."event" IN ('create','update','reveal'))
-);
-CREATE TABLE `corp_vault_entries` (
-	`workspace_id` text NOT NULL,
-	`id` text NOT NULL,
-	`revision` integer NOT NULL,
-	`key_version` integer NOT NULL,
-	`label_box` text NOT NULL,
-	`value_box` text NOT NULL,
-	`write_id` text NOT NULL,
-	`updated_at` text NOT NULL,
-	PRIMARY KEY(`workspace_id`, `id`),
-	CONSTRAINT "vault_revision" CHECK("corp_vault_entries"."revision" > 0),
-	CONSTRAINT "vault_key_version" CHECK("corp_vault_entries"."key_version" > 0)
-);
 CREATE TABLE `corporation_usage_days` (
 	`workspace_id` text NOT NULL,
 	`subject_key` text NOT NULL,
@@ -1795,20 +1764,6 @@ CREATE TABLE `lg_astra_companions` (
 	`revision` integer DEFAULT 1 NOT NULL,
 	`updated_at` text NOT NULL,
 	PRIMARY KEY(`workspace_id`, `member_id`, `identity`)
-);
-CREATE TABLE `lg_astra_flights` (
-	`workspace_id` text NOT NULL,
-	`member_id` text NOT NULL,
-	`identity` text NOT NULL,
-	`day` text NOT NULL,
-	`moves` text NOT NULL,
-	`best` text,
-	`rival` text,
-	`pace` text,
-	`attempts` integer DEFAULT 0 NOT NULL,
-	`revision` integer DEFAULT 1 NOT NULL,
-	`updated_at` text NOT NULL,
-	PRIMARY KEY(`workspace_id`, `day`, `member_id`, `identity`)
 );
 CREATE TABLE `lg_team_provider_state` (
 	`workspace_id` text NOT NULL,
@@ -2606,7 +2561,6 @@ CREATE INDEX platinum_tickets_expiry ON platinum_tickets(expires_at);
 CREATE UNIQUE INDEX `mobile_member` ON `lg_mobile_dot_grants` (`workspace_id`,`member_id`);
 CREATE UNIQUE INDEX `mobile_subject` ON `lg_mobile_dot_grants` (`origin`,`subject_hash`);
 CREATE UNIQUE INDEX `lg_mobile_dot_pairing_code_hash_unique` ON `lg_mobile_dot_pairing` (`code_hash`);
-CREATE INDEX `corp_vault_history` ON `corp_vault_audit` (`workspace_id`,`recorded_at`,`id`);
 CREATE INDEX `corporation_usage_expiry` ON `corporation_usage_days` (`day`);
 CREATE INDEX `lg_garage_campaigns_buyer` ON `lg_garage_campaigns` (`workspace_id`,`buyer_member_id`,`source_id`);
 CREATE INDEX `lg_garage_conversions_due` ON `lg_garage_lead_conversions` (`state`,`next_attempt_at`,`lease_until`);
@@ -2899,12 +2853,6 @@ BEGIN
   DELETE FROM lg_team_provider_state WHERE workspace_id=OLD.workspace_id AND member_id=OLD.id;
   DELETE FROM lg_team_google WHERE workspace_id=OLD.workspace_id AND member_id=OLD.id;
 END;
-CREATE TRIGGER lg_astra_member_removed AFTER DELETE ON lg_members
-BEGIN
-  DELETE FROM lg_team_provider_state WHERE workspace_id=OLD.workspace_id AND member_id=OLD.id;
-  DELETE FROM lg_astra_companions WHERE workspace_id=OLD.workspace_id AND member_id=OLD.id;
-  DELETE FROM lg_astra_flights WHERE workspace_id=OLD.workspace_id AND member_id=OLD.id;
-END;
 CREATE TRIGGER lg_astra_task_initial AFTER INSERT ON lg_core_plan_entries
 WHEN NEW.kind='task' AND NEW.status='done'
 BEGIN
@@ -3034,3 +2982,5 @@ CREATE TRIGGER lg_bos_key_signout AFTER DELETE ON lg_bos_login_keys
 BEGIN
   DELETE FROM lg_team_sessions WHERE workspace_id=OLD.workspace_id AND member_id=OLD.seat AND provider=OLD.provider AND subject=OLD.id;
 END;
+CREATE TABLE bos_instance(id TEXT PRIMARY KEY,created TEXT NOT NULL);
+CREATE TABLE bos_documents(revision INTEGER PRIMARY KEY,author TEXT NOT NULL,at TEXT NOT NULL,content TEXT NOT NULL);

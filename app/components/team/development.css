@@ -29,3 +29,10 @@
 @container lab (max-width:760px){.ym .bd-lab .bd-grid{grid-template-columns:minmax(0,1fr)}}
 @keyframes bd-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:no-preference){.ym .bd-lab .bd-busy{animation:bd-spin 2s linear infinite}}
+
+.ym .bd-server textarea,.ym .bd-server select{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;margin:10px 0;font:13px ui-monospace,monospace;line-height:1.5}
+.ym .bd-server .bd-source{min-height:40dvh;white-space:pre;overflow:auto;resize:vertical}
+.ym .bd-server .bd-removed{border-inline-start:3px solid #d16a78}
+.ym .bd-server .bd-added{border-inline-start:3px solid #27a782}
+.ym .bd-server h3{overflow-wrap:anywhere}
+.ym .bd-server .bc-pane>.ym-btn{margin:4px}

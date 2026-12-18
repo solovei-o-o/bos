@@ -1,10 +1,10 @@
+import { singleLine } from './plain-line.ts';
 import { z } from 'zod';
 import { membershipFence, type ResolvedSiteActor } from './accounts.ts';
 import { RequestDenied } from './identity.ts';
 
 type Param = string | number;
 type Actor = ResolvedSiteActor;
-const singleLine = (max: number) => z.string().trim().min(1).max(max).refine(value => !/[\u0000-\u001f\u007f]/.test(value));
 const channel = z.enum(['meta', 'google']);
 const kind = z.enum(['image', 'video', 'copy', 'landing', 'document']);
 const linkedAsset = z.string().trim().max(2048).refine(raw => {

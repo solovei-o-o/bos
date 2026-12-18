@@ -28,7 +28,7 @@ const words = registerLanguages({
 function useFeed(api: Api, provider: Provider, period: Period, enabled=true, line?:string) {
   const [rows, setRows] = useState<HistoryRow[]>([])
   const [request, setRequest] = useState<{cursor?:string}>({})
-  const [state, setState] = useState<{busy?:boolean; error?:boolean; next?:string}>({busy:true})
+  const [state, setState] = useState<{busy?:boolean; error?:boolean; unavailable?:boolean; next?:string}>({busy:true})
   useEffect(() => {
     if (!enabled) return
     const controller = new AbortController()
@@ -40,6 +40,10 @@ function useFeed(api: Api, provider: Provider, period: Period, enabled=true, lin
         for (let i=0; i<6; i++) {
           const page = await historyPage(api,provider,period,controller.signal,cursor,line)
           if (controller.signal.aborted) return
+          if('unavailable' in page&&page.unavailable){
+            setState({unavailable:true})
+            return
+          }
           setRows(old => mergeHistory(period,old,page.rows))
           cursor = page.next ?? undefined
           if (!cursor) break
@@ -114,11 +118,11 @@ function CallRow({row}:{row:HistoryRow}) {
   </tr>
 }
 
-type Props = {apiClient:Api;title:string;initialLine?:string}
+type Props = {apiClient:Api;settings:()=>void;title:string;initialLine?:string}
 const pageSize = 25
 const defaults = {query:'',desk:'',line:'',provider:'',view:'all'}
 
-export function AdminCallHistory({apiClient,title,initialLine=''}:Props) {
+export function AdminCallHistory({apiClient,title,settings,initialLine=''}:Props) {
   const {locale}=useI18n()
   const c=callWords[locale], r=recordingCopy[locale], w=words[locale]
   const {snapshot,refresh,syncDelayed}=useTelnyxHistory()
@@ -155,7 +159,7 @@ export function AdminCallHistory({apiClient,title,initialLine=''}:Props) {
     {syncDelayed&&<p role="status">{locale==='ru'?'История Telnyx может быть неполной. Повторяем проверку.':
       locale==='he'?'ייתכן שחסרות שיחות Telnyx. הבדיקה תתבצע שוב.':'Recent Telnyx calls may be missing. Retrying.'}</p>}
     {stats&&<DailyStats api={apiClient}/>}
-    <HistoryList key={period.from+period.to+period.zone+revision+':'+historyLine} {...{apiClient,period,filter,update,page,setPage,snapshot,reset,historyLine}}
+    <HistoryList key={period.from+period.to+period.zone+revision+':'+historyLine} {...{apiClient,period,filter,update,page,setPage,snapshot,reset,historyLine,settings}}
       dates={<form aria-label={w.range} onSubmit={e=>{e.preventDefault();applyPeriod(draft)}}>
         <input type="date" required min="2000-01-01" aria-label={fromLabel} title={fromLabel} value={draft.from} max={draft.to} onChange={e=>setDraft({...draft,from:e.target.value})}/>
         <span>–</span>
@@ -172,13 +176,13 @@ export function AdminCallHistory({apiClient,title,initialLine=''}:Props) {
 }
 
 type ListProps = {
-  historyLine:string
+  historyLine:string; settings:()=>void
   apiClient:Api; period:Period; filter:typeof defaults; update:(change:Partial<typeof defaults>)=>void
   page:number; setPage:(page:number)=>void; dates:React.ReactNode; reset:()=>void
   snapshot:ReturnType<typeof useTelnyxPhone>['snapshot']
 }
 
-function HistoryList({apiClient,period,filter,update,page,setPage,dates,reset,snapshot,historyLine}:ListProps) {
+function HistoryList({apiClient,period,filter,update,page,setPage,dates,reset,snapshot,historyLine,settings}:ListProps) {
   const {locale}=useI18n()
   const c=callWords[locale], r=recordingCopy[locale], w=words[locale]
   const tel=useFeed(apiClient,'Telnyx',period,true,historyLine)
@@ -205,13 +209,14 @@ function HistoryList({apiClient,period,filter,update,page,setPage,dates,reset,sn
   const missed=matching.filter(row=>row.missed)
   const unseen=missed.filter(row=>row.unseen).length
   const issues=matching.filter(row=>row.incident)
-  const incompleteIssues=Boolean(tel.busy||tel.error||tel.next)
+  const incompleteIssues=Boolean(tel.busy||tel.error||tel.next||tel.unavailable)
   const selected=filter.view==='issues'?issues:filter.view==='missed'?missed:filter.view==='audio'?matching.filter(row=>row.audio):matching
   const current=Math.min(page,Math.max(1,Math.ceil(selected.length/pageSize)))
   const start=(current-1)*pageSize
   const feeds=filter.view==='issues'||filter.view==='missed'?[tel]:[tel,mom].filter(feed=>!filter.provider||filter.provider===feed.provider)
   const busy=feeds.some(feed=>feed.busy)
-  const partial=feeds.some(feed=>feed.busy||feed.error||feed.next)
+  const missing=feeds.filter(f=>f.unavailable).map(f=>f.provider)
+  const partial=missing.length>0||feeds.some(feed=>feed.busy||feed.error||feed.next)
   return <>
     <div className="ch-toolbar">
       <div className="ch-tabs" role="group" aria-label={c.calls}>
@@ -244,6 +249,11 @@ function HistoryList({apiClient,period,filter,update,page,setPage,dates,reset,sn
         </select><ChevronDown size={16}/></label>)}
       <button type="button" onClick={reset}>{w.reset}</button>
     </div>
+    {missing.length>0&&<div role="status" className="ch-note" data-bos="phone-setup">
+      <bdi>{missing.join(' · ')}</bdi>{' '}
+      {{uk:'Історія недоступна для цього підключення.',en:'Call history is unavailable for this connection.',ru:'Нет доступа к истории этого подключения.',he:'היסטוריית השיחות אינה זמינה לחיבור הזה.'}[locale]}
+      <button type="button" onClick={settings}>{{uk:'Налаштування',en:'Settings',ru:'Настройки',he:'הגדרות'}[locale]}</button>
+    </div>}
     {feeds.map(feed=>!feed.busy&&(feed.error||feed.next)&&<div key={feed.provider} role={feed.error?'alert':'status'} className="ch-note">
       {feed.provider} · {feed.error?r.listFailed:w.partial}
       <button type="button" onClick={feed.resume}>{feed.error?r.retry:w.more}</button>
@@ -257,6 +267,6 @@ function HistoryList({apiClient,period,filter,update,page,setPage,dates,reset,sn
         <button type="button" disabled={current<=1} onClick={()=>setPage(current-1)}>{r.previous}</button>
         <button type="button" disabled={start+pageSize>=selected.length} onClick={()=>setPage(current+1)}>{r.next}</button>
       </footer>
-    </> : !busy&&!feeds.some(feed=>feed.error||feed.next)&&<p className="ch-note">{c.empty}</p>}
+    </> : !busy&&!feeds.some(feed=>feed.error||feed.next||feed.unavailable)&&<p className="ch-note">{c.empty}</p>}
   </>
 }

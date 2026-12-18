@@ -1,3 +1,4 @@
+import { singleLine as printable } from './plain-line.ts';
 import { offsetDateTime } from './date-time.ts';
 import {applyStaffLaunch} from './staff-launch.ts';
 import { applySalesLaunch } from './sales-launch.ts';
@@ -21,7 +22,6 @@ const denial = () => new RequestDenied(401, 'launch_setup_denied', 'Launch setup
 const disabled = () => new RequestDenied(503, 'launch_setup_disabled', 'Launch setup is unavailable.');
 const conflict = () => new RequestDenied(409, 'launch_setup_conflict', 'Launch configuration conflicts with existing records.');
 const hex32 = /^[0-9a-f]{64}$/;
-const printable = (max: number) => z.string().trim().min(1).max(max).refine(value => !/[\u0000-\u001f\u007f]/.test(value));
 const launchConfig = z.object({
   expiresAt: offsetDateTime,
   projectId: printable(160), sourceName: printable(120), buyerEmail: z.string().trim().email().max(254),

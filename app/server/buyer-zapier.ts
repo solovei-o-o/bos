@@ -41,15 +41,14 @@ async function choices(db:D1Database,buyer:BuyerCabinet){
     FROM authorized a JOIN report_sources r ON r.workspaceId=a.workspaceId AND r.reportSourceId=a.id AND r.projectId=a.projectId
     WHERE a.active=1 ORDER BY a.project,a.name,r.formId`).bind(...report.values).all<Source>();
   // A read-only report grant never implies permission to register a different buyer's Zaps.
-  const dan=buyer.workspaceId==='leadgen-sites-v1'&&buyer.channel==='meta'&&buyer.membershipId==='00000000-0000-4000-8000-68215698d875';
-  return results.filter(r=>!r.formId||(dan&&r.subid==='the channel lead'));
+  return results.filter(r=>r.id===r.sourceId);
 }
 function targets(grants:Source[]){
   const result=new Map<string,ZapSource>();
   for(const row of grants) {
     if(!result.has(row.id))result.set(row.id,{id:row.id,project:row.project,name:row.name,forms:[]});
     const form=row.formId&&facebookReviewForms.find(f=>f.id===row.formId && f.projectId===row.projectId && f.sourceId===row.sourceId);
-    if(form&&row.subid==='the channel lead'){
+    if(form){
       const source=result.get(row.id)!;
       if(!source.forms.some(f=>f.id===form.id))source.forms.push(preset(form.id,facebookFormName(form.id)!));
     }
@@ -111,11 +110,11 @@ export async function buyerZaps(request:Request,db:D1Database,actor:ResolvedSite
     if(!direct)return denied();
     const known=facebookReviewForms.find(f=>f.id===formId);
     const mapping=known&&grants.find(g=>g.id===sourceId&&g.formId===formId&&g.sourceId===known.sourceId&&
-      g.projectId===known.projectId&&g.subid==='the channel lead');
+      g.projectId===known.projectId&&g.id===g.sourceId);
     if(known&&!mapping)return failZap(422,'zap_source','This form is not assigned to that source.');
     const source=buyerSources(buyer);
     const id=crypto.randomUUID(),intakeId=mapping?.sourceId??sourceId;
-    const subid=mapping?.subid??(grants.some(g=>g.id===sourceId&&g.subid==='the channel lead')?'the channel lead':buyer.membershipId);
+    const subid=buyer.membershipId;
     const write=db.prepare(`INSERT INTO lg_buyer_zap_checks(id,workspace_id,member_id,cabinet,source_id,project_id,
       intake_id,subid,zap_id,form_id,title,settings_json,updated_at,approval)
       SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM (${source.sql}) WHERE id=? AND projectId=? AND active=1)

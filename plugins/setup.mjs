@@ -8,9 +8,11 @@ import {homedir} from 'node:os'
 import {pathToFileURL} from 'node:url'
 import {openServer} from './app-server.mjs'
 
-const release='6.5.0'
-const previous='6.4.2'
-const knownCatalog='724c3d29a01524dbc69f57025f7ee482d4167a6ec8a0791571ae0898cbbc4287'
+const release='7.7.7'
+const catalogs=new Map([
+  ['6.4.2','724c3d29a01524dbc69f57025f7ee482d4167a6ec8a0791571ae0898cbbc4287'],
+  ['6.5.0','715ced53170031cc3d526d7f52043b79d4c43d5961d60e9b180bdf0dd3cda327']
+])
 const knownGuides=new Set([
   '9c0dbe91f7f994646dbb49826b61bb60051c4538456d617f5effd05484d6b32c',
   '880c3659837400105c0c4d600980edcaa5091654ec2e0c5f6e6a1f2d332d838f'
@@ -65,15 +67,17 @@ export function installPlugins(binary,base,checkOnly=false) {
     return JSON.parse(raw)
   }
   const known=cli('marketplace','list').marketplaces.filter(row=>row.name===marketplace)
-  const old=join(base,previous),prior=known[0]?.root
-  check(!known.length||known.length===1&&(prior===store||prior===old),'conflict')
+  const prior=known[0]?.root
+  const previous=[...catalogs.keys()].find(version=>prior===join(base,version))
+  const old=previous?join(base,previous):null
+  check(!known.length||known.length===1&&(prior===store||previous),'conflict')
   const active=()=>cli('list','--marketplace',marketplace).installed
   const before=prior?active():[]
   const owned=id=>pluginIds.some(name=>name+'@'+marketplace===id)
-  const validOld=()=>existsSync(old)&&canonical(old)&&catalog(old)===knownCatalog
-  if(prior===old||before.some(p=>p.version===previous))check(validOld(),'conflict')
+  const validOld=()=>!!old&&existsSync(old)&&canonical(old)&&catalog(old)===catalogs.get(previous)
+  if(old)check(validOld(),'conflict')
   for(const p of before){
-    check(owned(p.pluginId)&&p.installed&&[previous,release].includes(p.version),'conflict')
+    check(owned(p.pluginId)&&p.installed&&(p.version===release||previous&&p.version===previous),'conflict')
     check(p.enabled,'policy')
   }
   // Returning to setup must never re-install a removed plugin or grant access.
@@ -87,7 +91,7 @@ export function installPlugins(binary,base,checkOnly=false) {
   }
   // Only the original, hash-matched local kit can be migrated. Never replace
   // an operator-managed catalog or override a disabled plugin.
-  const moved=prior===old
+  const moved=!!old
   if(moved)cli('marketplace','remove',marketplace)
   try{
     if(prior!==store)register(store)

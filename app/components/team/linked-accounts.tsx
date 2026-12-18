@@ -45,6 +45,14 @@ export function LinkedAccounts({supervisor=false}:{supervisor?:boolean}){
       window.location.replace((supervisor?'/supervisor?account=1':'/crm?view=profile')+'&removed='+p.provider)
     })
   }
+  if(document.documentElement.dataset.bosServer==='1')return <div className="ax-links" ref={top}>
+    <div className="ax-service" data-linked="true"><div className="ax-service-top"><BadgeCheck size={18}/>ChatGPT · Sites</div>
+      <p>{w('Вхід через ChatGPT. Права визначає власник у розділі «Команда».','Вход через ChatGPT. Права назначает владелец в разделе «Команда».','Signed in with ChatGPT. Your owner manages permissions in Team.','הכניסה מתבצעת דרך ChatGPT. הבעלים מגדיר הרשאות בצוות.')}</p>
+    </div>
+    <a className="ym-link" href="/crm?view=docs">Google Docs</a>
+    <a className="ym-link" href="/crm?view=calendar">Google Calendar · iCloud</a>
+    <a className="ym-link" href="/crm?view=mail">Gmail</a>
+  </div>
   return <div className="ax-links" ref={top}>
     <p>{w('Один профіль для всіх способів входу. Права на пошту, календар і каталог Google надаються окремо.',
       'Один профиль для всех способов входа. Права на почту, календарь и каталог Google выдаются отдельно.',

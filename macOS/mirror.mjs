@@ -5,21 +5,7 @@ import { realpathSync as realpathSync2 } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
 
-// shared/core-session.mjs
-import { createHash } from "node:crypto";
-import { existsSync } from "node:fs";
-import { homedir } from "node:os";
-import { join } from "node:path";
-var sharedCLI = "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex";
-var cli = existsSync(sharedCLI) ? sharedCLI : join(homedir(), sharedCLI.slice(1));
-var digest = (text) => createHash("sha256").update(text).digest("hex");
-function requireValue(ok2, code = "unavailable") {
-  if (!ok2) throw Error(code);
-}
-function accountKey(result) {
-  requireValue(result?.account?.type === "chatgpt" && !!result.userId && !!result.account.email, "signedOut");
-  return digest(["Workspace bOS/6.4", result.userId, result.account.email.toLowerCase(), result.account.workspaceId || result.account.accountId || result.account.workspaceName || ""].join("\0"));
-}
+import {cli,requireValue,accountKey} from './core-session.mjs'
 var fixed;
 function pairedIdentity() {
   return fixed;

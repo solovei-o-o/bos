@@ -48,9 +48,9 @@ export async function render(directory,pin,origin){
   audit(dh,pin)
   const {mac,downloads,release}=JSON.parse(read(join(dh,'manifest.json')))
   assert(mac.distribution==='preview'&&!mac.notarized)
-  assert(release==='6.5.0'&&Number.isSafeInteger(mac.build))
+  assert(release==='7.7.7'&&Number.isSafeInteger(mac.build))
   const {source,server}=downloads
-  assert.equal(source.file,'bOS-6.5.0-source.bundle')
+  assert.equal(source.file,'bOS-7.7.7-source.bundle')
   assert(/^[a-f0-9]{64}$/.test(source.sha256))
   for(const name of ['styles.css','explore.css','explore.js','portal.js','logo.svg'])copy(web,name)
   for(const name of ['public.css','install.css','install.js'])copy(here,name)

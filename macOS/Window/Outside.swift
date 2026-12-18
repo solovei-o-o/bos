@@ -1,6 +1,7 @@
 import AppKit
 import WebKit
 import SwiftUI
+import CryptoKit
 
 enum OutsideDesk:String,Hashable {
     case aio,adspower
@@ -69,12 +70,26 @@ final class OutsideAccount:NSObject,ObservableObject,Identifiable,WKNavigationDe
     @Published var changing=false
     @Published var serviceOpening=false
     @Published var state:AdsService.Result?
-    private struct Access:Decodable {let app:String;let allowed:Bool;let demo:Bool}
+    @Published private(set) var browserLogin=false
+    @Published private(set) var openFailed=false
+    private struct Access:Decodable {let app:String;let allowed:Bool;let demo:Bool;let profile:String?}
     private struct Stored:Decodable {let ok:Bool}
-    static func allow(_ seat:Seat,_ desk:OutsideDesk) async throws {
+    // No cookie extraction, OAuth URL forwarding or cross-service profile.
+    // An older server can still open a temporary view, but cannot name a
+    // persistent partition. Only an authenticated AIO seat supplies an id.
+    static func partition(_ source:String,_ profile:String?) -> UUID? {
+        guard let profile,AstraAddress.validSeat(profile) else{return nil}
+        var bytes=Array(SHA256.hash(data:Data(("bOS/aio/1:"+source+":"+profile).utf8)).prefix(16))
+        bytes[6]=(bytes[6]&0x0f)|0x80
+        bytes[8]=(bytes[8]&0x3f)|0x80
+        return bytes.withUnsafeBytes { UUID(uuid:$0.loadUnaligned(as:uuid_t.self)) }
+    }
+    @discardableResult
+    static func allow(_ seat:Seat,_ desk:OutsideDesk) async throws -> UUID? {
         let access:Access=try await seat.native(.workActivity,[
             "action":"outside","app":desk.rawValue,"requestId":UUID().uuidString.lowercased()])
         guard access.app==desk.rawValue,access.allowed,!access.demo else {throw LinkError.auth}
+        return desk == .aio ? partition(seat.source,access.profile):nil
     }
     init(_ target:OutsideRoute,_ account:Seat,_ store:WKWebsiteDataStore,revoke:@escaping()->Void){
         desk=target.desk
@@ -106,7 +121,8 @@ final class OutsideAccount:NSObject,ObservableObject,Identifiable,WKNavigationDe
             while !Task.isCancelled {
                 do {
                     try await Task.sleep(for:.seconds(12))
-                    try await Self.allow(seat,desk)
+                    let expected=try await Self.allow(seat,desk)
+                    if let self,expected != self.web.configuration.websiteDataStore.identifier {throw LinkError.changed}
                 }catch{
                     if !Task.isCancelled{self?.revoke()}
                     return
@@ -123,13 +139,20 @@ final class OutsideAccount:NSObject,ObservableObject,Identifiable,WKNavigationDe
     func resume(_ route:OutsideRoute){
         guard running,route.desk==desk,parked else{return}
         parked=false
-        if route != desk.home {visit(route);return}
+        if route != desk.home || route == .ads {visit(route);return}
         write(desk.rawValue+".open")
         if let url=web.url {changed(url)}
     }
     func visit(_ page:OutsideRoute){
         guard running,!parked,page.desk==desk,desk.accepts(page.url) else{return}
         unavailable=false
+        browserLogin=page == .ads
+        if browserLogin {
+            // Start authentication and finish it in the same real browser.
+            // Google OAuth must not run inside a WKWebView.
+            web.stopLoading();changing=false;changed(page.url)
+            return
+        }
         #if BOS_TEST
         // Never let the test executable connect to an actual provider.
         web.loadHTMLString("<title>TEST</title><h1>TEST · "+desk.name+"</h1>",baseURL:nil)
@@ -138,6 +161,27 @@ final class OutsideAccount:NSObject,ObservableObject,Identifiable,WKNavigationDe
         web.load(URLRequest(url:page.url,cachePolicy:.reloadIgnoringLocalCacheData,timeoutInterval:24))
         #endif
     }
+    func signInInBrowser() async {
+        guard running,!parked,!serviceOpening else{return}
+        serviceOpening=true;openFailed=false
+        defer{serviceOpening=false}
+        do {
+            let expected=try await Self.allow(seat,desk)
+            guard expected==web.configuration.websiteDataStore.identifier else{throw LinkError.changed}
+        }catch{revoke();return}
+        guard running,!parked,!Task.isCancelled else{return}
+        let target=desk.home.url
+        guard desk.accepts(target) else{return}
+        #if BOS_TEST
+        launched=target
+        #else
+        openFailed = !NSWorkspace.shared.open(target)
+        #endif
+        if !openFailed {write(desk.rawValue+".open")}
+    }
+    #if BOS_TEST
+    private(set) var launched: URL?
+    #endif
     func stop(report:Bool){
         guard running else{return}
         running=false
@@ -194,6 +238,10 @@ final class OutsideAccount:NSObject,ObservableObject,Identifiable,WKNavigationDe
             decisionHandler(.cancel);return
         }
         if !frame.isMainFrame,url.absoluteString=="about:blank"{decisionHandler(.allow);return}
+        if desk == .adspower,frame.isMainFrame,
+           url.host=="app.adspower.com" || url.host=="app.adspower.net" || url.host=="accounts.google.com" {
+            browserLogin=true;changing=false;decisionHandler(.cancel);return
+        }
         guard desk.accepts(url) else {
             if frame.isMainFrame{unavailable=true;changing=false}
             decisionHandler(.cancel);return
@@ -262,6 +310,7 @@ struct OutsidePane:View {
     @ObservedObject var account:OutsideAccount
     @ObservedObject var shell:WindowBridge
     @ViewState private var local=false
+    @ViewState private var forgetting=false
     private var w:ShellLanguage{shell.words}
     var body:some View {
         VStack(spacing:0) {
@@ -278,10 +327,18 @@ struct OutsidePane:View {
                     shell.open(account.desk == .aio ? .aioKey:.adsKey)
                 }label:{Image(systemName:"key")}
                     .help(w("Робочі паролі","Рабочие пароли","Work passwords","סיסמאות עבודה"))
-                Button{account.web.goBack()}label:{Image(systemName:"chevron.backward")}.help(w.back)
+                Button{account.web.goBack()}label:{Image(systemName:"chevron.backward")}.disabled(account.browserLogin).help(w.back)
                 Button{account.visit(account.desk.home)}label:{Image(systemName:"house")}.help(w.today)
-                Button{shell.endOutside(clear:true)}label:{Image(systemName:"lock.shield")}
-                   .help(w("Закрити й забути сесії апок","Закрыть и очистить сеансы приложений","Close and clear app sessions","סגירה וניקוי ההפעלות"))
+                Button{forgetting=true}label:{Image(systemName:"lock.shield")}
+                   .help(w("Забути сесії панелі","Забыть сеансы панели","Forget panel sessions","ניקוי הפעלות בחלונית"))
+                   .confirmationDialog(w("Очистити дані відкритих панелей на цьому Mac?","Очистить данные открытых панелей на этом Mac?","Clear open panels on this Mac?","לנקות את נתוני החלוניות ב‑Mac זה?"),isPresented:$forgetting,titleVisibility:.visible){
+                       Button(w("Очистити","Очистить","Clear","ניקוי"),role:.destructive){shell.forgetOutside()}
+                   }message:{
+                       Text(w("Після цього в AIO знадобиться повторний вхід. Сеанси в браузері збережуться.",
+                              "После этого в AIO потребуется повторный вход. Сеансы в браузере сохранятся.",
+                              "You’ll need to sign in to AIO again here. Browser sessions will remain active.",
+                              "יהיה עליך להתחבר מחדש ל‑AIO כאן. ההפעלות בדפדפן יישמרו."))
+                   }
                 Button{shell.closeCurrentOutside()}label:{Image(systemName:"xmark")}.help(w.close)
             }.padding(12).background(Color.rail)
             if account.desk == .aio {
@@ -289,6 +346,13 @@ struct OutsidePane:View {
                     HStack {
                         ForEach([OutsideRoute.overview,.campaigns,.sources,.destinations],id:\.rawValue){p in
                             Button(p.title(w)){account.visit(p)}
+                        }
+                        Button{Task{await account.signInInBrowser()}}label:{
+                            Label(w("У браузері","В браузере","Open in browser","פתיחה בדפדפן"),systemImage:"safari")
+                        }.disabled(account.serviceOpening)
+                        if account.web.configuration.websiteDataStore.isPersistent {
+                            Label(w("На цьому Mac","На этом Mac","On this Mac","ב‑Mac זה"),systemImage:"lock.shield.fill")
+                                .font(.caption).foregroundStyle(Color.secondary)
                         }
                         Button{account.mark(.link)}label:{
                             Label(w("Позначити копіювання","Отметить копирование","Mark link copied","סימון העתקת קישור"),
@@ -315,7 +379,23 @@ struct OutsidePane:View {
             }
             if account.delayed{Text(w("Подію не збережено","Событие не сохранено","Event was not saved","האירוע לא נשמר")).font(.caption)}
             if account.changing{ProgressView().progressViewStyle(.linear).tint(Color.plum)}
-            if account.unavailable{
+            if account.openFailed{
+                Text(w("Не вдалося відкрити браузер. Спробуй ще раз.","Не удалось открыть браузер. Попробуй ещё раз.","Couldn’t open your browser. Try again.","הדפדפן לא נפתח. יש לנסות שוב."))
+            }
+            if account.browserLogin{
+                VStack(spacing:14){
+                    Image(systemName:"safari").font(.system(size:40)).foregroundStyle(Color.plum)
+                    Text("AdsPower · Google").font(.title2.bold())
+                    Text(w("Відкрий AdsPower і вибери Google. Заверши вхід у тому самому браузері. Сеанс залишиться в його профілі.",
+                           "Открой AdsPower и выбери Google. Заверши вход в этом же браузере. Сеанс останется в его профиле.",
+                           "Open AdsPower and choose Google. Finish signing in in the same browser. Your session stays in that browser profile.",
+                           "יש לפתוח את AdsPower ולבחור ב‑Google. יש לסיים את הכניסה באותו דפדפן. ההפעלה תישמר בפרופיל הדפדפן."))
+                        .multilineTextAlignment(.center).foregroundStyle(Color.secondary).frame(maxWidth:355)
+                    Button{Task{await account.signInInBrowser()}} label:{
+                        Label(w("Відкрити AdsPower у браузері","Открыть AdsPower в браузере","Open AdsPower in browser","פתיחת AdsPower בדפדפן"),systemImage:"arrow.up.forward.app")
+                    }.buttonStyle(.borderedProminent).disabled(account.serviceOpening)
+                }.padding(18).frame(maxWidth:.infinity,maxHeight:.infinity)
+            }else if account.unavailable{
                 VStack(spacing:16){
                     Image(systemName:"lock.rectangle").font(.title)
                     Text(w("Сервіс не відповів або вимагає окремого входу.",

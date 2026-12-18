@@ -41,7 +41,7 @@ export async function writeAudit(t:Team,r:Receipt,values:{snapshot:unknown;reaso
     .bind(workspace,target,revision,action,intent,token,stamp,previous,mac,data,t.actor.userId,at),
     audit(t,'ap.'+action,target,{revision,receipt:mac})]
 }
-const broken=()=>fail(409,'evidence','Не вдалося підтвердити цілісність журналу.')
+export const broken=()=>fail(409,'evidence','Не вдалося підтвердити цілісність журналу.')
 export function verifyRecord(t:Team,r:Trail):Snapshot{
   const {target,revision,digest,previous,stamp,intent,token,actor,action,created_at:at,content}=r
   if(sign(t,'chain',[previous,target,revision,stamp,token,intent,at,action,actor,content])!==digest)throw broken()

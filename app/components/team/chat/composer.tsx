@@ -1,4 +1,5 @@
 'use client'
+import {keepComposerFocus} from '../visual-viewport'
 import {useEffect,useLayoutEffect,useRef,useState,useSyncExternalStore,type FormEvent,type RefObject} from 'react'
 import {Check,CloudCheck,FilePenLine,Link2,LoaderCircle,ListTodo,Paperclip,Reply,Send,Smile,X} from 'lucide-react'
 import {mentionsIn,type Mention} from '../../../lib/mentions'
@@ -121,7 +122,7 @@ export function Composer({field,row,editing,last,edit,sent,blocked,audience}:Par
     field.current?.focus({preventScroll:true})
   }
   const quote=note.quote
-  return <><form className="ym-compose im-writer" onSubmit={submit} data-recording={recording} data-ready={ready}
+  return <><form className="ym-compose im-writer" onPointerDown={keepComposerFocus} onSubmit={submit} data-recording={recording} data-ready={ready}
     onDragOver={e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault()}}
     onDrop={e=>{if(e.dataTransfer.files.length){e.preventDefault();if(!recording)stage(e.dataTransfer.files[0])}}}>
     {error&&<div className="im-alert" role="alert">{error}<button type="button" aria-label={t('imCancel')} onClick={()=>fail('')}><X size={16}/></button></div>}

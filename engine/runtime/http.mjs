@@ -1,17 +1,19 @@
+import {company} from './configuration.mjs'
 import {transport} from './transport.mjs'
 import {protectionView} from './protection.mjs'
 import {ownerLinks} from './owner-links.mjs'
-import {publicPages} from './review-sites.mjs'
+import {applicationPolicy,policy} from './browser-policy.mjs'
+export {applicationPolicy}
 import {lockerApi} from './work/locker.mjs'
 import {workApi,planEvent,trimWork,crmWrite} from './work/events.mjs'
-import {socketOrigins} from './connectors.mjs'
 import {serveWorkerOrder,serveClientPortal,runClickUpSync,drainEventQueue,drainGarageConversions,drainNativeMetaConversions} from './core.mjs'
 import {signedBrief} from './rooms/brief.mjs'
 import {customerApi,maintain,trimCalls} from './rooms/handler.mjs'
 import {studio} from './studio.mjs'
 import {crewApi,joinCrew,finishCrew} from './crew.mjs'
+import {inspect,schemaRoot} from './finance/structure.mjs'
 import {financeApi} from './finance/index.mjs'
-import {trafficIngress,productHome,marketingLinks,logOperation} from './suite.mjs'
+import {trafficIngress,productHome,marketingLinks} from './suite.mjs'
 import {createServer} from 'node:https'
 import {nativeStart,nativeReturn,marker} from './native.mjs'
 import {readFileSync,lstatSync} from 'node:fs'
@@ -20,7 +22,7 @@ import {fileURLToPath} from 'node:url'
 import {createHash} from 'node:crypto'
 import {Readable} from 'node:stream'
 import {pipeline} from 'node:stream/promises'
-import {check,documentInput,local,site,verifyCertificate,workspace} from './instance.mjs'
+import {check,local,site,verifyCertificate,workspace} from './instance.mjs'
 import {frontierTool,trimFrontier,trimGoogleRequests,syncTelegram,handleOfficeApi,reviewActor,handleUsability,observeWorkflow,isMeasuredWrite,withTabSession,handleSiteApi,resolveSiteActor,loginCallback,calendarFeed,deliverLater,watchWallets,drainAlerts,refreshCalendars} from './core.mjs'
 
 const base=fileURLToPath(new URL('../web/',import.meta.url))
@@ -30,20 +32,6 @@ const providers=new Set(['telemetry','shift-routing','shift-events','telnyx-prov
 const allowed=/^\/api\/(?:team|core|office|leadgen|admin\/leadgen|usability|bos)\//
 const blocked=/^\/api\/(?:core\/(?:client-portal|public-pages)|(?:admin\/)?leadgen\/(?:internal|ingress|provision|release|diagnostics)|team\/(?:auth\/device|replica|records))(?:\/|$)/
 const types={'.mjs':'text/javascript; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.avif':'image/avif','.woff2':'font/woff2','.json':'application/json','.txt':'text/plain; charset=utf-8'}
-const policy="default-src 'none'; script-src 'self'; manifest-src 'self'; base-uri 'none'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self'; frame-src 'self' blob:; form-action 'self'; worker-src 'self' blob:; object-src 'none'; frame-ancestors 'none'"
-// Permit a wallet pairing only in installations whose administrator has
-// configured their own relay project. No wallet SDK runs during login.
-export function applicationPolicy(env,staffPage=false){
-  const sockets=socketOrigins(env)
-  const result=sockets.length?policy.replace("connect-src 'self'","connect-src 'self' "+sockets.join(' ')):policy
-  const pages=[...(publicPages(env.BOS_CUSTOM_URLS)??[])]
-  if(staffPage&&!env.BOS_LOCAL_REHEARSAL)pages.push('https://app.aio.tech')
-  const embed=pages.length?result.replace("frame-src 'self' blob:","frame-src 'self' blob: "+pages.join(' ')):result
-  if(!env.TEAM_REOWN_PROJECT_ID)return embed
-  const verify=' https://verify.walletconnect.com https://verify.walletconnect.org'
-  return embed.replace("connect-src 'self'","connect-src 'self' wss://relay.walletconnect.org wss://relay.walletconnect.com https://rpc.walletconnect.org"+verify)
-    .replace("frame-src 'self' blob:","frame-src 'self' blob:"+verify)
-}
 const common={'Cache-Control':'private, no-store','Content-Security-Policy':policy,'X-Content-Type-Options':'nosniff',
   'Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Cross-Origin-Resource-Policy':'same-origin',
   'Permissions-Policy':'camera=(self), microphone=(self), geolocation=(), payment=(), usb=(), publickey-credentials-get=(self), publickey-credentials-create=(self)'}
@@ -117,26 +105,6 @@ export function resources(){
   }
 }
 
-async function company(req,env){
-  const actor=await resolveSiteActor(req,env)
-  await actor.validate(env.DB)
-  const db=env.DB.handle
-  const owner=actor.appRole==='owner',read=db.prepare('SELECT revision,at,content FROM bos_documents ORDER BY revision DESC LIMIT 1')
-  const view=row=>({revision:row.revision,at:row.at,...JSON.parse(row.content),owner})
-  if(req.method==='GET')return Response.json(view(read.get()))
-  if(!owner||req.method!=='POST')return fail(403)
-  let body,doc
-  try{body=await req.json();doc=documentInput(body)}catch{return fail(422,'invalid_company')}
-  await actor.validate(env.DB)
-  return db.transaction(()=>{
-    const now=read.get()
-    if(body.revision!==now.revision)return Response.json({code:'stale',message:'Оновіть сторінку. Інший адміністратор уже змінив документи.'},{status:409})
-    db.prepare('INSERT INTO bos_documents VALUES(?,?,?,?)').run(now.revision+1,actor.userId,new Date().toISOString(),JSON.stringify(doc))
-    db.prepare("UPDATE lg_core_nodes SET title=?,mutation_id=? WHERE workspace_id=? AND id='core'").run(doc.company,crypto.randomUUID(),workspace)
-    logOperation(db,actor,'bos.standards')
-    return Response.json(view(read.get()))
-  }).immediate()
-}
 export function router(instance){
   const {env}=instance
   const asset=resources()
@@ -169,6 +137,7 @@ export function router(instance){
       if(path==='/api/bos/clients'||path==='/api/bos/clients/upload')return customerApi(request,env,workspace)
       if(path==='/api/bos/locker')return lockerApi(request,env)
       if(path==='/api/bos/crew')return crewApi(request,env)
+      if([schemaRoot,schemaRoot+'.js',schemaRoot+'.json'].includes(path))return inspect(request,env)
       if(path==='/api/bos/finance')return financeApi(request,env)
       if(path==='/api/bos/work')return workApi(request,env)
       if(path==='/api/bos/company')return company(request,env)

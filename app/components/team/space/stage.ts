@@ -63,7 +63,7 @@ function pins(host:HTMLElement,world:World,office:boolean){
     for(let i=-1;i<labels.length;i++){
       if(i===seat)continue
       const p=labels[i===-1?seat:i]
-      if(p.el.style.visibility!=='visible')continue
+      if(!p||p.el.style.visibility!=='visible')continue
       const {width:w,height:h,x,y}=p
       const shifts=[[0,0],[0,-1],[0,1],[-.94,0],[.94,0],[0,-2],[0,2],[-1,1],[1,1],[-1,-1],[1,-1]]
       for(const [sx,sy] of shifts){

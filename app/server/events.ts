@@ -1,3 +1,4 @@
+import { storedRecord as parseJson, storedStrings as list } from './stored-json.ts';
 import { z } from 'zod';
 import { isCrmExecutive, membershipFence, type ResolvedSiteActor } from './accounts.ts';
 import { RequestDenied } from './identity.ts';
@@ -59,8 +60,6 @@ async function signature(secret: string, timestamp: string, body: string) {
   const bytes = new Uint8Array(await crypto.subtle.sign('HMAC', key, utf8(timestamp + '.' + body)));
   return 'sha256=' + Array.from(bytes, value => value.toString(16).padStart(2, '0')).join('');
 }
-function parseJson(value: unknown): Record<string, unknown> { try { const result = JSON.parse(String(value)); return result && !Array.isArray(result) && typeof result === 'object' ? result : {}; } catch { return {}; } }
-function list(value: unknown): string[] { try { const result = JSON.parse(String(value)); return Array.isArray(result) ? result.filter(item => typeof item === 'string') : []; } catch { return []; } }
 function dto(row: Row) {
   return { id: String(row.id), name: String(row.name), scopeType: String(row.scope_type), projectId: String(row.project_id),
     ...(row.source_id ? { sourceId: String(row.source_id) } : {}), ...(row.client_id ? { clientId: String(row.client_id) } : {}),

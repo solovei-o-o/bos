@@ -68,6 +68,7 @@ export async function resolveBuyerCabinet(request: Request, db: D1Database, acto
 
 
 export type BuyerCabinet = Awaited<ReturnType<typeof resolveBuyerCabinet>>;
+export const cabinetKey = (buyer: BuyerCabinet) => buyer.channel ? 'channel:' + buyer.channel : 'member:' + buyer.membershipId;
 
 // Both the report and campaign editor use the same immutable CRM source and project grants.
 export function buyerSources(buyer:BuyerCabinet) {

@@ -1,4 +1,5 @@
 'use client'
+import {keepComposerFocus} from './visual-viewport'
 import {useEffect,useRef,useState,type RefObject,type ReactNode} from 'react'
 import {ArrowUp,Mic,Plus,ShieldCheck,ShieldAlert,Square} from 'lucide-react'
 import {useI18n} from '../i18n'
@@ -67,7 +68,7 @@ export function AgentBar(p:Props){
     w('Диктувати','Диктовать','Dictate','הכתבה')
   const send=w('Надіслати','Отправить','Send','שליחה'),cancel=w('Зупинити','Остановить','Stop','עצירה')
   const canCancel=!!p.stop
-  return <form className="ba-bar" data-ba="composer" onSubmit={e=>{
+  return <form className="ba-bar" onPointerDown={keepComposerFocus} data-ba="composer" onSubmit={e=>{
     e.preventDefault()
     if(!p.working&&!p.disabled&&!listening&&p.value.trim()){show(false);p.submit()}
   }}>

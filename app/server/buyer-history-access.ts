@@ -1,12 +1,17 @@
 import type {ResolvedSiteActor} from './accounts.ts';
 
-export const workspace='leadgen-sites-v1';
-export const projects=['00000000-0000-4000-8000-5783cbb445c4','00000000-0000-4000-8000-97acf235353a'];
-const recipient='00000000-0000-4000-8000-68215698d875';
+// Optional, reviewed imports of a closed book. A new installation has none.
+// Keep ledger IDs on the server. No identity or project comes from the URL.
+// A matching live channel membership is required again at request time.
+type ClosedBook={
+  workspace:string;recipient:string;projects:[string,string];cabinet:string;
+  wallet:string;topup:string;capturedAt:string;firstSource:string;secondSource:string;
+  firstEntries:[string,string];secondEntry:string;
+};
+const archived:readonly ClosedBook[]=[];
 
-// Controls this single read-only historical ledger. The live channel
-// membership fence must also be checked when serving the request.
 export function historyEligible(actor:ResolvedSiteActor){
-  return actor.workspaceId===workspace && ((actor.role==='admin'&&actor.appRole==='owner') ||
-    (actor.membershipId===recipient&&actor.appRole==='affiliate'&&projects.every(p=>actor.projectIds.includes(p))));
+  return archived.find(({workspace,recipient,projects})=>
+    actor.workspaceId===workspace && ((actor.role==='admin'&&actor.appRole==='owner') ||
+    (actor.membershipId===recipient&&actor.appRole==='affiliate'&&projects.every(p=>actor.projectIds.includes(p)))));
 }

@@ -26,7 +26,7 @@ export function SignOut({ children, className }: {children?: ReactNode; classNam
       const pending:Promise<unknown>[]=[]
       window.dispatchEvent(new CustomEvent('ym:logout',{detail:pending}))
       if(pending.length)await Promise.race([Promise.allSettled(pending),new Promise(resolve=>setTimeout(resolve,2000))])
-      const result = await api<{chatgptSignOut: boolean}>('/api/leadgen/auth/logout', {method:'POST', ...jsonBody({})})
+      const result = document.documentElement.dataset.bosServer==='1'?{chatgptSignOut:true}:await api<{chatgptSignOut: boolean}>('/api/leadgen/auth/logout', {method:'POST', ...jsonBody({})})
       const destination = result.chatgptSignOut ? '/signout-with-chatgpt?return_to=%2F' : '/'
       try {
         for (const key of Object.keys(sessionStorage)) if (key.startsWith('crm.desk.v1.')||key.startsWith('bos.dock.2.')) sessionStorage.removeItem(key)

@@ -11,7 +11,9 @@ import {studio} from '../../engine/runtime/studio.mjs'
 import {crewApi} from '../../engine/runtime/crew.mjs'
 import {financeApi} from '../../engine/runtime/finance/index.mjs'
 
-const origin='https://work.example.test',workspace='leadgen-sites-v1'
+import {workspace,seedCompany} from '../../engine/runtime/seed-company.mjs'
+
+const origin='https://work.example.test'
 const random=()=>randomBytes(32).toString('hex')
 const check=test=>{if(!test)throw Error('Demo setup')}
 const offline=()=>{throw Error('No outbound connection in a rehearsal')}
@@ -50,17 +52,14 @@ globalThis.Response=InternalResponse
 async function boot(lang){
   check(Object.hasOwn(copy,lang))
   const DB=await database(),db=DB.handle
-  const account={company:'Money Station · DEMO',email:'employee@company.example',origin}
+  const account={company:'Orbit Studio · DEMO',email:'employee@company.example',origin}
   const created=new Date().toISOString(),subject='bos.'+randomUUID()
   db.exec(ddl)
-  db.exec('CREATE TABLE bos_documents(revision INTEGER PRIMARY KEY,author TEXT NOT NULL,at TEXT NOT NULL,content TEXT NOT NULL);')
-  db.prepare('INSERT INTO lg_owner_chatgpt_identity VALUES(?,?,?)').run(workspace,account.email,subject)
-  db.prepare("INSERT INTO lg_core_nodes(workspace_id,id,title) VALUES(?,'core',?)").run(workspace,account.company)
-  db.prepare('INSERT INTO bos_documents VALUES(1,?,?,?)').run(subject,created,JSON.stringify({company:account.company}))
+  seedCompany(db,{id:randomUUID(),created,subject,email:account.email,company:{company:account.company}})
   productSchema(db)
   startSales(db,workspace,account.company,created)
   const env={LEADGEN_OWNER_EMAIL:account.email,LEADGEN_SITE_ORIGIN:origin,LEADGEN_PUBLIC_INTAKE_URL:origin+'/v1/leads',
-    ASTRA_TEAM_GATEWAY:'6.5.0',TEAM_GOOGLE_DOMAIN:'company.example',TEAM_GOOGLE_OWNER_EMAIL:account.email,
+    ASTRA_TEAM_GATEWAY:'7.7.7',TEAM_GOOGLE_DOMAIN:'company.example',TEAM_GOOGLE_OWNER_EMAIL:account.email,
     BOS_LOCAL_REHEARSAL:true,ASTRA_DATA_KEY:random(),TEAM_GOOGLE_KEY:random(),TEAM_ICLOUD_KEY:random(),
     DB,BUCKET:{get:async()=>null,put:offline,delete:offline},ASTRA_CHAT:{fetch:async()=>stop()}}
   const issue=(id,email)=>{

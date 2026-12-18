@@ -1,3 +1,4 @@
+import {serverSeat} from '../../../lib/server-seat'
 import {useEffect,useRef,useState} from 'react'
 import {ArrowUpRight,Check,Copy,ExternalLink,History,KeyRound,Maximize2,Minimize2,PanelsTopLeft,ShieldCheck,X} from 'lucide-react'
 import {words} from '../../../lib/journey'
@@ -54,7 +55,7 @@ function ExternalApp({app,shown,open}:Props&{shown:boolean}){
         if(!a?.allowed||a.app!==app)throw Error()
         allow(a);fail(false)
         if(first&&shown&&!native){
-          const enter=take(app)
+          const enter=take(app)||serverSeat&&app==='aio'
           if(app==='aio'&&(enter||a.demo))select(prev=>prev??'home')
           if(a.demo||app==='aio'&&(enter||selected)){
             attached.current=true
@@ -126,7 +127,10 @@ function ExternalApp({app,shown,open}:Props&{shown:boolean}){
               {launchText} AdsPower <ExternalLink/></a>}
           {native?<button type="button" data-bos-outside="adspower.site">www.adspower.com</button>:
             <a href={adsWebsite} rel="noopener noreferrer" target="_blank">www.adspower.com <ExternalLink/></a>}
-          <p>{native?w('Кабінет відкриється поруч. Профіль запускається в AdsPower на цьому Mac.',
+          <p>{serverSeat?w('Для входу через Google відкрий AdsPower в окремій вкладці. Профілі запускаються в застосунку AdsPower.',
+            'Для входа через Google открой AdsPower в отдельной вкладке. Профили запускаются в приложении AdsPower.',
+            'Open AdsPower in a separate tab to sign in with Google. Profiles run in the AdsPower app.',
+            'לכניסה דרך Google יש לפתוח את AdsPower בכרטיסייה נפרדת. הפרופילים פועלים ביישום AdsPower.'):native?w('Кабінет відкриється поруч. Профіль запускається в AdsPower на цьому Mac.',
             'Кабинет откроется рядом. Профиль запускается в AdsPower на этом Mac.',
             'The console opens alongside bOS. Profiles run in AdsPower on this Mac.',
             'המסוף ייפתח לצד bOS. הפרופיל פועל ביישום AdsPower במחשב זה.'):

@@ -98,6 +98,7 @@ export type SiteEnvironment = TeamEnv & { CORP_VAULT_KEY_V1?: string } & TelnyxE
   FINANCE_OWNER_CASH_REPORT?: string;
   LEADGEN_RELAY_SECRET?: string;
   LEADGEN_PUBLIC_INTAKE_URL?: string;
+  BOS_SERVER_INTAKE?:string|null;
   GARAGE_CONVERSION_ROUTES?: string;
   LEADGEN_PUBLIC_PAGE_ORIGINS?: string;
   LEADGEN_LAUNCH_SECRET?: string;
@@ -196,7 +197,7 @@ export async function handleSiteApi(request: Request, env: SiteEnvironment): Pro
     }
     if (pathname === aioTrackerApi) return await readAioTracker(bounded, env.DB, actor, env.AIO_BUYER_PILOT_PRINCIPAL);
     if (pathname === buyingPath + '/channels' || pathname.startsWith(buyingPath + '/channels/')) return await handleBuyerChannels(bounded, env.DB, actor, env.AIO_BUYER_PILOT_PRINCIPAL);
-    if (pathname === buyingPath + '/zapier') return await buyerZaps(bounded,env.DB,actor,zapEndpoint(env));
+    if (pathname === buyingPath + '/zapier') return await buyerZaps(bounded,env.DB,actor,env.BOS_SERVER_INTAKE===undefined?zapEndpoint(env):env.BOS_SERVER_INTAKE);
     if (pathname === '/api/admin/leadgen/zapier-forms') return await reviewZaps(bounded,env.DB,actor);
     if (pathname === buyingPath + '/buyers') return await listBuyerCabinets(bounded, env.DB, actor);
     if (pathname===trafficReportsPath||pathname===trafficReviewPath) return await handleTrafficReports(bounded,env.DB,actor,pathname===trafficReviewPath);
@@ -241,7 +242,7 @@ export async function handleSiteApi(request: Request, env: SiteEnvironment): Pro
       || await handleCoreFinanceRequest(bounded, env.DB, actor, env.FINANCE_AD_PLAN_RECONCILIATION, env.FINANCE_OWNER_CASH_REPORT)
       || await handlePasswordAdmin(bounded, env, actor)
       || await handleAccountRequest(bounded, env, actor)
-      || await handleIntakeKeyRequest(bounded, env.DB, actor, env.LEADGEN_PUBLIC_INTAKE_URL)
+      || await handleIntakeKeyRequest(bounded, env.DB, actor, env.BOS_SERVER_INTAKE===undefined?env.LEADGEN_PUBLIC_INTAKE_URL:env.BOS_SERVER_INTAKE??undefined)
       || await handleEventsRequest(bounded, env.DB, actor, env)
       || await handleTechnicalRequest(bounded, env.DB, actor)
       || await handleDotRequest(bounded, { DB: env.DB }, actor)

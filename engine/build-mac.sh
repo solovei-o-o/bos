@@ -30,7 +30,7 @@ fi
 plutil -lint "$root/Info.plist"
 cp "$nodebin" "$root/Helpers/node"
 cp "$(dirname "$(dirname "$nodebin")")/LICENSE" "$assets/Node-LICENSE.txt"
-cp ../macOS/{paired,mirror}.mjs "$assets/"
+cp ../macOS/{paired,mirror,core-session}.mjs "$assets/"
 cp ../macOS/frontier-mcp.mjs "$assets/"
 mkdir -p "$assets/Plugins"
 cp -R ../plugins/{app-server.mjs,guide.md,setup.mjs,marketplace} "$assets/Plugins/"

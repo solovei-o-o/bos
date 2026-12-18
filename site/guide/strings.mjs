@@ -2,7 +2,7 @@ export const labels = {
   uk:{
     baseline:'День 8',moved:'Перенос на 3 дні',
     guide:'Довідник',setup:'Встановити',demo:'Відкрити демо',nav:'Матеріали',
-    headline:'Свій простір bOS',tag:'Mac • Версія 6.5.0',code:'Код для розробки',
+    headline:'Свій простір bOS',tag:'Mac • Версія 7.7.7',code:'Код для розробки',
     lead:'Почни з тестової компанії. Далі створи свій простір або приєднайся до команди за запрошенням.',
     open:'Відкрити в Codex',copy:'Скопіювати запит',copied:'Скопійовано',select:'Виділи й скопіюй текст запиту.',
     how:'Спочатку відкриється чернетка в Codex. Прочитай запит і надішли його, коли будеш готовий.',
@@ -15,12 +15,12 @@ export const labels = {
     private:'Усі матеріали',licenses:'Ліцензія й авторство',auth:'Перевірка файлів',steps:'Як почати',read:'Переглянути',
     sha:'Перш ніж запускати код, звір повний відбиток через окремий довірений канал. Перевіряй підпис каталогу перевіреною копією інструмента.',
     intro:'Mac з Apple Silicon, macOS 14+ і Command Line Tools. DMG поки тестовий, без нотаризації Apple. Залишай захист macOS увімкненим.',
-    prompt:(url,digest)=>'Допоможи мені встановити bOS 6.5.0 (6504) на цьому Mac. Спочатку перевір сумісність Apple Silicon, macOS 14+, Git, Command Line Tools і вільне місце. Почни з чистого демо. Завантаж Git bundle з '+url+' і звір SHA-256 '+digest+'. До запуску звір відбиток із незалежним джерелом. Переглянь docs/START.md, AGENTS.md і сценарій збірки. Працюй у новій ~/Developer/bOS. Якщо шлях зайнятий, збережи все й запропонуй окреме місце. Збери через bash tools/start-mac.sh demo, перевір запуск, покажи прогноз у Finance. Запитай до створення компанії, використання зовнішніх акаунтів чи зміни DNS. Не зчитуй секрети, не вимикай захист macOS і нічого не публікуй.'
+    prompt:(url,digest)=>'Допоможи мені встановити bOS 7.7.7 (7777) на цьому Mac. Спочатку перевір сумісність Apple Silicon, macOS 14+, Git, Command Line Tools і вільне місце. Почни з чистого демо. Завантаж Git bundle з '+url+' і звір SHA-256 '+digest+'. До запуску звір відбиток із незалежним джерелом. Переглянь docs/START.md, AGENTS.md і сценарій збірки. Працюй у новій ~/Developer/bOS. Якщо шлях зайнятий, збережи все й запропонуй окреме місце. Збери через bash tools/start-mac.sh demo, перевір запуск, покажи прогноз у Finance. Запитай до створення компанії, використання зовнішніх акаунтів чи зміни DNS. Не зчитуй секрети, не вимикай захист macOS і нічого не публікуй.'
   },
   en:{
     baseline:'Day 8',moved:'Top-up 3 days later',
     guide:'Guide',setup:'Install',demo:'Try the demo',nav:'Resources',
-    headline:'Your own bOS',tag:'Mac • Version 6.5.0',code:'Source code',
+    headline:'Your own bOS',tag:'Mac • Version 7.7.7',code:'Source code',
     lead:'Start with a training company. Then create your own workspace or use an invitation to join your team.',
     open:'Open in Codex',copy:'Copy request',copied:'Copied',select:'Select the request and copy it manually.',
     how:'Codex opens a draft. Review the request and send it when you are ready.',
@@ -33,12 +33,12 @@ export const labels = {
     private:'All resources',licenses:'License and attribution',auth:'Verify downloads',steps:'Getting started',read:'Read',
     sha:'Before running code, compare the full fingerprint through a separate trusted channel. Use a trusted copy of the verifier to check the catalog signature.',
     intro:'Requires Apple Silicon, macOS 14+ and Command Line Tools. The preview DMG lacks Apple notarization. Keep macOS protection enabled.',
-    prompt:(url,digest)=>'Help me install bOS 6.5.0 (6504) on this Mac. Check Apple Silicon, macOS 14+, Git, Command Line Tools and space first. Start with the clean demo. Get the Git bundle from '+url+' and check SHA-256 '+digest+'. Verify the digest independently before running code. Review docs/START.md, AGENTS.md and the build scripts. Use a fresh ~/Developer/bOS. If occupied, preserve it and suggest another path. Build with bash tools/start-mac.sh demo, verify launch and show the Finance forecast. Ask before creating an office, connecting external accounts or changing DNS. Never read secrets, disable macOS protection or publish anything.'
+    prompt:(url,digest)=>'Help me install bOS 7.7.7 (7777) on this Mac. Check Apple Silicon, macOS 14+, Git, Command Line Tools and space first. Start with the clean demo. Get the Git bundle from '+url+' and check SHA-256 '+digest+'. Verify the digest independently before running code. Review docs/START.md, AGENTS.md and the build scripts. Use a fresh ~/Developer/bOS. If occupied, preserve it and suggest another path. Build with bash tools/start-mac.sh demo, verify launch and show the Finance forecast. Ask before creating an office, connecting external accounts or changing DNS. Never read secrets, disable macOS protection or publish anything.'
   },
   ru:{
     baseline:'День 8',moved:'Перенос на 3 дня',
     guide:'Руководство',setup:'Установить',demo:'Открыть демо',nav:'Материалы',
-    headline:'Свой офис bOS',tag:'Mac • Версия 6.5.0',code:'Исходный код',
+    headline:'Свой офис bOS',tag:'Mac • Версия 7.7.7',code:'Исходный код',
     lead:'Начни с тестовой компании. Затем создай свой офис или присоединись к команде по приглашению.',
     open:'Открыть в Codex',copy:'Скопировать запрос',copied:'Скопировано',select:'Выдели запрос и скопируй текст.',
     how:'В Codex откроется черновик. Прочитай запрос и отправь его, когда будешь готов.',
@@ -51,12 +51,12 @@ export const labels = {
     private:'Все материалы',licenses:'Лицензия и авторство',auth:'Проверка файлов',steps:'Как начать',read:'Открыть',
     sha:'Перед запуском кода сверь полный отпечаток через отдельный доверенный канал. Проверяй подпись каталога доверенной копией инструмента.',
     intro:'Нужен Mac с Apple Silicon, macOS 14+ и Command Line Tools. Тестовый DMG пока без нотаризации Apple. Оставь защиту macOS включённой.',
-    prompt:(url,digest)=>'Помоги установить bOS 6.5.0 (6504) на этот Mac. Проверь Apple Silicon, macOS 14+, Git, Command Line Tools и свободное место. Начни с чистого демо. Загрузи Git bundle с '+url+' и сверь SHA-256 '+digest+'. Получи независимое подтверждение отпечатка до запуска кода. Проверь docs/START.md, AGENTS.md и сценарий сборки. Используй чистую папку ~/Developer/bOS. Если она занята, сохрани её и предложи другое место. Собери приложение через bash tools/start-mac.sh demo, проверь запуск и покажи прогноз Finance. Спроси до создания офиса, входа во внешние аккаунты или изменения DNS. Не читай секреты, не отключай защиту macOS и ничего не публикуй.'
+    prompt:(url,digest)=>'Помоги установить bOS 7.7.7 (7777) на этот Mac. Проверь Apple Silicon, macOS 14+, Git, Command Line Tools и свободное место. Начни с чистого демо. Загрузи Git bundle с '+url+' и сверь SHA-256 '+digest+'. Получи независимое подтверждение отпечатка до запуска кода. Проверь docs/START.md, AGENTS.md и сценарий сборки. Используй чистую папку ~/Developer/bOS. Если она занята, сохрани её и предложи другое место. Собери приложение через bash tools/start-mac.sh demo, проверь запуск и покажи прогноз Finance. Спроси до создания офиса, входа во внешние аккаунты или изменения DNS. Не читай секреты, не отключай защиту macOS и ничего не публикуй.'
   },
   he:{
     baseline:'יום 8',moved:'דחייה של 3 ימים',
     guide:'מדריך',setup:'התקנה',demo:'פתיחת הדמו',nav:'משאבים',
-    headline:'סביבת bOS משלך',tag:'Mac • גרסה 6.5.0',code:'קוד מקור',
+    headline:'סביבת bOS משלך',tag:'Mac • גרסה 7.7.7',code:'קוד מקור',
     lead:'מתחילים בחברה לדוגמה. אחר כך אפשר ליצור סביבת עבודה או להצטרף לצוות קיים עם הזמנה.',
     open:'פתיחה ב־Codex',copy:'העתקת הבקשה',copied:'הועתק',select:'יש לסמן את הבקשה ולהעתיק את הטקסט.',
     how:'תיפתח טיוטה ב־Codex. אפשר לקרוא את הבקשה ולשלוח אותה כשמוכנים.',
@@ -69,7 +69,7 @@ export const labels = {
     private:'כל המשאבים',licenses:'רישיון וייחוס',auth:'אימות קבצים',steps:'צעדים ראשונים',read:'קריאה',
     sha:'לפני הפעלת הקוד יש לאמת את טביעת האצבע המלאה בערוץ מהימן נפרד. יש לבדוק את חתימת הקטלוג בעזרת עותק מהימן של כלי האימות.',
     intro:'נדרשים Mac עם Apple Silicon, ‏macOS 14 ומעלה ו־Command Line Tools. קובץ ה־DMG הניסיוני עדיין ללא אישור של Apple. יש להשאיר את הגנות המערכת פעילות.',
-    prompt:(url,digest)=>'עזור לי להתקין bOS 6.5.0 (6504) ב־Mac הזה. בדוק Apple Silicon, macOS 14 ומעלה, Git, כלי פיתוח ומקום פנוי. התחל בדמו נקי. הורד את חבילת Git מ־'+url+' ובדוק SHA-256 '+digest+'. לפני הפעלת הקוד יש לאמת את החתימה בערוץ עצמאי. בדוק את docs/START.md, את AGENTS.md ואת קובצי הבנייה. השתמש בתיקייה חדשה ~/Developer/bOS. אם התיקייה תפוסה, שמור עליה והצע מקום אחר. הפעל bash tools/start-mac.sh demo, ודא שהיישום נפתח והצג את תחזית הכספים. שאל אותי לפני יצירת משרד, חיבור חשבונות או שינוי DNS. אל תקרא סודות, אל תשבית הגנה ואל תפרסם דבר.'
+    prompt:(url,digest)=>'עזור לי להתקין bOS 7.7.7 (7777) ב־Mac הזה. בדוק Apple Silicon, macOS 14 ומעלה, Git, כלי פיתוח ומקום פנוי. התחל בדמו נקי. הורד את חבילת Git מ־'+url+' ובדוק SHA-256 '+digest+'. לפני הפעלת הקוד יש לאמת את החתימה בערוץ עצמאי. בדוק את docs/START.md, את AGENTS.md ואת קובצי הבנייה. השתמש בתיקייה חדשה ~/Developer/bOS. אם התיקייה תפוסה, שמור עליה והצע מקום אחר. הפעל bash tools/start-mac.sh demo, ודא שהיישום נפתח והצג את תחזית הכספים. שאל אותי לפני יצירת משרד, חיבור חשבונות או שינוי DNS. אל תקרא סודות, אל תשבית הגנה ואל תפרסם דבר.'
   }
 }
 export const names={uk:'Українська',en:'English',he:'עברית',ru:'Русский'}

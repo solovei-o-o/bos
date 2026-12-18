@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {ArrowUpRight,CalendarDays,ChartNoAxesColumn,ClipboardCheck,Inbox,Wallet,Check,ChevronRight,Code2,LoaderCircle,MessagesSquare,Monitor,ShieldCheck,X} from 'lucide-react'
 import {words} from '../../../lib/journey'
+import {serverSeat,showSidecar} from '../../../lib/server-seat'
 import type {Page} from '../../../lib/team-navigation'
 import {ui} from '../../i18n/interface'
 import {useI18n} from '../../i18n'
@@ -26,7 +27,7 @@ export function Console({desk,pages,talk,move,disabled,working,open,explore}:Pro
   const abort=useRef<AbortController|null>(null)
   const saved=useThreadDraft('assistant')
   const {cue}=useFeedback()
-  const bridge=usePrivateRelay(!disabled&&!desk.rehearsal)
+  const bridge=usePrivateRelay(!disabled&&!desk.rehearsal&&!serverSeat)
   const linked=!desk.rehearsal&&bridge.available&&bridge.online.includes('codex')
   const ai=linked&&bridge.active==='codex'
   const route=ai?'codex:'+bridge.q.data?.device:undefined
@@ -39,7 +40,7 @@ export function Console({desk,pages,talk,move,disabled,working,open,explore}:Pro
   const current=bridge.data.find(m=>m.id===request)
   const busy=loading||bridge.action.busy||!!request&&!current&&!bridge.q.error||!!current&&['waiting','running'].includes(current.state)
   const role=desk.assistantTier
-  const preset=role==='control'?'Skydive + Codex':role==='lead'?'Codex':'ChatGPT'
+  const preset=serverSeat?'ChatGPT · Dot':role==='control'?'Skydive + Codex':role==='lead'?'Codex':'ChatGPT'
   const shortcut=shortcutsFor(w).filter(([id])=>pages.some(p=>p.id===id))
   const suggested=desk.owner?['finance','leads','plan']:desk.role==='finance'?['finance','plan','calendar']:
     shortcut.some(([k])=>k==='traffic')?['traffic','plan','calendar']:['leads','plan','calendar','chat']
@@ -51,7 +52,7 @@ export function Console({desk,pages,talk,move,disabled,working,open,explore}:Pro
   const dialog=w('Увесь чат','Весь чат','Full chat','כל השיחה')
   const lookup=w('У просторі','В пространстве','Workspace','במרחב')
   const demo=w('Демо','Демо','Demo','הדגמה')
-  const prompt=ai?w('Напиши в ChatGPT…','Напиши в ChatGPT…','Message ChatGPT…','הודעה ל־ChatGPT…'):
+  const prompt=ai||serverSeat?w('Напиши в ChatGPT…','Напиши в ChatGPT…','Message ChatGPT…','הודעה ל־ChatGPT…'):
     role==='control'||desk.role==='finance'?w('Коли буде касовий розрив?','Когда будет кассовый разрыв?','Ask about cash shortfalls or today’s plan…','שאלו על תזרים או על התכנון להיום…'):
     w('Що в плані на день?','Что в плане на день?','What’s on my agenda?','מה התכנון להיום?')
   const unavailable=w('Дані недоступні. Перевір підключення й повтори.','Данные недоступны. Проверь подключение и повтори.',
@@ -107,6 +108,14 @@ export function Console({desk,pages,talk,move,disabled,working,open,explore}:Pro
     const page=destination(text,pages,forced)
     if(page)move(page)
     try{
+      if(!forced&&serverSeat){
+        const r=await fetch('/api/act',{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',
+          headers:{'X-bOS':'7','Content-Type':'application/json'},signal:AbortSignal.any([controller.signal,AbortSignal.timeout(16000)]),
+          body:JSON.stringify({action:'ask',text,context:false,op:saved.requestId??crypto.randomUUID()})})
+        if(!r.ok||!Number.isSafeInteger((await r.json() as {seq?:number}).seq))throw Error()
+        if(!controller.signal.aborted){saved.sent();showSidecar('dot')}
+        return
+      }
       if(!forced&&ai){
         if(await bridge.sendNow(text,saved.requestId,persistent)&&saved.requestId&&!controller.signal.aborted){
           follow(saved.requestId);saved.sent()
@@ -142,6 +151,12 @@ export function Console({desk,pages,talk,move,disabled,working,open,explore}:Pro
       {sheet==='tools'?<>
         <div className="ba-picks">{shortcut.map(([id,label])=><button key={id} data-ba-pick={id} type="button" disabled={disabled||busy} onClick={()=>void ask(id)}>{label}</button>)}</div>
         <button data-ba="all" type="button" onClick={()=>{show(undefined);explore()}}>{ui('Усі розділи')}<ChevronRight/></button>
+      </>:serverSeat?<>
+        <p>{w('Текст надходить у твій приватний діалог Dot. Відкрий його в ChatGPT, щоб отримати відповідь. Робочі дані можна додати до запиту окремо.',
+          'Текст попадает в твой личный диалог Dot. Открой его в ChatGPT для ответа. Рабочие данные добавляются отдельно.',
+          'Messages go to your private Dot thread. Open it in ChatGPT for a reply. You choose when to include your work summary.',
+          'הטקסט מגיע לשיחה הפרטית עם Dot. יש לפתוח אותה ב־ChatGPT לקבלת תשובה. אפשר לצרף סיכום עבודה בנפרד.')}</p>
+        {role!=='chat'&&<button type="button" data-ba="workshop" onClick={()=>{show(undefined);showSidecar('dot',w('Підготуй план зміни bOS. ','Подготовь план изменения bOS. ','Plan a bOS change. ','הכנת תוכנית לשינוי bOS. '))}}><Code2/>Codex</button>}
       </>:sheet==='profile'?<>
         {role==='control'&&<p><Monitor/> {w('Skydive запускається в ChatGPT на Mac. Вибери його в бічній панелі ChatGPT та повернися до цього вікна.',
           'Skydive запускается в ChatGPT на Mac. Выбери его в боковой панели ChatGPT и вернись в это окно.',
@@ -201,7 +216,7 @@ export function Console({desk,pages,talk,move,disabled,working,open,explore}:Pro
     <AgentBar field={input} value={saved.text} set={v=>saved.type(v,route)}
       hint={changed?<button type="button" data-ba="accept-route" onClick={()=>saved.route(route)}>{w('Змінився отримувач. Залишити чернетку для','Получатель изменился. Оставить черновик для','Destination changed. Keep this draft for','היעד השתנה. לשמור את הטיוטה עבור')} {ai?'ChatGPT':lookup}?</button>:undefined} prompt={prompt} working={busy} test={desk.rehearsal}
       disabled={disabled||changed} warm={bridge.warm} remote={ai} submit={()=>void ask()} stop={stop}
-      title={ai?(role==='chat'?'ChatGPT':title??'Codex'):preset} mode={desk.rehearsal?demo:persistent?'Persistent':ai?undefined:lookup}
+      title={ai?(role==='chat'?'ChatGPT':title??'Codex'):preset} mode={serverSeat?undefined:desk.rehearsal?demo:persistent?'Persistent':ai?undefined:lookup}
       more={()=>toggle('tools')} open={sheet==='tools'} permission={()=>toggle('privacy')} model={()=>toggle('profile')}/>
     </div>
   </div>

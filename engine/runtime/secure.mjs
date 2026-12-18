@@ -1,3 +1,4 @@
+import {objectResult} from './object-result.mjs'
 import {randomBytes,createCipheriv,createDecipheriv,createHmac,hkdfSync} from 'node:crypto'
 import {openSync,writeFileSync,readSync,realpathSync,fsyncSync,fstatSync,closeSync,renameSync,lstatSync,mkdirSync,unlinkSync,constants} from 'node:fs'
 import {join,dirname,resolve,relative,basename,sep,isAbsolute} from 'node:path'
@@ -152,8 +153,7 @@ export class Store{
     const id=this.#id(name)
     try{
       const bytes=this.#box.unwrap(id,read(join(this.dir,id)))
-      return {key:name,size:bytes.byteLength,body:new Response(bytes).body,text:async()=>bytes.toString('utf8'),
-        arrayBuffer:async()=>bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)}
+      return objectResult(name,bytes)
     }catch(e){if(e.code==='ENOENT')return null;throw e}
   }
   verify(id){

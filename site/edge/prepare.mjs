@@ -24,7 +24,7 @@ const meta=JSON.parse(read(join(input,'download/manifest.json')))
 assert(meta.edition==='bos'&&meta.mac.distribution==='preview'&&meta.mac.notarized===false)
 const plist=read(resolve(import.meta.dirname,'../../macOS/Window/Info.plist'))
 const build=Number(/<key>CFBundleVersion<\/key>\s*<string>(\d+)<\/string>/.exec(plist)?.[1])
-assert(meta.release==='6.5.0'&&meta.mac.build===build&&!meta.previous)
+assert(meta.release==='7.7.7'&&meta.mac.build===build&&!meta.previous)
 const from=new URL(/rel="canonical" href="([^"]+)"/.exec(read(join(input,'index.html')))[1]).origin
 const reviewed=new Set(['index.html','styles.css','install.css','install.js','explore.css','explore.js','mac.js',
   'public.css','portal.js','spatial.js','logo.svg','sitemap.xml','robots.txt'])

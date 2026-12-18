@@ -77,7 +77,14 @@ with tempfile.TemporaryDirectory(prefix='bos-roundtrip-',dir=releases) as work:
     with checksum.open('x') as out:out.write(sha+'  '+archive.name+'\n')
     signed=work/attestation.name
     tool=work/verifier.name
-    shutil.copyfile(repo/'tools/verify-kit.mjs',tool)
+    # Keep the delivered verifier a standalone file. Inline only the reviewed
+    # runtime floor, never load any source from the archive during verification.
+    template=(repo/'tools/verify-kit.mjs').read_text()
+    check_runtime=(repo/'engine/verify.mjs').read_text()
+    marker="import {supported} from '../engine/verify.mjs'\nexport {supported}"
+    version_fn=re.search(r"^export function supported\(version\)\{[^{}]*\n\}",check_runtime,re.M)
+    assert template.count(marker)==1 and version_fn and 'import(' not in version_fn.group()
+    tool.write_text(template.replace(marker,version_fn.group()))
     pin=subprocess.check_output(['node',str(repo/'tools/attest.mjs'),str(copy),str(part),str(signed),sys.argv[2]],cwd=work).decode().strip()
     assert re.fullmatch('[a-f0-9]{64}',pin)
     check=['node',str(tool),'--pin',pin,'--proof',str(signed)]

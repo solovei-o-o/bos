@@ -45,7 +45,7 @@ def ingest(file, package=False):
             p = PurePosixPath(entry.name)
             assert not p.is_absolute() and '..' not in p.parts and not p.name.startswith('.wh.')
             if package:
-                assert p.parts[0] == 'Workspace-bOS-6.5.0'
+                assert p.parts[0] == 'Workspace-bOS-7.7.7'
                 p = PurePosixPath('opt/bos', *p.parts[1:])
             kind, data = stat.S_IFREG, b''
             if entry.isdir():
@@ -67,7 +67,7 @@ for item in manifest['layers']:
     match(h + '.tar.gz', h)
     ingest(h + '.tar.gz')
 
-archive = release / 'Workspace-bOS-6.5.0-server.tar.gz'
+archive = release / 'Workspace-bOS-7.7.7-server.tar.gz'
 match(archive, (release / 'server.sha256').read_text().split()[0])
 pin = (release / 'release-key.sha256').read_text().strip()
 assert len(pin) == 64 and len(bytes.fromhex(pin)) == 32

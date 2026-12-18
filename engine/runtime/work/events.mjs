@@ -171,7 +171,12 @@ export async function workApi(req,env){
   if(b.action==='outside'){
     requireThat(validates(b,['action','app','requestId'])&&one(b.app,tools))
     permit(buying(t))
-    return Response.json({app:b.app,allowed:true,demo:env.BOS_LOCAL_REHEARSAL===true})
+    const demo=env.BOS_LOCAL_REHEARSAL===true
+    // Opaque WebKit partition key. Stable across logins on this installation,
+    // independent for different offices, memberships and accounts. Not a grant.
+    const profile=!demo&&b.app==='aio'&&env.BOS_AGENT_STAMP
+      ?env.BOS_AGENT_STAMP('external-storage/aio/v1',identify(t.actor)):undefined
+    return Response.json({app:b.app,allowed:true,demo,profile})
   }
   if(b.action==='capabilities'){
     requireThat(validates(b,['action','requestId']))

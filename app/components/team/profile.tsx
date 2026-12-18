@@ -164,7 +164,7 @@ export default function Profile({desk}:{desk:Desk}){
         <LinkedAccounts/>
       </section>
       <div className="ym-stack">
-      <DevicePanel/>
+      {document.documentElement.dataset.bosServer!=='1'&&<DevicePanel/>}
       <section className="ym-card ax-rules">
         <h2 className="ym-row"><Sparkles size={18}/>{ui('Як зростає міньйон')}</h2>
         <p>{copy('experience')}</p>

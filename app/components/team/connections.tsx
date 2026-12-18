@@ -1,6 +1,8 @@
 'use client'
 import {useEffect,useRef,useState,type FormEvent} from 'react'
 import {ArrowLeft,Check,ChevronRight,ChevronDown,ShieldCheck,AlertCircle,Copy,KeyRound,LockKeyhole,Plug,Search,Settings2,X} from 'lucide-react'
+import {Passphrase} from './server-panel'
+import {serverSeat} from '../../lib/server-seat'
 import {words} from '../../lib/journey'
 import {useI18n} from '../i18n'
 import {State,send,useLoad} from './tools'
@@ -28,6 +30,7 @@ export function Connections({refresh,requested,clear}:{refresh:()=>void;requeste
   </>
 }
 type Protection={
+  server?:boolean;gateway?:boolean;lock?:boolean
   at:number;ok:boolean;storage:boolean;envelopes:boolean;signatures:boolean;hybrid:boolean
   handshake:boolean;policy:boolean;fallback:'allowed'|'blocked'|'unknown'
   valid:boolean;until:number|null;mode:'required'|'preferred'
@@ -38,7 +41,11 @@ function SelfTest(){
   const d=query.data
   if(!d||query.error)return <State query={query}/>
   const until=d.until?new Date(d.until).toLocaleDateString(locale,{day:'numeric',month:'short',year:'numeric'}):'—'
-  const rows:[boolean,string,string][]=[
+  const rows:[boolean,string,string][]=d.server?[
+    [!!d.gateway,tr('Вхід і роль','Вход и роль','Identity and role','זהות ותפקיד'),'ChatGPT · HMAC-SHA-256'],
+    [d.storage,tr('Сховище компанії','Хранилище компании','Company storage','אחסון החברה'),'Durable Object · SQLite'],
+    [d.envelopes,tr('Цілісність файлів і ключів','Целостность файлов и ключей','File and key integrity','שלמות קבצים ומפתחות'),'AES-256-GCM'],
+  ]:[
     [d.storage,tr('База даних','База данных','Database','מסד נתונים'),'SQLCipher 4'],
     [d.envelopes,tr('Файли та ключі','Файлы и ключи','File encryption','הצפנת קבצים'),'X-Wing · AES-256-GCM'],
     [d.signatures,tr('Підпис','Подпись','Signatures','חתימה'),'ML-DSA-65'],
@@ -56,13 +63,16 @@ function SelfTest(){
       <dt>{ok?<Check aria-hidden size={15}/>:<AlertCircle aria-hidden size={15}/>}{label}</dt>
       <dd>{ok?<bdi>{value}</bdi>:tr('Збій','Ошибка','Failed','נכשל')}</dd>
     </div>)}</dl>
-    <small>{d.mode==='required'?
+    {!d.server&&<small>{d.mode==='required'?
       tr('Сервер вимагає гібридного обміну ключами.','Сервер требует гибридного обмена ключами.','The server requires hybrid key exchange.','השרת דורש החלפת מפתחות היברידית.'):
       tr('Сервер надає перевагу гібридному обміну ключами. Старіші пристрої можуть підключатися через X25519 або P-256.',
         'Сервер предпочитает гибридный обмен ключами. Старые устройства могут использовать X25519 или P-256.',
         'The server prefers hybrid key exchange. Older devices can use X25519 or P-256.',
-        'השרת מעדיף החלפת מפתחות היברידית. מכשירים ישנים יכולים להשתמש ב־X25519 או ב־P-256.')}</small>
-    <small>{tr('Два тестові з’єднання всередині сервера. Маршрут від браузера та зовнішні сервіси перевіряються окремо.',
+        'השרת מעדיף החלפת מפתחות היברידית. מכשירים ישנים יכולים להשתמש ב־X25519 או ב־P-256.')}</small>}
+    <small>{d.server?tr('Перевірено доступ до сховища та шифрування в пам’яті. З’єднання браузера й сторонніх сервісів перевіряються окремо.',
+      'Проверены доступ к хранилищу и шифрование в памяти. Соединения браузера и сторонних сервисов проверяются отдельно.',
+      'Storage access and in-memory encryption checked. Browser and provider connections require separate checks.',
+      'גישה לאחסון והצפנה בזיכרון נבדקו. חיבורי הדפדפן והספקים דורשים בדיקה נפרדת.'):tr('Два тестові з’єднання всередині сервера. Маршрут від браузера та зовнішні сервіси перевіряються окремо.',
       'Два тестовых соединения внутри сервера. Маршрут от браузера и внешние сервисы проверяются отдельно.',
       'Two in-memory server connections. Check the browser path and external services separately.',
       'שני חיבורים פנימיים בשרת. יש לבדוק בנפרד את הנתיב מהדפדפן ואת השירותים החיצוניים.')}</small>
@@ -82,6 +92,7 @@ function ServerProtection(){
 function Editor({close,refresh}:{close:()=>void;refresh:()=>void}){
   const tr=words(useI18n().locale)
   const query=useLoad<Setup>(path,30000)
+  const vault=useLoad<{configured:boolean}>(serverSeat?'/api/bos/step-up':null,60000)
   const dialog=useRef<HTMLDialogElement>(null)
   // This read is authoritative, including after a successful write.
   // A rejected refresh must unmount any form containing an unsaved key.
@@ -215,7 +226,8 @@ function Editor({close,refresh}:{close:()=>void;refresh:()=>void}){
         </button>)}
         {!options?.length&&<p>{tr('Сервісів не знайдено','Ничего не найдено','No matching services','לא נמצאו שירותים')}</p>}
       </>}
-      {current&&provider&&<form onSubmit={submit} key={id+remove} autoComplete="off" onInput={()=>warn('')}>
+      {current&&provider&&serverSeat&&!vault.data?.configured&&(vault.data?<Passphrase saved={()=>vault.retry()}/>:<State query={vault}/>)}
+      {current&&provider&&(!serverSeat||vault.data?.configured)&&<form onSubmit={submit} key={id+remove} autoComplete="off" onInput={()=>warn('')}>
         <p className="bl-info"><LockKeyhole size={16}/>{agent}</p>
         {remove?<p>{tr('Від’єднати цей сервіс для всієї компанії? Історія збережеться.','Отключить этот сервис для всей компании? История сохранится.','Disconnect this service for everyone? History will remain.','לנתק את השירות לכל הארגון? ההיסטוריה תישמר.')}</p>:<>
           {provider.configured&&<p>{tr('Збереження замінить попередні налаштування сервісу.','Новые настройки заменят предыдущие.','Saving replaces the current connection.','השמירה תחליף את החיבור הקיים.')}</p>}
@@ -241,7 +253,7 @@ function Editor({close,refresh}:{close:()=>void;refresh:()=>void}){
                  autoComplete="off" spellCheck={false} dir="ltr" required={!f.optional} maxLength={4096}/>}
             </label>)}
         </>}
-        <label className="bl-field bl-proof"><span><KeyRound size={15}/>{tr('Пароль власника bOS','Пароль владельца bOS','bOS owner password','סיסמת הבעלים של bOS')}</span>
+        <label className="bl-field bl-proof"><span><KeyRound size={15}/>{serverSeat?tr('Пароль сховища','Пароль хранилища','Vault passphrase','סיסמה לכספת'):tr('Пароль власника bOS','Пароль владельца bOS','bOS owner password','סיסמת הבעלים של bOS')}</span>
           <input type="password" name="proof" dir="ltr" autoComplete="current-password" required maxLength={128}/></label>
         {error&&<div role="alert">{error}</div>}
         <footer>

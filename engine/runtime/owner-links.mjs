@@ -59,8 +59,12 @@ export async function ownerLinks(req,instance){
     const row=env.DB.handle.prepare('SELECT * FROM bos_link_checks WHERE provider=?').get(id)
     if(row&&row.fingerprint===probeTag(env,id))return {at:row.checked_at,resources:JSON.parse(row.resources)}
   }
+  // ChatGPT seats use anonymized identifiers. An optional Workspace address
+  // pins the owner's provider consent without granting a second login.
+  const fieldsFor=id=>id==='google'&&env.BOS_SITES_SESSION
+    ?[...catalog[id],field('TEAM_GOOGLE_OWNER_EMAIL','Owner Workspace email','id',true)]:catalog[id]
   const view=()=>Response.json({revision:settings.revision(),providers:Object.entries(catalog).map(([id,fields])=>({
-    id,fields,checked:lastCheck(id),verifiable:canCheck(id),callback:Object.hasOwn(returns,id)?env.LEADGEN_SITE_ORIGIN+returns[id]:null,
+    id,fields:fieldsFor(id),checked:lastCheck(id),verifiable:canCheck(id),callback:Object.hasOwn(returns,id)?env.LEADGEN_SITE_ORIGIN+returns[id]:null,
     configured:fields.some(f=>f.kind!=='flag'&&!!env[f.name]&&f.name!=='TEAM_GOOGLE_DOMAIN'),
     automatic:fields.some(f=>f.kind==='flag'&&env[f.name]==='enabled'),
   }))})
@@ -72,12 +76,12 @@ export async function ownerLinks(req,instance){
      typeof input.password!=='string'||input.password.length>128||!record(input.fields))return deny(422,'invalid_connection')
   if(input.revision!==settings.revision())return deny(409,'stale_settings')
   const db=env.DB.handle
-  const credential=()=>db.prepare("SELECT version,salt,verifier FROM lg_password_credentials WHERE workspace_id=? AND member_id='owner' AND owner_user_id=? AND owner_email=?")
+  const credential=()=>env.BOS_STEP_UP?env.BOS_STEP_UP(actor):db.prepare("SELECT version,salt,verifier FROM lg_password_credentials WHERE workspace_id=? AND member_id='owner' AND owner_user_id=? AND owner_email=?")
     .get(actor.workspaceId,actor.userId,env.LEADGEN_OWNER_EMAIL)
   const secret=credential()
   if(!secret||!await authorizeConnectorChange(env.DB,input.password,secret))return deny(403,'confirmation_required')
   input.password=''
-  const fields=catalog[input.id],clear=fields.map(f=>f.name),patch={}
+  const fields=fieldsFor(input.id),clear=fields.map(f=>f.name),patch={}
   for(const [key,value] of Object.entries(input.fields)){
     const f=fields.find(t=>t.name===key)
     if(input.action!=='save'||!f||typeof value!=='string'||!value.trim()||value.length>=64000||
@@ -87,6 +91,12 @@ export async function ownerLinks(req,instance){
   }
   if(input.action==='save'&&(fields.some(f=>!f.optional&&!Object.hasOwn(patch,f.name))||
     !fields.some(f=>f.kind!=='flag'&&Object.hasOwn(patch,f.name))))return deny(422,'invalid_connection')
+  if(patch.TEAM_GOOGLE_OWNER_EMAIL){
+    const email=patch.TEAM_GOOGLE_OWNER_EMAIL.toLowerCase()
+    if(!/^[^\s@]{1,64}@[a-z\d.-]+\.[a-z]{2,24}$/.test(email)||email.length>254||
+       !patch.TEAM_GOOGLE_DOMAIN||email.split('@')[1]!==patch.TEAM_GOOGLE_DOMAIN)return deny(422,'invalid_connection')
+    patch.TEAM_GOOGLE_OWNER_EMAIL=email
+  }
   if(input.id==='push'&&input.action==='save'){
     const key=createECDH('prime256v1')
     key.generateKeys()

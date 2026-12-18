@@ -89,7 +89,7 @@ function mount(who,key){
   setLoading(true)
   current?.dispose()
   const iframe=document.createElement('iframe'),ids=new Map()
-  iframe.title='Money Station · '+roleNames[who]
+  iframe.title='Orbit Studio · '+roleNames[who]
   role.value=who
   destination.replaceChildren(...allowed[who].map(x=>new Option(locations[x][0],x)))
   destination.value=allowed[who].includes(key)?key:allowed[who][0]
@@ -167,7 +167,7 @@ el('lang').onchange=()=>{
 }
 try{
   setLoading(true)
-  worker=new Worker('/demo/workspace.js',{name:'bOS · Money Station DEMO'})
+  worker=new Worker('/demo/workspace.js',{name:'bOS · Orbit Studio DEMO'})
   worker.onmessage=({data})=>{const f=inflight.get(data.id);inflight.delete(data.id);f?.(data)}
   worker.onerror=failed
   send({op:'boot',lang:language},r=>{

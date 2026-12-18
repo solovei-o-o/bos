@@ -1,14 +1,17 @@
+import {currentTables} from './schema-compat.mjs'
+import {check,connections,supported,documentInput} from './configuration.mjs'
+import {workspace,seedCompany} from './seed-company.mjs'
+export {check,documentInput,workspace}
 import {createHash,createHmac,randomBytes,randomUUID,createPrivateKey,X509Certificate,generateKeyPairSync} from 'node:crypto'
 import {spawnSync} from 'node:child_process'
 import {existsSync,readFileSync,mkdirSync,readdirSync} from 'node:fs'
 import {join} from 'node:path'
 import {guard,read,save,Safe,Store,sealTo} from './secure.mjs'
 import {connect} from './sql.mjs'
-import {extraKeys,serviceKeys,validateExtra,webhookTransport} from './connectors.mjs'
+import {serviceKeys,webhookTransport} from './connectors.mjs'
 import {teamSignals} from './team-signals.mjs'
 import {productSchema,startSales} from './suite.mjs'
 import {newPasswordVerifier} from './core.mjs'
-export const workspace='leadgen-sites-v1'
 const schema=JSON.parse(readFileSync(new URL('schema.json',import.meta.url)))
 const random=()=>randomBytes(32).toString('hex')
 function parse(b){
@@ -18,9 +21,6 @@ function checkHybrid(value){
   check(value===undefined||typeof value==='boolean','strictHybrid must be true or false')
 }
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/
-export function check(value,message='Invalid configuration'){
-  if(!value)throw Object.assign(new Error(message),{safe:true})
-}
 export function site(origin){
   const u=URL.parse(origin)
   check(u?.protocol==='https:'&&u.origin===origin&&!u.username&&!u.password&&u.hostname!=='0.0.0.0','Expected exact HTTPS origin')
@@ -45,43 +45,6 @@ export function verifyCertificate(u,tls){
     (u.hostname==='127.0.0.1'?cert.checkIP(u.hostname):cert.checkHost(u.hostname,{subject:'never'}))
   check(valid,'TLS certificate, name, time or private key mismatch')
   return cert
-}
-const supported=new Set([
- ...extraKeys,
- 'BOS_TURN_URLS','BOS_TURN_SECRET',
- 'TEAM_GOOGLE_CLIENT_ID','TEAM_GOOGLE_CLIENT_SECRET','TEAM_GOOGLE_DOMAIN','TEAM_GOOGLE_OWNER_EMAIL',
- 'TEAM_REOWN_PROJECT_ID','TEAM_PUSH','TEAM_TRONGRID_KEY','ASTRA_API_KEY','ASTRA_MODEL',
- 'LEADGEN_CLICKUP_CONFIG','BOS_SLACK_CLIENT_ID','BOS_SLACK_CLIENT_SECRET','BOS_SLACK_TEAM_ID',
- 'BOS_OPENAI_CLIENT_ID','BOS_OPENAI_CLIENT_SECRET','BOS_OPENAI_AUTH_METHOD',
- 'BOS_APPLE_SERVICE_ID','BOS_APPLE_TEAM_ID','BOS_APPLE_KEY_ID','BOS_APPLE_KEY',
-])
-function connections(input={}){
-  check(input&&typeof input==='object'&&!Array.isArray(input)&&Object.entries(input).every(([k,v])=>
-    supported.has(k)&&typeof v==='string'&&v.trim().length>0&&v.length<64000),'Unrecognised connection or empty value')
-  for(const group of [['TEAM_GOOGLE_CLIENT_ID','TEAM_GOOGLE_CLIENT_SECRET'],['ASTRA_API_KEY','ASTRA_MODEL'],
-    ['BOS_SLACK_CLIENT_ID','BOS_SLACK_CLIENT_SECRET','BOS_SLACK_TEAM_ID'],['BOS_APPLE_SERVICE_ID','BOS_APPLE_TEAM_ID','BOS_APPLE_KEY_ID','BOS_APPLE_KEY']]){
-    check(!group.some(k=>input[k])||group.every(k=>input[k]),'Incomplete connector credentials')
-  }
-  if(input.BOS_OPENAI_CLIENT_ID||input.BOS_OPENAI_CLIENT_SECRET||input.BOS_OPENAI_AUTH_METHOD){
-    const method=input.BOS_OPENAI_AUTH_METHOD||(input.BOS_OPENAI_CLIENT_SECRET?'client_secret_basic':'none')
-    check(input.BOS_OPENAI_CLIENT_ID&&['none','client_secret_basic','client_secret_post'].includes(method)&&
-      (method==='none')===!input.BOS_OPENAI_CLIENT_SECRET,'Invalid OpenAI identity client')
-  }
-  if(input.BOS_TURN_URLS||input.BOS_TURN_SECRET){
-    const urls=input.BOS_TURN_URLS?.split(',')
-    check(urls?.length&&urls.length<=4&&urls.every(url=>/^turns?:[a-z\d-]+(?:\.[a-z\d-]+)+:[\d]{2,5}(?:\?transport=(?:tcp|udp))?$/i.test(url)
-      &&+url.split(':')[2].split('?')[0]<=65535)&&input.BOS_TURN_SECRET?.length>=24,'Incomplete call relay')
-  }
-  if(input.TEAM_REOWN_PROJECT_ID)check(/^[a-f\d]{32}$/i.test(input.TEAM_REOWN_PROJECT_ID),'Invalid WalletConnect project ID')
-  if(input.TEAM_GOOGLE_DOMAIN)check(/^[a-z\d-]+(?:\.[a-z\d-]+)+$/.test(input.TEAM_GOOGLE_DOMAIN),'Invalid Google domain')
-  validateExtra(input,workspace,check)
-  return input
-}
-export function documentInput(value){
-  const keys=['company','principles','charter','policies']
-  check(value&&typeof value==='object'&&keys.every((k,i)=>typeof value[k]==='string'&&value[k].length<=(i?8000:100)&&
-    !/[\u0000-\u0008\u000b-\u001f\u007f]/.test(value[k].replace(/\r\n/g,'\n')))&&value.company.trim().length>=2&&!/[\n\r\t]/.test(value.company),'Invalid company documents')
-  return Object.fromEntries(keys.map(k=>[k,value[k].trim()]))
 }
 export function installationId(dir){
   guard(dir,true)
@@ -176,10 +139,10 @@ export function open(dir,root){
       check(statements.length===3,'Missing native workspace schema')
       db.handle.transaction(()=>db.handle.exec(statements.join(';\n')+';')).immediate()
     }else check(current.length===2,'Incomplete native workspace schema')
-    db.handle.transaction(()=>productSchema(db.handle)).immediate()
+    db.handle.transaction(()=>{currentTables(db.handle);productSchema(db.handle)}).immediate()
     store=new Store(join(dir,'objects'),objectKey,c.id)
     const env={
-      LEADGEN_OWNER_EMAIL:c.email,LEADGEN_SITE_ORIGIN:c.origin,LEADGEN_PUBLIC_INTAKE_URL:c.origin+'/v1/leads',ASTRA_TEAM_GATEWAY:'6.5.0',
+      LEADGEN_OWNER_EMAIL:c.email,LEADGEN_SITE_ORIGIN:c.origin,LEADGEN_PUBLIC_INTAKE_URL:c.origin+'/v1/leads',ASTRA_TEAM_GATEWAY:'7.7.7',
       TEAM_GOOGLE_DOMAIN:c.email.split('@')[1],TEAM_GOOGLE_OWNER_EMAIL:c.email,DB:db,BUCKET:store,
       ...c.service,...c.connectors,...serviceKeys(c),ASTRA_CHAT:teamSignals(),BOS_WEBHOOK_FETCH:webhookTransport(c.connectors),
       BOS_AGENT_STAMP:(role,id)=>createHmac('sha256',Buffer.from(c.service.ASTRA_DATA_KEY,'hex')).update(JSON.stringify(['bos/grant/1',c.id,role,id])).digest('hex'),
@@ -216,15 +179,10 @@ export async function init(dir,root,input,id=randomUUID()){
   try{
     db.handle.transaction(()=>{
       db.handle.exec(readFileSync(new URL('schema.sql',import.meta.url),'utf8'))
-      db.handle.exec(`CREATE TABLE bos_instance(id TEXT PRIMARY KEY,created TEXT NOT NULL);
-        CREATE TABLE bos_documents(revision INTEGER PRIMARY KEY,author TEXT NOT NULL,at TEXT NOT NULL,content TEXT NOT NULL);`)
-      db.handle.prepare('INSERT INTO bos_instance VALUES(?,?)').run(id,c.created)
-      // Keeping the internal, opaque owner subject separate from any provider is mandatory.
-      db.handle.prepare('INSERT INTO lg_owner_chatgpt_identity(workspace_id,email,subject) VALUES(?,?,?)').run(workspace,email,subject)
+      currentTables(db.handle)
+      seedCompany(db.handle,{id,created:c.created,subject,email,company})
       db.handle.prepare("INSERT INTO lg_password_credentials(workspace_id,member_id,login,salt,verifier,version,owner_email,owner_user_id) VALUES(?,'owner',?,?,?,?,?,?)")
         .run(workspace,email,credential.salt,credential.verifier,credential.version,email,subject)
-      db.handle.prepare("INSERT INTO lg_core_nodes(workspace_id,id,title) VALUES(?,'core',?)").run(workspace,company.company)
-      db.handle.prepare('INSERT INTO bos_documents VALUES(1,?,?,?)').run(subject,c.created,JSON.stringify(company))
       productSchema(db.handle)
       if(input.preset!=='empty')startSales(db.handle,workspace,company.company,c.created)
     }).immediate()

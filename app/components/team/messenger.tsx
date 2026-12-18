@@ -1,4 +1,5 @@
 'use client'
+import {serverSeat,showSidecar} from '../../lib/server-seat'
 import {lazy,Suspense,useEffect,useEffectEvent,useId,useRef,useState} from 'react'
 import {Maximize2,MessagesSquare,Minimize2,X} from 'lucide-react'
 import {t} from './astra-text'
@@ -28,6 +29,7 @@ export function Messenger({desk,inline,unread,open,offer}:{
   const {cue}=useFeedback()
   const close=()=>ref.current?.close()
   function show(choice?:ThreadChoice){
+    if(serverSeat&&choice?.assistant&&!choice.pane){showSidecar('dot',choice.draft);return}
     let next=choice&&Object.keys(choice).length?choice:recall()
     if(choice?.draft){
       if(choice.draft.trim()&&choice.draft.length<=3000)offer(choice.draft)
@@ -56,6 +58,7 @@ export function Messenger({desk,inline,unread,open,offer}:{
     if(ref.current?.querySelector('dialog[open]'))return
     e.preventDefault();e.stopPropagation()
     if(ref.current?.open)close()
+    else if(serverSeat)showSidecar('dot')
     else show()
   })
   useEffect(()=>{

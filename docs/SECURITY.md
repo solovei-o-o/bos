@@ -1,4 +1,4 @@
-# Security and post-quantum migration • 6.5.0 (6504)
+# Security and post-quantum migration • 7.7.7 (7777)
 
 Engineering review of the local workspace, the packaged runtime and the public training path on 18 December 2026. The checks cover configuration, data flow and representative failure paths on synthetic data. No independent certification, provider audit, cryptographic proof or guarantee against a future computer is implied.
 

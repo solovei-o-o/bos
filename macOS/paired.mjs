@@ -1,12 +1,11 @@
 // private:api.mjs
 import { spawn, execFileSync } from "node:child_process";
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { constants as fs, existsSync, renameSync, openSync, closeSync, fstatSync, writeFileSync, readFileSync, mkdirSync, lstatSync, realpathSync, mkdtempSync, rmSync } from "node:fs";
-var sharedCLI = "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex";
-var cli = existsSync(sharedCLI) ? sharedCLI : join(homedir(), sharedCLI.slice(1));
+import { constants as fs, renameSync, openSync, closeSync, fstatSync, writeFileSync, readFileSync, mkdirSync, lstatSync, realpathSync, mkdtempSync, rmSync } from "node:fs";
+import {cli,digest,requireValue,accountKey} from './core-session.mjs'
 var win = false;
 var fail = (key) => {
   throw Error(key);
@@ -26,10 +25,6 @@ function lockedOptions(binary, cwd) {
   const command = win ? "C:/Windows/System32/bos-disabled.invalid" : "/usr/bin/false";
   const config = Object.fromEntries([.../* @__PURE__ */ new Set([...servers, "node_repl"])].map((name) => ["mcp_servers." + name, { command, enabled: false }]));
   return { config, flags: [...disabled.flatMap((f) => ["--disable", f]), ...[...settings, ...Object.keys(config).map((name) => name + '={command="' + command + '",enabled=false}')].flatMap((v) => ["-c", v])] };
-}
-var digest = (text) => createHash("sha256").update(text).digest("hex");
-function requireValue(ok, code = "unavailable") {
-  if (!ok) throw Error(code);
 }
 var connectorAPI = /* @__PURE__ */ new Set();
 var allowed = /* @__PURE__ */ new Set(["initialize", "account/read", "model/list", "mcpServerStatus/list", "thread/start", "turn/start", "turn/interrupt"]);
@@ -119,14 +114,10 @@ function session(notify, reports, research2 = false) {
     send({ id, method, params });
   });
   const ready = async () => {
-    await call("initialize", { clientInfo: { name: "bos_macos", title: "Workspace bOS", version: "6.5.0" }, capabilities: { experimentalApi: true } });
+    await call("initialize", { clientInfo: { name: "bos_macos", title: "Workspace bOS", version: "7.7.7" }, capabilities: { experimentalApi: true } });
     send({ method: "initialized" });
   };
   return { ready, call, close, cwd, config };
-}
-function accountKey(result) {
-  requireValue(result?.account?.type === "chatgpt" && !!result.userId && !!result.account.email, "signedOut");
-  return digest(["Workspace bOS/6.4", result.userId, result.account.email.toLowerCase(), result.account.workspaceId || result.account.accountId || result.account.workspaceName || ""].join("\0"));
 }
 async function ensureTextOnly(api) {
   const out = await api.call("mcpServerStatus/list", { limit: 100 });

@@ -58,7 +58,7 @@ export async function openServer(binary, cwd, {flags=[],notify}={}) {
     } finally { clearTimeout(timer); input.close() }
   }
   try {
-    await call('initialize', { clientInfo:{ name:'bos_installer', title:'bOS Setup', version:'6.5.0' }, capabilities:{ experimentalApi: true } })
+    await call('initialize', { clientInfo:{ name:'bos_installer', title:'bOS Setup', version:'7.7.7' }, capabilities:{ experimentalApi: true } })
     send({ method:'initialized' })
     return {call,close}
   } catch (error) { await close(); throw error }

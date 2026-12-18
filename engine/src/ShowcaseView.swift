@@ -69,7 +69,7 @@ struct ShowcaseView:View {
             }
             HStack(spacing:8){
                 Image(systemName:"cube.transparent.fill").font(.system(size:17)).foregroundStyle(Color.violet)
-                if leave==nil{Text("Money Station").font(.system(size:14,weight:.semibold))}
+                if leave==nil{Text("Orbit Studio").font(.system(size:14,weight:.semibold))}
                 Text("DEMO").font(.system(size:10,weight:.bold,design:.monospaced))
                     .padding(.vertical,4).padding(.horizontal,6).background(Color.mint.opacity(0.13),in:RoundedRectangle(cornerRadius:6)).foregroundStyle(Color.mint)
             }.fixedSize()
@@ -155,7 +155,7 @@ struct ShowcaseView:View {
             } else {
                 VStack(spacing:18){
                     Image(systemName:"cube.transparent").font(.system(size:48)).foregroundStyle(Color.violet)
-                    Text(demo.failed ? w.fall:w("Готуємо простір Money Station","Готовим пространство Money Station","Preparing Money Station","מכינים את Money Station"))
+                    Text(demo.failed ? w.fall:w("Готуємо простір Orbit Studio","Готовим пространство Orbit Studio","Preparing Orbit Studio","מכינים את Orbit Studio"))
                         .font(.system(size:21,weight:.medium))
                     if demo.failed {Button(w.reset){demo.start(demo.lang)}.controlSize(.large)}
                     else{ProgressView().controlSize(.small)}

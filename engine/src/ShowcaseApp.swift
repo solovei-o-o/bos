@@ -34,7 +34,7 @@ import WebKit
         let frame=NSScreen.main?.visibleFrame ?? NSRect(x:0,y:0,width:1360,height:858)
         let size=NSSize(width:min(1650,frame.width-24),height:min(1060,frame.height-52))
         let win=NSWindow(contentRect:NSRect(origin:.zero,size:size),styleMask:[.titled,.closable,.miniaturizable,.resizable],backing:.buffered,defer:false)
-        win.title="bOS Demo · Money Station"
+        win.title="bOS Demo · Orbit Studio"
         win.appearance=NSAppearance(named:.darkAqua)
         win.isReleasedWhenClosed=false
         win.contentMinSize=NSSize(width:860,height:595)

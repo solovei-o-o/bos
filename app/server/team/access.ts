@@ -18,6 +18,9 @@ export type TeamEnv = IdentityEnvironment & {
   BOS_VERIFY_HOME?:(proof:string,user:string,email:string,issuer?:string)=>Promise<boolean>;
   BOS_OWNER_PIN?:(subject:string,account:string)=>boolean;
   BOS_KEY_SECRET?:string; BOS_CONFIRM_ACTOR?:(id:string,user:string)=>Promise<boolean>;
+  // An internal, per-seat proof for provider grants only. A fresh Sites
+  // assertion and the one-use OAuth browser proof are still required.
+  BOS_SITES_SESSION?:string;
   BOS_SLACK_CLIENT_ID?:string; BOS_SLACK_CLIENT_SECRET?:string; BOS_SLACK_TEAM_ID?:string; BOS_VERIFY_SESSION?:(req:Request)=>Promise<boolean>;
   TEAM_GOOGLE_DOMAIN?:string; TEAM_GOOGLE_OWNER_EMAIL?:string; TEAM_GOOGLE_KEY?:string; TEAM_CHATGPT_SITE?:string;
   // Set only after the authenticated replica bridge has selected an allowed origin.

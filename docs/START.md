@@ -8,16 +8,16 @@
 
 - [Create a workspace](https://b10s.click/en/install/#new) on a Mac or [join a team](https://b10s.click/en/install/#team). Select **Start with Codex** and review the draft on your Mac. If your browser cannot open the link, expand **If Codex didn’t open** and copy the same request into Codex. Send it yourself. Enter invitations, passwords and permissions only in bOS and the intended provider.
 - For a trial, open the [3D office](https://b10s.click/demo/?lang=en). Select **Lead overview** below the floor. The current statuses for the last 24 hours are compared with the previous 24 hours. Open Leads from the same conversation. The synthetic records disappear on reset. In the live workspace only the owner can read this cross-team report.
-- For a build you can maintain, use the [public template](https://github.com/solovei-o-o/bos) or the independent bundle below. Compare the code tree or bundle digest with the [release record](https://github.com/solovei-o-o/bos/releases/tag/v6.5.0-build.6504).
+- For a build you can maintain, use the [public template](https://github.com/solovei-o-o/bos) or the independent bundle below. Compare the code tree or bundle digest with the [release record](https://github.com/solovei-o-o/bos/releases/tag/v7.7.7-build.7777).
 
 ## Start from the clean Git release
 
-Use your own Mac user account on Apple Silicon and macOS 14+. Install Apple's Command Line Tools with `xcode-select --install` if needed. Download `bOS-6.5.0-source.bundle` from the public guide. Confirm its SHA-256 with the release owner through a second channel **before** running anything. A pre-existing checkout is left alone.
+Use your own Mac user account on Apple Silicon and macOS 14+. Install Apple's Command Line Tools with `xcode-select --install` if needed. Download `bOS-7.7.7-source.bundle` from the public guide. Confirm its SHA-256 with the release owner through a second channel **before** running anything. A pre-existing checkout is left alone.
 
 ```sh
 set -eu
 cd "$HOME/Downloads"
-shasum -a 256 bOS-6.5.0-source.bundle
+shasum -a 256 bOS-7.7.7-source.bundle
 ```
 
 After checking the digest, run the following in a new Terminal session.
@@ -27,7 +27,7 @@ set -eu
 umask 077
 mkdir -p "$HOME/Developer"
 test ! -e "$HOME/Developer/bOS"
-git clone --branch main ./bOS-6.5.0-source.bundle "$HOME/Developer/bOS"
+git clone --branch main ./bOS-7.7.7-source.bundle "$HOME/Developer/bOS"
 cd "$HOME/Developer/bOS"
 git remote remove origin
 git fsck --full
@@ -35,7 +35,7 @@ git log --oneline --all
 bash tools/start-mac.sh demo
 ```
 
-The public bundle has one root commit and no company history. The public template can also contain earlier, reviewed public releases. To start from your own fork, clone the reviewed revision into a new folder. The server download `Workspace-bOS-6.5.0-server.tar.gz` is a compiled deployment package. For development use the Git bundle or a reviewed checkout.
+The public bundle has one root commit and no company history. The public template can also contain earlier, reviewed public releases. To start from your own fork, clone the reviewed revision into a new folder. The server download `Workspace-bOS-7.7.7-server.tar.gz` is a compiled deployment package. For development use the Git bundle or a reviewed checkout.
 
 | Run from the clean Git checkout | Result |
 | --- | --- |
@@ -58,7 +58,7 @@ First build needs network access for software dependencies. It never buys a doma
 
 Відкрийте [повне демо](https://b10s.click/demo/?lang=uk), натисніть на помічника в 3D і запитайте «Коли буде касовий розрив?». У [Finance](../engine/instructions/finance.md) перенесіть поповнення на три дні, погодьте іншою роллю і перевірте прогноз у Core. Дані синтетичні. Гроші залишаються на місці.
 
-Для власної розробки перевірте відбиток файлу `bOS-6.5.0-source.bundle` через незалежне джерело. Команди вище створюють чисту копію в `~/Developer/bOS` та відкривають демо. Щоб створити робочий простір, виконайте в цій папці `bash tools/start-mac.sh office`. Пройдіть [перший вхід, домен і підключення](../INSTALL-WITH-CHATGPT.md). Власник бачить панель розробки з перевіркою змін. Керівники можуть підготувати завдання, учасники працюють у межах свого доступу. Модель і режим поглибленої роботи визначаються доступністю в конкретному ChatGPT.
+Для власної розробки перевірте відбиток файлу `bOS-7.7.7-source.bundle` через незалежне джерело. Команди вище створюють чисту копію в `~/Developer/bOS` та відкривають демо. Щоб створити робочий простір, виконайте в цій папці `bash tools/start-mac.sh office`. Пройдіть [перший вхід, домен і підключення](../INSTALL-WITH-CHATGPT.md). Власник бачить панель розробки з перевіркою змін. Керівники можуть підготувати завдання, учасники працюють у межах свого доступу. Модель і режим поглибленої роботи визначаються доступністю в конкретному ChatGPT.
 
 ## Continue independently
 

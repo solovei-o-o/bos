@@ -1,5 +1,8 @@
 'use client'
 import Crew from './Crew'
+import ServerLab from './ServerLab'
+import {serverSeat} from '../../lib/server-seat'
+import {SeatLink} from './server-panel'
 import Development from './Development'
 import {Code2} from 'lucide-react'
 import {CoreFinance} from './ledger/pulse'
@@ -29,7 +32,8 @@ export default function Suite(props:Props){
   const query=useLoad<Summary>(endpoint,30000)
   return <div className="bc-suite">
     <State query={query}/>
-    {props.role&&props.role!=='chat'&&props.develop&&query.data?<Development demo={!!query.data.demo} exit={()=>props.open('/crm?view=suite')} tier={props.role}/>:query.data&&<Core {...props} data={query.data} refresh={query.revalidate}/>}
+    {serverSeat&&props.develop&&query.data?.owner?<ServerLab exit={()=>props.open('/crm?view=suite')}/>:
+      !serverSeat&&props.role&&props.role!=='chat'&&props.develop&&query.data?<Development demo={!!query.data.demo} exit={()=>props.open('/crm?view=suite')} tier={props.role}/>:query.data&&<Core {...props} data={query.data} refresh={query.revalidate}/>}
   </div>
 }
 
@@ -66,7 +70,7 @@ function Core({role,pages,open,go,data,refresh,showConnections,clearConnections}
     {name:'Microsoft 365',id:'sharedMail',to:'mail'},
     {name:'Slack',id:'slack',to:'chat',href:chatLink({slack:true})},
     {name:'Telegram',id:'bot',to:'chat',href:chatLink({telegram:true})},
-    {name:'ChatGPT · Codex / Claude Code',id:'local-agent',to:'profile'},
+    {name:serverSeat?'ChatGPT · Dot':'ChatGPT · Codex / Claude Code',id:'local-agent',to:'profile'},
     {name:'Apple · iCloud',id:'icloud',to:'calendar'},
     {name:'ClickUp',id:'clickup',to:'plan'},
     {name:'WalletConnect',id:'wallet',to:'wallets'},
@@ -107,12 +111,12 @@ function Core({role,pages,open,go,data,refresh,showConnections,clearConnections}
   return <>
     <header className="bc-identity">
       <i data-tone={value.tone} className="bc-mark">{value.mark||[...data.company][0]?.toUpperCase()}</i>
-      <div><h2 dir="auto">{data.company}</h2><span><LockKeyhole size={14}/>{data.demo?tr('Тестові дані','Тестовые данные','Sample data','נתוני דוגמה'):['localhost','127.0.0.1'].includes(location.hostname)?
+      <div><h2 dir="auto">{data.company}</h2><span><LockKeyhole size={14}/>{data.demo?tr('Тестові дані','Тестовые данные','Sample data','נתוני דוגמה'):!serverSeat&&['localhost','127.0.0.1'].includes(location.hostname)?
         tr('Зашифровано на цьому пристрої','Зашифровано на этом устройстве','Encrypted on this device','מוצפן במכשיר זה'):
         tr('Сервер компанії','Сервер компании','Company server','שרת החברה')} · v{data.release}</span></div>
       {can('space')&&<button type="button" className="ym-btn bc-orbit" onClick={()=>open('/crm?view=space&scene=core')} data-bos="core-3d" aria-label="bOS Core 3D"><Box size={16}/>3D</button>}
-      {role&&role!=='chat'&&<button type="button" className="ym-btn" data-bos="development" onClick={()=>open('/crm?view=suite&pane=development')}><Code2 size={16}/>{tr('Розробка','Разработка','Development','פיתוח')}</button>}
-      {owner&&<Crew update={refresh}/>}
+      {role&&role!=='chat'&&(!serverSeat||owner)&&<button type="button" className="ym-btn" data-bos="development" onClick={()=>open('/crm?view=suite&pane=development')}><Code2 size={16}/>{tr('Розробка','Разработка','Development','פיתוח')}</button>}
+      {owner&&(serverSeat?<SeatLink team/>:<Crew update={refresh}/>)}
       {owner&&<button className="ym-btn" data-bos="visual" onClick={()=>set(draft?undefined:{...brand})}><Palette size={16}/>{tr('Стиль компанії','Стиль компании','Company brand','מיתוג החברה')}</button>}
     </header>
     {draft&&owner&&<form className="bc-config" onSubmit={e=>{e.preventDefault();void save()}}>

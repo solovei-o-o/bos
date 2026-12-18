@@ -35,7 +35,7 @@ const address=(env:TeamEnv,row:Pick<Row,'id'|'seat'|'created'|'expires'>)=>
 const seatOf=(t:Team)=>sha(JSON.stringify(['frontier/1',t.workspace,t.key,t.actor.userId]))
 const subject=(key:string,protocol:Protocol)=>sha((protocol==='BOS2'?'bos.frontier/2:':'bos.frontier/1:')+key)
 const boundTo=(env:TeamEnv,row:Row)=>JSON.parse(unpack(env,address(env,row),row.bound)) as Bound
-const configured=(env:TeamEnv)=>env.ASTRA_TEAM_GATEWAY==='6.5.0'&&!!env.BOS_AGENT_STAMP&&hasKey(env)
+const configured=(env:TeamEnv)=>env.ASTRA_TEAM_GATEWAY==='7.7.7'&&!!env.BOS_AGENT_STAMP&&hasKey(env)
 export const isRoot=(t:Team,env:TeamEnv)=>t.owner&&t.actor.authMethod==='chatgpt'&&
   !!env.BOS_OWNER_PIN?.(t.actor.userId,t.actor.email?.toLowerCase()??'')
 async function permitted(t:Team,area:Area){return allowedReport(t,area)}

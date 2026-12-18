@@ -22,7 +22,7 @@ function layout(locale,key,title,origin,body){
   const options=Object.keys(labels).map(id=>`<option lang="${id}" value="${id}" ${id===locale?'selected':''}>${names[id]}</option>`).join('')
   return `<!doctype html><html lang="${locale}" dir="${locale==='he'?'rtl':'ltr'}"><head><meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#f6f7f5"><title>${esc(title)} · bOS 6.5.0</title>
+  <meta name="theme-color" content="#f6f7f5"><title>${esc(title)} · bOS 7.7.7</title>
   <link rel="canonical" href="${origin+guide+key}"><link rel="icon" href="/logo.svg">
   <link rel="stylesheet" href="/guide/guide.css"><script defer src="/guide/guide.js"></script></head>
   <body><div class="wrap"><header><a class="logo" dir="ltr" href="${base}">${logo}</a>
@@ -81,7 +81,7 @@ export function guide(output,pin,origin){
   const root=realpathSync(output),downloads=join(root,'download')
   audit(downloads,pin)
   const want=(f)=>join(downloads,'handbook',f)
-  const bundle='bOS-6.5.0-source.bundle',sha=fingerprint(join(downloads,bundle))
+  const bundle='bOS-7.7.7-source.bundle',sha=fingerprint(join(downloads,bundle))
   for(const [,name] of docs)assert.equal(read(want(name)),read(join(repo,name)))
   for(const id of Object.keys(labels)){
     const base=prefix(id),section=base+'guide/',t=labels[id],folder=join(root,section)

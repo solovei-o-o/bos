@@ -1,6 +1,6 @@
 // One ruleset drives the animated preview and the server's authoritative
 // score. A profile, a color, a work level or a device never changes the track.
-export const release='6.5.0'
+export const release='7.7.7'
 export const hulls=['orbit','nova','lynx'] as const
 export const spectra=['violet','ice','mint','rose','sun'] as const
 export type Companion={name:string;skin:typeof hulls[number];color:typeof spectra[number]}

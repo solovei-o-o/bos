@@ -1,6 +1,6 @@
 import {z} from 'zod'
 import {asCard,cardColumns,cardJoin,fields,type RawCard} from '../work-cards.ts'
-import {planningCatalog,visibleEntries} from '../core-planning.ts'
+import {taskScope} from './task-scope.ts'
 import {joinGrade,scoreColumns} from './scores.ts'
 import {audit,conflict,forbidden,input,invalid,line,now,parse,sha,unavailable,type Team} from './access.ts'
 import {days,realDay,type Card,type Collection,type Task} from '../../lib/work-views.ts'
@@ -17,12 +17,6 @@ const timeCommand=z.discriminatedUnion('action',[
   z.object({action:z.literal('void'),id:z.uuid(),revision:z.number().int().positive()}).strict(),
 ])
 const identity=(t:Team)=>sha(JSON.stringify([t.key,t.actor.userId]))
-async function scope(t:Team){
-  const {nodes}=await planningCatalog(t.db,t.actor)
-  const view=visibleEntries(t.actor)
-  return {sql:`e.workspace_id=? AND e.kind='task' AND e.node_id IN (SELECT value FROM json_each(?)) AND (${view.sql}) AND ${t.fence.sql}`,
-    args:[t.workspace,JSON.stringify(nodes.map(n=>n.id)),...view.args,...t.fence.values]}
-}
 function source(task:string){
   return `NOT EXISTS(SELECT 1 FROM lg_symbiotic_cases c WHERE c.workspace_id=e.workspace_id AND c.id=${task}
     AND c.kind IN ('onboarding','budget_draft','budget_review'))`
@@ -30,7 +24,7 @@ function source(task:string){
 // Match the planner's visibility and exclude setup and budget placeholders.
 // This intentionally exports counts, never task titles, people or notes.
 export async function myCounts(t:Team,today:string){
-  const {sql,args}=await scope(t)
+  const {sql,args}=await taskScope(t)
   return t.db.prepare(`SELECT count(*) FILTER(WHERE e.status!='done') open,
       count(*) FILTER(WHERE e.status!='done' AND e.end_date=?) due,
       count(*) FILTER(WHERE e.status!='done' AND e.end_date<?) late,
@@ -43,7 +37,7 @@ export async function workItems(req:Request,t:Team):Promise<Collection>{
   if(req.method!=='GET')throw forbidden()
   const {from,to,after,task,search}=parse(options,Object.fromEntries(new URL(req.url).searchParams))
   if(from>to||days(from,to)>366)throw invalid()
-  const {sql,args}=await scope(t),{db,workspace}=t
+  const {sql,args}=await taskScope(t),{db,workspace}=t
   // Stable keyset paging. No search, ordering, status or grouping based on a
   // single UI page. A specific task may be opened outside the selected period.
   const where=sql+(task?' AND e.id=?':search?` AND ${source('e.id')} AND instr(lower(e.title),lower(?))>0`:
@@ -98,7 +92,7 @@ async function recordTime(req:Request,t:Team){
   }else{
     const active=p.action==='start',start=active?ms:Date.parse(p.day+'T12:00Z')
     if(!active&&p.day>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Kyiv'}).format(new Date()))throw invalid()
-    const {sql,args}=await scope(t)
+    const {sql,args}=await taskScope(t)
     stmt=db.prepare(`INSERT INTO lg_work_time(workspace_id,id,author,revision,updated_at,task_id,seat,started,seconds,note)
        SELECT e.workspace_id,?,?,1,?,e.id,?,?,?,? FROM lg_core_plan_entries e WHERE e.id=? AND ${sql} AND ${source('e.id')}
        ON CONFLICT DO NOTHING`).bind(p.id,user,at,active?seat:null,start,active?null:p.minutes*60,active?'':p.note,p.task,...args)
@@ -108,7 +102,7 @@ async function recordTime(req:Request,t:Team){
   return {ok:true}
 }
 export async function timeSummary(req:Request,t:Team){
-  const {db,workspace:w}=t,task=new URL(req.url).searchParams.get('task'),{sql,args}=await scope(t)
+  const {db,workspace:w}=t,task=new URL(req.url).searchParams.get('task'),{sql,args}=await taskScope(t)
   const seat=identity(t)
   const running=await db.prepare(`SELECT l.id,l.started,e.title,e.id task FROM lg_work_time l LEFT JOIN lg_core_plan_entries e
     ON e.workspace_id=l.workspace_id AND e.id=l.task_id AND ${sql} WHERE l.workspace_id=? AND l.seat=?`)

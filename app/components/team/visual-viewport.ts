@@ -1,6 +1,14 @@
 'use client'
-import {useLayoutEffect,useRef} from 'react'
+import {useLayoutEffect,useRef,type PointerEvent} from 'react'
 import './visual-viewport.css'
+
+// On WebKit, blur can move the send button out from under the pointer
+// before pointerup. Preserve textarea focus and let the normal click submit.
+export function keepComposerFocus(e:PointerEvent<HTMLFormElement>){
+  if(!e.isPrimary||e.button!==0||!(e.target instanceof Element)||!e.target.closest('button'))return
+  const form=e.currentTarget,field=form.ownerDocument.activeElement
+  if(field instanceof HTMLTextAreaElement&&field.form===form&&form.closest('[data-keyboard]'))e.preventDefault()
+}
 
 // Safari first shrinks the visual viewport, then pans it to the caret. The
 // second move can deliver only a scroll event. On some phones innerHeight

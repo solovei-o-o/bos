@@ -333,8 +333,13 @@ import Foundation
                 await wait{shell.outside?.desk == .aio}
                 guard let first=shell.outside else {throw LaunchFault.link}
                 let store=first.web.configuration.websiteDataStore
-                try check(first.web !== shell.web && !store.isPersistent && store !== shell.web.configuration.websiteDataStore,
-                          "separate ephemeral data store")
+                let profile=try await OutsideAccount.allow(signed,.aio)
+                try check(first.web !== shell.web && store.isPersistent && profile != nil && store.identifier == profile && store !== shell.web.configuration.websiteDataStore,
+                          "separate named AIO data store")
+                try check(OutsideAccount.partition("A",nil)==nil && OutsideAccount.partition("A","untrusted")==nil &&
+                          OutsideAccount.partition("A",String(repeating:"a",count:64)) != OutsideAccount.partition("B",String(repeating:"a",count:64)), "source separation")
+                let fixture=HTTPCookie(properties:[.domain:"qa.invalid",.path:"/",.name:"bOS-fixture",.value:"test",.expires:Date(timeIntervalSinceNow:3600),.secure:"TRUE"])!
+                await store.httpCookieStore.setCookie(fixture)
                 try check(first.web.configuration.userContentController.userScripts.isEmpty,"no provider scripts")
                 first.mark(.meta)
                 try check(first.marker==nil,"a platform is not an AIO event")
@@ -344,6 +349,11 @@ import Foundation
                 guard let second=shell.outside else{throw LaunchFault.link}
                 try check(second.desk == .adspower && second.web.configuration.websiteDataStore !== store &&
                           first.parked && !second.parked && shell.otherDesk == .aio,"switch providers")
+                try check(second.browserLogin && !second.web.configuration.websiteDataStore.isPersistent,"OAuth leaves embedded WebKit")
+                await second.signInInBrowser()
+                try check(second.launched==OutsideRoute.ads.url,"fixed AdsPower login URL")
+                await first.signInInBrowser()
+                try check(first.launched==nil,"parked provider cannot launch a browser")
                 second.mark(.meta)
                 first.mark(.reddit)
                 try check(second.marker == .meta && first.marker != .reddit,"only foreground, desk-specific markers")
@@ -356,7 +366,12 @@ import Foundation
                 shell.openOutside(.overview)
                 await wait{shell.outside?.desk == .aio}
                 let third=shell.outside
-                shell.endOutside(clear:true)
+                let cookies=await store.httpCookieStore.allCookies()
+                try check(third?.web.configuration.websiteDataStore.identifier==profile && cookies.contains{$0.domain=="qa.invalid" && $0.name=="bOS-fixture"},"reopen named profile after panel closed")
+                shell.forgetOutside()
+                await wait{!shell.forgettingOutside}
+                let remaining=await store.httpCookieStore.allCookies()
+                try check(!remaining.contains{$0.name=="bOS-fixture"},"manual clear destroys the synthetic session")
                 try check(shell.outside==nil && second.web.navigationDelegate==nil && third?.web.navigationDelegate==nil && shell.otherDesk==nil,"release foreground and parked app")
                 struct Log:Decodable {struct Row:Decodable{let event:String};let events:[Row]}
                 var saved=Set<String>()

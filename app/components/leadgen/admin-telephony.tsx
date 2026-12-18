@@ -128,7 +128,7 @@ export function AdminTelephony({apiClient,onReview}:{apiClient:Api;onReview:()=>
   </div>:view==='numbers'?<Suspense fallback={<Busy/>}><AdminNumbers apiClient={apiClient} onReview={onReview} onCalls={line=>setView('calls',line)}/></Suspense>
   :view==='settings' ? <PhoneConsole apiClient={apiClient}/> : <div className="admin-supervision">
    <LiveCallMonitor apiClient={apiClient} fallback={<ActiveCalls apiClient={apiClient}/>}/>
-   <AdminCallHistory key={initialLine} title={w.history} apiClient={apiClient} initialLine={initialLine}/>
+   <AdminCallHistory settings={()=>setView('settings')} key={initialLine} title={w.history} apiClient={apiClient} initialLine={initialLine}/>
   </div>}
  </div>
 }

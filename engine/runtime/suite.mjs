@@ -86,7 +86,7 @@ export async function productHome(req,env){
   const doc=()=>db.prepare('SELECT at,revision,content FROM bos_documents ORDER BY revision DESC LIMIT 1').get()
   const snapshot=()=>{
     const row=doc(),d=JSON.parse(row.content)
-    return {owner,demo:env.BOS_LOCAL_REHEARSAL||undefined,company:d.company,release:'6.5.0',brand:getBrand(db),
+    return {owner,demo:env.BOS_LOCAL_REHEARSAL||undefined,company:d.company,release:'7.7.7',brand:getBrand(db),
       documentRevision:row.revision,updatedAt:row.at,standards:['charter','policies','principles'].filter(key=>d[key]?.trim()).length}
   }
   if(req.method==='GET'){

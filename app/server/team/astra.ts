@@ -22,12 +22,21 @@ const customize=z.discriminatedUnion('action',[
 const row='workspace_id=? AND member_id=? AND identity=?'
 function style({name,skin,color}:Companion):Companion{return {name,skin,color}}
 
+// One definition of task ownership and earned points for the planner and Dot.
+export function personalProgress(t:Team,nodeIds:string[]){
+  const {workspace,db,actor}=t
+  const personal=personalPlanningScope(actor)
+  const tasks=`e.workspace_id=? AND e.kind='task' AND e.node_id IN (SELECT value FROM json_each(?)) AND (${personal.sql})`
+  const args=[workspace,JSON.stringify(nodeIds),...personal.args]
+  const count=db.prepare(`SELECT COUNT(*) total,COUNT(CASE WHEN e.status='done' THEN 1 END) done,COALESCE(sum(${xpSQL}),0) xp
+       FROM lg_core_plan_entries e ${joinGrade} WHERE ${tasks}`).bind(...args)
+  return {tasks,args,count}
+}
+
 export async function companion(req:Request,t:Team){
   const {workspace,key,db,fence,actor}=t,identity=who(t)
-  const personal=personalPlanningScope(actor)
   const {nodes}=await planningCatalog(db,actor)
-  const tasks=`e.workspace_id=? AND e.kind='task' AND e.node_id IN (SELECT value FROM json_each(?)) AND (${personal.sql})`
-  const args=[workspace,JSON.stringify(nodes.map(n=>n.id)),...personal.args]
+  const {tasks,args,count:query}=personalProgress(t,nodes.map(n=>n.id))
   const pk=[workspace,key,identity]
   const stored=await db.prepare('SELECT name,skin,color,focus,started,minutes,revision FROM lg_astra_companions WHERE '+row)
     .bind(...pk).first<Settings>()
@@ -58,8 +67,7 @@ export async function companion(req:Request,t:Team){
   // The planner is the ledger. Refreshes, toggling a task twice, ticking a
   // subtask and playing the arcade cannot manufacture extra work credits.
   const [count,list,earned]=await db.batch([
-    db.prepare(`SELECT COUNT(*) total,COUNT(CASE WHEN e.status='done' THEN 1 END) done,COALESCE(sum(${xpSQL}),0) xp
-       FROM lg_core_plan_entries e ${joinGrade} WHERE ${tasks}`).bind(...args),
+    query,
     db.prepare(`WITH own AS (
         SELECT e.id,e.node_id,e.status,e.title,e.start_date,e.end_date,e.revision,${scoreColumns} FROM lg_core_plan_entries e ${joinGrade} WHERE ${tasks}
       ), history AS (SELECT node_id,count(*) AS experience FROM own WHERE status='done' GROUP BY node_id),

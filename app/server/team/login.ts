@@ -45,6 +45,7 @@ export async function loginEntry(request:Request,env:TeamEnv){
   authorizeMutation(request,env);
   const p=await input(await boundMutationBody(request,2048),z.union([config,z.object({provider:z.enum(['apple','openai']),purpose:z.enum(['link','login']),tab:z.string().refine(s=>!s||validTab(s))}).strict(),z.object({
     provider:z.literal('slack'),purpose:z.literal('messages'),tab:z.string().refine(s=>!s||validTab(s))}).strict()]));
+  if(env.BOS_SITES_SESSION&&!(p.provider==='slack'&&p.purpose==='messages'||p.provider==='google'&&!['login','link'].includes(p.purpose)))throw forbidden();
   if(p.provider==='slack')return startSlack(request,env,p.tab)
   if(p.provider==='apple'||p.provider==='openai')return beginFederated(request,env,p.provider,p.purpose,p.tab)
   const db=env.DB;
@@ -56,7 +57,7 @@ export async function loginEntry(request:Request,env:TeamEnv){
     if(p.purpose!=='link'&&!grantsConfigured(env))throw forbidden();
     const user=await resolveSiteActor(request,env);
     if(p.purpose==='directory'&&!fullWorkspace(user)||user.role==='supervisor'&&p.purpose!=='link')throw forbidden();
-    const token=cookieValue(request,teamCookie);
+    const token=env.BOS_SITES_SESSION||cookieValue(request,teamCookie);
     if(!token)throw forbidden();
     member=memberKey(user);session=p.purpose==='link'?await linkProof(db,user,env,token,p.provider):sha(token);
   }
@@ -115,7 +116,7 @@ export async function loginCallback(request:Request,env:TeamEnv,
     const flow=await db.prepare(`DELETE FROM lg_team_login_state WHERE state=? AND origin=? AND provider=? AND browser=?
       AND expires>? AND (provider='google' OR handoff=?) RETURNING *`)
       .bind(sha(state),url.origin,native?'chatgpt':'google',sha(browser),Date.now(),sha(url.searchParams.get('handoff')??'')).first<Flow>();
-    if(!flow)throw forbidden();
+    if(!flow||env.BOS_SITES_SESSION&&(native||['login','link'].includes(flow.purpose)))throw forbidden();
     if(flow.purpose==='link'){
       returnTo='/crm?view=profile';
       const session=cookieValue(request,teamCookie+(flow.tab?'-'+flow.tab:''));
@@ -145,9 +146,9 @@ export async function loginCallback(request:Request,env:TeamEnv,
     }
     if(flow.purpose!=='login'){
       returnTo='/crm?view='+(flow.purpose==='mirror'?'calendar&mirror=setup':flow.purpose);
-      const token=cookieValue(request,teamCookie+(flow.tab?'-'+flow.tab:''));
+      const token=env.BOS_SITES_SESSION||cookieValue(request,teamCookie+(flow.tab?'-'+flow.tab:''));
       if(!flow.member_id||!token||sha(token)!==flow.session)throw forbidden();
-      const current=await resolveSiteActor(new Request(url,{headers:{cookie:teamCookie+'='+token}}),env);
+      const current=await resolveSiteActor(env.BOS_SITES_SESSION?request:new Request(url,{headers:{cookie:teamCookie+'='+token}}),env);
       if(memberKey(current)!==flow.member_id)throw forbidden();
     }
     const code=url.searchParams.get('code');

@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import type { SpendChange, SpendChangePage, TrafficDocument, TrafficEvent, TrafficReportInput, TrafficSnapshot } from '../lib/traffic-reports.ts';
 import { membershipFence, type ResolvedSiteActor } from './accounts.ts';
-import { buyerReportScopeFromSources, buyerSources, resolveBuyerCabinet, type BuyerCabinet } from './buyer-cabinets.ts';
+import { buyerReportScopeFromSources, buyerSources, resolveBuyerCabinet, cabinetKey, type BuyerCabinet } from './buyer-cabinets.ts';
 import { buyingCalendar } from './buying.ts';
 import { privateHeaders, RequestDenied } from './identity.ts';
 import { fundingTotals,trafficAgents } from './traffic-balances.ts';
@@ -45,7 +45,6 @@ const unpack = (event:EventRow): TrafficEvent => ({
   data:JSON.parse(event.body) as TrafficSnapshot | null,seen:event.seen,
 });
 const canReview = (actor: Actor) => fullWorkspace(actor) || actor.appRole === 'finance';
-const cabinetKey = (buyer: BuyerCabinet) => buyer.channel ? 'channel:' + buyer.channel : 'member:' + buyer.membershipId;
 const lastEvent = `SELECT id FROM lg_traffic_report_events
   WHERE workspace_id=? AND report_id=? AND kind<>'reviewed' ORDER BY rowid DESC LIMIT 1`;
 

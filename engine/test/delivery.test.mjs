@@ -11,9 +11,9 @@ process.umask(0o077)
 test('An independently pinned offline delivery authenticates each handoff before extraction or launch',t=>{
   const base=mkdtempSync(join(tmpdir(),'bos-handoff-')),folder=join(base,'kit')
   t.after(()=>rmSync(base,{recursive:true,force:true}))
-  const tar=join(base,'bOS-6.5.0-local.tar.gz'),proof=join(base,'kit.proof.json')
+  const tar=join(base,'bOS-7.7.7-local.tar.gz'),proof=join(base,'kit.proof.json')
   const files={
-    'BUILD.json':JSON.stringify({channel:'local',version:'6.5.0',commit:'a'.repeat(40),macOS:{path:'Website/Mac.dmg'},
+    'BUILD.json':JSON.stringify({channel:'local',version:'7.7.7',commit:'a'.repeat(40),macOS:{path:'Website/Mac.dmg'},
       website:'Website/index.html',server:{file:'Company/server.tar.gz'}}),
     'Developer/bOS.bundle':'TEST · history','Company/server.tar.gz':'TEST · server','Website/index.html':'TEST · offline',
     'Website/Mac.dmg':'TEST · DMG','Mac/Workspace bOS.app/Contents/MacOS/bOS':'TEST · app'

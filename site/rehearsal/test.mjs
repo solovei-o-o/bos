@@ -301,7 +301,8 @@ test('Phone actions, keyboard resizing, CRM and RTL figures remain reachable',{t
     const box=await field.boundingBox()
     assert(box&&box.y>=0&&box.y+box.height<=468,'The composer stays in the visible area')
     await save(p,'keyboard')
-    await el('[data-ba=go]').click()
+    // Allow a WebKit viewport measurement between pointerdown and pointerup.
+    await el('[data-ba=go]').click({delay:120})
     await el('.ba-card[data-report=leads]').waitFor()
     await p.setViewportSize({width:390,height:844})
     await el('.ym.ya:not([data-writing-space])').waitFor()

@@ -5,7 +5,7 @@ import {createHmac,generateKeySync} from 'node:crypto'
 // and must check membership again before handing its cursor to a tab.
 const digest=/^[a-f0-9]{64}$/
 const reject=status=>new Response(null,{status})
-export function teamSignals(){
+export function teamSignals({timeout=12000,replaceOldest=false}={}){
   const key=generateKeySync('hmac',{length:256})
   const changes=new Map(),waiting=new Set()
   let revision=0
@@ -35,13 +35,18 @@ export function teamSignals(){
     if(signal?.aborted)return reject(408)
     const current=cursor(keys)
     if(current!==since)return new Response(current)
-    let count=0
+    let count=0,oldest
     for(const w of waiting)if(w.keys[0]===keys[0]){
-      if(w.client===client)return reject(409)
+      if(w.client===client){
+        if(!replaceOldest)return reject(409)
+        w.finish();continue
+      }
+      oldest??=w
       ++count
     }
     // The browser falls back to authorized polling if all slots are busy.
-    if(count>=6||waiting.size>=128)return reject(503)
+    if(count>=6&&replaceOldest)oldest.finish()
+    else if(count>=6||waiting.size>=128)return reject(503)
     return new Promise(resolve=>{
       const finish=()=>{
         clearTimeout(timer)
@@ -49,7 +54,7 @@ export function teamSignals(){
         waiting.delete(entry)
         resolve(signal?.aborted?reject(408):new Response(cursor(keys)))
       }
-      const timer=setTimeout(finish,12000)
+      const timer=setTimeout(finish,timeout)
       const entry={keys,client,finish}
       signal?.addEventListener('abort',finish,{once:true})
       waiting.add(entry)

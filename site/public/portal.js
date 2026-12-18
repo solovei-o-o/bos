@@ -745,11 +745,11 @@ $('#copy').onclick=async()=>{
 }
 
 function manifest(data){
-  if(!data||data.version!=='6.5.0'||!['local','notarized'].includes(data.channel))return
+  if(!data||data.version!=='7.7.7'||!['local','notarized'].includes(data.channel))return
   if(data.channel==='local'&&!['file:','http:'].includes(location.protocol))return
   if(data.channel==='local'&&location.protocol==='http:'&&location.hostname!=='127.0.0.1')return
   if(!data.mac||!Number.isSafeInteger(data.mac.bytes)||data.mac.bytes<1||!/^[a-f0-9]{64}$/.test(data.mac.sha256))return
-  if(data.mac.href!==(data.channel==='local'?'':'/')+'downloads/Workspace-bOS-6.5.0-macOS-arm64.dmg')return
+  if(data.mac.href!==(data.channel==='local'?'':'/')+'downloads/Workspace-bOS-7.7.7-macOS-arm64.dmg')return
   mac=data.mac;channel=data.channel;update()
 }
 language(hosted?document.documentElement.lang:'uk')

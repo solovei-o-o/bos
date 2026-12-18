@@ -29,10 +29,10 @@ for(const engine of ['chromium','webkit'])test(engine+' • documentation and fr
       assert.equal(await p.locator('.library a').count(),docs.length)
       const request=await p.locator('#request').textContent()
       assert.equal(new URL(await p.locator('#codex').getAttribute('href')).searchParams.get('prompt'),request)
-      assert(request.includes(host+'/download/bOS-6.5.0-source.bundle'))
+      assert(request.includes(host+'/download/bOS-7.7.7-source.bundle'))
       assert(request.includes('~/Developer/bOS')&&request.includes('start-mac.sh demo')&&request.match(/[a-f0-9]{64}/))
       assert.equal(await p.locator('#finance').getAttribute('href'),'/demo/?lang='+id+'&view=finance')
-      assert.equal(await p.locator('#bundle').getAttribute('href'),'/download/bOS-6.5.0-source.bundle')
+      assert.equal(await p.locator('#bundle').getAttribute('href'),'/download/bOS-7.7.7-source.bundle')
       for(const w of [320,390,768,880,1278]){
         await fits(dir,w)
         if(shots&&engine==='chromium'&&[390,1278].includes(w)&&['uk','he'].includes(id))
@@ -41,7 +41,12 @@ for(const engine of ['chromium','webkit'])test(engine+' • documentation and fr
       await p.locator('.prompt summary').click()
       await fits(dir,320)
       await p.locator('.library a[href$="/security/"]').click()
+      // Chromium can expose the next document before its render-blocking CSS
+      // has arrived. Measure the actual painted layout and still fail on 404s.
+      await p.waitForURL(dir+'security/',{waitUntil:'load'})
       await p.locator('.source').waitFor()
+      await p.evaluate(()=>document.fonts.ready.then(()=>undefined))
+      assert.equal(await p.locator('body').evaluate(el=>getComputedStyle(el).marginTop),'0px')
       assert.equal(p.url(),dir+'security/')
       assert.equal(await p.locator('h1').count(),1)
       await fits(dir+'security',320)

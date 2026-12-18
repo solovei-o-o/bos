@@ -96,7 +96,7 @@ export async function historyPage(api: Api, provider: Provider, period: Period, 
     const to=new Date(Date.parse(until)-1).toISOString().slice(0,10)
     const params = new URLSearchParams({from:since.slice(0,10),to,page})
     const data = await api<RecordingPage>('/api/leadgen/supervisor/calls?' + params, {signal})
-    if (data.available === false) throw Error(provider)
+    if (data.available === false) return {rows:[],next:null,unavailable:true}
     // Date padding and permission filtering can produce an empty intermediate page.
     return {rows: data.calls.map(voiceRow), next: data.hasMore ? String(Number(page) + 1) : null}
   }
@@ -105,7 +105,8 @@ export async function historyPage(api: Api, provider: Provider, period: Period, 
   const params=new URLSearchParams({view:'history',since,before})
   const data = await api<TelnyxPage>(telnyxPhonePath + '?' + params,
     {signal,headers:line?{[historyLineHeader]:line}:undefined})
-  if (data.available === false || data.nextBefore === before) throw Error(provider)
+  if (data.available === false) return {rows:[],next:null,unavailable:true}
+  if (data.nextBefore === before) throw Error(provider)
   const next = data.nextBefore && Date.parse(data.nextBefore.split('|')[0]) >= Date.parse(since) ? data.nextBefore : null
   return {rows: data.calls.map(telnyxRow), next}
 }

@@ -36,7 +36,11 @@ export function assign(ctx,b){
 // This key only survives the current process. The opaque validator is
 // scoped to a single authorized reader. Re-read all visible rows even if
 // it matches. Do not retain a second copy of the conversation anywhere.
-const revisionKey=generateKeySync('hmac',{length:256})
+const revisions=new WeakMap()
+function revisionKey(db){
+  if(!revisions.has(db))revisions.set(db,generateKeySync('hmac',{length:256}))
+  return revisions.get(db)
+}
 function historyView(ctx,b){
   const before=b.before??Number.MAX_SAFE_INTEGER
   requireThat(Number.isSafeInteger(before)&&before>0)
@@ -48,7 +52,7 @@ function historyView(ctx,b){
   const page={more:rows.length>80}
   if(page.more)rows.pop()
   if(tagged){
-    page.history=createHmac('sha256',revisionKey).update(JSON.stringify(
+    page.history=createHmac('sha256',revisionKey(ctx.db)).update(JSON.stringify(
       [ctx.workspace,ctx.session,ctx.person,ctx.side,ctx.room.id,rows])).digest('base64url')
     if(b.history===page.history)return {...page,sameHistory:true}
   }
@@ -65,7 +69,7 @@ export function state(ctx,b){
   // A lookup handle, never a credential. A fresh authorized staff state is
   // required after navigation. Suspension, changed assignment or a new
   // session must not revive the former draft.
-  const composer=staff&&!r.suspended?createHmac('sha256',revisionKey)
+  const composer=staff&&!r.suspended?createHmac('sha256',revisionKey(ctx.db))
     .update(JSON.stringify(['composer/v1',ctx.workspace,ctx.session,person,r.id,r.epoch,r.manager,r.lead_rev]))
     .digest('base64url'):undefined
   return {appointment:appointment(ctx),brand:publicSettings(ctx,true),case:describe(ctx,r),self:{side:ctx.side,label:ctx.label,composer,

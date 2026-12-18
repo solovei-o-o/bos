@@ -27,7 +27,7 @@ function checkOrigin(req:Request,env:TeamEnv){
   // replicas opt in only from a verified envelope with a live access check.
   const replica=env.ASTRA_MOBILE_ORIGIN===url.origin&&env.LEADGEN_CUSTOM_ORIGIN===url.origin&&
     typeof env.BOS_CONFIRM_ACTOR==='function'
-  if(env.ASTRA_TEAM_GATEWAY!=='6.5.0'||env.ASTRA_INTERNAL_REVIEW==='1'||url.search||
+  if(env.ASTRA_TEAM_GATEWAY!=='7.7.7'||env.ASTRA_INTERNAL_REVIEW==='1'||url.search||
     !(replica||url.origin==='https://workspace.invalid'&&[env.LEADGEN_CUSTOM_ORIGIN,env.LEADGEN_SITE_ORIGIN].includes(url.origin)))
     throw unavailable()
 }

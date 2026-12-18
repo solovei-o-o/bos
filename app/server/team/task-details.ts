@@ -1,15 +1,8 @@
 import {z} from 'zod'
-import {planningCatalog,visibleEntries} from '../core-planning.ts'
+import {taskScope} from './task-scope.ts'
 import {audit,conflict,input,line,now,parse,unavailable,type Team} from './access.ts'
 import {recordAccess,taskReference,type TaskReference} from './record-link.ts'
 
-async function taskScope(t:Team){
-  const {nodes}=await planningCatalog(t.db,t.actor)
-  const view=visibleEntries(t.actor)
-  return {sql:`e.workspace_id=? AND e.kind='task' AND e.node_id IN (SELECT value FROM json_each(?))
-      AND (${view.sql}) AND ${t.fence.sql}`,
-    args:[t.workspace,JSON.stringify(nodes.map(n=>n.id)),...view.args,...t.fence.values]}
-}
 
 type Step={id:string;label:string;done:number;revision:number}
 type Task={id:string;day:string;title:string;status:string}

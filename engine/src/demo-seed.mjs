@@ -41,7 +41,7 @@ export async function seed(store,account,lang,request,{handleSiteApi,append,chec
   const staff=async(action,fields={})=>(await api(employee,'bos/clients',{requestId:newId(),action,...fields})).body
   const {settings:s}=await staff('list')
   await staff('configure',{revision:s.revision,enabled:true,trading:true,
-    source:s.sources.find(v=>v.name==='Direct').id,headline:'Money Station · DEMO',intro:''})
+    source:s.sources.find(v=>v.name==='Direct').id,headline:'Orbit Studio · DEMO',intro:''})
   const start=await api(null,'bos/visit',{action:'visit',name:name+' · DEMO',intro,allow:true,requestId:newId()})
   const room=start.body.id,customer=start.jar
   await staff('message',{room,text:greeting})

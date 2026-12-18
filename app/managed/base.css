@@ -1,0 +1,22 @@
+:root{color-scheme:dark;--bg:#101119;--surface:#181a24;--edge:#2a2d39;--ink:#f4f3fc;--soft:#b6b9cb;--muted:#a4a8bd;--accent:#bdaaff;--lilac:#d3c3ff;--accent-ink:#1a132c;--mint:#74dfbd;--danger:#ffafb9;--sun:#f7c47d;--cloud:#90cafb;font:100%/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif;letter-spacing:-.012em;scrollbar-color:#444654 transparent;scrollbar-width:thin}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body,h1,h2,h3,h4,p{margin:0}body{background:var(--bg);color:var(--ink);overscroll-behavior:none}
+a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit;min-width:0}button{cursor:pointer;background:none;border:none;padding:0}button:disabled{cursor:default;opacity:.53}
+button,a{touch-action:manipulation;transition:background-color .16s,color .16s,box-shadow .16s,transform .16s}
+button svg,a svg{flex-shrink:0}button:active:not(:disabled){transform:scale(.975)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.gate{min-height:100vh;min-height:100dvh;display:grid;place-content:center;text-align:center;overflow:hidden;position:relative;padding:2rem 1.4rem;background:radial-gradient(ellipse at 50% 32%,#26243c 0,transparent 50%),#0e0f16}
+.gate:before,.gate:after{content:"";position:absolute;z-index:0;width:min(112vw,65rem);height:43%;max-height:24rem;inset:32% auto auto 50%;border:1px solid #af9fff16;border-radius:50%;transform:translateX(-50%) rotate(-22deg);pointer-events:none}
+.gate:after{transform:translateX(-50%) rotate(22deg)}
+.welcome{isolation:isolate;z-index:1;width:min(24rem,88vw);display:flex;align-items:center;flex-direction:column;gap:.8rem}
+.welcome img{width:68px;filter:drop-shadow(0 8px 30px #a78aff42)}
+.wordmark{position:absolute;inset-block-start:1.5rem;inset-inline-start:2rem;font-weight:750;font-size:1.5rem;letter-spacing:-.08em}
+.welcome h1{font-size:clamp(1.9rem,6vw,2.45rem);letter-spacing:-.058em;line-height:1.12;margin-block:.65rem 1rem;overflow-wrap:anywhere}
+.welcome h2{font-size:1.125rem;font-weight:580}
+.welcome p{max-width:35ch;color:var(--soft);text-wrap:pretty}
+.welcome a.switch-account{font-size:.92rem;color:var(--lilac);padding:.5rem}
+.account-name{background:#29283c;color:var(--lilac);border-radius:2rem;padding:.3rem 1rem;overflow-wrap:anywhere}
+.cta{background:var(--accent);color:var(--accent-ink);border-radius:14px;padding:.8rem 1.25rem;font-weight:640;display:inline-flex;align-items:center;justify-content:center;gap:.5rem}
+.welcome .cta{min-width:min(100%,17.5rem);margin-top:1rem}
+.cta:hover:not(:disabled){background:var(--lilac);box-shadow:0 4px 20px #bb9cff14}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}

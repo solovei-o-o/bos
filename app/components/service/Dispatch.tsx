@@ -1,3 +1,4 @@
+import {serverSeat} from '../../lib/server-seat'
 import {useCallback,useEffect,useRef,useState,type FormEvent} from 'react'
 import {ArrowRight,BriefcaseBusiness,CheckCircle2,ClipboardList,LockKeyhole,Phone} from 'lucide-react'
 import type {WorkerTicket} from '../../lib/field-order'
@@ -46,8 +47,8 @@ function Handoff({credential,job}:Props){
     if(change){lock(true);saved(false)}
     try{
       const result=await fetch(job?'/api/worker-order':'/api/core/client-portal',{method:change?'POST':'GET',
-        headers:{Authorization:'Bearer '+credential,...(change?{'Content-Type':'application/json'}:{})},
-        body:change?JSON.stringify(change):undefined,credentials:'omit',cache:'no-store',referrerPolicy:'origin',
+        headers:{...(serverSeat?{'X-bOS-Dispatch':credential}:{Authorization:'Bearer '+credential}),...(change?{'Content-Type':'application/json'}:{})},
+        body:change?JSON.stringify(change):undefined,credentials:serverSeat?'same-origin':'omit',cache:'no-store',referrerPolicy:'origin',
         mode:'same-origin',redirect:'error',signal:AbortSignal.any([ctrl.signal,AbortSignal.timeout(12000)])})
       if(ctrl.signal.aborted)return
       if(!result.ok){

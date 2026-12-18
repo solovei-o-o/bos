@@ -1,3 +1,4 @@
+import { storedJson as json } from './stored-json.ts';
 import {bookingWrites,bookedTime} from './sale-booking.ts';
 import {leadDeskInfo,numberNewCustomer} from './desk-outcomes.ts';
 import {handleSold} from './sales-close.ts';
@@ -69,7 +70,6 @@ const qualifyInput = z.union([
 const callInput=z.object({requestId:id,outcome:z.enum(['attempted','connected','no_answer','busy','failed']),durationSeconds:z.number().int().min(0).max(86400).default(0),note:z.string().trim().max(2000).default(''),occurredAt:offsetDateTime.optional()}).strict();
 const feedbackInput=z.object({eventId:id.optional(),requestId:id.optional(),status:z.enum(['contacted','appointment_scheduled','appointment_held','sale','rejected']),reason:short(250).optional(),occurredAt:offsetDateTime.optional(),amount:z.number().finite().min(0).max(1000000000).optional(),currency:z.string().regex(/^[A-Z]{3}$/).optional()}).strict().refine(v=>Boolean(v.eventId||v.requestId)).refine(v=>v.status!=='rejected'||!!v.reason).refine(v=>v.amount===undefined||!!v.currency);
 const timestamp=()=>new Date().toISOString(),uuid=()=>crypto.randomUUID();
-const json=<T=unknown>(value:unknown,fallback:T):T=>{try{return JSON.parse(String(value)) as T}catch{return fallback}};
 const stable=(v:unknown):string=>JSON.stringify(v,(_key,value)=>value&&typeof value==='object'&&!Array.isArray(value)?Object.fromEntries(Object.entries(value).sort(([a],[b])=>a.localeCompare(b))):value);
 async function hash(v:unknown){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(stable(v))))).map(n=>n.toString(16).padStart(2,'0')).join('')}
 const stmt=(db:D1Database,sql:string,args:Param[]=[])=>db.prepare(sql).bind(...args);

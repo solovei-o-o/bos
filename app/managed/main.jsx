@@ -1,0 +1,313 @@
+import {useState,useRef,useEffect,useCallback,Component} from 'react'
+import {createRoot} from 'react-dom/client'
+import {Boxes,CheckCheck,Ellipsis,Search,PanelLeft,Plus,Focus,Lock,WifiOff,Minimize2,Settings,SquareArrowOutUpRight} from 'lucide-react'
+import {levelFor} from '../lib/astra'
+import {Desk,Face,Avatar,useMedia,IconButton,logos,external,tasksFor,dueFor} from './shared'
+import {Team,Preferences,QuickMenu,Utility} from './team'
+import {Form} from './work'
+import {Conversation,EditText,Handoff} from './conversation'
+import {Today} from './space'
+import {expose,chime,viewport} from './browser-tools.mjs'
+import {api,action,me,command,local,lang,language,rolePath,company} from './client.mjs'
+import {labels} from './labels.mjs'
+const params=new URLSearchParams(location.search)
+const embedded=window.parent!==window&&params.get('overlay')==='1'
+import {officeRoutes as office,officeDestination} from '../lib/server-seat'
+const links=['dot','chat','tasks','costs','space','team']
+const findRoute=()=>links.find(k=>rolePath[k]===location.pathname)
+const stamp=()=>typeof crypto.randomUUID==='function'?crypto.randomUUID():Date.now()
+function Overlay({modal}){
+ const {type,o}=modal
+ switch(type){
+   case 'cost':case 'task':return <Form finance={type==='cost'} options={o}/>
+   case 'transfer':return <Handoff id={o.id}/>
+   case 'share':case 'paste':return <EditText type={type} o={o}/>
+   case 'settings':return <Preferences/>
+   case 'search':case 'commands':case 'more':return <QuickMenu mode={type}/>
+   default:return <Utility type={type} o={o}/>
+ }
+}
+function Workspace({data}){
+ const [state,set]=useState(data)
+ const [work,syncWork]=useState(null),[workError,failWork]=useState(false)
+ const initial=findRoute()||data.prefs.start||'dot'
+ const [route,move]=useState(Object.hasOwn(office,initial)?'dot':initial)
+ const s=!work?{...state,tasks:[],costs:[],wins:0,xp:0}:{...state,xp:work.progress.xp,wins:work.progress.done,
+   tasks:work.tasks.map(x=>({...x,assignee:x.assignedToMe?state.me.id:'',status:({planned:'todo',active:'doing'})[x.status]||x.status})),
+   costs:work.expenses.map(x=>({...x,creator:x.requestedByMe?state.me.id:'',status:x.status==='pending'?(x.needsReview?'reviewed':'submitted'):x.status}))}
+ useEffect(()=>{
+   if(embedded||!Object.hasOwn(office,initial))return
+   location.replace(office[initial])
+ },[])
+ useEffect(()=>{
+   if(!state.suite){failWork(true);return}
+   const c=new AbortController(),signal=c.signal
+   let timer,loading=false
+   const update=async()=>{
+     clearTimeout(timer)
+     if(signal.aborted||loading)return
+     if(!document.hidden){
+       loading=true
+       try{
+         const r=await fetch('/api/bos/priorities',{credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(13000)])})
+         if(!r.ok)throw Error('unavailable')
+         const payload=await r.json()
+         if(!signal.aborted){syncWork(payload);failWork(false)}
+       }catch{if(!signal.aborted)failWork(true)}
+       finally{loading=false}
+     }
+     if(!signal.aborted)timer=setTimeout(update,30000)
+   }
+   void update()
+   document.addEventListener('visibilitychange',update,{signal})
+   window.addEventListener('bos:refresh',update,{signal})
+   return ()=>{c.abort();clearTimeout(timer)}
+ },[state.suite,state.me.id,state.seq])
+ const [drafts,write]=useState({}),[context,toggleContext]=useState(false)
+ const [modal,setModal]=useState(null),[problem,setProblem]=useState(''),[busy,setBusy]=useState(false)
+ const [status,connection]=useState('ready'),[toast,flash]=useState(''),[joy,shine]=useState(false)
+ const [focusMode,focus]=useState(false),[mini,collapse]=useState(false)
+ const [read,seen]=useState(data.read||{}),session=useRef(data.read?.session||0)
+ const remember=useCallback(fresh=>seen(old=>{
+    let next=old
+    for(const [room,seq] of Object.entries(fresh||{})){
+      if(seq>(next[room]||0))next={...next,[room]:seq}
+    }
+    return next
+ }),[])
+ const mark=useCallback((room,seq)=>{
+   if(!seq)return
+   void api('read',{room,seq}).then(()=>remember({[room]:seq})).catch(()=>{})
+ },[remember])
+ const media=useMedia('(max-width: 760px)'),extra=useMedia('(min-width: 1120px)')
+ const current=useRef({}),composer=useRef(null),timers=useRef({}),pending=useRef(false),retry=useRef(null)
+ const requested=embedded&&['uk','ru','he','en'].includes(params.get('lang'))?params.get('lang'):''
+ const l=requested||s.prefs.language||language(),t=local(l),w=labels(l)
+ const dot=route==='dot',draftId='dot'
+ const text=drafts[draftId]||''
+ const setText=v=>write(a=>({...a,[draftId]:typeof v==='function'?v(a[draftId]||''):v}))
+ const notice=msg=>{flash(msg);clearTimeout(timers.current.toast);timers.current.toast=setTimeout(()=>flash(''),2600)}
+ const notifyError=e=>{
+   const key=e?.message,txt=key==='amount'?w('moneyError'):w(key)||w('error')
+   if(current.current.modal)setProblem(txt);else notice(txt)
+ }
+ const copy=async(str,message=w('copied'))=>{
+   try{await navigator.clipboard.writeText(str);notice(message);return true}
+   catch{return false}
+ }
+ const refresh=useCallback(async(force=false)=>{
+   const old=current.current.s
+   const fresh=await me(force?{}:{seq:old.seq,user:old.me.id})
+   if(fresh.status!=='same'&&(fresh.status!=='ready'||fresh.me.id!==old.me.id)){
+     document.getElementById('root')?.replaceChildren()
+     location.replace('/')
+     return
+   }
+   connection('ready')
+   remember(fresh.read)
+   if(fresh.status==='same')return
+   if(fresh.seq<current.current.s.seq)return
+   if(fresh.version!==old.version){location.reload();return}
+   set(prev=>fresh.seq<prev.seq?prev:fresh)
+   if(fresh.seq>old.seq&&!fresh.prefs.quiet&&!pending.current){
+     const relevant=fresh.briefs.find(q=>(q.answeredSeq||q.seq)>old.seq&&q.status==='answered')
+     if(relevant){
+       if(fresh.prefs.sound)chime()
+       if(fresh.prefs.vibrate)navigator.vibrate?.(10)
+       notice(current.current.t('Є оновлення','New update','Есть обновление','יש עדכון'))
+     }
+   }
+ },[])
+ async function save(kind,fields={},ack){
+   if(pending.current)return false
+   pending.current=true;setBusy(true);setProblem('')
+   const fingerprint=JSON.stringify([kind,fields])
+   const cmd=retry.current?.fingerprint===fingerprint?retry.current.cmd:command(kind,fields)
+   let applied=false
+   try{
+     retry.current={fingerprint,cmd}
+     await action(cmd)
+     applied=true
+     retry.current=null
+     await refresh()
+     if(ack)notice(ack)
+     if(['task','message','cost'].includes(kind)){
+       shine(true);clearTimeout(timers.current.joy);timers.current.joy=setTimeout(()=>shine(false),1650)
+       if(!s.prefs.quiet){if(s.prefs.sound)chime();if(s.prefs.vibrate)navigator.vibrate?.([9,36,9])}
+     }
+     return true
+   }catch(e){
+     if(applied){connection('trying');notice(w('trying'));return true}
+     if(['signin','membership'].includes(e?.message)){location.replace('/');return false}
+     if(['stale','denied','missing','expired','occupied'].includes(e?.message))await refresh(true).catch(()=>connection('trying'))
+     notifyError(e)
+     return false
+   }finally{pending.current=false;setBusy(false)}
+ }
+ const loadMore=async kind=>{
+   const attr=kind==='brief'?'briefs':'events'
+   const before=s[attr].length?Math.min(...s[attr].map(r=>r.seq)):s.seq+1
+   try{
+     const part=await api('history',{kind,before})
+     set(prev=>prev.seq!==s.seq?prev:{
+       ...prev,[attr]:[...prev[attr],...part.list.filter(x=>!prev[attr].some(y=>y.seq===x.seq))],
+       more:{...prev.more,[kind]:part.more}
+     })
+     return true
+   }catch(e){notifyError(e);return false}
+ }
+ const show=(type,o={})=>{
+   if(type==='job'||type==='bill'){
+     const task=type==='job'
+     full(task?'tasks':'costs',(task?s.tasks:s.costs).find(x=>x.id===o.id))
+     return
+   }
+   setProblem('');setModal({type,o,token:stamp()})
+ }
+ const close=()=>{setProblem('');setModal(null)}
+ function full(key,record){
+   if(!Object.hasOwn(office,key))return
+   if(s.me.role==='finance'&&['aio','adspower','tracker','studio'].includes(key))return
+   close()
+   const detail=record&&['tasks','costs'].includes(key)?{id:record.id,due:record.due}:undefined
+   if(embedded)window.parent.postMessage({type:'bos:office',route:key,detail},location.origin)
+   else location.assign(officeDestination(key,detail))
+ }
+ function go(next,record=true){
+   if(Object.hasOwn(office,next)){full(next);return}
+   if(next==='settings'){show('settings');return}
+   if(!['dot','team'].includes(next))return
+   close()
+   if(next!==route)focus(false)
+   if(record&&next!==route)history.pushState({route:next},'',rolePath[next]||'/')
+   move(next)
+   if(next===route&&dot)requestAnimationFrame(()=>composer.current?.focus())
+ }
+ const changeRoom=id=>show('share',{to:id})
+ const launch=app=>{if(external[app])full(app)}
+ const prepare=(value,ctx=false)=>{
+   if(!dot)go('dot')
+   write(a=>({...a,dot:a.dot||value}))
+   if(ctx&&!drafts.dot)show('context')
+   else requestAnimationFrame(()=>composer.current?.focus())
+ }
+ current.current={s,modal,busy,go,refresh,show,t,route,prepare}
+ useEffect(()=>{
+   if(!embedded)return
+   function handle(e){
+     if(e.source!==window.parent||e.origin!==location.origin||e.data?.type!=='bos:prepare')return
+     window.dispatchEvent(new Event('bos:refresh'))
+     void current.current.refresh(true).catch(()=>connection('trying'))
+     if(typeof e.data.draft==='string'&&e.data.draft.length<=3000)current.current.prepare(e.data.draft)
+     else if(current.current.route==='dot')composer.current?.focus({preventScroll:true})
+     window.parent.postMessage({type:'bos:prepared'},location.origin)
+   }
+   window.addEventListener('message',handle)
+   window.parent.postMessage({type:'bos:ready'},location.origin)
+   return ()=>window.removeEventListener('message',handle)
+ },[])
+ useEffect(()=>{lang(l)},[l])
+ useEffect(()=>{
+   if(!s.events.length||!s.events.some(e=>e.action!=='enroll')||s.seq<=(read.session||0))return
+   const timer=setTimeout(()=>{if(!document.hidden)mark('session',s.seq)},4000)
+   return ()=>clearTimeout(timer)
+ },[s.seq,read.session,mark])
+ useEffect(()=>{
+   const c=new AbortController(),stop=viewport()
+   const opt={signal:c.signal}
+   const pop=e=>current.current.go(e.state?.route||findRoute()||'dot',false)
+   const key=e=>{
+     if(e.defaultPrevented||e.isComposing||current.current.modal)return
+     if(e.key==='Escape'){if(embedded)window.parent.postMessage({type:'bos:close'},location.origin);focus(false);return}
+     if(e.metaKey||e.ctrlKey){
+       if(e.key.toLowerCase()==='k'){e.preventDefault();current.current.show('search')}
+       if(e.key.toLowerCase()==='j'){e.preventDefault();current.current.go('dot');requestAnimationFrame(()=>composer.current?.focus())}
+     }else if(!e.altKey&&!e.target.closest('input,textarea,[contenteditable],select')){
+       if(e.key==='/'){e.preventDefault();current.current.show('commands')}
+     }
+   }
+   window.addEventListener('popstate',pop,opt)
+   window.addEventListener('keydown',key,opt)
+   let timer,loading=false,backoff=0
+   const sync=async()=>{
+     clearTimeout(timer)
+     if(loading||c.signal.aborted)return
+     if(!document.hidden&&!pending.current){
+       loading=true
+       try{await refresh();backoff=0}catch{connection('trying');backoff=Math.min(5,backoff+1)}
+       finally{loading=false}
+     }
+     if(!c.signal.aborted&&!document.hidden)timer=setTimeout(sync,backoff?Math.min(30000,1500*2**backoff):['dot','chat'].includes(current.current.route)?6500:14500)
+   }
+   timer=setTimeout(sync,6000)
+   window.addEventListener('online',sync,opt)
+   window.addEventListener('offline',()=>connection('trying'),opt)
+   document.addEventListener('visibilitychange',sync,opt)
+   expose(current,c.signal)
+   if(location.pathname==='/settings')current.current.show('settings')
+   if(!embedded)history.replaceState({route:current.current.route},'',rolePath[current.current.route]||'/')
+   return ()=>{c.abort();clearTimeout(timer);Object.values(timers.current).forEach(clearTimeout);stop()}
+ },[refresh])
+ const counts={tasks:tasksFor(s).length,costs:s.costs.filter(c=>dueFor(s,c)).length,
+   dot:s.briefs.filter(q=>q.status==='answered'&&(q.answeredSeq||q.seq)>(read.dot||0)).length}
+ const label=w(route)
+ const nav=(k,mobile=false)=>{
+   const Icon=logos[k]||Ellipsis,title=external[k]||w(k),link=external[k]
+   return <button type="button" key={k} className={'nav-item n-'+k} aria-current={k===route?'page':undefined} data-nav={k} aria-label={title} title={title}
+     onContextMenu={e=>{if(!link){e.preventDefault();show('commands')}}}
+     onClick={()=>link?launch(k):k==='more'?show('more'):go(k)}>
+     {k==='dot'?<Face size={mobile?30:31} joy={joy} lit/>:<span className="nav-symbol"><Icon size={mobile?22:19}/></span>}
+     <span className="nav-label">{title}</span>
+     {!!counts[k]&&<span className="nav-count">{counts[k]}</span>}
+     {k==='adspower'&&<SquareArrowOutUpRight className="outside" size={14}/>}
+   </button>
+ }
+ const ui={s,t,w,l,go,full,workError,workLoading:!work&&!workError,embedded,show,close,mark,read,since:session.current,busy,status,focusMode,focus,copy,save,notifyError,notice,problem,testSound:chime,changeRoom,composer,context,toggleContext,text,setText,prepare,loadMore,launch,joy,refresh}
+ return <Desk.Provider value={ui}>
+  <div className="desk" data-embedded={embedded} data-route={route} data-compact={!!s.prefs.compact} data-motion={s.prefs.motion!==false} data-focus={focusMode} data-contrast={!!s.prefs.contrast} data-slim={mini}>
+   <aside className="side">
+    <div className="brand"><img src={document.querySelector('link[rel=icon]').href} width="37" height="37" alt=""/><div className="grow"><b>{company}</b><small>bOS · {s.version}</small></div>
+     <IconButton label={w('hide')} onClick={()=>collapse(true)}><PanelLeft size={17}/></IconButton></div>
+    <nav>
+     {nav('dot')}<button className="nav-item" type="button" data-office="suite" onClick={()=>full('suite')}><Boxes size={19}/><span className="nav-label">bOS Core</span></button>
+       {['chat','tasks','costs','space'].map(k=>{const Icon=logos[k];return <button key={k} type="button" className="nav-item" data-office={k} title={w(k)} onClick={()=>full(k)}><Icon size={19}/><span className="nav-label">{w(k)}</span></button>})}
+       {nav('team')}
+     {(s.me.role!=='finance')&&<><h4>{w('apps')}</h4>{Object.keys(external).map(k=>nav(k))}</>}
+    </nav>
+    <button className="my-account" onClick={()=>show('settings')} title={w('settings')} aria-label={w('profile')}><Avatar m={s.me} size={36}/><span className="grow"><b dir="auto">{s.me.name}</b><small>{w(s.me.role)}{work&&!workError&&<> · {w('level')} {levelFor(s.xp).level}</>}</small></span><Settings size={18}/></button>
+   </aside>
+   <main className="desk-body">
+    <header className="top">
+     {mini&&<IconButton label={w('open')} className="expand-nav" onClick={()=>collapse(false)}><PanelLeft/></IconButton>}
+     <button className="mobile-me" aria-label={w('profile')} onClick={()=>show('settings')}><Avatar m={s.me} size={31}/></button>
+     <div className="top-name"><h1>{label}</h1>{dot&&<span><Lock size={13}/>{w('private')}</span>}</div>
+     <div className="spacer"/>
+     {media&&<button type="button" className="icon" data-office="suite" aria-label="bOS Core" onClick={()=>full('suite')}><Boxes size={19}/></button>}
+     {media&&(s.me.role!=='finance')&&<div className="app-pair">{Object.keys(external).map(k=>nav(k,true))}</div>}
+     <button className="search" aria-label={w('search')} onClick={()=>show('search')}><Search size={17}/><span>{w('search')}</span><kbd>⌘ K</kbd></button>
+     <IconButton label={w(status)} className={'sync '+status} onClick={async()=>{try{await refresh(true);notice(w('ready'))}catch{notice(w('trying'))}}}>{status==='ready'?<CheckCheck size={18}/>:<WifiOff size={19}/>}</IconButton>
+     {dot&&<IconButton label={w(focusMode?'endFocus':'startFocus')} className="focus" onClick={()=>focus(x=>!x)}>{focusMode?<Minimize2/>:<Focus size={18}/>}</IconButton>}
+     <IconButton label={w('new')} className="create" onClick={()=>show('commands')}><Plus size={20}/></IconButton>
+    </header>
+    {status==='trying'&&<div className="offline" role="status">{w('trying')}</div>}
+    <div className="view">
+     {dot?<Conversation/>:<Team/>}
+     {extra&&dot&&!focusMode&&<Today/>}
+    </div>
+    {!dot&&!media&&<button className="floating" aria-label="Dot" title="Dot · ⌘ J" onClick={()=>go('dot')}><Face size={55} joy={joy} lit/></button>}
+   </main>
+   <nav className="bottom">{['dot','chat','tasks','costs','more'].map(k=>nav(k,true))}</nav>
+   {modal&&<Overlay key={modal.token} modal={modal}/>}
+   {toast&&<div role="status" className="toast">{toast}</div>}
+  </div>
+ </Desk.Provider>
+}
+class Guard extends Component{
+ state={broken:false}
+ static getDerivedStateFromError(){return {broken:true}}
+ render(){
+   if(!this.state.broken)return this.props.children
+   return <main className="gate"><section className="welcome"><h1>{company}</h1><button className="cta" onClick={()=>location.reload()}>{labels(language())('retry')}</button></section></main>
+ }
+}
+export function run(data,root){createRoot(root).render(<Guard><Workspace data={data}/></Guard>)}

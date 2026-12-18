@@ -27,7 +27,7 @@ function audit(db,holder,action,request){
 }
 const context=(holder,{id,revision,version})=>({workspace:'bos/work/'+holder,id,revision,version})
 const holderKey=(key,version)=>({['CORP_VAULT_KEY_V'+version]:key})
-const credential=(t,env)=>t.owner?
+const credential=(t,env)=>env.BOS_STEP_UP?env.BOS_STEP_UP(t.actor):t.owner?
   env.DB.handle.prepare("SELECT version,salt,verifier FROM lg_password_credentials WHERE workspace_id=? AND member_id='owner' AND owner_user_id=? AND owner_email=?")
     .get(t.workspace,t.actor.userId,env.LEADGEN_OWNER_EMAIL):
   env.DB.handle.prepare('SELECT version,salt,verifier FROM lg_password_credentials WHERE workspace_id=? AND member_id=?')
@@ -134,8 +134,7 @@ export async function lockerApi(req,env){
     requireThat(value,409,'entry_corrupt')
   }
   await t.validate()
-  db.exec('BEGIN IMMEDIATE')
-  try{
+  db.transaction(()=>{
     current(credential(t,env)?.version===auth.version&&rootFor(db,h)?.revision===lock?.revision)
     current(!db.prepare('SELECT 1 FROM bos_work_lock_log WHERE request=?').get(request))
     if(b.id)current(byId(db,h,b.id)?.revision===previous.revision)
@@ -150,7 +149,6 @@ export async function lockerApi(req,env){
     }
     if(b.action==='remove')db.prepare('DELETE FROM bos_work_secrets WHERE holder=? AND id=?').run(h,b.id)
     audit(db,h,b.action,request)
-    db.exec('COMMIT')
-  }catch(e){db.exec('ROLLBACK');throw e}
+  }).immediate()
   return Response.json(value??{ok:true})
 }

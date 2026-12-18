@@ -1,3 +1,5 @@
+import { storedJson as parseJson } from './stored-json.ts';
+import { singleLine as label } from './plain-line.ts';
 import { buyingLead } from '../lib/team-roles.ts';
 import { offsetDateTime } from './date-time.ts';
 import {manualContactSql} from './manual-contact.ts';
@@ -20,7 +22,6 @@ type Actor = ResolvedSiteActor;
 
 const key = z.string().trim().min(1).max(160).refine(value => !/[\u0000-\u001f\u007f]/.test(value));
 const revision = z.number().int().positive();
-const label = (max: number) => z.string().trim().min(1).max(max).refine(value => !/[\u0000-\u001f\u007f]/.test(value));
 const multiline = (min: number, max: number) => z.string().transform(value => value.replace(/\r\n?/g, '\n').trim())
   .pipe(z.string().min(min).max(max).refine(value => !/[\u0000-\u0008\u000b-\u001f\u007f]/.test(value)));
 const assignInput = z.object({ requestId: key, leadId: key, managerId: key, revision }).strict();
@@ -56,9 +57,6 @@ function forbidden(): never {
   return deny(403, 'ops_forbidden', 'Это действие недоступно вашей роли.');
 }
 
-function parseJson<T>(value: unknown, fallback: T): T {
-  try { return JSON.parse(String(value)) as T; } catch { return fallback; }
-}
 
 function projectScope(actor: Actor, projectColumn: string): Guard {
   const fence = membershipFence(actor);

@@ -26,6 +26,7 @@ export function destinations(session:Session,desk:DeskScope){
   const areas=allowedAreas(role)
   const items:Page[]=[]
   const add=(group:Group,id:string,name:string,panel:Panel='team',tab=id,tags='')=>{
+    if(session.managed&&['trading','access','accounts','rights'].includes(id))return
     const href=panel==='team'?id==='overview'?'/crm':'/crm?view='+id:panel==='access'?'/access':
       panel==='buyer'?'/buyer?view='+tab:'/'+panel+'?tab='+tab
     items.push({id,name,group,panel,tab,href,tags})

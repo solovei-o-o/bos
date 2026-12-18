@@ -55,6 +55,7 @@ export default function Ledger(){
           <option value="month">{t('Цей місяць','Этот месяц','This month','החודש')}</option><option value="90">90 {t('днів','дней','days','ימים')}</option>
           <option value="range">{t('Обрати дати','Выбрать даты','Choose dates','בחירת תאריכים')}</option>
         </select>}
+        {d?.owner&&!d.demo&&<a className="ym-btn" href={'/api/bos/finance/schema?lang='+locale}>{t('Схема таблиць','Схема таблиц','Database schema','מבנה הטבלאות')}</a>}
         <button className="ym-icon" onClick={query.retry} aria-label={t('Оновити','Обновить','Refresh','רענון')}><RefreshCw size={16}/></button>
         <label className="bosfin-new"><Plus size={16}/>{add}<ChevronDown size={16}/>
           <select disabled={!d} aria-label={add} data-bf="new" value="" onChange={e=>e.target.value&&start({kind:e.target.value as Kind})}>

@@ -2,6 +2,7 @@
 
 import {registerLanguages} from '../i18n/uk.ts'
 import { useId, useRef } from 'react'
+import {serverSeat} from '../../lib/server-seat'
 import {useBrowser} from '../use-browser'
 import { History, X } from 'lucide-react'
 import { useI18n } from '../i18n'
@@ -22,9 +23,10 @@ const notes={
   en:{manager:'Open the call plan to see callbacks due today in Los Angeles or all overdue callbacks. Filter Group B orders by partner handoff.',worker:'Switch between a work order and team chat in the workspace. Manage notifications from your profile.'},
   he:{manager:'בתכנית השיחות ניתן לסנן שיחות להיום לפי שעון לוס אנג׳לס או את כל השיחות באיחור. אפשר לסנן הזמנות Group B שהועברו לשותף.',worker:'אפשר לעבור מהזמנת עבודה לצ׳אט הצוות באותו מרחב ולהגדיר התראות בפרופיל.'},
 }
-export function DeskRelease({ role,astra=false }: { role: 'manager' | 'worker';astra?:boolean }) {
+export function DeskRelease({ role,astra:replica }: { role: 'manager' | 'worker';astra?:boolean }) {
   const { locale } = useI18n()
   const copy = labels[locale]
+  const astra = serverSeat || replica
   const live = useProductionRelease(!astra)
   // The isolated manager demo runs on loopback through an SSH tunnel.
   const browser=useBrowser()

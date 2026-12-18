@@ -6,7 +6,7 @@ import {engine,bs,click,fill,snap,fits} from './service-browser.mjs'
 const product=createRequire(new URL('../../app/package.json',import.meta.url))('playwright-core')[engine]
 const open=(page,path)=>page.evaluate(path=>!window.dispatchEvent(new CustomEvent('ym:open',{detail:path,cancelable:true})),path)
 const seat='[data-page=space] .b3 canvas[data-calls]'
-test('Money Station is reproducible. Three independent views share a room, annotations, exercise, signature and task.',{timeout:122000},async t=>{
+test('Orbit Studio is reproducible. Three independent views share a room, annotations, exercise, signature and task.',{timeout:122000},async t=>{
  const kit=await showcase(),{origin,employee,customer,colleague,room}=kit.status
  t.after(()=>kit.close())
  const browser=await product.launch({headless:true,...(engine==='chromium'?{channel:'chrome',args:['--disable-background-networking']}:null)})
@@ -40,7 +40,7 @@ test('Money Station is reproducible. Three independent views share a room, annot
     }
     await s.locator('[data-companion="2"]').waitFor()
     await x.locator('[data-crew=task]').waitFor()
-    await snap(s,'money-station')
+    await snap(s,'orbit-studio')
     await snap(c,'money-client')
     const id=await kit.assign()
     assert.equal(id,await kit.assign())

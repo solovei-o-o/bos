@@ -8,7 +8,7 @@ Run from `engine` on a private build machine with Node 24.24.0, npm and OpenSSL.
 npm ci --ignore-scripts --no-audit --no-fund
 node pack.mjs
 node --test --test-concurrency=1 test/*.test.mjs test/cli.e2e.mjs test/desktop-service.e2e.mjs
-BOS_TEST_DISTRIBUTION="$PWD/node_modules/release/Workspace-bOS-6.5.0" node --test test/cli.e2e.mjs
+BOS_TEST_DISTRIBUTION="$PWD/node_modules/release/Workspace-bOS-7.7.7" node --test test/cli.e2e.mjs
 node --test --test-concurrency=1 test/passkey.e2e.mjs test/voice.e2e.mjs
 for BOS_BROWSER in webkit chromium; do
   BOS_BROWSER="$BOS_BROWSER" node --test --test-concurrency=1 test/{lab,tour,agenda,desktop,access,atoms,connections,dispatch,service,suite,terminal,viewport,team-conversation,booking,spatial,templates,studio,composer,together,style,waiting,browse,care,contact,scenes,showcase,playback,locker}.e2e.mjs test/live.e2e.mjs

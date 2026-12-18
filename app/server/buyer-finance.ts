@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
-import { buyerReportScope, buyerSources, resolveBuyerCabinet, type BuyerCabinet } from './buyer-cabinets.ts';
+import { buyerReportScope, buyerSources, resolveBuyerCabinet, cabinetKey } from './buyer-cabinets.ts';
 import { buyingCalendar } from './buying.ts';
 import { trafficAgents } from './traffic-balances.ts';
 import type { BuyerFinance, DailySpend, FinanceSource, FundingTopup, TrafficReportRow } from '../lib/buyer-finance.ts';
@@ -26,7 +26,6 @@ const writeInput = z.discriminatedUnion('action', [
     amountMinor: amount, revision: z.number().int().min(0).max(1_000_000) }).strict(),
 ]);
 const reject = (status: number, code: string, message: string) => new RequestDenied(status, 'buyer_finance_' + code, message);
-const financeScope = (buyer: BuyerCabinet) => buyer.channel ? 'channel:' + buyer.channel : 'member:' + buyer.membershipId;
 const response = (data: unknown, status = 200) => Response.json(data, { status, headers: privateHeaders });
 const entryFields = `s.id,s.source_id AS sourceId,s.buyer_funding_id AS fundingId,s.buyer_report_day AS day,
   s.buyer_report_label AS label,s.amount_minor AS amountMinor,s.buyer_revision AS revision`;
@@ -40,7 +39,7 @@ export async function handleBuyerFinance(request: Request, db: D1Database, actor
     throw reject(400, 'filter', 'Select a valid reporting period.');
   }
   const calendar = buyingCalendar(query.data.timeZone ?? null), today = calendar.date(Date.now());
-  const cabinet = financeScope(buyer), workspace = buyer.workspaceId;
+  const cabinet = cabinetKey(buyer), workspace = buyer.workspaceId;
   const sources = buyerSources(buyer);
   const authorized = `WITH authorized AS (SELECT DISTINCT * FROM (${sources.sql}))`;
   const allowedFunding = `SELECT 1 FROM lg_buyer_funding_sources f

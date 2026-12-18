@@ -7,11 +7,8 @@ import {join,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
 
-export function supported(version){
-  if(!/^\d+\.\d+\.\d+$/.test(version))return false
-  const [major,minor,patch]=version.split('.').map(Number)
-  return major===24&&minor>=24||major===26&&(minor>15||minor===15&&patch>=1)||major>26
-}
+import {supported} from '../engine/verify.mjs'
+export {supported}
 const own=fileURLToPath(import.meta.url)
 const algorithm='ML-DSA-65'
 const sections=['Company','Developer','Mac','Website']

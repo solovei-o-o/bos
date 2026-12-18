@@ -11,6 +11,8 @@ import './suite.css'
 import {Sections} from './sections'
 import {Control} from './control'
 import {closeMessenger,Messenger} from './messenger'
+import {serverSeat,showSidecar} from '../../lib/server-seat'
+import {Sidecar,SeatLink} from './server-panel'
 import {MessengerState,openMessenger,useMessenger,useThreadDraft} from './messenger-state'
 import {messageRequest} from '../../lib/message-request'
 import {sessionTarget} from '../../lib/session-target'
@@ -249,7 +251,9 @@ function EmployeeDesk({session,desk:d,at,failed}:{session:Session;desk:Desk;at:n
   const mobile=[shortcuts[0],...shortcuts.filter(p=>p.id!=='chat').slice(1,3),pages.find(p=>p.id==='chat')!]
   const allowedGroups=groups.map(group=>({group,items:menuPages(pages).filter(p=>p.group===group&&!shortcuts.includes(p))})).filter(g=>g.items.length)
   const pinned=pins.includes(view)
-  useEffect(()=>{if(!failed&&!away)return logPage(view)},[view,failed,away,d.key])
+  // The affiliate entry list is a tracker view, not a sales-desk visit.
+  const activityView=page.panel==='operations'&&view==='leads'?(role==='affiliate'?'traffic':'space'):view
+  useEffect(()=>{if(!failed&&!away)return logPage(activityView)},[activityView,failed,away,d.key])
   const canServe=pages.some(p=>p.id==='service')
   const service=useService(canServe&&!failed)
   const customerFilters=useMemo(()=>({}),[canServe,failed,d.key])
@@ -300,6 +304,10 @@ function EmployeeDesk({session,desk:d,at,failed}:{session:Session;desk:Desk;at:n
     if(remount)window.scrollTo(0,0)
   }
   function open(href:string){
+    if(serverSeat&&(href===talkPath||href.startsWith(talkPath+'&')&&!href.includes('pane='))){
+      showSidecar('dot')
+      return true
+    }
     const active=readUrl()
     if(active.pathname==='/buyer'&&active.searchParams.get('view')!=='channels')lastSource.current=active
     const target=canonical(scopeLink(href,lastSource.current))
@@ -598,7 +606,9 @@ function EmployeeDesk({session,desk:d,at,failed}:{session:Session;desk:Desk;at:n
         <div className="ym-nav-title"><span>{ui(linked?'Закріплені':'Швидкий доступ')}</span>
           <button onClick={customize} aria-label={ui('Налаштувати швидкий доступ')}><SlidersHorizontal size={14}/></button>
         </div>
-        {shortcuts.map(p=>nav(p))}
+        {serverSeat&&<SeatLink/>}
+        {serverSeat&&pages.filter(p=>['aio','adspower','space','suite'].includes(p.id)).map(p=>nav(p))}
+        {shortcuts.filter(p=>!serverSeat||!['aio','adspower','space','suite'].includes(p.id)).map(p=>nav(p))}
         <div className="ym-nav-title ya-secondary">{ui('Усі розділи')}</div>
         {grouped}
         <button type="button" className="ya-expand" onClick={()=>collapse(false)} aria-label={ui('Усі розділи')} title={ui('Усі розділи')}><Ellipsis size={20}/></button>
@@ -700,5 +710,6 @@ function EmployeeDesk({session,desk:d,at,failed}:{session:Session;desk:Desk;at:n
     <Notices/>
     {commands&&<Commands key={[role,channels,d.personal,...pages.map(p=>p.id)].join(':')} mode={commands} pages={pages} clickUpLists={d.clickUpLists} shortcuts={shortcuts} actions={actions} pins={pins}
       onAlerts={mode=>{close();requestAnimationFrame(()=>alerts.current?.reveal(mode))}} onOpen={open} onClose={close} onSave={pins=>{close();void save({pins})}}/>}
+    {serverSeat&&<Sidecar open={open}/>}
   </div></WorkMenu></WorkspacePages.Provider></PrivateDraft.Provider></ServiceFeed.Provider>
 }

@@ -1,3 +1,4 @@
+import { singleLine as short } from './plain-line.ts';
 import { handleGarageDomains } from './garage-domains.ts';
 import { z } from 'zod';
 import { isCrmExecutive, membershipFence, type ResolvedSiteActor } from './accounts.ts';
@@ -7,7 +8,6 @@ type Row = Record<string, unknown>;
 type Param = string | number | null;
 const statement = (db: D1Database, sql: string, values: Param[] = []) => db.prepare(sql).bind(...values);
 const first = (db: D1Database, sql: string, values: Param[] = []) => statement(db, sql, values).first<Row>();
-const short = (max: number) => z.string().trim().min(1).max(max).refine(value => !/[\u0000-\u001f\u007f]/.test(value));
 const toolInput = z.object({
   name: short(120), category: z.enum(['tracking', 'forms', 'telephony', 'analytics', 'documentation', 'other']),
   url: z.string().trim().max(2000).transform(value => {

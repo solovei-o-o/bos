@@ -40,9 +40,9 @@ const inputBytes=(name,limit)=>{
 const b=JSON.parse(inputBytes('BUILD.json'))
 assert.equal(git(repo,'status','--porcelain'),'','Commit changes before building a release')
 assert.equal(git(repo,'rev-parse','HEAD'),b.commit)
-assert(b.version==='6.5.0'&&b.channel==='local'&&b.macOS.notarized===false&&b.macOS.signature==='ad hoc')
+assert(b.version==='7.7.7'&&b.channel==='local'&&b.macOS.notarized===false&&b.macOS.signature==='ad hoc')
 const build=Number(b.macOS.build)
-assert(Number.isSafeInteger(build)&&build>=6504)
+assert(Number.isSafeInteger(build)&&build>=7777)
 const tmp=mkdtempSync(join(parent,'.bos-public-'))
 try{
   const web=join(tmp,'web'),dl=join(web,'download')
@@ -55,7 +55,7 @@ try{
   }
   const publicBundle=bytes(resolve(source))
   assert.equal(sha(publicBundle),approved)
-  const bundle=write('bOS-6.5.0-source.bundle',publicBundle)
+  const bundle=write('bOS-7.7.7-source.bundle',publicBundle)
   const bundlePath=join(dl,bundle.file)
   assert.match(git(tmp,'bundle','list-heads',bundlePath),/^[a-f0-9]{40} refs\/heads\/main$/)
   git(tmp,'clone','-q','--bare',bundlePath,'review')
@@ -66,7 +66,7 @@ try{
   const publicCommits=git(fork,'rev-list','--all').split('\n')
   assert(!publicCommits.some(oid=>internal.has(oid)),'Public bundle includes private history')
   assert.equal(publicCommits.length,1,'Use the independent export from tools/public.mjs')
-  const server='Workspace-bOS-6.5.0-server.tar.gz'
+  const server='Workspace-bOS-7.7.7-server.tar.gz'
   const company=name=>write(name,inputBytes('Company/'+name))
   const downloads={
     server:{...company(server),fingerprint:b.server.pin},pin:company('release-key.sha256'),
