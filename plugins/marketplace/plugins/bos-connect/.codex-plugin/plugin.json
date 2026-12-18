@@ -1,0 +1,20 @@
+{
+  "name": "bos-connect",
+  "version": "6.5.0",
+  "description": "Use your own approved mail, calendar, document and collaboration apps in bOS work threads.",
+  "author": {
+    "name": "bOS"
+  },
+  "skills": "./skills/",
+  "apps": "./.app.json",
+  "interface": {
+    "displayName": "bOS · Connections",
+    "shortDescription": "Use your own approved mail, calendar, document and collaboration apps in bOS work threads.",
+    "category": "Productivity",
+    "brandColor": "#6657DA",
+    "defaultPrompt": [
+      "Check my work connections.",
+      "Find open time in my work calendar."
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "bos-browser-rehearsal",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "buffer": "6.0.3",
+    "fflate": "0.8.4",
+    "sql.js": "1.17.0"
+  }
+}

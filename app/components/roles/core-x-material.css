@@ -1,0 +1,71 @@
+/* Shared across Core, the CRM desks and the personal Dot window. */
+.lux-locale-root {
+  --office-black: #100f0d;
+  --office-surface: #1a1917;
+  --office-raised: #242320;
+  --office-line: #403d36;
+  --office-ivory: #f6f3eb;
+  --office-muted: #beb9ad;
+  --office-gold: #e9c988;
+  --office-brass: #8e774b;
+  --office-satin: linear-gradient(116deg,#f4dba5 0%,#ddbc7b 63%,#d1b277 100%);
+  --office-nav-glass: rgb(24 23 21 / 90%);
+  --office-focus: #ffda82;
+  --office-type: -apple-system,BlinkMacSystemFont,'Helvetica Neue','Segoe UI',Arial,sans-serif;
+  font-family: var(--office-type);
+  color-scheme: dark;
+}
+.lux-locale-root :is(.lux-workspace,.manager-workspace,.lg-workspace,.lg-login){
+  --lux-bg:var(--office-black);--lux-panel:var(--office-surface);--lux-raised:var(--office-raised);
+  --lux-line:var(--office-line);--lux-text:var(--office-ivory);--lux-muted:var(--office-muted);--lux-gold:var(--office-gold);
+  --lr-nav:#161513;--lr-bg:var(--office-black);--lr-panel:var(--office-surface);--lr-raised:var(--office-raised);
+  --lr-border:var(--office-line);--lr-selected:#332d21;--lr-accent:var(--office-gold);--lr-ink:var(--office-ivory);
+  --ma-bg:var(--office-black);--ma-surface:var(--office-surface);--ma-raised:var(--office-raised);
+  --ma-line:var(--office-line);--ma-mint:var(--office-gold);--ma-text:var(--office-ivory);--ma-muted:var(--office-muted);
+  background:var(--office-black);color:var(--office-ivory);font-kerning:normal;
+}
+.lux-locale-root :is(.lux-workspace,.manager-workspace,.lg-workspace) :is(.lux-heading h1,.ma-heading h1,.lg-page-heading h1,.ma-wordmark,.ma-section-heading h2,.lux-section-head h2,.lg-section-title h2) {
+  font-family:var(--office-type);font-weight:630;letter-spacing:-.035em;
+}
+.lux-locale-root :is(.lg-sidebar,.ma-rail,.lux-rail) {
+  background:linear-gradient(155deg,#201e19 0,#171613 17rem,#151412 52rem);
+  border-inline-end:1px solid var(--office-line);
+}
+.lux-locale-root :is(.lux-topbar,.ma-header,.lg-topbar,.workspace-shortcuts) {
+  background:var(--office-nav-glass);color:var(--office-ivory);
+  border-color:var(--office-line);
+}
+.lux-locale-root :is(.lux-workspace,.manager-workspace,.lg-workspace,.lg-login) :is(.lux-primary,.ma-primary,.lr-primary){
+  background:var(--office-satin);color:#241b0d;border-color:#d7ba7e;
+  box-shadow:inset 0 1px 0 #ffefbb90,0 2px 5px #0003;font-weight:650;
+}
+.lux-locale-root :is(.lux-workspace,.manager-workspace,.lg-workspace) :is(.lux-panel,.ma-panel,.lg-section,.lg-client-card){
+  background-color:var(--office-surface);border-color:var(--office-line);border-radius:1.1rem;
+}
+.lux-locale-root :is(.lr-brand-mark,.ma-brand-icon,.lg-login-brand svg) {color:var(--office-gold)}
+.lux-locale-root .workspace-shortcuts .core-shortcut{background:transparent;color:var(--office-gold);min-height:44px}
+.lux-locale-root .dot-launcher {border-color:#a88c53;background:#2e271b;color:#ffe2a8;box-shadow:0 5px 24px #0006,inset 0 1px #e8c88436}
+.lux-locale-root .dot-window{border-color:#6a5a3e;background:var(--office-surface)}
+.lux-locale-root :is(.dot-chat .dot-send,.dot-chat .dot-send:hover:enabled){background:var(--office-satin);color:#21190d}
+.lux-locale-root :is(.dot-header,.dot-footer){background:var(--office-surface)}
+.lux-locale-root .dot-chat{--line:var(--office-line);--gold:var(--office-gold);--muted:var(--office-muted);background:#141312}
+.lux-locale-root :is(.lux-workspace,.lg-workspace,.manager-workspace,.core-shell,.workspace-shortcuts,.dot-window) :focus-visible{
+  outline:2px solid var(--office-focus);outline-offset:3px;
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .lux-locale-root :is(.workspace-shortcuts,.ma-header,.office-toolbar,.office-mobile-menu){
+    -webkit-backdrop-filter:blur(18px) saturate(1.1);backdrop-filter:blur(18px) saturate(1.1);
+  }
+}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  .lux-locale-root{--office-nav-glass:#171614;--office-line:#716c61;--office-muted:#ddd7c9}
+  .lux-locale-root :is(.workspace-shortcuts,.ma-header,.office-toolbar,.office-mobile-menu,.lux-topbar,.lg-topbar){
+    -webkit-backdrop-filter:none;backdrop-filter:none;background:#171614;
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  .lux-locale-root *, .lux-locale-root *::after, .lux-locale-root *::before{
+    scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important;
+  }
+}
+

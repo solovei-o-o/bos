@@ -1,0 +1,7 @@
+.bs .bs-times{border-color:color-mix(in srgb,var(--bs-accent) 29%,var(--bs-line));background:linear-gradient(143deg,var(--bs-wash),transparent 76%)}
+.bs .bs-times .bs-time-field{display:flex;align-items:center;gap:6px}
+.bs .bs-time-field input{width:100%;min-width:0;flex:1}
+.bs .bs-times .bs-time-slot{justify-content:space-between;min-height:46px;flex-wrap:wrap;text-align:start}
+.bs .bs-time-slot:disabled[aria-pressed=false]{opacity:.8}
+.bs .bs-times strong{font-size:1.08em;overflow-wrap:anywhere}
+.bs .bs-times .bs-row>button{flex:auto}

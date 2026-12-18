@@ -1,0 +1,36 @@
+.ym.ya .bt-telegram .im-tools { gap: 9px }
+.ym.ya .bt-telegram .bt-intro { display:grid; gap:12px; margin:17px 10px; font-size:14px; line-height:1.52; overflow-wrap:anywhere }
+.ym.ya .bt-intro :where(p,small) { color:var(--muted); margin:0 }
+.ym.ya .bt-intro code { user-select:all; color:var(--accent); font-size:13px; white-space:normal }
+.ym.ya .bt-intro label { display:flex; align-items:flex-start; gap:9px }
+.ym.ya .bt-intro input[type=checkbox] { width:19px; height:19px; flex:none; accent-color:var(--accent) }
+.ym.ya .bt-intro input[type=password] { min-width:0; width:100%; font-size:16px; padding:11px; border-radius:10px; background:var(--panel); border:1px solid var(--edge); color:var(--ink) }
+.ym.ya .bt-intro .ym-btn { white-space:normal; height:auto; text-align:start; min-height:40px; text-decoration:none }
+.ym.ya .ym-conversations .bt-nav { display:flex; align-items:center; gap:12px; min-height:48px; padding-inline:14px; border-radius:13px; text-align:start; font-size:15px; overflow-wrap:anywhere; width:100% }
+.ym.ya .bt-nav[aria-pressed=true] { background:color-mix(in srgb,var(--accent) 14%,transparent) }
+.ym.ya .bt-thread { flex:1; display:grid; grid-template-rows:auto minmax(0,1fr) auto; min-width:0; min-height:0; height:100%; overflow:hidden }
+.ym.ya .bt-thread header,.ym.ya .bt-thread form,.ym.ya .bt-thread footer>div { display:flex; align-items:center; gap:9px; min-width:0 }
+.ym.ya .bt-thread :is(header,footer) { padding:12px; background:var(--panel) }
+.ym.ya .bt-thread :is(header bdi,footer span) { flex:1; white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
+.ym.ya .bt-thread footer { border-top:1px solid var(--edge) }
+.ym.ya .bt-thread footer small { display:block; color:var(--muted); font-size:13px; margin-bottom:7px }
+.ym.ya .bt-thread form textarea { flex:1; min-width:0; font-size:16px; line-height:1.35; border:1px solid var(--edge); padding:10px 12px; border-radius:14px; color:var(--ink); background:transparent; resize:none }
+.ym.ya .bt-thread form button { min-height:44px; min-width:44px }
+.ym.ya .bt-feed { display:flex; flex-direction:column; gap:11px; overflow-y:auto; overflow-x:hidden; padding:15px; overscroll-behavior:contain; min-height:0; height:100% }
+.ym.ya .bt-feed article { flex:none; width:fit-content; align-self:flex-start; max-width:min(85%,650px); background:color-mix(in srgb,var(--accent) 8%,var(--panel)); border:1px solid var(--edge); border-radius:16px 16px 16px 4px; padding:12px 15px 7px; overflow-wrap:anywhere }
+.ym.ya .bt-feed article[data-mine=true] { align-self:flex-end; border-radius:16px 16px 4px; background:color-mix(in srgb,var(--accent) 17%,var(--panel)) }
+.ym.ya .bt-feed article bdi { color:var(--accent); font-size:13px; font-weight:600 }
+.ym.ya .bt-feed article p { white-space:pre-wrap; font-size:16px; line-height:1.45; margin:3px 0 }
+.ym.ya .bt-feed time { color:var(--muted); font-size:12px }
+.ym.ya .bt-feed article button { margin-inline-start:7px; vertical-align:middle }
+.ym.ya .bt-telegram[data-compact=true][data-list=true] .bt-thread { display:none }
+.ym.ya .bt-telegram[data-compact=true][data-list=false] .bt-thread { grid-column:1/-1 }
+@media (max-width:760px) { .ym.ya .bt-telegram[data-list=false] .bt-thread { grid-column:1/-1 } }
+
+.ym.ya .bt-telegram[data-compact=true][data-list=true]>.ym-room-empty {display:none}
+.ym.ya .bt-telegram .or-seat {width:38px;height:39px}
+.ym.ya .bt-telegram .im-tools {padding-block:3px 9px}
+@media (max-width:760px) {
+  .ym.ya .bt-telegram[data-list=true]>.ym-room-empty {display:none}
+  .ym.ya .bt-telegram[data-list=true] {grid-template-rows:minmax(0,1fr)}
+}

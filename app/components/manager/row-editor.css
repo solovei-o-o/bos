@@ -1,0 +1,39 @@
+.manager-workspace .desk-row-editor {
+ z-index:70; box-sizing:border-box; width:min(23rem,calc(100vw - 1.4rem));
+ max-height:min(28rem,var(--radix-popover-content-available-height)); overflow:auto; overscroll-behavior:contain;
+ padding:.85rem; border:1px solid var(--ma-line); border-radius:.75rem;
+ background:var(--ma-surface); color:var(--ma-text); box-shadow:0 8px 28px rgba(0,0,0,.18);
+}
+.desk-row-editor .desk-row-editor-heading {display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem;margin-bottom:.5rem}
+.desk-row-editor-heading h3 {font-size:.95rem;line-height:1.3;margin:0}
+.desk-row-editor-heading small {display:block;color:var(--ma-muted);font-size:.78rem;font-weight:400;margin-top:.15rem}
+.desk-row-editor-heading button {background:transparent;border:0;color:var(--ma-muted);cursor:pointer;padding:.3rem}
+.desk-row-editor .lg-comment-form,.desk-row-editor .lg-form-grid {display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem}
+.desk-row-editor .lg-comment-form>label:has(textarea)>span:first-child {position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
+.desk-row-editor .lg-comment-form textarea {box-sizing:border-box;inline-size:100%;min-height:3.5rem;resize:vertical}
+.desk-row-editor .lg-internal-notes,.desk-row-editor .lg-internal-notes>section {display:block;padding:0;margin:0;border:0}
+.desk-row-editor .ma-comment-audience {font-size:.74rem;margin:0;color:var(--ma-muted)}
+.desk-row-editor .lr-primary {justify-self:start;min-height:2rem}
+.desk-row-editor details {margin-top:.5rem;color:var(--ma-muted);font-size:.8rem}
+.desk-row-editor summary {cursor:pointer;width:fit-content}
+.desk-row-editor .lg-comment-list {max-height:10rem;overflow:auto}
+/* A side placement leaves room to review the visit and the recipient before saving. */
+@media (min-width:768px) {
+ .manager-workspace .desk-row-editor[data-mode=qualification] {
+   width:min(32rem,calc(100vw - 2rem));
+   max-height:min(44rem,calc(100dvh - 2rem),var(--radix-popover-content-available-height));
+   scrollbar-gutter:stable;
+ }
+ .desk-row-editor[data-mode=qualification] .lg-form-grid {
+   grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:.65rem .85rem;
+ }
+ .desk-row-editor[data-mode=qualification] .lg-form-grid > * {min-width:0}
+ .desk-row-editor[data-mode=qualification] .lg-form-grid > :is(:has(textarea),:has(input[name=garageAddress]),:has(input[name=answer-property_address]),:has(input[type=datetime-local])) {grid-column:1/-1}
+ .desk-row-editor[data-mode=qualification] .lg-garage-qualification .lg-form-grid > :nth-child(n+4) {grid-column:1/-1}
+}
+.desk-row-editor[data-mode=qualification] .desk-row-editor-heading {
+ position:sticky;top:-.85rem;z-index:1;background:var(--ma-surface);margin:-.85rem -.85rem .75rem;
+ padding:.7rem .85rem;border-block-end:1px solid var(--ma-line);
+}
+.desk-row-editor[data-mode=qualification] {scroll-padding-block:4.5rem 1rem}
+.desk-row-editor .desk-row-editor-heading button {min-width:32px;min-height:32px}

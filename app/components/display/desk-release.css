@@ -1,0 +1,64 @@
+.desk-release {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .25rem .65rem;
+  color: var(--office-muted);
+  font-size: .81rem;
+}
+.desk-release > span { white-space: nowrap; }
+.desk-release .desk-release-trigger,
+.desk-release-dialog > header > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: .35rem;
+  padding: .25rem .45rem;
+  border: none;
+  border-radius: .5rem;
+  background: transparent;
+  color: var(--office-gold);
+  font: inherit;
+  cursor: pointer;
+}
+.desk-release .desk-release-trigger:hover,
+.desk-release-dialog > header > button:hover { background: var(--office-raised); }
+.desk-release-dialog {
+  width: min(31rem, calc(100% - 1.5rem));
+  max-height: min(78dvh, 42rem);
+  margin: auto;
+  padding: 0;
+  text-align: start;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--office-surface);
+  border: 1px solid var(--office-line);
+  color: var(--office-ivory);
+  border-radius: 1rem;
+  box-shadow: 0 12px 44px rgb(0 0 0 / 22%);
+  font: 1rem/1.5 var(--office-type);
+}
+.desk-release-dialog::backdrop { background: rgb(8 10 12 / 56%); }
+.desk-release-dialog > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .6rem .85rem .6rem 1.1rem;
+  border-block-end: 1px solid var(--office-line);
+  background: var(--office-surface);
+}
+.desk-release-dialog h2,.desk-release-dialog h3 { margin: 0; font-weight: 650; line-height: 1.3; }
+.desk-release-dialog h2 { font-size: 1.16rem; }
+.desk-release-dialog h3 { font-size: 1rem; }
+.desk-release-dialog > header > button { width: 44px; color: var(--office-muted); }
+.desk-release-dialog section { padding: 1rem 1.15rem; }
+.desk-release-dialog section + section { border-block-start: 1px solid var(--office-line); }
+.desk-release-dialog section > time,.desk-release-dialog section > p { display: block; margin: .2rem 0 0; color: var(--office-muted); font-size: .84rem; }
+.desk-release-dialog ul { display: grid; gap: .55rem; margin: .8rem 0 0; padding-inline-start: 1.15rem; list-style: disc; font-size: .95rem; }
+.desk-release-dialog li::marker { color: var(--office-gold); }
+.ma-footer:has(.desk-release),.lux-footer:has(.desk-release) { align-items: center; flex-wrap: wrap; }
+@media(max-width:767px) {
+  .ma-footer:has(.desk-release),.lux-footer:has(.desk-release) { align-items: flex-start; }
+  .desk-release { gap: .1rem .55rem; }
+}

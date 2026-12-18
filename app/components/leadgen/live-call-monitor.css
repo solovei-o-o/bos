@@ -1,0 +1,27 @@
+.live-call-monitor { min-width: 0; }
+.sv-workspace .live-call-monitor, .desk-team .live-call-monitor { margin-block-end: 16px; }
+.live-call-monitor > :is(header,footer) {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 13px 20px;
+}
+.live-call-monitor > header h2 {
+  display: flex; align-items: center; gap: 10px; margin: 0; font-size: 17px; font-weight: 650;
+}
+.live-call-monitor .live-call-count {
+  display: grid; place-items: center; min-width: 24px; min-height: 24px; border-radius: 6px; padding-inline: 5px;
+  background: var(--admin-raised,var(--lr-raised)); color: var(--admin-text,var(--lr-ink)); font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.live-call-auto, .sv-records > .live-call-state { color: var(--admin-muted,var(--lr-muted)); font-size: 13px; }
+.live-call-auto { display: inline-flex; align-items: center; gap: 7px; }
+.live-call-auto::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #4c9f76; }
+.sv-records > .live-call-state { margin: 0; padding: 0 20px 17px; line-height: 1.5; }
+.live-call-monitor > .sv-scroll { border-top: 1px solid var(--admin-line,var(--lr-border)); }
+.live-call-monitor :is(th,td):last-child { text-align: end; }
+.live-call-contact bdi[dir=ltr] { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.live-call-monitor > footer { border-top: 1px solid var(--admin-line, var(--lr-border)); }
+.live-call-monitor footer span, .live-call-monitor button { display: inline-flex; align-items: center; gap: 7px; }
+.live-call-monitor button {
+  min-height: 35px; border: 1px solid var(--admin-line,var(--lr-border)); border-radius: 8px;
+  background: var(--admin-panel,var(--lr-panel)); color: inherit; font: inherit; padding: 6px 10px; white-space: nowrap;
+}
+.live-call-monitor button:disabled { opacity: .55; }

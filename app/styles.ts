@@ -1,0 +1,11 @@
+import "./app/globals.css";
+import "./components/manager/manager.css";
+import "./components/roles/apple-workspaces.css";
+import "./components/roles/core-x-material.css";
+import "./components/display/display.css";
+import "./components/display/platform-colors.css";
+import "./components/display/appearance-settings.css";
+import "./components/ios-kit/office.css";
+import "./components/manager/sales-desk.css";
+import "./components/manager/modern.css";
+import "./components/manager/lead-register.css";

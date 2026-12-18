@@ -1,0 +1,330 @@
+/* Bind the active desk to the document so siblings and body-mounted call/menu portals
+   inherit the same palette. Leaving the desk or selecting Classic restores the base theme. */
+html:has([data-sales-style=modern]) {
+  --desk-canvas: #141618;
+  --desk-surface: #1e2023;
+  --desk-raised: #292c2f;
+  --desk-line: #45494d;
+  --desk-text: #f0f1f2;
+  --desk-muted: #adb2b7;
+  --desk-accent: #c5ced6;
+  --desk-on: #162027;
+  --desk-tint: #303940;
+  --desk-success: #a0d9b7;
+  --desk-warning: #ecc18a;
+  --desk-scheme: dark;
+}
+html:has([data-sales-style=modern][data-sales-accent=onyx]) {
+  --desk-canvas: #131315;
+  --desk-surface: #1d1d20;
+  --desk-raised: #29292c;
+  --desk-line: #3b3b40;
+  --desk-text: #f5f3ef;
+  --desk-muted: #bab8b5;
+  --desk-accent: #dcc294;
+  --desk-on: #231e17;
+  --desk-tint: #302d29;
+}
+html:has([data-sales-style=modern][data-sales-accent=champagne]) {
+  --desk-accent: #eac486; --desk-on: #291c09; --desk-tint: #3d3325;
+}
+html:has([data-sales-style=modern][data-sales-accent=ocean]) {
+  --desk-accent: #92c9fa; --desk-on: #102635; --desk-tint: #23394b;
+}
+html:has([data-sales-style=modern][data-sales-accent=sage]) {
+  --desk-accent: #97d7b8; --desk-on: #122820; --desk-tint: #253d33;
+}
+html[data-office-theme=light]:has([data-sales-style=modern]) {
+  --desk-canvas: #f3f4f5;
+  --desk-surface: #fff;
+  --desk-raised: #edf0f2;
+  --desk-line: #ccd1d5;
+  --desk-text: #20252a;
+  --desk-muted: #555e67;
+  --desk-accent: #3d505d;
+  --desk-on: #fff;
+  --desk-tint: #e1e8ec;
+  --desk-success: #245c3d;
+  --desk-warning: #805019;
+  --desk-scheme: light;
+}
+html[data-office-theme=light]:has([data-sales-style=modern][data-sales-accent=onyx]) {
+  --desk-canvas: #f5f4f1;
+  --desk-surface: #ffffff;
+  --desk-raised: #eeedea;
+  --desk-line: #d5d2ce;
+  --desk-text: #242326;
+  --desk-muted: #605d59;
+  --desk-accent: #785a28;
+  --desk-on: #ffffff;
+  --desk-tint: #f0ebe3;
+}
+html[data-office-theme=light]:has([data-sales-style=modern][data-sales-accent=champagne]) {
+  --desk-accent: #77521d; --desk-tint: #f5ead7;
+}
+html[data-office-theme=light]:has([data-sales-style=modern][data-sales-accent=ocean]) {
+  --desk-accent: #205e92; --desk-tint: #deedf9;
+}
+html[data-office-theme=light]:has([data-sales-style=modern][data-sales-accent=sage]) {
+  --desk-accent: #236348; --desk-tint: #dfefe6;
+}
+html:has(.lux-locale-root [data-sales-style=modern]) :is(.lux-locale-root,[data-sales-style=modern],.crm-dock,.work-action-menu,.dot-window,.dot-chat,.lg-dialog) {
+  --office-black: var(--desk-canvas);
+  --office-surface: var(--desk-surface);
+  --office-raised: var(--desk-raised);
+  --office-line: var(--desk-line);
+  --office-ivory: var(--desk-text);
+  --office-text: var(--desk-text);
+  --office-muted: var(--desk-muted);
+  --office-gold: var(--desk-accent);
+  --office-brass: color-mix(in srgb, var(--desk-accent) 52%, var(--desk-line));
+  --office-focus: var(--desk-accent);
+  --office-satin: var(--desk-accent);
+  --office-nav-glass: var(--desk-surface);
+  --lr-bg: var(--desk-canvas);
+  --lr-panel: var(--desk-surface);
+  --lr-raised: var(--desk-raised);
+  --lr-border: var(--desk-line);
+  --lr-ink: var(--desk-text);
+  --lr-muted: var(--desk-muted);
+  --lr-accent-bg: var(--desk-tint);
+  --lr-selected: var(--desk-tint);
+  --lr-nav: var(--desk-surface);
+  --lr-nav-text: var(--desk-muted);
+  --lr-accent: var(--desk-accent);
+  --lux-bg: var(--desk-canvas);
+  --lux-panel: var(--desk-surface);
+  --lux-raised: var(--desk-raised);
+  --lux-line: var(--desk-line);
+  --lux-text: var(--desk-text);
+  --lux-muted: var(--desk-muted);
+  --lux-gold: var(--desk-accent);
+  --lux-gold-bright: var(--desk-accent);
+  --ma-bg: var(--desk-canvas);
+  --ma-text: var(--desk-text);
+  --ma-muted: var(--desk-muted);
+  --ma-mint: var(--desk-accent);
+  --ma-line: var(--desk-line);
+  --ma-raised: var(--desk-raised);
+  --ma-surface: var(--desk-surface);
+  accent-color: var(--desk-accent);
+  color-scheme: var(--desk-scheme);
+}
+html .lux-locale-root [data-sales-style=modern],
+html .lux-locale-root [data-sales-style=modern] :is(.ma-main,.lux-main) {
+  background: var(--desk-canvas);
+  color: var(--desk-text);
+}
+html .lux-locale-root [data-sales-style=modern] :is(.ma-header,.ma-rail,.ma-panel,.ma-account-panel,.ma-mobile-nav,.lg-dialog) {background:var(--ma-surface);border-color:var(--ma-line);color:var(--ma-text)}
+html .lux-locale-root [data-sales-style=modern] .ma-panel {border-radius:14px;box-shadow:0 2px 5px #00000009}
+html .lux-locale-root [data-sales-style=modern][data-sales-accent=onyx] .ma-panel > .ma-section-heading {
+  background: var(--desk-surface);
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+html .lux-locale-root [data-sales-style=modern][data-sales-accent=onyx] :is(.desk-section-tabs,.ma-mobile-nav) button[aria-current=page] {
+  background: var(--desk-tint);
+  color: var(--desk-accent);
+  box-shadow: inset 0 -2px var(--desk-accent);
+}
+html .lux-locale-root [data-sales-style=modern] :is(.ma-list-head,.ma-avatar,.ma-mark>span,.lg-contact-grid:not(:where(.lead-page-contact > .lg-contact-grid))) {background:var(--ma-raised);border-color:var(--ma-line);color:var(--ma-text)}
+html .lux-locale-root [data-sales-style=modern] .ma-mark>span {width:37px;height:37px;background:var(--desk-tint);color:var(--desk-accent);border-radius:10px;font-family:Georgia,serif}
+html .lux-locale-root [data-sales-style=modern] .ma-list-head {font-size:.78rem;font-weight:600;letter-spacing:.02em;color:var(--ma-muted);padding-block:.55rem}
+html .lux-locale-root [data-sales-style=modern] :is(.ma-name,.ma-heading h1,.ma-section-heading h2,.ma-wordmark) {color:var(--ma-text)}
+html .lux-locale-root [data-sales-style=modern] .ma-lead-person>div>span {color:var(--ma-muted);font-variant-numeric:tabular-nums}
+html .lux-locale-root [data-sales-style=modern] :is(.ma-avatar,.ma-icon,.ma-search,.ma-secondary,.ma-quick-buttons button,.ma-quick-editor,.ma-filters select,.ma-quick-editor header button) {background:var(--ma-surface);color:var(--ma-text);border:1px solid var(--ma-line);border-radius:9px;box-shadow:none}
+html .lux-locale-root [data-sales-style=modern] .ma-lead-row {border-color:var(--ma-line)}
+html .lux-locale-root [data-sales-style=modern] .ma-lead-row:hover {background:color-mix(in srgb,var(--ma-surface) 82%,var(--ma-raised))}
+html .lux-locale-root [data-sales-style=modern] :is(.ma-lead-new,.ma-start,.ma-rail nav button.active,.ma-mobile-nav button.active,.ma-example-label,.lg-badge:not(.danger,.positive,.warning),.ma-quick-buttons button[aria-expanded=true]) {background:var(--desk-tint);color:var(--desk-accent);border-color:var(--ma-line)}
+html .lux-locale-root [data-sales-style=modern] :is(.ma-rail nav button,.ma-rail-bottom a,.ma-mobile-nav button):not(.active) {color:var(--ma-muted)}
+html .lux-locale-root [data-sales-style=modern] :is(.ma-primary,.lr-primary,.ma-quick-call .lr-primary) {background:var(--desk-accent);color:var(--desk-on);border:1px solid transparent;box-shadow:none;border-radius:9px;font-weight:650}
+html .lux-locale-root [data-sales-style=modern] .ma-row-actions .ma-open {width:auto;justify-self:start;min-height:42px;gap:.35rem;padding:.35rem .35rem;background:transparent;color:var(--desk-accent);border:0;font-weight:550;text-decoration:underline;text-underline-offset:.24em;text-decoration-color:color-mix(in srgb,var(--desk-accent) 48%,transparent)}
+html .lux-locale-root [data-sales-style=modern] .ma-example-label {border-style:dashed;letter-spacing:.01em}
+html .lux-locale-root [data-sales-style=modern] :is(.ma-quick-buttons button,.ma-row-actions button,.ma-secondary):enabled:hover {outline:1px solid var(--desk-accent);outline-offset:-1px}
+@media(min-width:1050px){
+  .lux-locale-root :is(.manager-workspace,.ops-field-desk)[data-sales-style=modern] {grid-template-columns:11rem minmax(0,1fr)}
+  .manager-workspace[data-sales-style=modern] .ma-rail {padding-inline:.65rem}
+  .manager-workspace[data-sales-style=modern] .ma-rail :is(nav button,.ma-rail-bottom a) {flex-direction:row;justify-content:flex-start;gap:.6rem;padding:.55rem .65rem;min-height:44px;text-align:start}
+  .manager-workspace[data-sales-style=modern] .ma-rail nav button.active::before {display:none}
+  .manager-workspace[data-sales-style=modern] .ma-mark {justify-content:start;padding-inline:.65rem}
+}
+@media(min-width:768px){.manager-workspace[data-sales-style=modern] .ma-main {padding-block-start:1.2rem}}
+html .lux-locale-root .ops-field-desk[data-sales-style=modern] .field-topbar {background:var(--ma-bg)}
+html .lux-locale-root .ops-field-desk[data-sales-style=modern] :is(.lux-panel,.lux-filters,.ops-filter-toggle,.worker-visit,.field-topbar .ma-icon,.wv-tools .lux-secondary) {background:var(--ma-surface);border-color:var(--ma-line);color:var(--ma-text);box-shadow:none}
+html .lux-locale-root .ops-field-desk[data-sales-style=modern] .worker-visit {border-radius:14px}
+html .lux-locale-root .ops-field-desk[data-sales-style=modern] .worker-visit[data-state=assigned] {border-inline-start:3px solid var(--desk-accent)}
+html .lux-locale-root .ops-field-desk[data-sales-style=modern] :is(.wv-accept,.wv-report .lux-primary) {background:var(--desk-accent);color:var(--desk-on);border:1px solid transparent;box-shadow:none;border-radius:9px}
+html .lux-locale-root .ops-field-desk[data-sales-style=modern] .wv-tabs [aria-pressed=true] {background:var(--desk-tint);color:var(--desk-accent);border-color:var(--desk-accent)}
+html .lux-locale-root .ops-field-desk[data-sales-style=modern] .ops-job-list {background:transparent;border:0;box-shadow:none}
+
+/* Individual metrics have a surface, and the section heading sits on the canvas. */
+html .lux-locale-root [data-sales-style=modern] :is(.ma-day-summary,.ma-day-summary .ma-metrics) {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+html .lux-locale-root [data-sales-style=modern] .ma-day-summary {
+  margin-block: .5rem 1rem;
+}
+html .lux-locale-root [data-sales-style=modern] .ma-day-summary .ma-metrics {
+  gap: clamp(.5rem, 1vw, .9rem);
+  margin-block: 0 .8rem;
+}
+html .lux-locale-root [data-sales-style=modern] .ma-metric {
+  background: var(--desk-surface);
+  color: var(--desk-text);
+  border: 1px solid var(--desk-line);
+  border-radius: 12px;
+}
+html .lux-locale-root [data-sales-style=modern] :is(.ma-metric > div svg,.ma-notice svg,.ma-setup svg,.wv-facts dt svg,.ma-section-kicker) {
+  color: var(--desk-accent);
+}
+html .lux-locale-root [data-sales-style=modern] .ma-metric:hover {
+  background: var(--desk-tint);
+  border-color: var(--desk-accent);
+}
+html .lux-locale-root [data-sales-style=modern] .ma-empty > div {
+  background: var(--desk-tint);
+  color: var(--desk-accent);
+  border-color: var(--office-brass);
+}
+html .lux-locale-root [data-sales-style=modern] :is(.ma-search > svg,.lux-search-field > svg) {
+  color: var(--desk-muted);
+}
+html:has(.lux-locale-root [data-sales-style=modern]) :is(.lux-locale-root,.crm-dock) :is(input,textarea)::placeholder {
+  color: var(--desk-muted);
+  opacity: 1;
+}
+html .lux-locale-root [data-sales-style=modern] :is(.ma-filters,.lux-filters,.ma-quick-editor,.lg-dialog,.wv-report) :is(input:not([type=checkbox],[type=radio]),select,textarea) {
+  color: var(--desk-text);
+  background-color: var(--desk-surface);
+  border-color: var(--desk-line);
+}
+html .lux-locale-root [data-sales-style=modern] .ma-filters select {
+  appearance: auto;
+  background-image: none;
+  padding-inline-end: .65rem;
+}
+html .lux-locale-root [data-sales-style=modern] .ma-search input {
+  border: 0;
+  background: transparent;
+}
+html .lux-locale-root [data-sales-style=modern] :is(.ma-rail nav button,.ma-mobile-nav button):is(.active,[aria-current=page],:hover),
+html .lux-locale-root [data-sales-style=modern] :is(.ma-focus-bar,.ma-themes,.wv-tabs) button[aria-pressed=true] {
+  color: var(--desk-accent);
+  background: var(--desk-tint);
+  border-color: var(--office-brass);
+}
+html .lux-locale-root [data-sales-style=modern] :is(.ma-rail,.ma-mobile-nav) button.active span { color: inherit; }
+html .lux-locale-root [data-sales-style=modern] .ma-rail nav button.active::before { background: var(--desk-accent); }
+html .lux-locale-root [data-sales-style=modern] .ma-new-badge { background: var(--desk-accent); color: var(--desk-on); }
+
+html:has(.lux-locale-root [data-sales-style=modern]) .crm-dock {
+  --cd-bg: var(--desk-surface);
+  --cd-fg: var(--desk-text);
+  --cd-dim: var(--desk-muted);
+  --cd-stroke: var(--desk-line);
+  --cd-surface: var(--desk-raised);
+  --cd-gold: var(--desk-accent);
+}
+html:has(.lux-locale-root [data-sales-style=modern]) .work-action-menu {
+  --menu-bg: var(--desk-surface);
+  --menu-fg: var(--desk-text);
+  --menu-muted: var(--desk-muted);
+  --menu-line: var(--desk-line);
+  --menu-selected: var(--desk-tint);
+  --menu-accent: var(--desk-accent);
+}
+html:has(.lux-locale-root [data-sales-style=modern]) .lux-locale-root .dot-launcher {
+  color-scheme: var(--desk-scheme);
+  color: var(--desk-accent);
+  background: var(--desk-tint);
+  border-color: var(--office-brass);
+  box-shadow: 0 4px 15px rgb(0 0 0 / 14%);
+}
+html:has(.lux-locale-root [data-sales-style=modern]) .lux-locale-root :is(.dot-window,.dot-header,.dot-footer,.dot-composer,.dot-bubble) {
+  background: var(--desk-surface);
+  color: var(--desk-text);
+  border-color: var(--desk-line);
+}
+html:has(.lux-locale-root [data-sales-style=modern]) .lux-locale-root .dot-chat {
+  background: var(--desk-canvas);
+  color: var(--desk-text);
+}
+html:has(.lux-locale-root [data-sales-style=modern]) .lux-locale-root :is(.dot-mark,.dot-empty-mark,.dot-chat .dot-self,.dot-chat .dot-panes button[aria-pressed=true]) {
+  color: var(--desk-accent);
+  background: var(--desk-tint);
+  border-color: var(--desk-line);
+}
+html:has(.lux-locale-root [data-sales-style=modern]) .lux-locale-root :is(.dot-chat .dot-send,.dot-chat .dot-send:enabled:hover,.dot-chat .dot-balance-form .dot-command-primary) {
+  color: var(--desk-on);
+  background: var(--desk-accent);
+  border-color: transparent;
+}
+html:has(.lux-locale-root [data-sales-style=modern]) :is([data-sales-style=modern],.dot-chat,.dot-window,.crm-dock,.work-action-menu) :focus-visible,
+html:has(.lux-locale-root [data-sales-style=modern]) .dot-launcher:focus-visible {
+  outline: 2px solid var(--desk-accent);
+  outline-offset: 2px;
+}
+html .lux-locale-root [data-sales-style=modern] .ma-search:focus-within {
+  border-color: var(--desk-accent);
+  box-shadow: 0 0 0 1px var(--desk-accent);
+}
+html:has(.lux-locale-root [data-sales-style=modern]) [data-sales-style=modern] .ma-search input:focus-visible {
+  outline: none;
+}
+@media (prefers-contrast: more) {
+  html:has([data-sales-style=modern]) { --desk-line: #7f888f; }
+  html[data-office-theme=light]:has([data-sales-style=modern]) { --desk-line: #747d84; }
+}
+
+html .lux-locale-root [data-sales-style=modern] :is(.ma-setup,.ma-callback-card,.ma-stage,.ma-day-card,.lg-comment,.lg-dialog option,.lg-dialog .lr-secondary) {
+  color: var(--desk-text);
+  background: var(--desk-surface);
+  border-color: var(--desk-line);
+}
+html .lux-locale-root [data-sales-style=modern] :is(.ma-callback-card>span,.ma-pipeline-card>span,.ma-stage header strong) { color: var(--desk-text); }
+html .lux-locale-root [data-sales-style=modern] :is(.ma-notice,.ma-next p,.ma-next>small,.ma-start-contact p,.ma-call-contact p,.lg-callback-shortcuts>span,.lg-worklist-footer>span) { color: var(--desk-muted); }
+html .lux-locale-root [data-sales-style=modern] :is(.ma-next,.ma-call-icon,.ma-count,.ma-pipeline-card,.lg-tag,.lg-copy-phone) {
+  color: var(--desk-accent);
+  background: var(--desk-tint);
+  border-color: var(--office-brass);
+}
+html .lux-locale-root [data-sales-style=modern] :is(.lg-completion,.lg-attribution summary) { color: var(--desk-accent); }
+html .lux-locale-root [data-sales-style=modern] .lg-attribution { border-color: var(--desk-line); }
+html .lux-locale-root [data-sales-style=modern] :is(.ma-rail nav,.ma-mobile-nav) b {
+  background: var(--desk-accent);
+  color: var(--desk-on);
+  border-color: var(--desk-surface);
+}
+html .lux-locale-root [data-sales-style=modern] :is(.ma-callback-card,.ma-pipeline-card,.lg-dialog .lr-secondary):hover {
+  color: var(--desk-accent);
+  background: var(--desk-tint);
+  border-color: var(--office-brass);
+}
+html .lux-locale-root [data-sales-style=modern] .lg-badge.positive {
+  color: var(--desk-success);
+  background: color-mix(in srgb, var(--desk-success) 13%,var(--desk-surface));
+  border-color: color-mix(in srgb, var(--desk-success) 40%,var(--desk-line));
+}
+html .lux-locale-root [data-sales-style=modern] :is(.ma-metric.warning>small,.ma-callback-group.overdue .ma-section-heading h2,.ma-callback-group.overdue .ma-callback-card time,.ma-lead-status .ma-callback-time[data-overdue=true]) { color: var(--desk-warning); }
+
+html .lux-locale-root [data-sales-style=modern][data-sales-accent=onyx] .desk-section-tabs button[aria-current=page] {
+  color: var(--desk-accent);
+  background: var(--desk-tint);
+  box-shadow: none;
+  border-color: transparent;
+}
+
+html .lux-locale-root [data-sales-style=modern][data-sales-accent=onyx] .ma-empty > div {
+  background: var(--desk-raised);
+  color: var(--desk-muted);
+  border-color: var(--desk-line);
+}
+
+html:has([data-sales-style=modern][data-sales-accent=onyx]) .lux-locale-root .dot-launcher {
+  background: var(--desk-raised);
+  color: var(--desk-accent);
+  border-color: var(--desk-line);
+}

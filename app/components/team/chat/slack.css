@@ -1,0 +1,55 @@
+.ym.ya .bs-slack .bs-space{height:10px}
+.ym.ya .bs-slack .im-tools{gap:7px}
+.ym.ya .bs-connect{display:grid;gap:10px;margin:17px 10px;font-size:14px}
+.ym.ya .bs-connect p{color:var(--muted);line-height:1.5}
+.ym.ya .bs-room .im-contact{grid-column:1/-1;width:100%}
+.ym.ya .bs-slack i[data-kind]{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:50%;color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 15%,transparent)}
+.ym.ya .bs-slack i[data-kind=direct]{background:#268bc328;color:#4faede}
+.ym.ya .bs-slack i[data-kind=private]{background:#e396662b;color:#d28c4a}
+.ym.ya .bs-slack .bs-more{display:block;align-self:center;margin:8px auto;min-height:36px}
+.ym.ya .bs-empty{margin:auto;display:grid;gap:10px;text-align:center;justify-items:center;max-width:90%;overflow-wrap:anywhere;color:var(--muted)}
+.ym.ya .bs-empty b{color:var(--ink);font-size:16px}
+.ym.ya .bs-empty svg{color:var(--accent)}
+.ym.ya .bs-dialog{display:grid;flex:1;min-height:0;grid-template-rows:auto minmax(0,1fr) auto;min-width:0;background:var(--im-panel)}
+.ym.ya .bs-dialog>header{display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--panel);border-bottom:1px solid var(--edge)}
+.ym.ya .bs-dialog>header>div{display:grid;min-width:0;flex:1}
+.ym.ya .bs-dialog>header strong{font-size:15px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ym.ya .bs-dialog>header small{color:var(--muted);font-size:12px}
+.ym.ya .bs-dialog>header .ym-icon{flex:none;width:34px;height:36px}
+.ym.ya .bs-flow{display:flex;flex-direction:column;min-height:0;overflow:auto;overscroll-behavior:contain;gap:8px;padding:12px 16px;scrollbar-width:thin}
+.ym.ya .bs-flow>*{flex:none}
+.ym.ya .bs-block{display:flex;flex-direction:column;gap:6px}
+.ym.ya .bs-day{font-size:12px;margin:4px auto;padding:3px 10px;border-radius:30px;background:var(--inset);color:var(--muted)}
+.ym.ya .bs-balloon{padding:7px 10px 6px;border-radius:15px 15px 15px 4px;max-width:min(88%,610px);min-width:min(138px,85%);
+  background:var(--im-you);align-self:flex-start;overflow-wrap:anywhere;box-shadow:var(--im-shadow)}
+.ym.ya .bs-balloon[data-own=true]{align-self:flex-end;border-radius:15px 15px 4px 15px;background:var(--im-me)}
+.ym.ya .bs-balloon[data-first=true]{border-inline-start:3px solid var(--accent);margin-block-end:10px}
+.ym.ya .bs-balloon p{white-space:pre-wrap;margin:1px 0 2px;font-size:15px;line-height:1.43;user-select:text}
+.ym.ya .bs-who{display:flex;align-items:center;gap:8px;justify-content:space-between;color:var(--accent);font-size:12.5px}
+.ym.ya .bs-who .ym-icon{width:27px;height:25px;flex:none;background:transparent;border-color:transparent}
+.ym.ya .bs-stamp,.ym.ya .bs-actions>div{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.ym.ya .bs-stamp time{font-size:11px;color:var(--muted);margin-inline-start:auto}
+.ym.ya .bs-replies,.ym.ya .bs-tag{display:flex;align-items:center;gap:4px;border:0;cursor:pointer;font-size:12px;background:transparent;color:var(--accent);border-radius:14px;padding:3px 6px}
+.ym.ya .bs-replies{margin-block-start:2px;font-weight:560;min-height:27px}
+.ym.ya .bs-replies:hover,.ym.ya .bs-tag{background:var(--wash)}
+.ym.ya .bs-tag[aria-pressed=true],.ym.ya .bs-actions .ym-icon[aria-pressed=true]{outline:1px solid var(--accent)}
+.ym.ya .bs-actions{border-block-start:1px solid var(--edge);padding-top:6px;margin-top:5px;display:grid;gap:8px}
+.ym.ya .bs-actions .ym-icon{width:33px;height:33px;font-size:17px}
+.ym.ya .bs-actions .ym-link{font-size:12px;min-height:32px;padding:4px}
+.ym.ya .bs-dialog>footer{padding:9px 13px 12px;background:var(--panel);border-top:1px solid var(--edge)}
+.ym.ya .bs-dialog>footer form{display:flex;align-items:flex-end;gap:10px}
+.ym.ya .bs-dialog>footer form textarea{min-width:0;flex:1;min-height:44px;max-height:190px;resize:vertical;border-radius:17px;
+  border:1px solid var(--edge);background:var(--inset);color:var(--ink);padding:10px 13px;line-height:1.4;font-size:15px}
+.ym.ya .bs-dialog>footer form button{flex:none;width:41px;height:41px;border-radius:50%;background:var(--accent);color:var(--nav)}
+.ym.ya .bs-edit{display:flex;align-items:center;gap:8px;margin-bottom:5px;color:var(--muted)}
+.ym.ya .bs-edit bdi{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ym.ya[dir=rtl] .bs-slack :is(.bs-back,[data-slack=home]) svg{transform:scaleX(-1)}
+@container messenger (width < 590px){
+  .ym.ya .bs-flow{padding:8px}
+  .ym.ya .bs-dialog>header,.ym.ya .bs-dialog>footer{padding:8px}
+  .ym.ya .bs-dialog>header>i[data-kind]{width:31px;height:31px}
+  .ym.ya .bs-dialog>footer form textarea{font-size:16px;height:48px}
+  .ym.ya .bs-dialog>header{gap:6px}
+  .ym.ya .bs-actions .ym-icon{width:35px;height:36px}
+}

@@ -1,0 +1,11 @@
+.ym .bc-today{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid var(--edge,#394152);
+  border-radius:16px;padding:11px 14px;background:color-mix(in srgb,var(--accent,#b7a7ff) 7%,transparent)}
+.ym .bc-day-next{padding:0;background:transparent;color:inherit;border:none;display:flex;text-align:start;gap:10px;align-items:center;min-width:0;flex:1;cursor:pointer}
+.ym .bc-day-next span:first-child{border-radius:12px;background:var(--accent,#b7a7ff);color:#10131a;padding:10px;flex:none;display:grid}
+.ym .bc-day-next span+span,.ym .bc-agenda span{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere;line-height:1.4}
+.ym .bc-agenda bdi{font-size:15px;font-weight:600}
+.ym .bc-day-next b{font-size:14px}
+.ym .bc-day-next:hover b,.ym .bc-agenda:hover bdi{color:var(--accent,#b7a7ff)}
+.ym :is(.bc-day-next,.bc-agenda) svg{flex:none}
+.ym .bc-day-next small{font-size:12px;color:var(--muted)}
+@media(max-width:550px){.ym .bc-day-next{flex-basis:100%}.ym .bc-day-next span+span{flex:1}.ym .bc-today>.ym-btn{width:100%;justify-content:center}}

@@ -1,0 +1,29 @@
+.ym.ya .aj-prompts button[data-agent-menu] i{height:7px;width:7px;display:block;background:var(--green);border-radius:50%}
+.ym.ya .yn-panel{font-size:14px}
+.ym.ya .yn-panel small,.ym.ya .yn-usage small{display:block;color:var(--muted);font-size:13px;line-height:1.5}
+.ym.ya .yn-list{display:grid;gap:6px}
+.ym.ya .yn-list button{display:flex;align-items:center;gap:9px;padding:9px 13px;border:1px solid var(--edge);border-radius:11px;
+  color:var(--ink);background:var(--panel);min-height:45px;text-align:start}
+.ym.ya .yn-list button>:last-child:not(:first-child){margin-inline-start:auto}
+.ym.ya .yn-list button[aria-pressed=true],.ym.ya .yn-list button:enabled:hover{color:var(--accent);background:var(--wash)}
+.ym.ya .yn-panel details summary,.ym.ya .yn-usage strong{font-weight:600;font-size:14px;cursor:pointer}
+.ym.ya .yn-panel details p{white-space:pre-wrap;font-size:13px;line-height:1.5;overflow-wrap:anywhere;padding:10px;border-radius:12px;background:var(--inset)}
+.ym.ya .yn-panel details label{display:flex;align-items:center;font-size:13px;gap:10px;padding:7px 0}
+.ym.ya .yn-panel details input{width:18px;height:18px;accent-color:var(--accent)}
+.ym.ya .yn-usage,.ym.ya .yn-usage>div{display:grid;gap:7px;padding-block-start:11px;border-top:1px solid var(--edge);font-size:13px}
+.ym.ya .yn-usage span{font-size:12px;color:var(--muted)}
+.ym.ya .yn-usage bdi{font-weight:600}
+.ym.ya .yn-using,.ym.ya .yn-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px}
+.ym.ya .yn-using{justify-content:space-between;background:var(--wash);border-radius:9px;padding:2px 6px}
+.ym.ya .yn-using .ym-icon{width:29px;height:29px}
+.ym.ya .yn-tools :is(button,a),.ym.ya .yn-using .ym-link{display:flex;align-items:center;gap:5px;color:var(--accent);min-height:30px;font-size:12px}
+.ym.ya .yn-tools small{margin:0}
+.ym.ya .yn-tools .ym-link{color:var(--muted);margin-inline-start:auto}
+.ym.ya .yn-tools>a{overflow-wrap:anywhere}
+.ym.ya .aj-bubble details summary{color:var(--accent);font-size:12px;cursor:pointer;line-height:2}
+.ym.ya .aj-bubble details p{font-size:12px}
+.ym.ya .aj-bubble[data-engine] p{overflow-wrap:anywhere}
+
+.ym.ya .yn-panel .yn-sync{gap:5px;padding:12px;border:1px solid var(--edge);border-radius:12px;background:var(--panel)}
+.ym.ya .yn-sync label{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;min-height:32px}
+.ym.ya .yn-sync input{width:18px;height:18px;flex:none;accent-color:var(--accent)}

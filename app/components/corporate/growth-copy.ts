@@ -1,0 +1,43 @@
+import {registerLanguages} from '../i18n/uk.ts'
+const copy=registerLanguages({
+  en:{
+    from:'From',to:'Through',project:'Project',source:'Source',allProjects:'All projects',allSources:'All sources',apply:'Apply filters',refresh:'Refresh',
+    leads:'Leads',valid:'Valid',qualified:'Qualified',appointments:'Appointments',sales:'Sales',cms:'From website pages',
+    cohort:'Leads received in the selected UTC dates. Each stage counts unique leads with that outcome by the end of the period.',
+    funnel:'Acquisition funnel',fin:'Recorded finances',spend:'Media cost',revenue:'Revenue',expense:'Expenses',accruals:'Partner accruals',paid:'Payouts settled',
+    result:'Recorded result',calc:'Revenue less media cost, expenses and partner accruals. Settlement pays an existing accrual.',
+    missing:'Some leads have no recorded acquisition cost.',pooled:'Project spend has no source allocation.',mixed:'Media costs use multiple currencies.',
+    units:'Media cost per outcome',cpl:'Per lead',cpa:'Per appointment',sourceTable:'Performance by source',budgets:'Approved financial plans',
+    budgetHint:'Latest approved version matching this period and scope.',target:'Planned result',actual:'Recorded result',delta:'Variance',openBudget:'Open budget',
+    unknown:'Unavailable',noMoney:'No financial entries or media costs for this selection.',noLeads:'No leads in this selection.',noPlan:'No approved plan matches this selection.',
+    previous:'Previous',next:'Next',loading:'Loading report…',failed:'Could not load this report.',unavailable:'This selection is unavailable.',retry:'Try again',page:'Page',
+    currencies:'Currency',conversion:'Qualified → sale',emptyUnit:'Record media costs and outcomes to calculate unit costs.',viewBudgets:'View all budgets',
+  },
+  ru:{
+    from:'С',to:'По',project:'Проект',source:'Источник',allProjects:'Все проекты',allSources:'Все источники',apply:'Применить',refresh:'Обновить',
+    leads:'Лиды',valid:'Валидные',qualified:'Квалифицированы',appointments:'Встречи',sales:'Продажи',cms:'Со страниц сайта',
+    cohort:'Лиды, поступившие за выбранные даты по UTC. На каждом этапе — уникальные лиды с этим результатом до конца периода.',
+    funnel:'Воронка привлечения',fin:'Финансовый учёт',spend:'Расходы на трафик',revenue:'Выручка',expense:'Расходы',accruals:'Начисления партнёрам',paid:'Выплачено',
+    result:'Учётный результат',calc:'Выручка за вычетом трафика, расходов и начислений партнёрам. Выплата погашает ранее учтённое начисление.',
+    missing:'Для части лидов стоимость привлечения не указана.',pooled:'Бюджет трафика проекта не распределён по источникам.',mixed:'Расходы на трафик в нескольких валютах.',
+    units:'Стоимость результата',cpl:'За лид',cpa:'За встречу',sourceTable:'Результаты по источникам',budgets:'Утверждённые финпланы',
+    budgetHint:'Последняя утверждённая версия с тем же периодом и областью учёта.',target:'Плановый результат',actual:'Учётный результат',delta:'Отклонение',openBudget:'Открыть бюджет',
+    unknown:'Нет данных',noMoney:'Финансовых записей и расходов на трафик по этому отбору нет.',noLeads:'По этому отбору лидов нет.',noPlan:'Утверждённого плана по этому отбору нет.',
+    previous:'Назад',next:'Далее',loading:'Загрузка отчёта…',failed:'Не удалось загрузить отчёт.',unavailable:'Этот отбор недоступен.',retry:'Повторить',page:'Страница',
+    currencies:'Валюта',conversion:'Квалификация → продажа',emptyUnit:'Для расчёта нужны затраты на трафик и результаты.',viewBudgets:'Все бюджеты',
+  },
+  he:{
+    from:'מתאריך',to:'עד תאריך',project:'פרויקט',source:'מקור',allProjects:'כל הפרויקטים',allSources:'כל המקורות',apply:'החלת מסננים',refresh:'רענון',
+    leads:'לידים',valid:'תקינים',qualified:'מתאימים',appointments:'פגישות',sales:'מכירות',cms:'מדפי האתר',
+    cohort:'לידים שהתקבלו בתאריכים שנבחרו לפי UTC. כל שלב מציג לידים ייחודיים שהגיעו לתוצאה עד סוף התקופה.',
+    funnel:'משפך גיוס',fin:'כספים שנרשמו',spend:'עלות מדיה',revenue:'הכנסות',expense:'הוצאות',accruals:'צבירות לשותפים',paid:'תשלומים שבוצעו',
+    result:'תוצאה חשבונאית',calc:'הכנסות בניכוי עלות מדיה, הוצאות וצבירות לשותפים. תשלום מכסה צבירה שכבר נרשמה.',
+    missing:'לחלק מהלידים חסרה עלות גיוס מתועדת.',pooled:'עלויות המדיה של הפרויקט לא שויכו למקורות.',mixed:'עלויות המדיה נרשמו בכמה מטבעות.',
+    units:'עלות מדיה לתוצאה',cpl:'לליד',cpa:'לפגישה',sourceTable:'ביצועים לפי מקור',budgets:'תוכניות פיננסיות מאושרות',
+    budgetHint:'הגרסה המאושרת האחרונה לאותה תקופה ולאותו היקף.',target:'תוצאה מתוכננת',actual:'תוצאה חשבונאית',delta:'סטייה',openBudget:'פתיחת התקציב',
+    unknown:'אין נתונים',noMoney:'אין רישומים כספיים או עלויות מדיה לבחירה זו.',noLeads:'אין לידים בבחירה זו.',noPlan:'אין תוכנית מאושרת לבחירה זו.',
+    previous:'הקודם',next:'הבא',loading:'הדוח נטען…',failed:'טעינת הדוח נכשלה.',unavailable:'הבחירה אינה זמינה.',retry:'ניסיון נוסף',page:'עמוד',
+    currencies:'מטבע',conversion:'התאמה למכירה',emptyUnit:'לחישוב העלות נדרשים רישומי מדיה ותוצאות.',viewBudgets:'כל התקציבים',
+  },
+});
+export const growthCopy=copy;

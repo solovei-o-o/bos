@@ -1,0 +1,162 @@
+/* The work page and its dialog use the same two-column conversation layout.
+   The container width (not the device name) decides when to show one column. */
+.ym.ya .ym-messenger-trigger{position:relative;flex:none;color:var(--accent);width:40px;height:40px}
+.ym.ya .ym-messenger-trigger .ym-count{position:absolute;inset-block-start:-4px;inset-inline-end:-4px}
+.ym.ya .ym-messenger-window{
+  position:fixed;inset:12px;inset-inline-start:auto;margin:0;padding:0;width:min(465px,calc(100vw - 24px));
+  height:calc(100dvh - 24px);max-width:none;max-height:none;background:var(--panel);color:var(--ink);
+  box-shadow:var(--shadow);border-radius:22px;border:1px solid var(--edge);overflow:hidden;
+  font:400 14px/1.48 Geist,Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-align:start
+}
+.ym.ya .ym-messenger-window[open]{display:flex;flex-direction:column}
+.ym.ya .ym-messenger-window[data-wide=true]{width:min(1200px,calc(100vw - 24px));inset-inline:12px;margin-inline:auto}
+.ym.ya .ym-messenger-window::backdrop{background:#07091447}
+.ym.ya .ym-messenger-window>header{flex:none;padding:10px 13px 9px 18px;border-bottom:1px solid var(--edge)}
+.ym.ya .ym-messenger-window>header h2{font-size:16px;gap:9px}
+.ym.ya .ym-messenger-window>header h2 svg{color:var(--accent)}
+.ym.ya .ym-messenger-window>header button{width:36px;height:36px}
+.ym.ya[data-page=chat] .ym-inner{padding-block:20px 24px}
+.ym.ya[data-page=chat] .ym-page-heading{margin-bottom:13px}
+.ym.ya[data-page=chat] .ym-page-heading .ya-trail{display:none}
+.ym.ya[data-page=chat] .ym-page-heading h1{font-size:25px}
+.ym.ya .ym-messenger.or-chat{
+  container:messenger / inline-size;isolation:isolate;display:grid;grid-template-columns:clamp(273px,31%,365px) minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr);height:calc(100dvh - 178px);min-height:410px;overflow:hidden;gap:0;
+  background:var(--panel);border:1px solid var(--edge);border-radius:20px
+}
+.ym.ya .ym-messenger-window>.ym-messenger.or-chat{height:auto;min-height:0;flex:1;width:100%;border:0;border-radius:0}
+.ym.ya .ym-messenger .ym-conversations{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:3px;
+  padding:12px 10px 16px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;background:var(--nav);
+  border-inline-end:1px solid var(--edge)}
+.ym.ya .ym-conversations>*{flex:none}
+.ym.ya .ym-dialog-search{display:flex;align-items:center;gap:8px;padding-inline:11px;color:var(--muted);margin:1px 3px 12px;
+  border:1px solid var(--edge);border-radius:11px;background:var(--inset)}
+.ym.ya .ym-dialog-search:focus-within{border-color:var(--accent)}
+.ym.ya .ym-dialog-search svg{flex:none}
+.ym.ya .ym-dialog-search input[type=search]{min-height:40px;padding:6px 0;font-size:13px;width:100%;background:none;border:0;outline:none}
+.ym.ya .ym-conversations h3,.ym.ya .ym-conversations .ym-people-toggle{font-size:12px;letter-spacing:.015em;color:var(--muted);font-weight:560;
+  padding:15px 11px 6px;text-align:start}
+.ym.ya .ym-conversations>button{display:flex;align-items:center;gap:10px;font-size:14px;text-align:start;min-height:44px;
+  color:var(--ink);border-radius:12px;padding:8px 10px;line-height:1.3;background:none}
+.ym.ya .ym-conversations>button:hover{background:var(--inset)}
+.ym.ya .ym-conversations>button[aria-pressed=true]{background:var(--wash);color:var(--accent)}
+.ym.ya .ym-conversations>button[aria-pressed=true] b{color:var(--accent)}
+.ym.ya .ym-conversations>button>i{width:32px;height:32px;display:grid;place-items:center;flex:none;border-radius:12px;background:var(--inset);
+  color:var(--muted);font-weight:650;font-style:normal}
+.ym.ya .ym-conversations>button[data-peer]>i{border-radius:50%;color:var(--green);background:color-mix(in srgb,var(--green) 12%,var(--panel))}
+.ym.ya .ym-conversations>button[aria-pressed=true]>i{color:var(--accent)}
+.ym.ya .ym-conversations>button>span:not(.ym-count):not(.ym-avatar):not(.im-assistant){flex:1;display:grid;gap:3px;grid-template-columns:minmax(0,1fr)}
+.ym.ya .ym-conversations>button :is(b,small){display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-weight:540}
+.ym.ya .ym-conversations>button small{font-size:12px;color:var(--muted);font-weight:440}
+.ym.ya .ym-conversations .ym-people-toggle{padding:10px 9px;gap:6px;margin-top:6px}
+.ym.ya .ym-people-toggle>b{color:inherit;flex:1}
+.ym.ya .ym-conversations .ym-people-toggle[aria-pressed=true]{color:var(--accent)}
+.ym.ya .ym-conversations .ym-draft{color:var(--amber)}
+.ym.ya .ym-conversations .ax-avatar{height:36px;width:36px;background:transparent;margin-inline:-2px}
+.ym.ya .ym-messenger .ym-room-empty{display:grid;margin:auto;gap:10px;max-width:310px;justify-items:center;text-align:center;color:var(--muted);padding:20px}
+.ym.ya .ym-messenger .ym-room-empty svg{color:var(--accent);margin-block-end:6px}
+.ym.ya .ym-chat-window{position:relative;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.ym.ya .ym-chat-window>.ym-chat{flex:1;min-height:0;height:auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  border:0;box-shadow:none;border-radius:0;padding:16px 20px;overflow:hidden}
+.ym.ya .ym-chat-window .ym-chat>.ym-between{padding-bottom:12px;border-bottom:1px solid var(--edge)}
+.ym.ya .ym-chat-window .ym-chat>.ym-between small{font-size:12px;font-weight:450;gap:5px;line-height:1.4}
+.ym.ya .ym-chat-window .ym-chat>.ym-between input{max-width:min(39%,230px);height:37px}
+.ym.ya .ym-chat-window .ym-thread{min-height:0;height:auto}
+.ym.ya .ym-chat-window :is(.ym-thread,.aj-scroll){scrollbar-width:thin;overflow-anchor:none}
+.ym.ya .ym-chat-window .ym-compose textarea{padding:11px 14px;resize:none;height:60px;line-height:1.4;font-size:15px}
+.ym.ya .ym-chat-window .ym-compose .ym-between small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal}
+.ym.ya .ym-chat-window .ym-bubble{max-width:min(90%,645px);overflow-wrap:anywhere}
+.ym.ya .ym-chat-window .ym-bubble p{font-size:15px;line-height:1.48}
+.ym.ya .ym-chat-back{display:none}
+.ym.ya .ym-chat-window .aj{display:flex;flex-direction:column;gap:0;flex:1;overflow:auto;min-height:0;scrollbar-width:thin}
+.ym.ya .ym-chat-window .aj:not([data-pane=talk]){padding:0 15px 15px;gap:15px}
+.ym.ya .ym-chat-window .aj:not([data-pane=talk])>*{flex:none}
+.ym.ya .ym-chat-window .aj[data-pane=talk]{gap:0;overflow:hidden}
+.ym.ya .ym-chat-window .aj[data-pane=talk]>div:not([hidden]){flex:1;display:flex;min-height:0}
+.ym.ya .ym-chat-window .aj-dialogue{display:flex;align-items:stretch;flex:1;min-height:0;min-width:0}
+.ym.ya .ym-chat-window .aj-hello{max-width:390px;align-items:center;gap:12px}
+.ym.ya .ym-chat-window .aj-hello strong{max-width:345px;line-height:1.5}
+.ym.ya .ym-chat-window .aj-hello .ym-link{justify-content:center;min-height:38px}
+.ym.ya .ym-chat-window .aj-hello small{line-height:1.4;max-width:330px}
+.ym.ya .ym-chat-window .aj-scroll>*{flex-shrink:0}
+.ym.ya .ym-chat-window .aj[data-pane=talk] .aj-thread{min-height:0;flex:1;height:auto;border:0;box-shadow:none;border-radius:0}
+.ym.ya .ym-chat-window .aj-tabs{flex:none;gap:3px;padding:6px 11px;position:sticky;top:0;z-index:1;background:var(--panel)}
+.ym.ya .ym-chat-window .aj-tabs button{min-height:33px;padding:6px 10px;font-size:13px;font-weight:540;flex:none}
+.ym.ya .ym-chat-window .aj-thread-header{min-height:54px;padding:9px 18px;flex:none}
+.ym.ya .ym-chat-window .aj-thread-header h2{font-size:16px;line-height:1.2;gap:7px}
+.ym.ya .ym-chat-window .aj-thread-header .or-seat{width:38px;height:38px;padding:0}
+.ym.ya .ym-chat-window .aj-thread-header .aj-pilot{width:38px;height:38px}
+.ym.ya .ym-chat-window .aj-scroll{min-height:0;padding:17px clamp(12px,3cqi,30px);background:var(--panel)}
+.ym.ya .ym-chat-window .aj-bubble{max-width:min(87%,675px);font-size:15px;line-height:1.52}
+.ym.ya .ym-chat-window .aj-compose{flex:none;padding:10px 15px 14px}
+.ym.ya .ym-chat-window .aj-compose form textarea{font-size:15px}
+.ym.ya .ym-chat-window .aj-mobile-draft{display:flex;padding:9px}
+.ym.ya .ym-chat-window .aj-prompts{gap:7px;padding-block:2px;scrollbar-width:thin}
+.ym.ya .ym-chat-window .aj-prompts button{font-size:13px;min-height:34px;padding:7px 10px;border-radius:11px}
+.ym.ya .ym-chat-window .aj-prompts button:first-child{background:var(--wash);color:var(--accent)}
+.ym.ya .ym-chat-window .aj-advice{max-width:min(100%,650px);align-self:flex-start;overflow-wrap:anywhere}
+.ym.ya .ym-chat-window .aj-advice .ym-btn{white-space:normal}
+.ym.ya .ym-conversations .ym-count{flex:none}
+.ym.ya[dir=rtl] :is(.ym-chat-back,.ym-people-toggle) svg:last-child{transform:scaleX(-1)}
+@container messenger (width < 735px){
+  .ym.ya .ym-messenger .ym-conversations,.ym.ya .ym-messenger .ym-chat-window{grid-column:1/-1;grid-row:1}
+  .ym.ya .ym-messenger[data-list=false] .ym-conversations,.ym.ya .ym-messenger[data-list=true] .ym-chat-window{display:none}
+  .ym.ya .ym-messenger .ym-conversations{border:0}
+  .ym.ya .ym-messenger .ym-chat-back{display:flex;flex:none;align-items:center;gap:8px;min-height:40px;padding:5px 14px;font-size:13px;
+    color:var(--accent);border-bottom:1px solid var(--edge);align-self:stretch;background:transparent}
+  .ym.ya .ym-chat-window>.ym-chat{padding:11px 13px}
+  .ym.ya .ym-chat-window .ym-chat>.ym-between input{font-size:16px}
+  .ym.ya .ym-chat-window .ym-chat>.ym-between>div{max-width:60%}
+  .ym.ya .ym-chat-window .ym-chat.ym-dm>.ym-between>div{max-width:100%}
+  .ym.ya .ym-chat-window .ym-chat>.ym-between h2{font-size:16px}
+  .ym.ya .ym-chat-window .aj-thread-header{min-height:44px;padding:4px 12px}
+  .ym.ya .ym-chat-window .aj-thread-header small:not(.or-privacy){display:none}
+  .ym.ya .ym-chat-window .aj-tabs{padding:4px 9px;gap:3px}
+  .ym.ya .ym-chat-window .aj-tabs button{font-size:12.5px;padding-inline:9px;min-height:34px}
+  .ym.ya .ym-chat-window .aj-compose{padding:9px 10px}
+  .ym.ya .ym-chat-window .aj-compose form textarea,.ym.ya .ym-chat-window .ym-compose textarea,.ym.ya .ym-dialog-search input[type=search]{font-size:16px}
+  .ym.ya .ym-chat-window .aj-scroll{padding:11px;gap:10px}
+  .ym.ya .ym-chat-window .aj-bubble{max-width:94%}
+}
+@container messenger (width < 380px){
+  .ym.ya .ym-chat-window .aj-thread-header small.or-privacy{display:none}
+}
+@media(max-width:960px){
+  .ym.ya[data-page=chat]{height:100dvh;min-height:0;display:flex;flex-direction:column}
+  .ym.ya[data-page=chat] .ym-main{flex:1;display:flex;flex-direction:column;min-height:0;height:auto;padding-bottom:0}
+  .ym.ya[data-page=chat] .ym-top{flex:none}
+  .ym.ya[data-page=chat] :is(.ym-inner,.ym-inner>main){flex:1;display:flex;flex-direction:column;min-height:0;width:100%;margin:0}
+  .ym.ya[data-page=chat] .ym-inner{padding:10px var(--gutter)}
+  .ym.ya[data-page=chat] .ym-inner>main>.ym-messenger{min-height:0;flex:1}
+  .ym.ya[data-page=chat] .ym-bottom{flex:none;position:relative;inset:auto;border-radius:15px 15px 0 0}
+}
+@media(max-width:600px){
+  .ym.ya .ym-messenger-window,.ym.ya .ym-messenger-window[data-wide=true]{width:100%;max-width:100%;height:100dvh;max-height:100dvh;
+    inset:0;inset-inline:0;border-radius:0;border:0;padding-block:env(safe-area-inset-top) env(safe-area-inset-bottom)}
+  .ym.ya[data-page=chat] .ym-inner{padding:0}
+  .ym.ya[data-page=chat] .ym-inner>main>.ym-messenger{border-radius:0;border:0}
+  .ym.ya[data-page=chat] .ym-page-heading{position:absolute;width:1px;height:1px;clip-path:inset(50%);margin:0;overflow:hidden}
+  .ym.ya[data-page=chat] .ym-page-heading button{display:none}
+}
+@media(max-height:550px){
+  .ym.ya .ym-chat-window .aj-thread-header,.ym.ya .ym-chat-window .aj-tabs{display:none}
+  .ym.ya .ym-chat-window .aj-compose .aj-prompts{display:none}
+  .ym.ya .ym-chat-window .aj-compose{padding-block:5px}
+  .ym.ya .ym-messenger-window>header{padding-block:2px}
+}
+@media(prefers-reduced-motion:no-preference){
+  /* Do not retain the scale/translate after entry. A transformed dialog
+     would offset fixed menus by the drawer position a second time. */
+  .ym.ya[data-motion=true] .ym-messenger-window[open]{animation:ym-chat-in .18s ease-out}
+  .ym.ya[data-motion=true] .ym-messenger-window[open]::backdrop{animation:ym-chat-tint .15s ease-out}
+}
+@keyframes ym-chat-in{from{opacity:0;translate:0 8px;scale:.992}}
+@keyframes ym-chat-tint{from{background:transparent}}
+
+/* A native sheet already has its own back button and test label. When a
+   message opens an editor the normal workspace navigation returns. */
+.ym.ya[data-page=chat][data-chat-panel]{height:100dvh;min-height:0;display:flex;flex-direction:column}
+.ym.ya[data-page=chat][data-chat-panel] :is(.ym-sidebar,.ym-bottom,.ym-top,.ym-page-heading){display:none}
+.ym.ya[data-page=chat][data-chat-panel] :is(.ym-main,.ym-inner,.ym-inner>main){
+  flex:1;display:flex;flex-direction:column;min-height:0;width:100%;padding:0;margin:0;max-width:none}
+.ym.ya[data-page=chat][data-chat-panel] .ym-inner>main>.ym-messenger{flex:1;min-height:0;border:0;border-radius:0}

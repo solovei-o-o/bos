@@ -1,0 +1,266 @@
+.manager-workspace .desk-lead-table {
+  width:100%; table-layout:fixed; border-collapse:collapse; color:var(--ma-text);
+  text-align:start; font-size:.875rem; line-height:1.35; font-variant-numeric:tabular-nums;
+}
+.desk-lead-table :is(th,td) {text-align:start; vertical-align:middle; overflow-wrap:anywhere}
+.desk-lead-table thead th {
+  padding:.5rem .65rem; background:var(--ma-raised); color:var(--ma-muted);
+  font-size:.75rem; line-height:1.3; font-weight:600; border-block:1px solid var(--ma-line);
+}
+.desk-lead-table thead th:nth-child(1) {width:22%}
+.desk-lead-table thead th:nth-child(2) {width:15%}
+.desk-lead-table thead th:nth-child(3) {width:19%}
+.desk-lead-table thead th:nth-child(4) {width:21%}
+.desk-lead-table thead th:nth-child(5) {width:23%}
+.manager-workspace .desk-lead-table .ma-lead-row {
+  display:table-row; border:0; min-height:0; padding:0; box-shadow:none;
+}
+.desk-lead-table tbody :is(td,th) {padding:.43rem .65rem; border-block-end:1px solid var(--ma-line)}
+.desk-lead-table tbody tr:last-child :is(td,th) {border-block-end:0}
+.desk-lead-table .desk-contact {font-weight:400}
+.manager-workspace .desk-lead-table .ma-name {
+  display:inline-block; max-width:100%; padding:0; min-height:0; border:0; background:none;
+  font-size:.92rem; line-height:1.4; font-weight:620; text-align:start; overflow-wrap:anywhere; color:var(--ma-text);
+}
+.manager-workspace .desk-lead-table .ma-name:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:3px}
+.desk-lead-table :is(small,time) {font-size:.77rem; color:var(--ma-muted); line-height:1.35}
+.desk-lead-table :is(.desk-contact,.desk-origin)>small {display:block;margin-block-start:.1rem}
+.desk-lead-table .desk-stage>div {display:flex;align-items:center;flex-wrap:wrap;gap:.2rem}
+.desk-lead-table .desk-stage .desk-handoff-stage {display:block;margin-block-start:.2rem;font-size:.73rem;line-height:1.25;color:var(--ma-mint);white-space:normal;overflow-wrap:anywhere}
+.desk-lead-table .desk-stage :is(.lg-badge,.ma-example-label,.ma-new-badge) {margin:0; font-size:.71rem; line-height:1.3; padding:.12rem .36rem;white-space:normal}
+.desk-lead-table .ma-lead-new .desk-contact {box-shadow:inset 3px 0 var(--ma-mint)}
+[dir=rtl] .desk-lead-table .ma-lead-new .desk-contact {box-shadow:inset -3px 0 var(--ma-mint)}
+.desk-lead-table .ma-callback-time {display:block}
+.desk-lead-table .crm-dual-time {display:grid;gap:0;line-height:1.4}
+.desk-lead-table .ma-callback-time[data-overdue=true] {color:var(--desk-warning,var(--ma-mint))}
+.desk-lead-table .desk-actions .ma-quick-buttons {display:flex;flex-wrap:wrap;align-items:center;gap:3px}
+.desk-lead-table .desk-actions .ma-quick-call {margin:0;padding:0}
+html .lux-locale-root .desk-lead-table .ma-quick-buttons button {
+  display:inline-flex;align-items:center;justify-content:center;gap:.3rem;
+  min-width:32px;width:auto;min-height:32px;margin:0;padding:.26rem .38rem;border-radius:6px;
+}
+.desk-lead-table .ma-quick-buttons button>span {display:none}
+@media (min-width:1550px) {
+  .desk-lead-table .ma-quick-buttons .ma-call>span {display:inline}
+}
+.desk-lead-table .ma-quick-buttons [role=alert] {flex-basis:100%}
+.desk-lead-table .desk-editor-row>td {padding:.6rem}
+.desk-lead-table .desk-editor-row .ma-quick-editor {width:100%; max-width:100%; margin:0}
+@media (min-width:641px) and (max-width:1090px) {
+  .desk-lead-table .desk-origin {display:none}
+  .desk-lead-table thead th:nth-child(1) {width:27%}
+  .desk-lead-table thead th:nth-child(2) {width:22%}
+  .desk-lead-table thead th:nth-child(4) {width:27%}
+  .desk-lead-table thead th:nth-child(5) {width:24%}
+}
+@media (pointer:coarse) {
+  html .lux-locale-root .desk-lead-table .ma-quick-buttons button {min-width:44px; min-height:44px}
+}
+@media (max-width:640px) {
+  .desk-lead-table {display:block}
+  .desk-lead-table thead {position:absolute;width:1px;height:1px;padding:0;clip-path:inset(50%);overflow:hidden}
+  .desk-lead-table tbody {display:block}
+  .manager-workspace .desk-lead-table .ma-lead-row {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);align-items:start;
+    gap:.18rem .4rem;padding:.5rem .7rem .35rem;border-block-end:1px solid var(--ma-line);
+  }
+  .desk-lead-table tbody :is(th,td) {display:block;padding:0;border:0}
+  .desk-lead-table .desk-contact {grid-column:1;grid-row:1}
+  .desk-lead-table .desk-stage {grid-column:2;grid-row:1;max-width:8.5rem}
+  .desk-lead-table .desk-stage>div {justify-content:flex-end}
+  .desk-lead-table .desk-stage .desk-handoff-stage {text-align:end}
+  .desk-lead-table .desk-origin,.desk-lead-table .desk-activity:not(.has-callback) {display:none}
+  .desk-lead-table .desk-activity.has-callback {grid-column:1/-1}
+  .desk-lead-table .crm-dual-time {display:flex;flex-wrap:wrap;gap:0 .6rem}
+  .desk-lead-table .desk-actions {grid-column:1/-1}
+  html .lux-locale-root .desk-lead-table .ma-quick-buttons button {min-width:44px;min-height:44px;padding:.2rem .55rem}
+  .desk-lead-table .ma-quick-buttons .ma-call>span,.desk-lead-table .ma-quick-buttons .ma-take>span {display:inline;font-size:.75rem}
+  .desk-lead-table .ma-lead-new .desk-contact,[dir=rtl] .desk-lead-table .ma-lead-new .desk-contact {box-shadow:none}
+  .manager-workspace .desk-lead-table .ma-lead-row.ma-lead-new {border-inline-start:3px solid var(--ma-mint)}
+  .desk-lead-table .desk-editor-row,.desk-lead-table .desk-editor-row>td {display:block}
+}
+.desk-lead-table .desk-contact-meta {display:flex;align-items:center;flex-wrap:wrap;gap:.12rem .45rem;margin-block-start:.12rem}
+.desk-lead-table .desk-contact-meta .ma-example-label {margin:0;padding:.06rem .3rem;font-size:.67rem;line-height:1.3;white-space:nowrap}
+.desk-lead-table .crm-time-compact abbr {text-decoration:none}
+.desk-dial-short {display:none}
+@media (min-width:641px) and (max-width:1549px) {
+  .desk-lead-table .desk-dial-short {display:inline;color:inherit;font-size:.74rem;font-weight:600}
+}
+@media (max-width:640px) {
+  .manager-workspace .ma-quick-call .desk-dial-short {display:none}
+  .desk-lead-table .ma-callback-time .crm-dual-time {display:flex;flex-wrap:wrap;gap:0 .7rem}
+  .manager-workspace .ma-heading:has(.ma-example-entry) {display:grid;grid-template-columns:minmax(0,1fr);gap:.45rem}
+  .manager-workspace .ma-heading:has(.ma-example-entry) .ma-example-entry {justify-self:start}
+  .manager-workspace .desk-lead-table .desk-contact .ma-name {min-height:24px}
+}
+
+.manager-workspace .desk-section-tabs {display:none}
+/* The content scroller spans the window. */
+@media(min-width:768px) {
+  html .lux-locale-root:has(.manager-workspace[data-sales-style=modern]) {padding-block-end:0}
+  html .lux-locale-root .manager-workspace[data-sales-style=modern] {
+    grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
+  }
+  .manager-workspace[data-sales-style=modern]>.ma-header {
+    grid-column:1;grid-row:1;display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;gap:1.15rem;
+    min-height:3.75rem;padding-block:.35rem;
+  }
+  .manager-workspace[data-sales-style=modern] .ma-main {grid-column:1;grid-row:2}
+  .manager-workspace .desk-section-tabs {
+    display:flex;align-items:center;min-width:0;gap:.18rem;flex-wrap:wrap;
+  }
+  .manager-workspace .desk-section-tabs button {
+    display:inline-flex;align-items:center;justify-content:center;flex:none;gap:.35rem;
+    min-height:44px;padding:.3rem clamp(.45rem,.68vw,.65rem);border:0;color:var(--ma-muted);
+    background:transparent;border-radius:.5rem;white-space:nowrap;font-size:.84rem;line-height:1.2;
+  }
+  .desk-section-tabs button>svg {width:16px;height:16px}
+  .desk-section-tabs button[aria-current=page] {color:var(--desk-accent);background:var(--desk-tint);font-weight:650}
+  .desk-section-tabs button:hover {color:var(--ma-text);background:var(--ma-raised)}
+  .desk-section-tabs button>b {font-size:.7rem;padding:.05rem .28rem;border-radius:4px;background:var(--desk-tint);color:var(--desk-accent)}
+}
+/* Keep phone controls and desk tabs in separate rows before long labels can collide.
+   Flex wrapping is also a fallback for zoom, long translations and large counters. */
+@media(min-width:768px) {
+  .manager-workspace[data-sales-style=modern]>.ma-header .ma-header-actions {
+    min-width:0;flex-wrap:wrap;gap:.55rem;justify-content:flex-end;
+  }
+  .manager-workspace[data-sales-style=modern]>.ma-header .ma-header-actions>.ma-icon {
+    display:inline-flex;align-items:center;justify-content:center;flex:none;
+  }
+  .manager-workspace[data-sales-style=modern]>.ma-header :is(.ma-inbound-add,.telnyx-missed-button) {
+    font-size:.875rem;padding-inline:.8rem;min-height:44px;
+  }
+}
+@media(min-width:768px) and (max-width:1810px) {
+  .manager-workspace[data-sales-style=modern]>.ma-header {
+    grid-template-columns:auto minmax(0,1fr);row-gap:.15rem;padding-block-end:.25rem;
+  }
+  .manager-workspace[data-sales-style=modern]>.ma-header .ma-wordmark {grid-column:1;grid-row:1}
+  .manager-workspace[data-sales-style=modern]>.ma-header .ma-header-actions {grid-column:2;grid-row:1}
+  .manager-workspace[data-sales-style=modern] .desk-section-tabs {grid-row:2;grid-column:1/-1}
+}
+@media(min-width:768px) and (max-width:1200px) {
+  .manager-workspace[data-sales-style=modern]>.ma-header .ma-header-actions {grid-column:1/-1}
+  .manager-workspace[data-sales-style=modern]>.ma-header .ma-live-clock {margin-inline-end:auto}
+}
+@media(max-width:1200px) {
+  html .lux-locale-root .manager-workspace[data-sales-style=modern]>.ma-header .ma-wordmark {display:none}
+}
+@media(max-width:1040px) {
+  html .lux-locale-root .manager-workspace[data-sales-style=modern]>.ma-header .ma-inbound-add {
+    flex:none;min-width:44px;width:44px;padding-inline:0;justify-content:center;
+  }
+  .manager-workspace[data-sales-style=modern] .ma-inbound-add span {display:none}
+}
+@media(max-width:899px) {
+  .manager-workspace[data-sales-style=modern]>.ma-header .telnyx-missed-button {position:relative;flex:none;padding-inline:8px;min-width:44px;min-height:44px}
+  .manager-workspace[data-sales-style=modern]>.ma-header .telnyx-missed-button-label {
+    position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+  }
+  .manager-workspace[data-sales-style=modern]>.ma-header .telnyx-header-button bdi {display:none}
+}
+@media(max-width:767px) {
+  html .lux-locale-root .manager-workspace[data-sales-style=modern]>.ma-header .ma-header-actions {
+    width:100%;min-width:0;flex-wrap:nowrap;gap:5px;justify-content:flex-end;
+  }
+  .manager-workspace[data-sales-style=modern]>.ma-header .ma-live-clock {margin-inline-end:auto}
+}
+@media(max-width:389px) {
+  .manager-workspace[data-sales-style=modern] .ma-filter-toolbar .ma-filter-toggle {padding-inline:.55rem;gap:.28rem;font-size:.9rem}
+  .manager-workspace[data-sales-style=modern] .ma-filter-toolbar .ma-filter-toggle svg {display:none}
+  .manager-workspace[data-sales-style=modern] .ma-filter-toolbar .ma-search {gap:.3rem;padding-inline:.55rem}
+}
+.manager-workspace .desk-call-toolbar {align-items:center;gap:.6rem;display:flex;flex-wrap:wrap}
+.desk-call-toolbar h2 {font-weight:650;font-size:1.1rem;line-height:1.3;margin:0;margin-inline-end:auto}
+.manager-workspace .desk-call-toolbar .ma-search {width:min(23rem,40%);flex:0 1 auto}
+.desk-call-history {border:1px solid var(--ma-line);border-radius:.7rem;background:var(--ma-surface);overflow:hidden}
+.desk-call-history .desk-call-mobile-duration {display:none}
+.desk-call-history table {width:100%;table-layout:fixed;border-collapse:collapse;text-align:start;font-size:.86rem}
+.desk-call-history :is(th,td) {text-align:start;padding:.55rem .75rem;overflow-wrap:anywhere;vertical-align:middle}
+.desk-call-history th:first-child {width:37%}
+.desk-call-history th small {display:block;color:var(--ma-muted);font-size:.78rem;font-weight:400}
+.desk-call-history .desk-call-note {white-space:pre-line}
+.desk-activity .desk-last-caller {display:block;margin-block-start:.25rem;color:var(--ma-muted);font-size:.75rem}
+.desk-call-history thead {background:var(--ma-raised);color:var(--ma-muted);font-size:.77rem}
+.desk-call-history thead th {font-weight:600}
+.desk-call-history tbody tr+tr {border-block-start:1px solid var(--ma-line)}
+.desk-call-history .ma-name {min-height:24px;font-size:.92rem;padding:0;text-align:start}
+.desk-call-history time {font-variant-numeric:tabular-nums}
+.desk-empty-log {display:flex;gap:.65rem;align-items:flex-start;padding:.9rem 1rem}
+.desk-empty-log>svg {margin-block-start:.15rem;color:var(--ma-muted);flex-shrink:0}
+.desk-empty-log strong {font-size:.92rem;font-weight:600}
+.desk-empty-log p,.desk-zone-note {margin:.15rem 0 0;font-size:.83rem;color:var(--ma-muted)}
+.desk-zone-note {display:flex;align-items:center;gap:.45rem;margin-block:.4rem .75rem}
+.desk-callback-dates {display:flex;gap:.4rem;margin-block:.5rem}
+.desk-callback-dates button.ma-secondary {display:flex;align-items:center;justify-content:center;gap:.6rem;min-block-size:44px}
+.desk-callback-dates button bdi {font-variant-numeric:tabular-nums;font-weight:650}
+.desk-callback-dates button span {overflow-wrap:anywhere;white-space:normal;text-align:center}
+@media(max-width:740px){
+  .desk-callback-dates {display:grid;grid-template-columns:1fr 1fr 1.24fr;gap:5px}
+  .desk-callback-dates button.ma-secondary {flex-direction:column;gap:3px;min-width:0;height:auto;padding:8px 3px;line-height:1.2;font-size:.8rem}
+  .desk-callback-dates button bdi {font-size:1rem}
+}
+.desk-callback-dates .ma-secondary[aria-pressed=true] {border-color:var(--ma-accent);color:var(--ma-accent);background:color-mix(in srgb,var(--ma-accent) 10%,var(--ma-panel))}
+.desk-no-records {padding:.8rem 1rem;background:var(--ma-surface);border:1px solid var(--ma-line);border-radius:.65rem;color:var(--ma-muted)}
+.desk-callback-groups {grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))}
+@media(max-width:640px) {
+  .desk-call-toolbar h2 {width:100%}
+  .manager-workspace .desk-call-toolbar .ma-search {width:auto;flex:1 1 0%}
+  .desk-call-history :is(th,td) {padding:.45rem .4rem}
+  .desk-call-history th:first-child {width:39%}
+  .desk-call-history .desk-call-duration {display:none}
+  .desk-call-history .desk-call-mobile-duration {display:block;color:var(--ma-muted);font-size:.73rem}
+}
+
+html .lux-locale-root .desk-lead-table .ma-quick-buttons .ma-call {background:var(--desk-accent);color:var(--desk-on);border-color:transparent}
+
+.desk-row-actions {display:flex;flex-wrap:wrap;align-items:center;gap:3px}
+.desk-row-actions .desk-open-lead {
+  display:inline-grid;place-items:center;min-width:32px;min-height:32px;border-radius:6px;
+  color:var(--ma-muted);text-decoration:none;
+}
+.desk-row-actions .desk-open-lead:is(:hover,:focus-visible) {background:var(--ma-raised);color:var(--ma-mint)}
+.manager-workspace :is(.ma-name,.ma-callback-card,.desk-questionnaire-button) {text-decoration:none}
+@media(max-width:640px),(pointer:coarse) {
+  .desk-row-actions .desk-open-lead {min-height:44px;min-width:44px}
+}
+@media(max-width:640px) {
+  /* The quick controls and the record link share one row. The wider
+     desktop toolbar would otherwise force the link onto a line by itself. */
+  .desk-lead-table .desk-actions .desk-row-actions {container:quick-actions / inline-size;gap:.25rem;margin-block-start:.25rem}
+  .desk-lead-table .desk-actions .desk-row-actions .ma-quick-buttons {display:contents}
+  .desk-lead-table .desk-row-actions .desk-open-lead {border:1px solid var(--ma-line);margin-inline-start:auto}
+  .desk-lead-table .desk-row-actions .ma-quick-buttons .ma-take>span {display:none}
+  .desk-lead-table .desk-row-actions .ma-quick-buttons [role=alert] {order:1}
+  .desk-lead-table .desk-row-actions:has(.ma-take) .ma-quick-buttons button.desk-edit-qualification>span {display:none}
+}
+@container quick-actions (max-width:320px) {
+  .desk-lead-table .desk-row-actions .ma-quick-buttons button.desk-edit-qualification>span {display:none}
+}
+@container quick-actions (max-width:300px) {
+  .desk-lead-table .desk-row-actions:has(.ma-take) .ma-quick-buttons .ma-call>span {display:none}
+}
+@container quick-actions (max-width:350px) {
+  [lang=ru] .desk-lead-table .desk-row-actions .ma-quick-buttons button.desk-edit-qualification>span {display:none}
+}
+
+html .lux-locale-root .desk-lead-table .desk-questionnaire-button {
+  display:inline-flex; align-items:center; gap:.3rem; min-height:30px; padding:.15rem .45rem;
+  border:1px solid var(--desk-accent); border-radius:.4rem; background:var(--desk-tint);
+  color:var(--desk-accent); font-size:.77rem; font-weight:650; line-height:1.2;
+}
+.desk-questionnaire-button>span {font-variant-numeric:tabular-nums}
+.lg-source-questionnaire {inline-size:100%; min-width:0}
+.lg-source-questionnaire h3 {margin:.3rem 0 .9rem}
+.lg-source-questionnaire dl {margin:0}
+.lg-source-questionnaire dl>div {padding:.65rem 0; border-block-start:1px solid var(--ma-line,var(--lux-border,currentColor))}
+.lg-source-questionnaire dt,.lg-source-questionnaire dd {overflow-wrap:anywhere; white-space:pre-wrap}
+.lg-source-questionnaire dt {font-weight:650; margin:0}
+.lg-source-questionnaire dd {margin:.3rem 0 0}
+.lg-source-questionnaire ul {margin:0; padding-inline-start:1.2rem}
+.lg-source-questionnaire li+li {margin-block-start:.2rem}
+@media(max-width:640px),(pointer:coarse) {
+  html .lux-locale-root .desk-lead-table .desk-questionnaire-button {min-height:44px}
+}

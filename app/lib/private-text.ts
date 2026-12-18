@@ -1,0 +1,3 @@
+// Drop common credentials before queuing a private turn. Never return a matching value.
+const secret=/(?:\b(?:\d{6,15}:[\w-]{30,70}|BOS[12]\.(?:codex|claude|mcp)\.[\w-]{43}|ya29\.[\w.-]{16,}|sk-(?:proj-|ant-)?[A-Za-z0-9_-]{18,}|gh[pousr]_[A-Za-z0-9_]{16,}|xox[bpars]-[\w-]{15,}|AIza[\w-]{30,}|eyJ[A-Za-z0-9_-]{10,}\.[\w-]{10,}\.[\w-]{8,})|-----BEGIN [^-\n]{0,32}PRIVATE KEY-----|__Host-leadgen_session[\w-]*\s*=|\b(?:access[_-]?token|secret|password|api[_-]?key|refresh[_-]?token|authorization|bot[_-]?token|passphrase|private[_-]?key|client[_-]?secret)["']?\s*[:=]\s*["']?\S{6,}|\bBearer\s+\S{9,})/i
+export const containsCredential=(s:string)=>secret.test(s)

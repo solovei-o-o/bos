@@ -1,0 +1,41 @@
+/* An input stays legible over the stage and has the same controls in chat. */
+.ym.ya form.ba-bar{
+  color-scheme:light;display:grid;grid-template-columns:minmax(0,1fr);gap:1px;
+  width:100%;min-width:0;padding:7px 9px 6px;margin:0;border-radius:24px;background:#fff;color:#1c1d21;
+  border:1px solid #1515281a;box-shadow:0 8px 26px #03051126,0 1px 3px #03051112;
+  text-align:start;transition:box-shadow .18s
+}
+.ym.ya form.ba-bar:focus-within{box-shadow:0 0 0 3px #a798ff7a,0 8px 26px #03051128}
+.ym.ya form.ba-bar textarea{
+  background:transparent;box-shadow:none;color:#191922;outline:none;border:0;resize:none;min-height:31px;
+  font:inherit;font-size:16px;line-height:22px;display:block;width:100%;padding:5px 10px 4px;
+  height:auto;field-sizing:content;max-height:min(18dvh,110px);border-radius:12px;overflow:auto
+}
+.ym.ya .ba-bar textarea::placeholder{color:#777983;opacity:1}
+.ym.ya .ba-controls{display:grid;align-items:center;grid-template-columns:auto auto minmax(0,1fr) auto auto;gap:3px}
+.ym.ya .ba-bar .ba-controls button{
+  border-radius:50%;color:#1c1e22;background:transparent;display:flex;align-items:center;justify-content:center;
+  width:36px;height:36px;padding:0;gap:5px;font:inherit;font-size:14px;min-height:36px;box-shadow:none;border:none
+}
+.ym.ya .ba-controls button svg{height:21px;width:21px;flex:none;stroke-width:2}
+.ym.ya .ba-controls button[data-ba=privacy] svg{color:#227861;width:18px}
+.ym.ya .ba-controls button[data-ba=privacy][data-remote=true] svg{color:#9c4b05}
+.ym.ya form.ba-bar button:is(:hover,[aria-expanded=true],[aria-pressed=true]):not(:disabled){background:#efecfc;color:#2a215b;cursor:pointer}
+.ym.ya form.ba-bar button:focus-visible{outline:2px solid #6543bd;outline-offset:0}
+.ym.ya form.ba-bar button[data-ba=model]{border-radius:11px;justify-self:center;width:fit-content;min-width:0;max-width:100%;padding-inline:6px;font-size:15px;font-weight:500;white-space:nowrap}
+.ym.ya form.ba-bar button[data-ba=model] :is(bdi,span){min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ym.ya form.ba-bar button[data-ba=model] span{color:#7147d8}
+.ym.ya form.ba-bar button:is([data-ba=go],[data-ba=stop]){color:white;background:#0c0c0d}
+.ym.ya form.ba-bar button:is([data-ba=go],[data-ba=stop]):hover:not(:disabled){background:#5539bc;color:#fff}
+.ym.ya form.ba-bar button:disabled{background:#55555e;color:white;opacity:1;cursor:default}
+.ym.ya form.ba-bar button[data-ba=voice]:disabled{background:transparent;color:#8b8b94}
+.ym.ya form.ba-bar .ba-tip{font-size:12px;line-height:1.4;color:#57428f;padding:4px 10px}
+@media(pointer:coarse){.ym.ya .ba-bar .ba-controls button{width:40px;min-height:40px}}
+@media(prefers-reduced-motion:reduce){.ym.ya form.ba-bar{transition:none}}
+
+.ym.ya form.ba-bar .ba-tip button[data-ba=accept-route]{color:#433795;display:block;text-align:start;width:auto;height:auto;min-height:36px;font:inherit;padding:4px}
+.ym.ya .aj-compose form.ba-bar{align-items:stretch;gap:1px;padding:6px}
+.ym.ya .aj-compose .aj-access{font-size:13px;line-height:1.5;color:var(--muted)}
+.ym.ya .aj-compose form.ba-bar textarea{height:auto;min-height:32px;max-height:min(20dvh,107px);background:transparent;font-size:16px}
+.ym.ya .aj-compose form.ba-bar .ba-controls button{min-width:0;min-height:37px}
+.ym.ya .aj-compose form.ba-bar .ba-controls button[data-ba=model]{width:auto}

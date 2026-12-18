@@ -1,0 +1,134 @@
+.wo-desk, .wo-page { overflow-wrap: anywhere; }
+.wo-desk { padding-block: 1rem; }
+.wo-form { margin-block: 1rem; }
+.wo-form fieldset { display: grid; gap: 1rem; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.wo-window, .wo-share, .wo-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
+.wo-window > .lg-field { flex: 1 1 14rem; min-inline-size: 0; }
+.wo-share .lg-field { width: 100%; }
+.wo-desk .lg-field :is(input, textarea, select), .wo-page textarea { min-width: 0; max-width: 100%; font: inherit; }
+.wo-page button, .wo-desk button, .wo-share a, .wo-desk summary { min-height: 44px; }
+.wo-desk summary { padding-block: .62rem; font-weight: 600; cursor: pointer; }
+.wo-surface {
+  --wo-bg: #100f0d;
+  --wo-card: #1a1917;
+  --wo-raised: #26231d;
+  --wo-fg: #f6f3eb;
+  --wo-muted: #c4bdb0;
+  --wo-border: #494339;
+  --wo-accent: #e9c988;
+  --wo-primary: #e9c988;
+  --wo-on-primary: #241b0d;
+  min-height: 100svh;
+  background: var(--wo-bg);
+  color: var(--wo-fg);
+  color-scheme: dark;
+  font: 1rem/1.48 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+@media (prefers-color-scheme: light) {
+  .wo-surface {
+    --wo-bg: #f5f3ed;
+    --wo-card: #fffefb;
+    --wo-raised: #f0ede5;
+    --wo-fg: #25221d;
+    --wo-muted: #605a4e;
+    --wo-border: #d4cec1;
+    --wo-accent: #76530d;
+    --wo-primary: #e8ce98;
+    color-scheme: light;
+  }
+}
+.wo-page, .wo-page * { box-sizing: border-box; }
+.wo-page {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+}
+.wo-page > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .9rem; padding-block-end: .85rem; border-block-end: 1px solid var(--wo-border); }
+.wo-page h1 { margin: 0; font-size: clamp(1.42rem, 5vw, 2rem); font-weight: 650; line-height: 1.18; letter-spacing: -.025em; }
+.wo-tools { gap: .4rem; }
+.wo-surface button, .wo-surface .wo-contact {
+  padding: .55rem .82rem;
+  border: 1px solid var(--wo-border);
+  border-radius: 11px;
+  background: var(--wo-card);
+  color: var(--wo-fg);
+  font: inherit;
+  cursor: pointer;
+}
+.wo-surface button:disabled { color: var(--wo-muted); background: var(--wo-raised); cursor: default; }
+.wo-surface .lr-primary:enabled { background: var(--wo-primary); color: var(--wo-on-primary); border-color: var(--wo-primary); font-weight: 650; }
+.wo-page :is(a,button,select,textarea,[tabindex]):focus-visible { outline: 2px solid var(--wo-accent); outline-offset: 2px; }
+.wo-tools .work-menu-trigger { display: grid; place-items: center; width: 44px; padding: 0; }
+.wo-tools .lux-language { display: inline-flex; align-items: center; gap: .3rem; min-height: 44px; padding-inline: .65rem; border: 1px solid var(--wo-border); border-radius: 11px; color: var(--wo-fg); background: var(--wo-card); }
+.wo-tools .lux-language select { min-height: 44px; margin: -1px 0; border: 0; appearance: none; color: inherit; background: transparent; font: inherit; cursor: pointer; }
+.wo-tools .lux-language option { color: var(--wo-fg); background: var(--wo-card); }
+.wo-tools .lg-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wo-state {
+  display: inline-flex;
+  margin: .85rem 0 .5rem;
+  padding: .24rem .6rem;
+  border: 1px solid var(--wo-border);
+  border-radius: 99px;
+  color: var(--wo-accent);
+  background: var(--wo-raised);
+  font-size: .82rem;
+  font-weight: 600;
+}
+.wo-preview { min-width: 0; margin-block: .4rem 1rem; }
+.wo-ticket-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.wo-ticket-actions :is(a, button) { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-width: 0; min-height: 44px; max-width: 100%; white-space: normal; text-align: center; }
+.wo-ticket-actions svg { flex: none; }
+.wo-ticket-actions .wo-contact { color: var(--wo-accent); font-weight: 600; text-decoration: none; }
+.wo-preview > [role=status] { margin: .42rem 0 0; font-size: .9rem; color: var(--wo-muted, var(--office-muted)); }
+.wo-ticket {
+  min-width: 0;
+  margin: .65rem 0 0;
+  padding: .15rem clamp(.7rem, 2.5vw, 1.1rem);
+  border: 1px solid var(--wo-border, var(--office-line));
+  border-radius: 15px;
+  color: var(--wo-fg, var(--office-ivory));
+  background: var(--wo-card, var(--office-surface));
+  user-select: text;
+}
+.wo-ticket-fields > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr);
+  align-items: baseline;
+  gap: .7rem;
+  padding-block: .5rem;
+}
+.wo-ticket-fields > div + div { border-block-start: 1px solid var(--wo-border, var(--office-line)); }
+.wo-ticket-fields dt { color: var(--wo-muted, var(--office-muted)); font-size: .83rem; font-weight: 500; }
+.wo-ticket-fields dd { min-width: 0; margin: 0; font-size: .96rem; line-height: 1.45; }
+.wo-ticket-fields bdi, .wo-ticket-plain, .wo-report { white-space: pre-wrap; overflow-wrap: anywhere; }
+.wo-ticket-fields > div:first-child dd { font-weight: 650; }
+.wo-ticket-plain { width: 100%; box-sizing: border-box; padding-block: .8rem; text-align: start; font: inherit; }
+.wo-page form, .wo-page label:not(.lux-language) { display: grid; gap: .55rem; }
+.wo-page form { margin-block-start: .75rem; }
+.wo-page textarea { width: 100%; padding: .7rem; border: 1px solid var(--wo-border); border-radius: 10px; color: var(--wo-fg); background: var(--wo-card); font-size: max(1rem, 16px); resize: vertical; }
+.wo-page [role=alert], .wo-report { padding: .8rem .9rem; border: 1px solid var(--wo-border); border-radius: 12px; background: var(--wo-card); }
+.wo-page [role=alert] button { display: block; margin-block-start: .65rem; }
+@media (max-width: 420px) {
+  .wo-page > header { gap: .6rem; }
+  .wo-ticket-actions > * { flex: 1 1 8rem; }
+}
+.wo-ticket-heading {align-items:center;justify-content:space-between;gap:.5rem .85rem}
+.wo-ticket-heading h3 {flex:1 1 12rem;min-width:0;margin:0;overflow-wrap:anywhere}
+.wo-ticket-heading button {padding:.55rem .85rem}
+@media(max-width:540px) {
+  .wo-ticket-heading h3 {flex-basis:100%}
+  .wo-ticket-heading button {flex:1 1 100%}
+}
+
+.wo-create {margin:.65rem 0}
+.wo-editor {display:grid;gap:.6rem;min-width:0}
+.wo-editor .wo-edit-toggle {justify-self:start}
+.wo-editor-hint,.wo-dispatch p,.wo-time-zone {margin:0}
+.wo-time-zone {margin-block-end:.4rem;font-size:.87rem}
+.wo-dispatch,.wo-draft-actions {display:flex;align-items:center;justify-content:space-between;gap:.4rem .85rem;flex-wrap:wrap}
+.wo-draft-actions {justify-content:start}
+.wo-dispatch .lg-field {flex:1 1 12rem;min-width:0}
+@media(max-width:540px){.wo-dispatch>button{width:100%}.wo-editor .wo-window>.lg-field{flex-basis:100%}}
+
+.wo-issue-buttons {display:flex; flex-wrap:wrap; gap:.45rem}
+.wo-issue-buttons button[aria-pressed=true] {box-shadow:inset 0 0 0 2px currentColor; font-weight:650}

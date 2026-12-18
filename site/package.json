@@ -1,0 +1,24 @@
+{
+  "name": "bos-release-site",
+  "version": "6.5.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^24.24.0 || >=26.15.1"
+  },
+  "scripts": {
+    "scene": "node prepare.mjs",
+    "demo": "node rehearsal/build.mjs --self-hosted",
+    "predev": "node prepare.mjs",
+    "pretest": "node prepare.mjs",
+    "prepreview": "node prepare.mjs",
+    "precheck": "node prepare.mjs",
+    "dev": "node dev.mjs",
+    "test": "node --test test/*.test.mjs",
+    "preview": "wrangler dev --local --ip 127.0.0.1",
+    "check": "wrangler deploy --dry-run --outdir .wrangler/check"
+  },
+  "devDependencies": {
+    "wrangler": "4.175.0"
+  }
+}

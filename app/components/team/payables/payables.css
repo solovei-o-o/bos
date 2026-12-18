@@ -1,0 +1,103 @@
+.ym .ymap-root{container:payables / inline-size}
+.ym .ymap-switch,.ym .ymap-switch button,.ym .ymap-overview button,.ym .ymap-status,.ym .ymap-when,.ym .ymap-steps li,.ym .ymap-ledger span,.ym .ymap-document,.ym .ymap-select,.ym .ymap-search{display:flex;align-items:center;gap:7px}
+.ym .ymap-switch{display:inline-flex;gap:3px;flex-wrap:wrap;padding:4px;border-radius:12px;background:var(--nav);border:1px solid var(--edge)}
+.ym .ymap-switch button{color:var(--muted);border-radius:8px;min-height:35px;padding:6px 11px;font-weight:540;font-size:13px}
+.ym .ymap-switch button[aria-pressed=true]{color:var(--ink);background:var(--inset);box-shadow:0 2px 4px #05071113}
+.ym .ymap-overview,.ym .ymap-amounts,.ym .ymap-compare{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ym .ymap-overview button{border:1px solid var(--edge);border-radius:14px;background:var(--panel);padding:16px;gap:10px;color:var(--muted);font-size:13px}
+.ym .ymap-overview button svg{color:var(--accent);flex:none}
+.ym .ymap-overview button[data-ap=late] svg,.ym .ymap-when[data-late=true],.ym .ymap-compare [data-issue=true] strong{color:var(--amber)}
+.ym .ymap-overview strong{margin-inline-start:auto;font-size:24px;line-height:1.2;letter-spacing:-.03em}
+.ym .ymap-overview button[aria-pressed=true],.ym .ymap-overview button:hover{background:var(--wash);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.ym .ymap-balances{display:grid;gap:1px;background:var(--edge);border:1px solid var(--edge);overflow:hidden;border-radius:14px}
+.ym .ymap-balances button,.ym .ymap-compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ym .ymap-balances button{padding:15px 18px;background:var(--panel);color:var(--muted);font-size:12px}
+.ym .ymap-balances button bdi,.ym .ymap-amounts bdi,.ym .ymap-compare strong{display:block;font-size:16px;line-height:1.45;color:var(--ink);font-weight:610;overflow-wrap:anywhere}
+.ym .ymap-balances button:hover,.ym .ymap-balances button[aria-pressed=true]{background:var(--inset)}
+.ym .ymap-balances span+span,.ym .ymap-compare>div+div{padding-inline-start:17px;border-inline-start:1px solid var(--edge)}
+.ym .ymap-queue{padding:0;overflow:hidden}
+.ym .ymap-filters{padding:14px;display:grid;gap:9px;grid-template-columns:minmax(0,1fr) minmax(160px,auto) minmax(100px,auto)}
+.ym .ymap-filters :is(input,select){width:100%}
+.ym .ymap-search,.ym .ymap-select{position:relative}
+.ym .ymap-search input,.ym .ymap-select select{padding-inline-start:34px}
+.ym .ymap-search svg,.ym .ymap-select svg{position:absolute;inset-inline-start:11px;pointer-events:none;color:var(--muted)}
+.ym .ymap-queue-row{border-top:1px solid var(--edge);padding:17px;display:grid;gap:15px;width:100%;grid-template-columns:minmax(130px,2fr) minmax(95px,1fr) minmax(110px,1fr) minmax(111px,1fr) 16px;align-items:center}
+.ym .ymap-queue-row:hover,.ym .ymap-document:hover{background:var(--wash)}
+.ym .ymap-queue-row strong,.ym .ymap-ledger strong{justify-self:end;font-size:15px}
+.ym .ymap-when,.ym .ymap-forward,.ym .ymap-hash,.ym .ymap-audit details{color:var(--muted);font-size:12px}
+.ym .ymap-queue .ym-pages{padding:15px;border-top:1px solid var(--edge)}
+.ym .ymap-status{border-radius:8px;padding:5px 9px;background:var(--wash);color:var(--accent);font-size:12px;font-weight:540;width:fit-content;max-width:100%}
+.ym .ymap-status:is([data-stage=missing],[data-stage=hold]){background:color-mix(in srgb,var(--amber) 10%,transparent);color:var(--amber)}
+.ym .ymap-status:is([data-stage=settled],[data-stage=approved]){background:color-mix(in srgb,var(--green) 10%,transparent);color:var(--green)}
+.ym .ymap-empty{padding:40px 16px;display:grid;justify-items:center;gap:12px;color:var(--muted);text-align:center}
+.ym .ymap-columns{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(240px,1fr);align-items:start;gap:16px}
+.ym .ymap-total{font-size:22px;letter-spacing:-.03em}
+.ym .ymap-steps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);margin:0;padding:0;gap:5px}
+.ym .ymap-steps li{color:var(--muted);padding:9px 0;font-size:12px;border-top:3px solid var(--edge)}
+.ym .ymap-steps li[aria-current]{color:var(--accent);border-color:var(--accent)}
+.ym .ymap-steps li[data-done=true]{color:var(--green);border-color:var(--green)}
+.ym .ymap-steps span{font-weight:650}
+.ym .ymap-data,.ym .ymap-fields{margin:0;display:grid;gap:13px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.ym .ymap-data{border-top:1px solid var(--edge);padding-top:16px}
+.ym .ymap-data dt{color:var(--muted);font-size:12px}
+.ym .ymap-data dd{margin:0;overflow-wrap:anywhere}
+.ym .ymap-action .ymap-form{padding:0}
+.ym .ymap-action .ymap-form h3:not(:first-child){padding-top:18px;border-top:1px solid var(--edge)}
+.ym .ymap-upload{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
+.ym .ymap-upload .ym-warning{grid-column:1/-1}
+.ym .ymap-form .ymap-picker{position:relative;overflow:hidden;display:flex;flex-direction:row;align-items:center;justify-content:center;border:1px dashed var(--accent);border-radius:10px;color:var(--accent);padding:0 12px;min-height:41px;cursor:pointer}
+.ym .ymap-picker:focus-within{outline:2px solid var(--accent);outline-offset:3px}
+.ym .ymap-picker input{opacity:0;cursor:pointer;position:absolute;inset:0;width:100%;height:100%}
+.ym .ymap-document{gap:11px;padding:12px 0;width:100%;font-size:13px}
+.ym .ymap-document span{flex:1}
+.ym .ymap-document svg,.ym .ymap-audit .ym-link{color:var(--accent)}
+.ym .ymap-document+.ymap-document,.ym .ymap-ledger>div+div,.ym .ymap-amounts+.ymap-amounts{border-top:1px solid var(--edge)}
+.ym .ymap-audit{border-inline-start:2px solid var(--edge);padding-inline-start:14px;font-size:13px}
+.ym .ymap-audit:first-of-type{border-color:var(--accent)}
+.ym .ymap-audit summary{cursor:pointer;margin-top:6px}
+.ym .ymap-ledger>div{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:10px;align-items:center;padding:13px 0;font-size:13px}
+.ym .ymap-ledger span{flex-wrap:wrap}
+.ym .ymap-hash{display:block;overflow-wrap:anywhere;white-space:normal;font-size:11px}
+.ym .ymap-amounts{padding:12px 0}
+.ym .ymap-amounts>small{grid-column:1/-1}
+.ym .ym-modal:has(.ymap-preview){width:min(950px,96vw)}
+.ym .ymap-preview{display:grid;gap:10px;padding-top:14px}
+.ym .ymap-preview img,.ym .ymap-preview iframe{width:100%;border:0;height:63dvh;object-fit:contain}
+.ym .ymap-preview img{background:var(--inset);border-radius:10px}
+.ym [dir=rtl] .ymap-forward,.ym:dir(rtl) :is(.ymap-forward,.ymap-back svg,.ymap-ledger svg){transform:scaleX(-1)}
+@container payables (max-width:850px){
+ .ym .ymap-overview,.ym .ymap-amounts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ym .ymap-overview button{padding:13px}
+ .ym .ymap-columns{grid-template-columns:minmax(0,1fr)}
+ .ym .ymap-queue-row{grid-template-columns:1fr auto;gap:8px}
+ .ym .ymap-queue-row .ymap-main{grid-row:1;grid-column:1}
+ .ym .ymap-queue-row strong{grid-row:1;grid-column:2;max-width:35cqi}
+ .ym .ymap-queue-row .ymap-when{grid-column:2;grid-row:2;justify-self:end}
+ .ym .ymap-forward{display:none}
+ .ym .ymap-filters{grid-template-columns:1.5fr 1fr}
+ .ym .ymap-search{grid-column:1/-1}
+}
+@container payables (max-width:540px){
+ .ym .ymap-overview,.ym .ymap-filters{gap:7px}
+ .ym .ymap-overview button{padding:10px;gap:7px;font-size:12px;min-height:58px}
+ .ym .ymap-overview button svg,.ym .ymap-select svg{display:none}
+ .ym .ymap-overview strong{font-size:20px}
+ .ym .ymap-compare,.ym .ymap-balances button,.ym .ymap-fields,.ym .ymap-steps{grid-template-columns:minmax(0,1fr)}
+ .ym .ymap-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ym .ymap-balances span,.ym .ymap-compare>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px}
+ .ym .ymap-balances button{padding:13px;gap:6px}
+ .ym .ymap-balances button bdi,.ym .ymap-amounts bdi,.ym .ymap-compare strong{font-size:14px}
+ .ym .ymap-balances span+span,.ym .ymap-compare>div+div{border:0;padding:0}
+ .ym .ymap-filters,.ym .ymap-queue-row{padding:12px}
+ .ym .ymap-select select{padding-inline-start:8px}
+ .ym .ymap-ledger>div{grid-template-columns:1fr 1fr}
+ .ym .ymap-ledger span:first-child{grid-column:1/-1}
+ .ym .ymap-form .ymap-picker{min-height:44px}
+ .ym .ymap-form:has(.ymap-picker input:disabled) button[type=submit]{pointer-events:none;opacity:.45}
+ .ym .ymap-switch button{font-size:12px;padding:6px 7px}
+ .ym .ymap-switch svg{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ .ym .ymap-action,.ym .ymap-status{animation:ap-arrive .22s ease-out both}
+ @keyframes ap-arrive{from{opacity:0;transform:translateY(4px)}}
+}

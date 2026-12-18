@@ -1,0 +1,90 @@
+/* One row of sibling routes. The same links work with the browser back button. */
+.ym.ya .ym-sections{display:flex;gap:6px;overflow:auto;scrollbar-width:thin;align-items:stretch;
+  margin-block:-5px 18px;border-bottom:1px solid var(--edge);padding-bottom:2px}
+.ym.ya .ym-sections button{flex:none;position:relative;background:none;color:var(--muted);font-size:14px;
+  font-weight:550;padding:10px 13px;white-space:nowrap;min-height:42px;border-radius:10px 10px 0 0}
+.ym.ya .ym-sections button:first-child{margin-inline-start:0}
+.ym.ya .ym-sections button:hover{color:var(--ink);background:var(--inset)}
+.ym.ya .ym-sections button[aria-current]{color:var(--accent)}
+.ym.ya .ym-sections button[aria-current]::after{content:"";position:absolute;bottom:0;inset-inline:12px;height:3px;
+  background:currentColor;border-radius:5px}
+.ym.ya .ym-sections button:focus-visible{outline-offset:-3px}
+
+.ym.ya .ym-objective,.ym.ya .ym-watch{position:relative;container-type:inline-size;text-align:start}
+.ym.ya .ym-objective{background:radial-gradient(ellipse at 95% -45%,color-mix(in srgb,var(--green) 13%,transparent),transparent 68%),var(--panel);
+  padding:clamp(16px,2.1vw,28px)}
+.ym.ya .ym-objective>.ym-between{color:var(--muted);font-size:13px;font-weight:500;margin-bottom:5px}
+.ym.ya .ym-objective .ym-kicker{display:inline-flex;align-items:center;gap:7px;color:var(--green);font-size:12px}
+.ym.ya .ym-objective .ym-kicker::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;
+  box-shadow:0 0 0 4px color-mix(in srgb,currentColor 10%,transparent);margin-inline-start:4px}
+.ym.ya .ym-objective h2{font-size:clamp(20px,2.45cqi,26px);font-weight:610}
+.ym.ya .ym-objective summary{list-style:none;cursor:pointer;display:grid;place-items:center;padding:5px}
+.ym.ya .ym-objective summary::-webkit-details-marker{display:none}
+.ym.ya .ym-objective details p{position:absolute;inset-inline-end:14px;top:50px;z-index:2;max-width:min(330px,calc(100% - 28px));
+  padding:13px 16px;border-radius:13px;background:var(--inset);border:1px solid var(--edge);box-shadow:var(--shadow);color:var(--ink)}
+.ym.ya .ym-goal-body{display:grid;grid-template-columns:minmax(164px,1fr) minmax(0,3.8fr);gap:20px;align-items:center;margin-top:18px}
+.ym.ya .ym-goal-result,.ym.ya .ym-goal-funnel :is(a,div){display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.ym.ya .ym-goal-body span,.ym.ya .ym-watch-stats span{font-size:13px;color:var(--muted);font-weight:510}
+.ym.ya .ym-goal-result strong{font-size:42px;line-height:1.16;letter-spacing:-.045em}
+.ym.ya .ym-goal-result bdi{display:inline-flex;align-items:center;gap:3px;border-radius:20px;padding:2px 7px;
+  background:var(--inset);color:var(--muted);font-size:13px}
+.ym.ya .ym-goal-result bdi[data-change="1"]{color:var(--green)}
+.ym.ya .ym-goal-result bdi[data-change="-1"]{color:var(--amber)}
+.ym.ya .ym-goal-funnel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
+.ym.ya .ym-goal-funnel :is(a,div){padding:10px clamp(10px,1.6cqi,28px);border-inline-start:1px solid var(--edge);gap:4px;justify-content:space-between}
+.ym.ya .ym-goal-funnel strong{font-size:clamp(24px,3cqi,34px);line-height:1.2;letter-spacing:-.03em;display:flex;align-items:center;gap:10px}
+.ym.ya .ym-goal-funnel a strong{color:var(--accent)}
+.ym.ya .ym-goal-funnel a:hover{background:var(--wash);border-radius:12px}
+.ym.ya .ym-goal-actions{margin-top:17px}
+.ym.ya .ym-goal-actions .ym-btn{min-height:38px}
+.ym.ya .ym-watch>.ym-between{margin-bottom:6px}
+.ym.ya .ym-watch-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-block:18px}
+.ym.ya .ym-watch[data-compact=true] .ym-watch-stats{margin-bottom:0}
+.ym.ya .ym-watch-stats button{border-radius:12px;background:var(--bg);display:flex;flex-direction:column;align-items:start;gap:7px;
+  padding:14px;text-align:start;border:1px solid transparent}
+.ym.ya .ym-watch-stats button:hover,.ym.ya .ym-watch-stats button[aria-pressed=true]{background:var(--wash);border-color:var(--accent)}
+.ym.ya .ym-watch-stats span{display:flex;align-items:center;gap:6px}
+.ym.ya .ym-watch-stats b{font-size:26px;letter-spacing:-.045em}
+.ym.ya .ym-watch [data-filter=blocked] svg,.ym.ya .ym-watch [data-late=true]{color:var(--red)}
+.ym.ya .ym-watch [data-filter=late] svg{color:var(--amber)}
+.ym.ya .ym-watch [data-filter=done] svg{color:var(--green)}
+.ym.ya .ym-watch-row{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:13px 0;border-top:1px solid var(--edge)}
+.ym.ya .ym-watch-row b{display:block;font-size:15px;font-weight:550;margin-top:4px;overflow-wrap:anywhere}
+.ym.ya .ym-watch-row .ym-row{flex:none;justify-content:flex-end}
+.ym.ya .ym-watch-row .ym-row>:last-child{width:38px}
+.ym.ya .ym-watch-row time{font-size:13px;color:var(--muted)}
+.ym.ya .ym-watch-row .ym-tag{min-width:104px;text-align:center;justify-content:center}
+.ym.ya .ym-modal>header .ym-open-inline{order:1}
+@container (width < 730px){
+  .ym.ya .ym-goal-body{grid-template-columns:1fr 2fr;gap:12px}
+  .ym.ya .ym-goal-result strong{font-size:35px}
+  .ym.ya .ym-goal-funnel{grid-template-columns:1fr 1fr;row-gap:9px}
+  .ym.ya .ym-goal-funnel :is(a,div){gap:3px;padding:1px 10px}
+  .ym.ya .ym-watch-stats{grid-template-columns:repeat(3,1fr);gap:6px}
+  .ym.ya .ym-watch-stats button{padding:11px}
+  .ym.ya .ym-watch-row{flex-direction:column;align-items:stretch;gap:6px}
+  .ym.ya .ym-watch-row .ym-row{justify-content:flex-start}
+  .ym.ya .ym-watch-row .ym-row>:last-child{margin-inline-start:auto}
+}
+@container (width < 480px){
+  .ym.ya .ym-objective>.ym-between{font-size:12px;gap:0 10px;align-items:baseline}
+  .ym.ya .ym-goal-body{grid-template-columns:1fr;gap:14px;margin-top:12px}
+  .ym.ya .ym-goal-funnel{padding-top:12px;border-top:1px solid var(--edge)}
+  .ym.ya .ym-goal-funnel :is(a,div):nth-child(odd){padding-inline-start:0;border-inline:0}
+  .ym.ya .ym-goal-funnel :is(a,div){flex-direction:row;align-items:center;gap:4px;line-height:1.22}
+  .ym.ya .ym-goal-funnel :is(a,div) strong{font-size:21px;gap:3px;flex:none}
+  .ym.ya .ym-goal-funnel svg{display:none}
+  .ym.ya .ym-goal-result{display:grid;grid-template-columns:1fr auto;align-items:center}
+  .ym.ya .ym-goal-result .ym-row{grid-row:1/3;grid-column:2}
+  .ym.ya .ym-goal-actions{margin-top:15px;gap:7px}
+  .ym.ya .ym-goal-actions .ym-btn{flex:1;padding-inline:8px;min-height:43px;text-align:center}
+  .ym.ya .ym-watch-stats span{font-size:12px;line-height:1.25}
+  .ym.ya .ym-watch-stats span svg{display:none}
+  .ym.ya .ym-watch-stats button{padding:9px;justify-content:space-between}
+  .ym.ya .ym-watch-stats b{font-size:22px}
+  .ym.ya .ym-watch-row time{font-size:12px}
+}
+@media(max-width:660px){
+  .ym.ya .ym-sections{gap:1px;margin:0 calc(var(--gutter) * -1) 13px;padding-inline:var(--gutter);scroll-snap-type:x proximity}
+  .ym.ya .ym-sections button{font-size:13px;padding-inline:11px;scroll-snap-align:start}
+}

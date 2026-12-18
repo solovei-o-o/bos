@@ -1,0 +1,17 @@
+{
+  "name": "workspace-bos",
+  "version": "6.5.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^24.24.0 || >=26.15.1"
+  },
+  "scripts": {
+    "start": "node runtime/cli.mjs start",
+    "init": "node runtime/cli.mjs init",
+    "doctor": "node runtime/cli.mjs doctor"
+  },
+  "dependencies": {
+    "better-sqlite3-multiple-ciphers": "13.2.0"
+  }
+}

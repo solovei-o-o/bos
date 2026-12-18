@@ -1,0 +1,33 @@
+html .lux-locale-root .desk-lead-table .desk-status-button {
+  display:inline-flex;align-items:center;gap:.15rem;min-height:32px;
+  padding:0 .15rem;border:0;border-radius:.4rem;background:transparent;color:var(--ma-muted);cursor:pointer;
+}
+.desk-status-button svg {flex:none}
+.desk-status-button:is(:hover,:focus-visible) {outline:1px solid var(--desk-accent,var(--ma-mint));outline-offset:1px}
+.desk-lead-table .ma-quick-buttons button.desk-edit-qualification>span {display:inline;font-size:.75rem}
+@media (pointer:coarse), (max-width:640px) {
+  html .lux-locale-root .desk-lead-table .desk-status-button {min-height:44px}
+}
+.desk-status-popover {
+  z-index:110;box-sizing:border-box;inline-size:max-content;min-inline-size:10.5rem;
+  max-inline-size:min(22rem,var(--radix-popover-content-available-width));max-block-size:var(--radix-popover-content-available-height);
+  overflow:auto;overscroll-behavior:contain;padding:.3rem;border:1px solid var(--ma-line);border-radius:.6rem;
+  background:var(--ma-surface);color:var(--ma-text);box-shadow:0 .4rem 1.3rem rgb(0 0 0 / .22);text-align:start;
+}
+.desk-status-options {display:grid;gap:.1rem}
+.desk-status-options button {
+  display:flex;align-items:center;justify-content:space-between;gap:.6rem;
+  min-height:2rem;padding:.22rem .45rem;border:0;border-radius:.35rem;background:transparent;color:inherit;text-align:start;cursor:pointer;
+}
+.desk-status-options button:is(:hover,:focus-visible) {background:var(--ma-raised);outline:1px solid var(--desk-accent,var(--ma-mint));outline-offset:-1px}
+.desk-status-popover>.lg-help,.desk-status-popover>[role=status] {display:block;padding:.25rem .45rem;max-width:18rem}
+.desk-status-fields {display:grid;gap:.7rem;min-width:min(16rem,100%);padding:.5rem}
+.desk-status-fields :is(input,select) {box-sizing:border-box;inline-size:100%;min-width:0;min-height:2.55rem;padding:.35rem .5rem;border:1px solid var(--ma-line);border-radius:.4rem;background:var(--ma-raised);color:var(--ma-text);font:inherit}
+.desk-status-footer {display:flex;justify-content:flex-end;gap:.5rem}
+@media(pointer:coarse) {.desk-status-options button {min-height:44px}}
+html .lux-locale-root .desk-stage[data-desk-status]>div>:is(.lg-badge,.ma-new-badge):first-child,
+html .lux-locale-root .desk-stage[data-desk-status] .desk-status-button>:is(.lg-badge,.ma-new-badge),
+html .lux-locale-root .desk-status-options [data-desk-status]>.lg-badge {
+  color:var(--desk-status-color);background:color-mix(in srgb,var(--desk-status-color) 12%,var(--ma-surface));
+  border:1px solid color-mix(in srgb,var(--desk-status-color) 32%,transparent);
+}

@@ -1,0 +1,60 @@
+.bs .bt{display:flex;flex-direction:column;gap:14px;container:desk / inline-size}
+.bs .bt-head>div:first-child{flex:1 1 230px}
+.bs .bt-head>div:first-child b{font-size:19px;letter-spacing:-.04em}
+.bs .bt-head .bs-badge{background:#ffc87914;color:var(--bs-warn)}
+.bs .bt-head select{width:auto;max-width:min(190px,62cqi)}
+.bs .bt-totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:linear-gradient(140deg,var(--bs-wash),transparent 60%),var(--bs-card);
+ border:1px solid var(--bs-line);border-radius:17px;gap:2px}
+.bs .bt-totals>div{display:flex;gap:5px;flex-direction:column;padding:clamp(11px,1.9cqi,23px);overflow-wrap:anywhere}
+.bs .bt-totals b{font-size:clamp(16px,2cqi,24px);letter-spacing:-.04em}
+.bs .bt-layout{display:grid;grid-template-columns:clamp(254px,28%,346px) minmax(0,1fr);gap:14px;align-items:start}
+.bs .bt-symbols{padding:12px;gap:12px}
+.bs .bt-symbols .bs-row{flex-wrap:nowrap;gap:6px}
+.bs .bt-symbols .bs-row :is(input,select){padding-inline:7px;font-size:12px}
+.bs .bt-symbols .bs-row select{max-width:46%}
+.bs .bt-market-list{display:flex;flex-direction:column;gap:3px;max-height:clamp(500px,65vh,760px)}
+.bs .bt-market-list button{background:none;padding:9px 8px;width:100%;gap:8px;justify-content:space-between;
+ flex:none;border-color:transparent;font-size:13px;text-align:start}
+.bs .bt-market-list button[aria-pressed=true]{background:var(--bs-wash);color:var(--bs-accent)}
+.bs .bt-market-list button small{font-size:11.5px;font-weight:400}
+.bs .bt-market-list button span{gap:2px}.bs .bt-market-list button span:last-child{flex:none;text-align:right}
+.bs .bt-chart .bs-between{gap:6px}
+.bs .bt-chart h3{font-size:clamp(21px,3.3cqi,32px)}
+.bs .bt-price{text-align:right;gap:0}.bs .bt-price b{font-size:clamp(16px,2.5cqi,28px);letter-spacing:-.034em}
+.bs .bt-plot{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+.bs .bt-plot svg{width:100%;height:clamp(186px,24cqi,316px);cursor:crosshair;touch-action:pan-y}
+.bs .bt-plot>div{display:flex;flex-direction:column;justify-content:space-between;padding-block:4px}
+.bs .bt-plot small,.bs .bt-legend small{font-size:11px;text-align:right}
+.bs .bt-legend{display:flex;justify-content:space-between;min-height:20px;gap:9px;flex-wrap:wrap}
+.bs .bt-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr));gap:10px}
+.bs .bt-info>span{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--bs-mid)}
+.bs .bt-info>span b{font-size:15px;color:var(--bs-ink)}
+.bs .bt-ticket-line{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.bs .bt-ticket-line label{flex:1 0 107px}
+.bs .bt-ticket-line button{min-height:39px}
+.bs .bt-ticket button[data-bs=buy][aria-pressed=true]{background:#75f5c222;color:var(--bs-good)}
+.bs .bt-ticket button[data-bs=sell][aria-pressed=true]{background:#f9668722;color:var(--bs-bad)}
+.bs .bt-post{display:grid;align-items:center;grid-template-columns:1.4fr 1fr 1fr;gap:8px;
+ padding-block:7px;border-bottom:1px solid var(--bs-line);font-size:13px}
+.bs .bt-post span:not(:first-child){text-align:end}
+.bs .bt-weight{display:flex;overflow:hidden;border-radius:5px;background:var(--bs-soft)}.bs .bt-weight i{height:5px;background:var(--bs-good)}
+@container desk (max-width:765px){
+ .bs .bt-layout{grid-template-columns:minmax(0,1fr)}
+ .bs .bt-market-list{flex-direction:row;max-width:100%;gap:6px;scrollbar-width:thin}
+ .bs .bt-market-list button{flex-direction:column;width:92px;align-items:flex-start;gap:4px;
+   border:1px solid var(--bs-line);padding-inline:8px;min-height:75px;overflow:hidden}
+ .bs .bt-market-list button span:first-child small{display:none}
+ .bs .bt-market-list button span:last-child{text-align:start;font-size:11.5px}
+ .bs .bt-symbols .bs-row :is(input,select){font-size:16px}
+ .bs .bt-symbols{padding:10px}
+}
+@container desk (max-width:555px){
+ .bs .bt-totals{grid-template-columns:1fr 1fr}
+ .bs .bt-head{gap:7px}
+ .bs .bt-chart{gap:6px}
+ .bs .bt-symbols .bs-row select{max-width:48%}
+ .bs .bt-chart .bs-tabs button,.bs .bt-chart button.bs-text{font-size:12px;padding:5px 7px}
+ .bs .bt-post{grid-template-columns:1.25fr .85fr .95fr;font-size:12px}
+ .bs .bt-plot small{font-size:10px}
+ .bs .bt-ticket-line button.bs-primary{width:100%}
+}

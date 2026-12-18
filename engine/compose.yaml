@@ -1,0 +1,58 @@
+name: workspace-bos
+services:
+  workspace:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        BOS_RELEASE_PIN: "${BOS_RELEASE_PIN:?Pin the SHA-256 fingerprint of the ML-DSA release key}"
+    image: workspace-bos:6.5.0
+    user: "${BOS_UID:-1000}:${BOS_GID:-1000}"
+    init: true
+    read_only: true
+    restart: unless-stopped
+    stop_grace_period: 60s
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 96
+    ulimits:
+      core:
+        soft: 0
+        hard: 0
+    environment:
+      BOS_RELEASE_PIN: "${BOS_RELEASE_PIN:?Set the verified release key fingerprint}"
+      BOS_ORIGIN: "${BOS_ORIGIN:?Your https origin}"
+      BOS_TLS_KEY_FILE: /run/secrets/bos_tls_key
+      BOS_TLS_CERT_FILE: /run/secrets/bos_tls_cert
+    ports:
+      - "${BOS_PUBLISH_ADDRESS:-127.0.0.1}:${BOS_PUBLISH_PORT:-8443}:8443"
+    volumes:
+      - type: bind
+        source: "${BOS_VOLUME:?Private absolute path outside the application directory}"
+        target: /srv/bos
+        bind:
+          create_host_path: false
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=32m,mode=1777
+    secrets:
+      - bos_master
+      - bos_tls_key
+      - bos_tls_cert
+    healthcheck:
+      test: ["CMD", "node", "docker/health.mjs"]
+      interval: 30s
+      start_period: 25s
+      timeout: 8s
+      retries: 3
+    logging:
+      options:
+        max-size: "5m"
+        max-file: "3"
+secrets:
+  bos_master:
+    file: "${BOS_MASTER_FILE:?Set the private external 32-byte master file path}"
+  bos_tls_key:
+    file: "${BOS_TLS_KEY_FILE:?Set the TLS key path}"
+  bos_tls_cert:
+    file: "${BOS_TLS_CERT_FILE:?Set the TLS chain path}"

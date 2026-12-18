@@ -1,0 +1,9 @@
+.phone-console{display:grid;gap:14px;color:var(--lg-text,inherit);max-width:64rem}
+.phone-console header,.phone-console article{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.phone-console section{border:1px solid var(--lg-line,GrayText);border-radius:16px;padding:clamp(12px,3vw,22px)}
+.phone-console form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:12px;align-items:end;margin-block:14px}
+.phone-console article{padding-block:10px;border-block-end:1px solid var(--lg-line,GrayText);margin-block-end:8px}
+.phone-console small{display:block;line-height:1.45}.phone-console code{overflow-wrap:anywhere}
+.phone-console button,.phone-console select,.phone-console input:not([type=checkbox]){min-height:44px;max-width:100%}
+.phone-console button{cursor:pointer}.phone-console h2,.phone-console h3{margin:0 0 .4rem}
+.phone-console .phone-provider-help{grid-column:1/-1}

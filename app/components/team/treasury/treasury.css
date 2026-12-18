@@ -1,0 +1,21 @@
+.ym .ymw-method,.ym .ymw-summary{border:1px solid var(--edge);border-radius:14px;background:var(--inset);padding:14px}
+.ym .ymw-method p,.ym .ymw-dialog p{color:var(--muted);font-size:14px;line-height:1.5;margin:8px 0 12px}
+.ym .ymw-summary strong{font-size:18px;color:var(--accent);font-variant-numeric:tabular-nums}
+.ym .ymw-proof{padding-block:9px;border-block:1px solid var(--edge)}
+.ym .ymw-proof .ym-stack{gap:3px}
+.ym .ymw-dialog{padding:18px}
+.ym .ymw-dialog code,.ym .ymw-summary code,.ym .ymw-proof code,.ym .ymw-dialog pre,.ym .ymw-order code{display:block;max-width:100%;font-variant-ligatures:none;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;direction:ltr;text-align:left}
+.ym .ymw-summary code{font-size:13px;user-select:all}
+.ym .ymw-dialog pre{max-height:28dvh;overflow:auto;padding:9px;background:var(--inset);font-size:12px;border-radius:10px}
+.ym .ymw-qr{text-align:center}
+.ym .ymw-qr svg{max-width:100%;height:auto;border-radius:13px;display:block;margin-inline:auto}
+.ym .ymw-order summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:600}
+.ym .ymw-order summary+*{margin-top:15px}
+.ym .ymw-order :is(select,input:not([type=checkbox]),textarea){width:100%;min-width:0}
+.ym .ymw-order .ym-stack{min-width:0}
+.ym .ymw-order .ym-checkbox,.ym .ymw-dialog .ym-checkbox{display:flex;align-items:flex-start;gap:9px;line-height:1.5;cursor:pointer}
+.ym .ymw-order .ym-checkbox input,.ym .ymw-dialog .ym-checkbox input{flex:none;margin-top:2px}
+.ym .ymw-order,.ym .ymw-summary,.ym .ymw-dialog,.ym .ymw-method,.ym .ymw-proof{overflow-wrap:anywhere}
+.ym .ymw-proof .ym-row{flex-wrap:wrap}
+.ym .ymw-order .ym-btn,.ym .ymw-dialog .ym-btn{white-space:normal;min-height:40px;height:auto;text-align:start}
+@media (max-width:480px){.ym .ymw-dialog{padding:12px}.ym .ymw-summary,.ym .ymw-method{padding:11px}.ym .ymw-order .ym-btn{width:100%}}

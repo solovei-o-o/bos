@@ -1,0 +1,20 @@
+{
+  "name": "bos-work",
+  "version": "6.5.0",
+  "description": "Set up a company and review your day, incoming sales and traffic in bOS.",
+  "author": {
+    "name": "bOS"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "bOS · Work",
+    "shortDescription": "Set up a company and review your day, incoming sales and traffic in bOS.",
+    "category": "Productivity",
+    "brandColor": "#6657DA",
+    "defaultPrompt": [
+      "Help me set up bOS for my company.",
+      "Show my workday.",
+      "Review the sales pipeline."
+    ]
+  }
+}

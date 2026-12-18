@@ -1,0 +1,12 @@
+.ym.ya .yw-fold{border:1px solid var(--edge);border-radius:12px;background:var(--panel);padding:0 12px;min-width:0}
+.ym.ya .yw-fold summary{list-style:none;display:flex;align-items:center;gap:8px;font-weight:550;font-size:13px;cursor:pointer;min-height:42px;color:var(--ink)}
+.ym.ya .yw-fold summary::-webkit-details-marker{display:none}
+.ym.ya .yw-fold summary svg:last-child{margin-inline-start:auto}
+.ym.ya .yw-fold[open] summary svg:last-child{transform:rotate(180deg)}
+.ym.ya .yw-fold>.ym-stack{padding:8px 0 14px;gap:12px}
+.ym.ya .yw-logline,.ym.ya .yw-ticker{display:flex;align-items:center;gap:8px;font-size:12px;min-width:0;color:var(--muted);padding-block:5px}
+.ym.ya .yw-logline span:first-of-type,.ym.ya .yw-ticker>bdi:first-of-type{flex:1;min-width:0;overflow-wrap:anywhere}
+.ym.ya .yw-ticker{padding:3px 6px 3px 12px;background:var(--wash);border-radius:12px;color:var(--accent)}
+.ym.ya .yw-recent{max-height:200px;overflow:auto}.ym.ya .yw-recent>*{border-top:1px solid var(--edge)}
+.ym.ya .yw-relations{display:grid;gap:6px}.ym.ya .yw-relations>.ym-btn{height:auto;text-align:start;white-space:normal}
+.ym.ya .yw-relations bdi{overflow-wrap:anywhere;min-width:0}

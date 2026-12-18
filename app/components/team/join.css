@@ -1,0 +1,21 @@
+.bos-join{min-height:100dvh;box-sizing:border-box;display:grid;place-items:center;padding:24px 14px;background:#0c1018;color:#f1f3ff;color-scheme:dark;font:15px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+.bos-join *{box-sizing:border-box}
+.bos-join article{width:min(100%,440px);min-width:0;background:#151b28;border:1px solid #30394d;border-radius:23px;padding:clamp(20px,6vw,36px);display:grid;gap:18px;overflow-wrap:anywhere}
+.bos-join header,.bos-join .bj-info,.bos-join button,.bos-join a{display:flex;align-items:center;gap:10px}
+.bos-join header b{font-size:24px;letter-spacing:-.05em}
+.bos-join header span{color:#aeb8d1}
+.bos-join header select{margin-inline-start:auto;min-height:38px;padding:5px 8px;cursor:pointer}
+.bos-join h1,.bos-join p{margin:0}
+.bos-join h1{line-height:1.15;letter-spacing:-.03em;font-size:29px}
+.bos-join p,.bos-join small{color:#bfcae1}
+.bos-join .bj-info{font-size:14px;background:#20293c;border-radius:12px;padding:14px}
+.bos-join .bj-info svg{flex:none;color:#a6ebca}
+.bos-join [role=alert]{color:#ffb8b2}
+.bos-join button,.bos-join a,.bos-join input,.bos-join select{font:inherit;width:100%;background:#101520;padding:11px 12px;border:1px solid #465269;border-radius:12px;color:inherit}
+.bos-join select{width:auto}
+.bos-join form,.bos-join label,.bos-join section{display:grid;gap:12px}
+.bos-join label{gap:6px}
+.bos-join button,.bos-join a{background:#c3b6ff;justify-content:center;text-decoration:none;cursor:pointer;color:#100e1c;border:0;font-weight:600}
+.bos-join button:disabled{opacity:.62}
+.bos-join summary{color:#c3b6ff;cursor:pointer;padding-block:8px}
+.bos-join .bj-code{font-size:31px;font-weight:650;letter-spacing:.16em;text-align:center;font-variant-numeric:tabular-nums}

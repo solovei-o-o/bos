@@ -1,0 +1,63 @@
+@media (max-width: 600px) {
+ .ma-header-actions,.lg-dialog-tools,.office-tools,.office-toolbar,.lux-topbar>div:last-child {flex-wrap:wrap}
+ .office-tools {justify-content:flex-end}
+ .manager-workspace .ma-header .ma-wordmark {min-width:0}
+}
+
+html[data-office-theme=light]{color-scheme:light;background:#f5f3ed}
+html[data-office-theme=light] .lux-locale-root{
+ --office-black:#f5f3ed;--office-surface:#fffefb;--office-raised:#f0ede5;--office-line:#d4cec1;
+ --office-ivory:#25221d;--office-muted:#605a4e;--office-gold:#76530d;--office-brass:#836121;
+ --office-satin:linear-gradient(120deg,#f6e3b8,#daba78);--office-nav-glass:rgb(255 254 250 / 94%);
+ --office-focus:#795608;color-scheme:light;background:var(--office-black);color:var(--office-ivory);
+}
+html[data-office-theme=light] .lux-locale-root :is(.core-shell,.lux-workspace,.manager-workspace,.lg-workspace,.lg-login,.lr-dialog,.dot-window,.dot-chat,.dot-launcher,.workspace-shortcuts){color-scheme:light;
+ --co-bg:var(--office-black);--co-panel:var(--office-surface);--co-line:var(--office-line);--co-accent:var(--office-gold);
+ --lr-bg:var(--office-black);--lr-panel:var(--office-surface);--lr-raised:var(--office-raised);--lr-ink:var(--office-ivory);--lr-border:var(--office-line);--lr-muted:var(--office-muted);--lr-nav:#f0ede6;--lr-accent:var(--office-gold);--lr-selected:#efe2c4;--lr-accent-bg:#f5ebd6;
+ --lr-nav-text:#423c32;--lr-danger:#942e28;--lr-success:#285a42;--lr-warning:#845509;
+ --lux-bg:var(--office-black);--lux-panel:var(--office-surface);--lux-raised:var(--office-raised);--lux-line:var(--office-line);--lux-text:var(--office-ivory);--lux-muted:var(--office-muted);--lux-gold:var(--office-gold);
+ --ma-bg:var(--office-black);--ma-surface:var(--office-surface);--ma-raised:var(--office-raised);--ma-line:var(--office-line);--ma-text:var(--office-ivory);--ma-muted:var(--office-muted);--ma-mint:var(--office-gold);
+ --line:var(--office-line);--muted:var(--office-muted);--gold:var(--office-gold);color:var(--office-ivory)
+}
+html[data-office-theme=light] .lux-locale-root :is(.core-shell,.dot-chat,.lg-login,.workspace-shortcuts,.ma-main,.lg-main,.lux-main,.office-main){background:var(--office-black)}
+html[data-office-theme=light] .lux-locale-root :is(.office-sidebar,.lux-rail,.ma-rail,.lg-sidebar,.ma-mobile-nav,.office-mobile-menu,.office-toolbar,.ma-header,.lux-topbar,.lg-topbar,.lg-dialog,.lr-dialog,.lg-dialog>header,.ma-account>div,.dot-window,.dot-header,.dot-footer){background:var(--office-nav-glass);border-color:var(--office-line);color:var(--office-ivory)}
+html[data-office-theme=light] .lux-locale-root :is(h1,h2,h3,h4,.office-location b,.office-brand,.ma-wordmark,.ma-name,.lr-brand,.ma-lead-person strong,.office-profile strong,.ma-account summary,.ma-lead-row button.ma-name,.ma-heading strong){color:var(--office-ivory)}
+html[data-office-theme=light] .lux-locale-root :is(.lux-muted,.ma-header-date,.office-location,.office-nav-group p,.office-nav-group summary,.office-profile small,.ma-lead-person span,.ma-lead-person small,.ma-next-step small,.ma-heading p,.ma-lead-status small,.ma-section-heading p,.lg-help,.lr-help,.dot-chat small,.ma-filters label,.ma-account small,.ma-mobile-nav span){color:var(--office-muted)}
+html[data-office-theme=light] .lux-locale-root :is(.office-nav-group a,.lg-sidebar nav button,.ma-rail nav button,.lux-rail nav button,.office-nav-group a svg,.office-location svg,.ma-mobile-nav a,.ma-mobile-nav button,.ma-nav-link,.ma-account a,.lux-rail-bottom a,.ma-brand-icon){color:var(--office-muted)}
+html[data-office-theme=light] .lux-locale-root :is(.office-nav-group a,.lg-sidebar nav button,.ma-rail nav button,.lux-rail nav button,.ma-mobile-nav button,.ma-mobile-nav a):is(:hover,[aria-current=page],.active,.selected){color:#694904;background:#efe3c9}
+html[data-office-theme=light] .lux-locale-root :is(.office-panel,.office-card,.office-next,.office-section,.office-today,.ma-panel,.ma-stage,.ma-metrics,.ma-metric,.ma-day-card,.ma-pipeline-card,.ma-callback-card,.lg-section,.lg-client-card,.lux-panel,.lux-stat,.lux-member,.lg-delivery,.lg-list-card,.lg-dialog-footer,.office-mobile-menu,.lux-guide-index,.lux-slide,.office-rows>*,.office-cards>*,.crm-auth-card,.crm-method,.crm-access-selector){background:var(--office-surface);color:var(--office-ivory);border-color:var(--office-line)}
+html[data-office-theme=light] .lux-locale-root :is(.lux-secondary,.ma-secondary,.lr-secondary,.lg-icon,.lr-icon,.ma-icon,.lux-icon,.ma-open,.ma-account summary,.ma-focus-bar button,.lg-dialog-tools button,.office-secondary,.dot-chat button,.lux-language,.office-tools .lux-language,.ma-header .lux-language,.lg-dialog .lux-language){border-color:var(--office-line);color:var(--office-ivory);background:var(--office-raised)}
+html[data-office-theme=light] .lux-locale-root :is(.ma-open,.lux-primary,.ma-primary,.lr-primary,.office-primary,.dot-chat .dot-send){background:var(--office-satin);color:#2c220e;border-color:#ba9953}
+html[data-office-theme=light] .lux-locale-root :is(.lg-dialog,.core-shell,.lg-workspace,.lux-workspace,.manager-workspace,.dot-window,.dot-inline,.crm-auth) :is(input:not([type=checkbox]):not([type=radio]),textarea,select,option){background-color:var(--office-surface);color:var(--office-ivory);border-color:#afa899}
+html[data-office-theme=light] .lux-locale-root :is(input,textarea)::placeholder{color:#696354;opacity:1}
+html[data-office-theme=light] .lux-locale-root :is(.ma-next,.lg-attention,.lux-attention,.office-mark,.ma-avatar,.lux-profile,.lr-brand-mark,.dot-mark,.dot-launcher){background:#efe2c8;color:#634506;border-color:#c2ac7a}
+html[data-office-theme=light] .lux-locale-root :is(.lg-badge,.ma-chip,.office-tag,.lux-pill){background:#efede6;color:#554f43;border-color:var(--office-line)}
+html[data-office-theme=light] .lux-locale-root :is(.lg-badge.positive,.lg-alert:not(.error)){background:#e4f1e9;color:#215538;border-color:#a8c9b2}
+html[data-office-theme=light] .lux-locale-root :is(.lg-badge.warning,.ma-next-step.overdue){background:#f7eacc;color:#6c4911;border-color:#d8bb7f}
+html[data-office-theme=light] .lux-locale-root :is(.lg-badge.danger,.lg-alert.error){background:#f9e9e5;color:#8c302b;border-color:#e1b9b1}
+html[data-office-theme=light] .lux-locale-root :is(.office-profile,.office-heading,.ma-lead-row,.ma-list-head,.lg-divider,.role-sections-toggle,.office-nav-group summary,.ma-section-heading,.dot-header,.dot-footer){border-color:var(--office-line)}
+html[data-office-theme=light] .lux-locale-root :is(.dot-bubble,.dot-prompts button,.office-checklist li,.ma-list-head,.ma-filters,.lg-tabs,.lr-tabs,.lux-tabs){background:var(--office-raised);color:var(--office-ivory)}
+html[data-office-theme=light] .lux-locale-root :is(.dot-bubble.user,.office-nav-group [aria-current=page] svg){color:var(--office-gold)}
+html[data-office-theme=light] .lux-locale-root :is(.lr-dialog::backdrop,.lg-dialog::backdrop){background:rgb(12 10 6 / 45%)}
+html[data-office-theme=light] .lux-locale-root :is(.ma-search,.ma-setup,.ma-count,.ma-empty>div,.ma-call-icon,.lg-tag,.lg-comment,.lg-draft-guard,.lg-worklist-footer,.lux-filters,.lux-search-field,.lux-draft-status,.lux-result,.lux-guide-tabs button,.lux-role-grid a,.ops-report,.lg-form-footer){background:var(--office-surface);color:var(--office-ivory);border-color:var(--office-line)}
+html[data-office-theme=light] .lux-locale-root .ma-filters .ma-search input{background:transparent}
+html[data-office-theme=light] .lux-locale-root :is(.comms-links a,.core-content p,.core-content small,.core-content label,.dot-chat time,.ma-rail-bottom a,.ma-account p,.lg-context,.lg-loading){color:var(--office-muted)}
+html[data-office-theme=light] .lux-locale-root :is(.ma-focus-bar button[aria-pressed=true],.ma-mobile-nav button.active,.lux-guide-tabs button[aria-pressed=true],.comms-folders button[aria-pressed=true],.comms-threads button[aria-current=true],.inbox-segments button[aria-pressed=true]){color:#5c420b;background:#f1e3be;border-color:#b79d65}
+html[data-office-theme=light] .lux-locale-root :is(.objective-sheet,.owner-dot,.owner-dot-compose,.inbox-items,.client-desk article,.client-link-share,.publisher-record,.publisher-post,.publisher-editor,.publisher-community>.publisher-composer,.node-editor,.node-library,.node-preview,.mat-editor,.mat-cards article,.growth-metrics>div,.core-fin .fin-metrics div,.comms-rail,.comms-history article,.external-mail,.dot-composer,.dot-actions button,.lux-setup-strip){background:var(--office-surface);color:var(--office-ivory);border-color:var(--office-line)}
+html[data-office-theme=light] .lux-locale-root :is(.node-discussion,.node-banner,.owner-dot-seal,.inbox-segments,.publisher-comments li,.comms-folders,.comms-history li[data-own=true] article,.dot-self,.office-profile>span,.ma-account summary>span:not(.desk-profile-copy),.ma-lead-row:hover,.ma-metric:hover,.ma-pipeline-card:hover,.ma-callback-card:hover){background:var(--office-raised);color:var(--office-ivory);border-color:var(--office-line)}
+html[data-office-theme=light] .lux-locale-root :is(.core-content button,.desk-prompts a,.client-desk button,.comms button,.publisher button,.publisher a,.crm-materials button,.crm-materials .mat-buttons a){color:var(--office-gold);background-color:var(--office-raised);border-color:var(--office-line)}
+@media(max-width:700px){.lux-locale-root:has(.manager-workspace) .dot-launcher{bottom:calc(5.3rem + env(safe-area-inset-bottom))}}
+.staff-guide-download{padding:1rem 1.2rem;border:1px solid var(--office-line);border-radius:1rem;background:var(--office-surface);color:var(--office-ivory)}
+.staff-guide-download h3,.staff-guide-download p{margin:0 0 .35rem}.staff-guide-download p{color:var(--office-muted)}
+.staff-guide-download>div{display:flex;flex-wrap:wrap;gap:1rem}.staff-guide-download a{display:inline-flex;align-items:center;min-height:44px;color:var(--office-gold)}
+@media(max-width:700px){
+ .manager-workspace .lg-dialog .lg-contact-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem .85rem;padding:.75rem}
+ .manager-workspace .lg-contact-grid>div{min-width:0}.manager-workspace .lg-contact-grid dd{overflow-wrap:anywhere}
+}
+html[data-office-theme=light] .lux-locale-root :is(.office-mobile-toggle,.objective-heading>span,.lux-stat strong){color:var(--office-gold)}
+html[data-office-theme=light] .lux-locale-root :is(.office-heading>span,.office-metric>span){color:var(--office-muted)}
+html[data-office-theme=light] .lux-locale-root .office-metric strong{color:var(--office-ivory)}
+html[data-office-theme=light] .lux-locale-root :is(.core-shell,.lg-workspace,.lux-workspace,.manager-workspace) th{background:var(--office-raised);color:var(--office-muted);border-color:var(--office-line)}
+/* A record is a reading surface. Keep the list underneath from showing through its text. */
+.lux-locale-root dialog.lr-dialog.lg-dialog,
+html[data-office-theme=light] .lux-locale-root dialog.lr-dialog.lg-dialog { background:var(--office-surface); }

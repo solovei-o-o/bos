@@ -1,0 +1,25 @@
+.ios-sheet-grabber {
+  display: grid;
+  flex: none;
+  width: 100%;
+  min-height: 44px;
+  place-items: center;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: grab;
+}
+.ios-sheet-grabber > span {
+  width: 2.25rem;
+  height: .3rem;
+  border-radius: 1rem;
+  background: currentColor;
+  opacity: .5;
+}
+[data-ios-sheet-dragging] {
+  translate: 0 var(--ios-sheet-pull);
+}
+[data-ios-sheet-dragging] .ios-sheet-grabber { cursor: grabbing; }
+@media (prefers-reduced-motion: reduce) {
+  [data-ios-sheet-dragging] { translate: none; }
+}

@@ -1,0 +1,50 @@
+declare namespace Cloudflare {
+  interface Env {
+    ASTRA_INTERNAL_REVIEW?: string;
+    ASTRA_TEAM_GATEWAY?: string;
+    DB?: D1Database;
+    TEAM_GOOGLE_CLIENT_ID?: string;
+    TEAM_GOOGLE_CLIENT_SECRET?: string;
+    TEAM_GOOGLE_DOMAIN?: string;
+    TEAM_GOOGLE_OWNER_EMAIL?: string;
+    TEAM_GOOGLE_KEY?: string;
+    TEAM_CHATGPT_SITE?: string;
+    TEAM_TRONGRID_KEY?: string;
+    TEAM_ICLOUD_KEY?: string;
+    GARAGE_CONVERSION_ROUTES?: string;
+    META_LEAD_ADS_ROUTES?: string;
+    LEADGEN_CLICKUP_CONFIG?: string;
+    BUCKET?: R2Bucket;
+    LEADGEN_GUIDE_IMPORT_KEY?: string;
+    LEADGEN_OWNER_EMAIL?: string;
+    AIO_BUYER_PILOT_PRINCIPAL?: string;
+    AIOS_ANSWER_RUNNER_KEY?: string;
+    LEADGEN_OWNER_DECISIONS_KEY?: string;
+    DOT_MOBILE_TRUSTED_ORIGIN?: string;
+    DOT_SITE_OWNER_EMAIL_SHA256?: string;
+    CORP_VAULT_KEY_V1?: string;
+    CORP_VAULT_ACTIVE_VERSION?: string;
+    VOICEMOM_API_KEY?: string;
+    VOICEMOM_RECORDINGS_RELAY_TOKEN?: string;
+    LEADGEN_WEBRTC_GATEWAY?: string;
+    LEADGEN_WEBRTC_PROJECT_LINES?: string;
+    LEADGEN_SIP_ROUTES?: string;
+    LEADGEN_TELNYX?: string;
+    LEADGEN_TELNYX_ROUND_ROBIN_USERS?: string;
+    LEADGEN_TELNYX_HIDDEN_CALL_IDS?: string;
+    LEADGEN_SITE_ORIGIN?: string;
+    LEADGEN_CUSTOM_ORIGIN?: string;
+    LEADGEN_RELAY_SECRET?: string;
+    LEADGEN_PUBLIC_INTAKE_URL?: string;
+    LEADGEN_PUBLIC_PAGE_ORIGINS?: string;
+    LEADGEN_EVENTS_SECRET?: string;
+    LEADGEN_WEBHOOK_HOSTS?: string;
+    LEADGEN_LAUNCH_SECRET?: string;
+    LEADGEN_LAUNCH_CONFIG?: string;
+    LEADGEN_SALES_LAUNCH_PLAN?: string;
+    LEADGEN_MS_MAIL_TENANT_ID?: string;
+    LEADGEN_MS_MAIL_CLIENT_ID?: string;
+    LEADGEN_MS_MAIL_CLIENT_SECRET?: string;
+    LEADGEN_MAIL_TOKEN_KEY?: string;
+  }
+}

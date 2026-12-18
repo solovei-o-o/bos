@@ -1,0 +1,96 @@
+/* Shared dimensions and materials for the internal web office. */
+.lux-locale-root {
+  --ios-target: 44px;
+  --ios-radius-control: .75rem;
+  --ios-radius-sheet: 1.5rem;
+  --ios-accent: var(--office-gold);
+  --ios-control-bg: var(--office-raised);
+  --ios-separator: var(--office-line);
+}
+
+.ios-gesture-settings {
+  margin-block-start: 1.25rem;
+  border-block: 1px solid var(--ios-separator);
+}
+.ios-switch-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: var(--ios-target);
+  gap: 1rem;
+  padding-block: .8rem;
+  cursor: pointer;
+}
+.ios-switch-row strong, .ios-switch-row small { display: block; }
+.ios-switch-row small { font-size: .875rem; color: var(--office-muted); }
+.ios-switch-row input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.ios-switch-track {
+  display: flex;
+  align-items: center;
+  flex: none;
+  width: 3.125rem;
+  height: 1.875rem;
+  padding: .1875rem;
+  border-radius: 2rem;
+  background: var(--ios-control-bg);
+  border: 1px solid var(--office-muted);
+}
+.ios-switch-track::after {
+  content: '';
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+  background: var(--office-ivory);
+  transition: transform 140ms ease-out;
+}
+.ios-switch-row input:checked + span { background: var(--ios-accent); border-color: var(--ios-accent); }
+.ios-switch-row input:checked + span::after { background: var(--office-black); transform: translateX(1.1875rem); }
+[dir=rtl] .ios-switch-row input:checked + span::after { transform: translateX(-1.1875rem); }
+.ios-switch-row input:focus-visible + span { outline: 3px solid var(--office-focus); outline-offset: 3px; }
+.ios-gesture-guide summary {
+  min-height: var(--ios-target);
+  padding-block: .65rem;
+  color: var(--ios-accent);
+  cursor: pointer;
+  font-size: .94rem;
+}
+.ios-gesture-guide ul { margin: 0 0 1rem; padding-inline-start: 1.25rem; }
+.ios-gesture-guide li + li { margin-block-start: .4rem; }
+.ios-gesture-settings + .staff-help-actions { border: 0; margin-block-start: .25rem; }
+
+.dot-window > .ios-sheet-grabber { display: none; }
+.dot-panes { touch-action: pan-y pinch-zoom; }
+html[data-office-gestures=off] .dot-panes { touch-action: auto; }
+
+@media (max-width: 600px) {
+  .dot-window[open] {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - .5rem);
+  }
+  .dot-window > .ios-sheet-grabber { display: grid; }
+  .dot-window .dot-drawer { min-height: 0; }
+  .dot-window { border-start-start-radius: var(--ios-radius-sheet); border-start-end-radius: var(--ios-radius-sheet); }
+  /* Avoid Safari zooming the form on focus while retaining user-controlled zoom. */
+  .lux-locale-root :is(.dot-chat, .crm-auth, .office-main, .ma-filters, .lg-dialog)
+    :is(input:not([type=checkbox]):not([type=radio]), textarea, select) { font-size: max(1rem, 16px); }
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .dot-window > .ios-sheet-grabber { display: none; }
+  .dot-drawer { overflow-y: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ios-switch-track::after { transition: none; }
+}
+@media (forced-colors: active) {
+  .ios-switch-row input { position: static; opacity: 1; width: 1.25rem; height: 1.25rem; }
+  .ios-switch-track { display: none; }
+}

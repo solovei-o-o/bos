@@ -1,0 +1,460 @@
+/* One set of surfaces and controls for the employee space. */
+.ym.ya{
+  --bg:#0b0e14;--panel:#131821;--nav:#0f131c;--edge:#262e3d;--inset:#1a212e;
+  --accent:#b7acff;--accent-ink:#181337;--muted:#a7b3c6;--dim:#8998b2;
+  --glow:#8f83ff;--ice:#8dd9ed;--green:#79e0bc;--ring-track:#303750;
+  --gutter:clamp(24px,3.35vw,58px);
+  color:var(--ink);background:radial-gradient(ellipse at 78% -14%,color-mix(in srgb,var(--glow) 7%,transparent),transparent 53%),var(--bg);
+  text-align:start;-webkit-font-smoothing:antialiased
+}
+html[data-office-theme=light] .ym.ya{
+  --bg:#f3f5fa;--panel:#fff;--nav:#fcfcff;--inset:#f2f4fa;--edge:#dce1ec;
+  --accent:#5b46c2;--accent-ink:white;--muted:#4d5b70;--dim:#62718a;
+  --ice:#016982;--green:#08774f;--glow:#b2a1fa;--ring-track:#dddfed
+}
+.ya .ym-main{min-width:0}
+.ya .ym-inner{max-width:1640px;padding-inline:var(--gutter);padding-top:29px}
+.ya .ym-page-heading{margin-bottom:21px}
+.ya .ym-page-heading h1{font-weight:630;font-size:clamp(28px,2.65vw,36px)}
+.ya .ym-page-heading .ym-icon{border-radius:50%;align-self:center}
+.ya .ym-page-heading .ym-icon[aria-pressed=true]{color:var(--accent);background:var(--wash)}
+.ya .ya-trail{color:var(--dim);font-weight:560;margin-bottom:6px}
+.ya .ya-identity{text-align:end;max-width:47%;font-size:13px;line-height:1.4}
+.ya .ya-identity span,.ya .ya-identity bdi{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ya .ya-identity bdi{color:var(--muted);font-size:12px}
+.ya .ym-sidebar{padding:18px 14px 14px;gap:0;overflow:hidden;box-shadow:4px 0 40px #05060d08}
+.ya .ym-brand{gap:10px;padding-inline:6px;font-size:19px}
+.ya .ym-brand em,.ya .ya-phone-logo em{font-style:normal;color:var(--accent)}
+.ya .ym-brand i{background:linear-gradient(135deg,#c8bbff,#8f81ff 59%,#63c9e0);color:#13142d;border:1px solid #bbaaff;box-shadow:0 4px 24px #8779ff24}
+.ya .ya-collapse,.ya .ym-close-nav,.ya .ym-sidebar nav .ym-nav-title button{
+  width:30px;min-width:30px;height:30px;min-height:30px;border:0;padding:0;justify-content:center;margin:0;color:var(--muted)}
+.ya .ya-collapse:hover{background:var(--inset)}
+.ya .ym-sidebar nav{overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--edge) transparent;overscroll-behavior:contain;padding-bottom:14px}
+.ya .ym-nav-title{display:flex;align-items:center;justify-content:space-between;font-size:10.5px;margin:18px 4px 8px 12px;letter-spacing:.08em}
+.ya .ym-nav-title.ya-secondary{margin:17px 0 9px;padding:19px 12px 0;border-top:1px solid var(--edge)}
+.ya .ym-sidebar nav>button,.ya .ya-group summary{display:flex;align-items:center;line-height:1.36;gap:12px;font-size:13.5px;min-height:39px;cursor:pointer;
+  color:var(--muted);padding:8px 12px;list-style:none;border-radius:10px;font-weight:500}
+.ya .ya-group summary:hover,.ya .ya-group[open] summary{background:var(--inset);color:var(--ink)}
+.ya .ya-group summary::-webkit-details-marker{display:none}
+.ya .ya-group summary svg:last-child{margin-inline-start:auto;transition:transform .16s}
+.ya .ya-group[open] summary svg:last-child{transform:rotate(180deg)}
+.ya .ym-sidebar nav .ya-group button{font-size:13px;padding-inline:12px 8px;min-height:36px;gap:9px}
+.ya .ya-group button svg{width:15px}
+.ya .ya-group>div{margin-block:6px;margin-inline-start:19px;padding-inline-start:6px;border-inline-start:1px solid var(--edge)}
+.ya .ym-sidebar nav button[aria-current=page]{
+  background:linear-gradient(105deg,color-mix(in srgb,var(--glow) 17%,transparent),var(--wash));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 19%,transparent);font-weight:600;color:var(--accent)}
+.ya .ym-sidebar nav .ya-expand{display:none}
+.ya .ym-account{padding:13px 6px 0;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ya .ym-account .ym-row{gap:5px}
+.ya .ym-account>.ym-row:first-child{gap:9px}
+.ya .ym-account bdi,.ya .ym-account small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:540}
+.ya .ym-account small{font-size:11px;color:var(--muted);font-weight:400}
+.ya .ym-account>.ym-row:last-child{flex:none;gap:1px}
+.ya .ym-account .ym-icon,.ya .ym-account .crm-sign-out{
+  padding:0;min-width:30px;min-height:34px;width:30px;display:inline-flex;align-items:center;justify-content:center;border:none;background:none;color:var(--muted);border-radius:9px}
+.ya .ym-account .crm-sign-out:hover{background:var(--inset);color:var(--ink)}
+.ya .ym-account .crm-sign-out span{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.ya .ym-top{
+  display:flex;align-items:center;gap:16px;height:70px;padding-inline:var(--gutter);
+  background:color-mix(in srgb,var(--bg) 76%,transparent);backdrop-filter:blur(24px);
+  border-bottom:1px solid color-mix(in srgb,var(--edge) 82%,transparent)}
+.ya .ym-top>span{display:flex;align-items:center;gap:3px;flex:1}
+.ya .ym-top .ya-phone-logo{display:none;letter-spacing:-.04em;font-weight:680;color:var(--ink);font-size:17px}
+.ya .ym-top .ym-sync,.ya .ya-locale,.ya .ya-search{display:flex;align-items:center;justify-content:center;gap:7px;flex:none;color:var(--muted);min-height:38px}
+.ya .ym-top .ya-search{
+  justify-content:flex-start;width:clamp(180px,23vw,360px);background:var(--panel);border:1px solid var(--edge);
+  border-radius:11px;gap:10px;padding:7px 11px;color:var(--muted);font-weight:460}
+.ya .ya-search kbd{font:450 11px/1.4 ui-sans-serif,system-ui;padding:2px 5px;border-radius:5px;background:var(--inset);border:1px solid var(--edge);margin-inline-start:auto}
+.ya .ym-top .ya-search:hover{border-color:var(--accent)}
+.ya .ya-locale{position:relative;cursor:pointer;gap:6px;font-weight:570;font-size:12px;color:var(--ink);padding-inline:3px;border-radius:8px}
+.ya .ya-locale:focus-within{outline:2px solid var(--accent);outline-offset:3px}
+.ya .ya-locale select{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.ya .ym-btn.ya-create{min-height:38px;border-radius:11px;padding-inline:14px}
+.ya .ym-sync i{box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 8%,transparent)}
+.ya .ym-sync:hover,.ya .ya-locale:hover{color:var(--accent)}
+.ya .ym-card,.ya .ym-stats>button{background:linear-gradient(130deg,#ffffff03,transparent 60%),var(--panel);border-radius:18px}
+.ya .ya-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.ya .ya-shortcuts>button{padding:11px 15px;color:var(--ink);background:var(--inset);display:flex;align-items:center;gap:10px;
+  font-size:13.5px;font-weight:540;border-radius:12px;min-height:46px;border:1px solid var(--edge)}
+.ya .ya-shortcuts>button svg:first-child{color:var(--accent)}
+.ya .ya-shortcuts>button svg:last-child{color:var(--dim);margin-inline-start:auto}
+.ya .ya-shortcuts>button:hover{background:var(--wash);border-color:var(--accent)}
+.ya .ym-stats>button{position:relative;overflow:hidden}
+.ya .ym-stats>button>.ym-between{align-items:flex-start;min-height:21px}
+.ya .ym-stats>button:nth-child(4) svg{color:var(--ice)}
+.ya .ym-stats strong{margin-top:14px}
+.ya .ym-progress{
+  position:relative;isolation:isolate;overflow:hidden;
+  background:radial-gradient(ellipse at 96% 0,color-mix(in srgb,var(--ice) 11%,transparent),transparent 55%),
+    linear-gradient(110deg,color-mix(in srgb,var(--glow) 16%,var(--panel)),var(--panel) 96%);
+  border-color:color-mix(in srgb,var(--accent) 17%,var(--edge))}
+.ya .ym-progress:before{position:absolute;content:"";inset:0;z-index:-1;opacity:.25;
+  background:radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--accent) 47%,transparent) 1px,transparent 1px) 0 0 /14px 14px;
+  mask-image:linear-gradient(110deg,transparent 15%,#000 94%)}
+.ya .ym-ring circle:first-child{stroke:var(--ring-track)}
+.ya .ym-ring circle+circle{stroke:var(--accent);filter:drop-shadow(0 0 5px color-mix(in srgb,var(--accent) 42%,transparent))}
+.ya .ym-maintenance{border-style:dashed;background:transparent}
+.ya .ym-modal.ya-command{overflow:hidden;padding:0;width:min(620px,calc(100vw - 24px));max-height:88dvh;border-radius:20px}
+.ya .ya-command[open]{display:flex;flex-direction:column}
+.ya .ya-command:focus{outline:none}
+.ya .ya-search-head,.ya .ya-command footer{display:flex;align-items:center;gap:12px;padding:14px 20px;border-block-end:1px solid var(--edge);flex:none}
+.ya .ya-command footer{border-block-start:1px solid var(--edge);border-block-end:none}
+.ya .ya-search-head input{font-size:16px;flex:1;background:transparent;padding-inline:0;outline:none;border:none}
+.ya .ya-search-head:focus-within{border-color:var(--accent)}
+.ya .ya-results{overflow:auto;overscroll-behavior:contain;padding:12px}
+.ya .ya-command-hint{font-size:12px;margin:3px 10px 9px;color:var(--muted)}
+.ya .ya-option{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:48px;width:100%;padding:10px 13px;border-radius:11px}
+.ya .ya-option[data-active=true],.ya .ya-option[aria-pressed=true]{background:var(--wash);color:var(--accent)}
+.ya .ya-option:hover{background:var(--inset)}
+.ya .ya-option small{margin-inline-start:auto;font-size:12px;text-align:end}
+.ya .ya-option bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:67%}
+.ya .ya-option svg{color:var(--accent)}
+.ya .ya-segment,.ya .ya-filter-row{display:flex;align-items:center;gap:2px;background:var(--bg);border-radius:12px;border:1px solid var(--edge);padding:3px}
+.ya .ya-segment button,.ya .ya-filter-row button{display:inline-flex;align-items:center;padding:7px 11px;gap:7px;min-height:33px;font-size:13px;line-height:1.2;color:var(--muted);border-radius:9px}
+.ya .ya-segment button[aria-pressed=true],.ya .ya-filter-row button[aria-pressed=true]{background:var(--inset);color:var(--ink)}
+.ya .ya-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}
+.ya .ya-board>section{background:color-mix(in srgb,var(--bg) 70%,var(--panel));border-radius:14px;padding:10px;min-height:157px;border:1px solid var(--edge)}
+.ya .ya-board>section[data-over=true]{border-color:var(--accent)}
+.ya .ya-board h3{display:flex;align-items:center;gap:8px;font-size:13px;padding:4px 3px 9px}
+.ya .ya-board h3 small{margin-inline-start:auto}
+.ya .ya-board i{display:block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.ya .ya-board [data-state=active] i{background:var(--accent)}
+.ya .ya-board [data-state=blocked] i{background:var(--amber)}
+.ya .ya-board [data-state=done] i{background:var(--green)}
+.ya .ya-board article{border-radius:11px;background:var(--inset);padding:13px;margin-top:8px;border:1px solid var(--edge)}
+.ya .ya-board article[draggable=true]{cursor:grab}
+.ya .ya-board article button{text-align:start;width:100%}
+.ya .ya-board article:hover{border-color:var(--accent)}
+.ya .ya-board bdi{display:block;overflow-wrap:anywhere;font-size:14px;font-weight:570;margin-bottom:6px}
+.ya .ya-board time{display:block;color:var(--muted);font-size:12px;margin:8px 0}
+.ya .ya-board time[data-late=true]{color:var(--red)}
+.ya .ya-board select{width:100%;padding:4px 7px;font-size:12px;min-height:33px;background:var(--panel)}
+.ya .ya-clickup summary{font-weight:620;cursor:pointer}
+.ya .ya-clickup details[open]{display:grid;gap:12px}
+.ya .ya-clickup article{margin-top:13px;display:flex;gap:15px;flex-wrap:wrap;border-top:1px solid var(--edge);padding:12px 0}
+.ya .ya-clickup h4{margin:0}
+.ya .ya-clickup button,.ya .ya-clickup a{font-weight:550;color:var(--accent);min-height:38px}
+.ya .ya-clickup label{display:grid;gap:6px;margin-block:15px}
+.ya .ya-clickup select{max-width:100%}
+
+/* Feature panels keep their data, filters, validation and calls. The frame,
+   language, navigation and responsive layout belong to the parent. */
+.ya .ya-panel,.ym.ya .ym-top{
+  --office-black:var(--bg);--office-surface:var(--panel);--office-raised:var(--inset);--office-line:var(--edge);
+  --office-ivory:var(--ink);--office-muted:var(--muted);--office-gold:var(--accent);--office-brass:var(--dim);
+  --office-satin:var(--accent);--office-focus:var(--accent)
+}
+.ym.ya .dot-chat .dot-composer .dot-send{color:var(--accent-ink);background:var(--accent)}
+.ya .ya-panel{
+  --desk-canvas:var(--bg);--desk-surface:var(--panel);--desk-raised:var(--inset);--desk-line:var(--edge);
+  --desk-text:var(--ink);--desk-muted:var(--muted);--desk-accent:var(--accent);--desk-on:var(--accent-ink);
+  --desk-tint:var(--wash);--desk-success:var(--green);--desk-warning:var(--amber);--desk-danger:var(--red);
+  container-type:inline-size;min-inline-size:0
+}
+.ym.ya .ya-panel :is(.buyer-workspace[data-buyer-theme],.ops-field-desk.partner-workspace){
+  --buy-canvas:var(--bg);--buy-line:var(--edge);--buy-surface:var(--panel);--buy-raised:var(--inset);
+  --buy-nav:var(--nav);--buy-positive:var(--green);--buy-alert:var(--amber);--buy-danger:var(--red);
+  --buy-text:var(--ink);--buy-muted:var(--muted);--buy-accent:var(--accent);--buy-on-accent:var(--accent-ink);
+  --buy-accent-bg:var(--wash);color-scheme:inherit;font-size:14px
+}
+.ym.ya .ya-panel .core-shell{--co-bg:var(--bg);--co-panel:var(--panel);--co-line:var(--edge);--co-accent:var(--accent);color:var(--ink);color-scheme:inherit;font-size:15px}
+.lux-locale-root .ym.ya .ya-panel :is(.lux-workspace,.manager-workspace,.lg-workspace,.lg-layout,.buyer-workspace,.buyer-layout,.core-shell){
+  position:relative;inset:auto;display:block;min-width:0;min-height:auto;height:auto;max-height:none;
+  padding:0;width:100%;max-width:100%;background:transparent;overflow:visible;margin:0;box-shadow:none
+}
+.lux-locale-root .ym.ya .ya-panel :is(.lux-main,.ma-main,.lg-main,.office-main,.buyer-main,.crm-access>main,.office-body){
+  display:block;position:relative;max-width:100%;margin:0;padding:0;min-width:0;min-height:auto;height:auto;width:100%;overflow:visible;max-height:none;background:transparent
+}
+.lux-locale-root .ym.ya .ya-panel .core-content{max-width:100%;margin:0;padding:0}
+.ya .ya-panel .buyer-heading{position:static;align-items:flex-start;flex-wrap:wrap;gap:12px;margin:0 0 16px}
+.ya .ya-panel .buyer-heading .buyer-filters{margin:0;gap:10px;flex-wrap:wrap;max-width:100%}
+.ya .ya-panel .buyer-heading select{min-height:42px;max-width:100%}
+.ya .ya-panel .buyer-heading .buyer-select{max-width:100%;min-width:0}
+.ya .ya-panel :is(.lux-heading,.ma-heading,.lg-page-heading)>div:first-child h1,
+.ya .ya-panel .sr-head>div:first-child>h1,
+.ya .ya-panel .crm-access>main>h1,.ya .ya-panel .lux-heading>div:first-child>p{display:none!important}
+.ya .ya-panel .lg-main>.lg-topbar{position:static;display:flex;border:none;background:none;box-shadow:none;padding:0;margin:0 0 12px;min-height:0;height:auto;justify-content:flex-start}
+.ym.ya .ya-panel .lg-main>.lg-topbar:empty{display:none}
+.ym.ya .ya-panel :is(.ma-heading,.lux-heading,.lg-page-heading,.partner-heading){padding:0;margin:0 0 15px;min-height:0;align-items:center}
+.ya .ya-panel .lg-main>.lg-page-heading:has(.admin-page-actions:empty):not(:has(p)),
+.ya .ya-panel .lux-heading:not(:has(button,a)),.ya .ya-panel .ma-heading:not(:has(button,a,.ma-eyebrow)){display:none}
+.ya .ya-panel .partner-heading h1{font-size:17px}
+.ya .ya-panel .ya-filter-row{width:fit-content;margin-bottom:18px}
+.ya .ya-panel :where(.buyer-table-scroll,.lg-table-wrap,.lux-table-wrap,.core-content){max-width:100%;min-width:0}
+.ya .ya-panel .buyer-assignments{margin:0;padding:14px 15px;background:var(--panel);border:1px solid var(--edge);border-radius:15px}
+.ya .ya-panel .buyer-assignments input{accent-color:var(--accent);width:20px;height:20px}
+.ym.ya :where(input,textarea)[type=email],.ym.ya :where(input[type=tel],input[inputmode=decimal],code,time,.ym-hash){direction:ltr;unicode-bidi:isolate}
+.ym.ya[dir=rtl] :is(.lucide-chevron-right,.lucide-chevron-left,.lucide-arrow-right,.lucide-arrow-left,.lucide-arrow-up-right,.lucide-panel-left-close,.lucide-panel-left-open){transform:scaleX(-1)}
+.ym.ya[dir=rtl]{letter-spacing:normal}
+.ym.ya[dir=rtl] .ym-progress:before{transform:scaleX(-1)}
+.ym.ya[dir=rtl] :is(h1,h2,h3,.ym-brand,.ym-nav-title){letter-spacing:normal}
+.ym.ya[dir=rtl] .ym-sidebar{inset-inline:0 auto}
+.ym.ya[dir=rtl] .ya-panel :is(th,td){text-align:start}
+.ym.ya[dir=rtl] .ym-nav-title{margin-inline:12px 4px}
+.ym.ya[dir=rtl] .ya-panel .buyer-select select{padding-inline:12px 32px}
+.ym.ya[dir=rtl] .ya-panel .buyer-select svg{inset-inline:auto 11px}
+@container(max-width:870px){
+  .ya .ya-panel :where(.lux-stat-grid,.ma-metrics,.lg-metrics,.buyer-metrics){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ya .ya-panel :where(.desk-head,.desk-filter,.buyer-filters){flex-wrap:wrap}
+}
+@media(min-width:961px){
+  /* A long module can extend past the office root. Keep both ends of the
+     navigation tied to the viewport, including in an RTL or narrow window. */
+  .ym.ya{--rail-width:246px;grid-template-columns:var(--rail-width) minmax(0,1fr)}
+  .ym.ya[data-compact=true]{--rail-width:76px}
+  .ym.ya>.ym-sidebar{position:fixed;inset-block:0;inset-inline:0 auto;inline-size:var(--rail-width);height:100dvh;z-index:12}
+  .ym.ya>.ym-sidebar>:is(.ym-between,.ym-account){flex:none}
+  .ym.ya>.ym-sidebar>nav{min-height:0;overflow-x:hidden;overscroll-behavior-y:contain}
+  .ym.ya>.ym-main{grid-column:2}
+  .ya[data-compact=true] .ym-sidebar{padding-inline:13px;align-items:stretch}
+  .ya[data-compact=true] .ym-sidebar>.ym-between,.ya[data-compact=true] .ym-account,.ya[data-compact=true] .ym-account .ym-row{flex-direction:column}
+  .ya[data-compact=true] .ym-sidebar>.ym-between{margin-bottom:11px}
+  .ya[data-compact=true] .ym-sidebar :is(.ym-nav-title,.ya-group,.ym-brand bdi,nav button span:not(.ym-count),.ym-account .ym-row>div+div){display:none}
+  .ya[data-compact=true] .ym-sidebar nav button{display:flex;justify-content:center;position:relative;padding:0;margin-block:6px;height:44px}
+  .ya[data-compact=true] .ym-sidebar nav .ym-count{position:absolute;inset-block-start:0;inset-inline-end:0}
+}
+@media(max-width:1190px){
+  .ym.ya{--gutter:22px}
+  .ya .ym-top{gap:12px}
+  .ya .ym-sidebar{padding-inline:12px}
+  .ya .ya-shortcuts,.ya .ym-stats{gap:10px}
+  .ya .ya-shortcuts>button{padding:10px;font-size:13px;gap:8px}
+  .ya .ya-board{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:960px){
+  .ya .ym-top .ya-phone-logo{display:block;white-space:nowrap;flex:none}
+}
+.ya .ym-top .ym-test-switch{white-space:nowrap;flex:none}
+@media(max-width:1060px){
+  .ya .ya-date{display:none}
+  .ya .ym-top .ym-sync span{display:none}
+  .ya .ya-shortcuts>button svg:last-child{display:none}
+}
+@media(max-width:960px){
+  .ym.ya .ym-sidebar{padding:calc(17px + env(safe-area-inset-top)) 16px calc(15px + env(safe-area-inset-bottom))}
+  .ya .ym-sidebar .ya-collapse,.ya .ym-sidebar nav .ya-expand{display:none}
+  .ya .ym-sidebar .ym-close-nav{min-height:42px;min-width:42px}
+  .ya .ym-sidebar nav>button,.ya .ya-group summary,.ya .ym-sidebar nav .ya-group button{min-height:44px;font-size:15px}
+  .ya .ym-top{padding-block:calc(9px + env(safe-area-inset-top)) 9px;height:auto}
+  .ya .ym-bottom button{font-size:11.5px;line-height:1.16;min-height:54px;padding:4px 2px}
+  .ya .ym-bottom button>span:not(.ym-count){display:-webkit-box;text-align:center;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .ya .ym-bottom{padding-block:4px calc(4px + env(safe-area-inset-bottom));border-radius:19px 19px 0 0}
+  .ya .ym-bottom .ym-count{inset-inline:calc(50% + 6px) auto}
+  .ya .ym-account .ym-icon,.ya .ym-account .crm-sign-out{min-height:44px;min-width:42px}
+  .ya .ym-inner{padding-block:23px calc(90px + env(safe-area-inset-bottom))}
+  .ya .ya-identity{font-size:12px}
+  .ya .ym-page-heading{margin-bottom:16px}
+}
+@media(max-width:740px){
+  .ym.ya{--gutter:15px}
+  .ya .ym-top{gap:6px}
+  .ya .ym-top .ya-search,.ya .ym-top .ya-create,.ya .ym-top .ya-locale{min-height:42px;min-width:42px;width:42px;justify-content:center;gap:0;padding:0}
+  .ya .ym-top .ya-search{border:none;background:none}
+  .ya .ym-top .ya-search svg,.ya .ym-top .ya-create svg{width:20px;height:20px}
+  .ya .ym-top :is(.ya-search span,.ya-search kbd,.ya-create span,.ya-locale svg){display:none}
+  .ya .ym-top .ya-locale{font-size:13px}
+  .ya .ym-sync{display:flex;min-width:29px}
+  .ya .ym-sync svg{display:none}
+  .ya .ya-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .ya .ya-shortcuts button{padding:11px;min-height:45px;font-size:13px}
+  .ya .ym-stats>button{padding:14px 15px}
+  .ya .ym-card,.ya .ym-stats>button{border-radius:16px}
+  .ya .ym-page-heading h1{font-size:26px}
+  .ya .ym-top .ym-test-switch{font-size:9px;margin-inline:4px 0;padding:5px}
+  .ya .ya-command.ym-modal{margin-top:calc(9px + env(safe-area-inset-top));max-height:calc(100dvh - 22px - env(safe-area-inset-top))}
+  .ya .ya-results{padding:8px}
+  .ya .ya-command .ya-option{font-size:14px;gap:8px}
+  .ya .ya-command .ya-option small{font-size:11px}
+  .ya .ya-command .ya-option bdi{max-width:60%}
+  .ya .ya-search-head{padding:9px 12px;gap:7px}
+  .ya .ya-board{grid-template-columns:1fr}
+  .ya .ya-board section{min-height:auto}
+  .ya .ya-board select{min-height:43px;font-size:16px}
+  .ya .ya-segment{width:100%;flex:1 0 100%;display:flex}
+  .ya .ya-segment button{flex:1;justify-content:center;min-height:39px}
+}
+@media(max-width:405px){
+  .ym.ya{--gutter:12px}
+  .ya .ym-top{gap:3px}
+  .ya .ym-top .ya-phone-logo{font-size:15px}
+  .ya .ym-top .ym-sync{min-width:19px}
+  .ya .ym-top .ya-create{min-width:37px;width:37px;min-height:39px}
+  .ya .ym-top .ya-locale{min-width:33px;width:33px}
+  .ya .ym-stats>button{padding:13px 12px}
+}
+@media(max-width:350px){
+  .ya .ym-top .ym-sync{display:none}
+  .ya .ym-bottom button{font-size:10.5px}
+  .ya .ya-shortcuts button{font-size:12px}
+  .ya .ym-top .ya-phone-logo{font-size:14px}
+}
+
+.ya .ya-panel .ma-skip:not(:focus){position:fixed;top:-100px}
+.ya .ya-panel .ma-skip:focus{position:fixed;inset-inline-start:12px;top:12px}
+
+.ym.ya .ya-panel :is(.lg-skip,.lux-skip,.ma-skip){
+  position:fixed;inset-inline-start:14px;top:14px;
+  transform:none;padding:10px 14px;z-index:1000;
+  background:var(--accent);color:var(--accent-ink)!important;border-radius:9px
+}
+.ym.ya .ya-panel :is(.lg-skip,.lux-skip,.ma-skip):not(:focus){
+  width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0
+}
+.ym.ya .ya-panel .crm-admin-review{
+  --admin-canvas:var(--bg);--admin-panel:var(--panel);--admin-raised:var(--inset);--admin-selected:var(--wash);
+  --admin-line:var(--edge);--admin-text:var(--ink);--admin-muted:var(--muted);--admin-accent:var(--accent);
+  --admin-on-accent:var(--accent-ink);--admin-alert:var(--amber);--admin-success:var(--green);--admin-error:var(--red);
+  --admin-success-bg:color-mix(in srgb,var(--green) 12%,var(--panel));
+  --admin-alert-bg:color-mix(in srgb,var(--amber) 12%,var(--panel));
+  --admin-error-bg:color-mix(in srgb,var(--red) 12%,var(--panel))
+}
+/* The desk tables have their own scrollers. Keep their minimum content
+   width out of the surrounding dashboard track, including narrow RTL tabs. */
+.ym.ya .ya-panel .crm-admin-review .admin-overview{grid-template-columns:minmax(0,1fr)}
+.ym.ya .ya-panel .crm-admin-review .admin-overview>*{min-width:0}
+.ym.ya .ya-panel .crm-admin-review .admin-overview .admin-team-metrics :is(header,small,strong){overflow-wrap:anywhere}
+.ym.ya .ya-panel .crm-admin-review .admin-overview .admin-team-metrics header>span{min-width:0}
+@media(max-width:480px){
+  .ym.ya .ya-panel .crm-admin-review .admin-overview .admin-team-metrics>:is(button,article){padding:13px 12px}
+  .ym.ya .ya-panel .crm-admin-review .admin-overview .admin-team-metrics{gap:8px}
+}
+.ym.ya .ya-panel .core-shell :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),select,textarea){
+  background:var(--inset);border-color:var(--edge);color:var(--ink)
+}
+.ym.ya .ya-panel .core-shell :is(button,.lr-secondary):not([aria-pressed=true],.active,.lr-primary,.selected,[aria-selected=true]){
+  border-color:var(--edge);color:var(--ink)
+}
+.ym.ya .ya-panel .core-shell button:not(:disabled):hover{border-color:var(--accent)}
+.ya .ya-documents,.ya .ya-resource-grid{display:grid;gap:13px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.ya .ya-documents a{display:flex;align-items:center;gap:13px;padding:18px;background:var(--panel);color:var(--ink);border:1px solid var(--edge);border-radius:14px;font-size:14px;font-weight:550}
+.ya .ya-documents a svg{color:var(--accent)}
+.ya .ya-documents a svg:last-child{margin-inline-start:auto;color:var(--dim)}
+.ya .ya-documents a:hover{background:var(--wash);border-color:var(--accent)}
+.ya .ya-resource-grid{align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,345px),1fr))}
+.ya .ya-resource-grid>*{max-width:670px}
+.ya .ya-resource-grid p,.ya .ya-resource-grid small{line-height:1.55}
+.ya .ya-resource-grid .ym-row{flex-wrap:wrap}
+.ya .ya-figures{display:flex;align-items:stretch;gap:7px}
+.ya .ya-figures>a{display:flex;min-width:0;flex-direction:column;justify-content:space-between;flex:1;text-decoration:none;gap:7px;padding:9px;background:var(--inset);border-radius:10px}
+.ya .ya-figures>a:hover{background:var(--wash)}
+.ya .ya-figures strong{font-size:21px;font-weight:590;letter-spacing:-.035em;font-variant-numeric:tabular-nums;color:var(--ink);overflow-wrap:anywhere}
+.ya .ya-figures small{font-size:12px;line-height:1.28;overflow-wrap:anywhere}
+.ya .ya-highlight select{min-height:36px;font-size:13px;max-width:100%}
+.ya .ya-day-chart{display:flex;height:76px;gap:6px;padding:0 2px;align-items:stretch;text-decoration:none}
+.ya .ya-day-chart span{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;flex:1;gap:4px}
+.ya .ya-day-chart i{background:linear-gradient(0deg,color-mix(in srgb,var(--accent) 32%,var(--inset)),var(--accent));width:100%;border-radius:5px 5px 2px 2px}
+.ya .ya-day-chart span:hover i{background:var(--green)}
+.ya .ya-day-chart small{font-size:11px;line-height:1}
+.ya-read .sv-workspace{min-height:0;background:none}
+.ya-read .sv-workspace main{padding:0;margin:0}
+.ya-read .sv-workspace main>h1{display:none}
+.ya-read .sv-workspace .sv-search{min-width:0;max-width:100%;flex:1 1 180px}
+.ya-read .sv-workspace .sv-search input{min-width:0}
+.ya-read .sv-workspace .sv-filters>*{max-width:100%}
+.ya .ya-read-exit,.ya .ya-shift-tabs{display:none}
+.ya .ya-read-exit .crm-add-account{display:none}
+.ya .ya-project-insight{display:grid;align-items:center;grid-template-columns:minmax(80px,1fr) repeat(2,minmax(65px,.4fr)) auto;gap:12px;text-decoration:none;border-top:1px solid var(--edge);padding-block:12px;color:var(--ink)}
+.ya .ya-project-insight span{display:grid;gap:5px}
+.ya .ya-project-insight:hover{color:var(--accent)}
+.ya .ya-project-insight bdi{overflow-wrap:anywhere}
+.ya .ya-project-insight svg{color:var(--accent)}
+@media(max-width:960px){
+  .ya .ya-read-exit,.ya .ya-shift-tabs{display:flex}
+  .ya .ya-shift-tabs{margin-bottom:16px}
+  .ya .ya-read-exit .crm-sign-out{min-height:42px;min-width:38px;padding:6px;justify-content:center}
+}
+@media(max-width:740px){
+  .ya .ym-dashboard>.ym-stack{display:contents}
+  .ya .ym-dashboard .ym-card:has(.ya-figures){order:-1}
+  .ya .ym-dashboard .ym-maintenance{order:3}
+  .ya .ym-dashboard .ym-buyer-link{order:-1}
+}
+@media(max-width:510px){
+  .ya .ya-project-insight{grid-template-columns:1fr 1fr 18px;gap:8px}
+  .ya .ya-project-insight bdi{grid-column:1/-1}
+}
+
+.ya .ya-review .ym-stats .ym-card{display:grid;gap:10px;min-width:0;overflow-wrap:anywhere}
+.ya .ya-review-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;align-items:start}
+.ya .ya-review-grid details{border-block-start:1px solid var(--edge);padding-block:10px 0}
+.ya .ya-review-grid summary{display:flex;align-items:center;cursor:pointer;gap:8px;min-height:42px}
+.ya .ya-review-grid summary span{flex:1;overflow-wrap:anywhere}
+.ya .ya-review-grid summary svg{flex:none}
+.ya .ya-review-grid details[open] summary svg{transform:rotate(180deg)}
+.ya .ya-review-fields{margin:8px 0}
+.ya .ya-review-fields div{display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1.5fr);gap:12px;padding:7px 0}
+.ya .ya-review-fields dt,.ya .ya-review-fields dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.ya .ya-review-fields dt{color:var(--muted)}
+.ya .ym-modal form[hidden]{display:none}
+
+.ya .ya-related,.ya .ya-task-origin,.ya .ya-checklist{border:1px solid var(--edge);background:var(--inset);border-radius:14px;padding:10px 14px;margin-block:12px;font-family:inherit;font-size:14px;color:var(--ink);width:100%;min-width:0;text-align:start;box-sizing:border-box}
+.ya .ya-related h3,.ya .ya-add-task,.ya .ya-checklist summary{display:flex;align-items:center;gap:8px;font-size:14px;margin:0;line-height:1.35;font-weight:560;color:inherit}
+.ya .ya-add-task,.ya .ya-related li a,.ya .ya-checklist summary{min-height:37px;cursor:pointer}
+.ya .ya-add-task,.ya .ya-related ul li a:hover{color:var(--accent);text-decoration:none}
+.ya .ya-related ul{padding:0;list-style:none;max-height:240px;overflow:auto;margin:0}
+.ya .ya-related ul li a{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding-block:8px;color:inherit;text-decoration:none;font-size:14px;border-block-start:1px solid var(--edge)}
+.ya .ya-related :is(h3,span),.ya .ya-checklist span{overflow-wrap:anywhere}
+.ya .ya-related small,.ya .ya-task-origin small,.ya .ya-checklist small,.ya .ya-related h3 bdi{font-size:12px;color:var(--muted);font-weight:460}
+.ya .ya-checklist .ym-link{margin-block:5px}
+.ya .ya-checklist summary small{margin-inline-start:auto}
+.ya .ya-checklist label{font-size:14px;flex:1;min-width:0;cursor:pointer}
+.ya .ya-checklist label input{flex:none}
+.ya .ya-checklist label input:checked+span{color:var(--muted);text-decoration:line-through}
+.ya .ya-checklist form{margin-top:8px}
+.ya .ya-checklist form input{flex:1;min-width:0}
+.ya .ya-checklist:has(>.ym-loading:only-child){border:0;background:none;padding:0;margin:0}
+.ya .ya-task-origin b{margin-block-end:5px;font-size:14px}
+.ya .ya-task-origin bdi{margin-inline-start:auto;color:var(--muted);font-weight:400}
+@media(max-width:600px){
+  .ya .ya-related,.ya .ya-task-origin,.ya .ya-checklist{padding:8px 10px}
+  .ya .ya-related ul li a{grid-template-columns:minmax(0,1fr) auto;gap:4px}
+  .ya .ya-related ul li a small{grid-area:2/1}
+  .ya .ya-related ul li a svg{grid-area:1/2/3}
+}
+
+.ya .ya-panel table small.ya-attribution{display:block;max-width:12ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:760px){.ya .ya-panel table small.ya-attribution{max-width:23ch}}
+
+.ya .ya-clickup article>div:last-child{flex:1 1 235px;min-width:0;overflow-wrap:anywhere}
+.ya .ya-clickup h4 button{display:flex;align-items:center;gap:8px;border:0;padding:0;text-align:start;background:none;font-weight:650}
+.ya .ya-clickup h4 button:after{content:'+';font-size:18px}
+.ya .ya-clickup h4 button[aria-expanded=true]:after{content:'−'}
+.ya .ya-clickup small a{display:inline-flex;align-items:center}
+.ya-source-note{display:grid;gap:8px;margin-block:6px 12px;padding-block:6px;padding-inline-start:14px;border-inline-start:2px solid var(--accent)}
+.ya-source-note p{white-space:pre-wrap}
+.ya-source-note ul{margin-block:6px;padding-inline-start:20px}
+.ya-source-note s{color:var(--muted)}
+
+/* A tablet with the navigation rail open can have less space than the
+   narrow layout of the standalone sales console. Size to the actual panel. */
+@container (min-width:621px) and (max-width:951px){
+  .ym.ya .ya-panel .lg-table-wrap:has(.admin-lead-register){background:none;border:0;overflow:visible}
+  .ym.ya .ya-panel .admin-lead-register,
+  .ym.ya .ya-panel .admin-lead-register tbody{display:block;width:100%;min-width:0}
+  .ym.ya .ya-panel .admin-lead-register thead{display:none}
+  .ym.ya .ya-panel .admin-lead-register tr{
+    display:grid;position:relative;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;
+    background:var(--panel);border:1px solid var(--edge);border-radius:12px;margin-bottom:12px;padding:16px}
+  .ym.ya .ya-panel .admin-lead-register td{display:block;min-width:0!important;max-width:100%;border:0;padding:0;background:none;overflow-wrap:anywhere}
+  .ym.ya .ya-panel .admin-lead-register td[data-label]:not(:first-child)::before{display:block;content:attr(data-label);font-size:12px;color:var(--muted);margin-block-end:4px}
+  .ym.ya .ya-panel .admin-lead-register td:first-child{display:flex;gap:12px;align-items:center;flex-wrap:wrap;grid-column:1/-1;
+    padding-inline:0 50px;padding-block:0 12px;border-bottom:1px solid var(--edge)}
+  .ym.ya .ya-panel .admin-lead-register td:last-child{position:absolute;top:10px;inset-inline:auto 10px}
+}
+
+.ym .ya-appearance {
+  box-sizing: border-box;
+  margin: auto;
+  padding: 20px;
+  width: min(408px, calc(100vw - 28px));
+  max-height: calc(100dvh - 56px);
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  border-radius: 22px;
+  overflow-y: auto;
+}
+.ym .ya-appearance::backdrop { background: #03061694; backdrop-filter: blur(4px) }
+.ym .ya-appearance form.ym-row { justify-content: space-between; margin-bottom: 14px }
+.ym .ya-appearance h2 { font-size: 19px; margin: 0 }

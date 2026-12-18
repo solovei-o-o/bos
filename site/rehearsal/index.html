@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; frame-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#10131c">
+  <link rel="icon" href="/demo/ym-notify/mark.svg">
+  <title>Money Station · bOS DEMO</title>
+  <link rel="stylesheet" href="/demo/demo.css">
+</head>
+<body>
+  <header>
+    <a id="home" href="/" aria-label="bOS">b<span>OS</span></a>
+    <strong>DEMO</strong>
+    <span id="note"></span>
+    <select id="role"></select>
+    <select id="destination"></select>
+    <button id="task" type="button"></button>
+    <div class="right">
+      <select id="lang" aria-label="Language"><option value="uk">UK</option><option value="en">EN</option><option value="he">HE</option><option value="ru">RU</option></select>
+      <button id="reset" type="button">↻</button>
+      <a id="install" href="/install/">Mac ↓</a>
+    </div>
+  </header>
+  <main id="stage" aria-busy="true"></main>
+  <div id="splash"><i aria-hidden="true"></i><b>Money Station</b><span id="status" role="status">bOS Workspace</span>
+    <button id="retry" hidden type="button"></button></div>
+  <div id="notice" role="status" hidden></div>
+  <script type="module" src="/demo/index.js"></script>
+</body>
+</html>

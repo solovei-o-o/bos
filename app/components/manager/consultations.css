@@ -1,0 +1,16 @@
+.ym.ya .consult-queue{container-type:inline-size}
+.ym.ya .consult-queue>header{align-items:center}
+.ym.ya .consult-row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:0}
+.ym.ya .consult-row[data-consult=mine]{border-inline-start:3px solid var(--accent)}
+.ym.ya .consult-row[data-consult=assigned]{background:transparent;box-shadow:none}
+.ym.ya .consult-body{display:grid;gap:8px;min-width:0;justify-items:start;overflow-wrap:anywhere}
+.ym.ya .consult-body h3{font-size:16px;letter-spacing:normal;line-height:1.35;margin:0}
+.ym.ya .consult-body time{font-variant-numeric:tabular-nums}
+.ym.ya .consult-body p{white-space:pre-wrap}
+.ym.ya .consult-queue :is(.ym-icon,.ym-btn){min-height:44px;min-width:44px}
+.ym.ya .consult-actions{justify-content:end}
+@container(max-width:650px){
+  .ym.ya .consult-row{align-items:stretch;flex-direction:column}
+  .ym.ya .consult-actions{justify-content:start}
+  .ym.ya .consult-actions .ym-btn{flex:auto;white-space:normal}
+}

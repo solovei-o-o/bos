@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key><string>uk</string>
+    <key>CFBundleExecutable</key><string>WorkspaceBOS</string>
+    <key>CFBundleIdentifier</key><string>app.workspace.bos.standalone</string>
+    <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+    <key>CFBundleDisplayName</key><string>Workspace bOS</string>
+    <key>CFBundleName</key><string>Workspace bOS</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleIconFile</key><string>Astra</string>
+    <key>CFBundleShortVersionString</key><string>6.5.0</string>
+    <key>CFBundleVersion</key><string>6503</string>
+    <key>CFBundleLocalizations</key><array><string>uk</string><string>en</string><string>ru</string><string>he</string></array>
+    <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>NSPrincipalClass</key><string>NSApplication</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSMicrophoneUsageDescription</key><string>Мікрофон потрібен для дзвінків і запису голосових повідомлень у bOS.</string>
+    <key>NSCameraUsageDescription</key><string>Камера потрібна для відеодзвінка, який ви починаєте або приймаєте в діалозі з клієнтом.</string>
+    <key>CFBundleURLTypes</key>
+    <array><dict>
+        <key>CFBundleURLName</key><string>app.workspace.bos.standalone.login</string>
+        <key>CFBundleTypeRole</key><string>Viewer</string>
+        <key>CFBundleURLSchemes</key><array><string>workspaceboslocal</string></array>
+    </dict><dict>
+        <key>CFBundleURLName</key><string>app.workspace.bos.standalone.open</string>
+        <key>CFBundleTypeRole</key><string>Viewer</string>
+        <key>CFBundleURLSchemes</key><array><string>bosworkspace</string></array>
+    </dict></array>
+</dict>
+</plist>

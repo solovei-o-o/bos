@@ -1,0 +1,107 @@
+/* The same surface fits the chat overlay, home and the profile ledger. */
+.ym.ya .bo-work{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:16px 21px 22px;line-height:1.44;
+  container:operation / inline-size;font-size:14px;overflow-wrap:anywhere}
+.ym.ya .bo-work :is(label,.bo-rows,.bo-rating,.bo-verdict,.bo-tests,.bo-body){display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.ym.ya .bo-work :is(textarea,select){width:100%;min-width:0}
+.ym.ya .bo-work p{margin:0}
+.ym.ya .bo-work label{font-weight:550;color:var(--ink)}
+.ym.ya .bo-work button{min-width:0;white-space:normal;height:auto;line-height:1.32}
+.ym.ya .bo-bar,.ym.ya .bo-recent,.ym.ya .bo-review,.ym.ya .bo-choices,.ym.ya .bo-trail summary,.ym.ya .bo-meter{
+  display:flex;align-items:center;gap:9px}
+.ym.ya .bo-review,.ym.ya .bo-choices,.ym.ya .bo-work .ym-between{flex-wrap:wrap}
+.ym.ya .bo-choices button,.ym.ya .bo-review button{flex:auto;min-height:40px}
+.ym.ya .bo-choices button[aria-pressed=true]{background:var(--wash);color:var(--accent);border-color:var(--accent)}
+.ym.ya .bo-avatar{width:52px;height:52px;flex:none;border:1px solid var(--edge);border-radius:16px;
+  background:radial-gradient(ellipse at 40% 65%,#715cc787,transparent 85%),var(--inset)}
+.ym.ya .bo-avatar .ax-pilot{width:100%;height:100%;overflow:visible}
+.ym.ya .bo-bar [role=status]{display:grid;flex:1}
+.ym.ya .bo-bar button{font-size:12px}
+.ym.ya .bo-recent{font-size:13px;text-align:start;flex:1;color:var(--ink);flex-wrap:wrap;
+  border:1px solid var(--edge);border-radius:12px;min-height:40px;background:var(--inset);padding:8px 11px}
+.ym.ya .bo-recent svg{color:var(--accent)}
+.ym.ya .bo-recent span{flex:auto}
+.ym.ya .bo-recent small{font-size:11.5px}
+.ym.ya .bo-recent:hover{background:var(--wash);border-color:var(--accent)}
+.ym.ya .aj-prompts button[data-work-start]{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 44%,var(--edge))}
+.ym.ya .bo-question{justify-self:end;padding:11px 16px;max-width:95%;white-space:pre-wrap;background:var(--wash);border-radius:16px;
+  border-end-end-radius:4px;font-size:13px}
+.ym.ya .bo-meter{gap:4px}
+.ym.ya .bo-meter i{height:4px;background:var(--edge);border-radius:4px;flex:1;transition:background .32s}
+.ym.ya .bo-meter [data-past=true]{background:var(--accent)}
+.ym.ya .bo-picks,.ym.ya .bo-figures,.ym.ya .bo-plot{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:6px}
+.ym.ya .bo-figures>div{display:flex;flex-direction:column;padding:10px 12px 12px;gap:4px;border-radius:11px;background:var(--inset)}
+.ym.ya .bo-figures bdi{font-size:23px;line-height:1.18;font-weight:620;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ym.ya .bo-figures small{font-size:12px;line-height:1.3}
+.ym.ya .bo-plot{min-height:88px;align-items:end;border-bottom:1px solid var(--edge);padding-block-end:8px}
+.ym.ya .bo-plot>div{display:grid;justify-items:center;font-size:12px;gap:5px}
+.ym.ya .bo-plot i{width:75%;max-width:42px;transform-origin:bottom;background:color-mix(in srgb,var(--accent) 50%,var(--edge));
+  border-radius:6px 6px 2px 2px}
+.ym.ya .bo-plot>div:last-child{color:var(--accent)}
+.ym.ya .bo-plot>div:last-child i{background:var(--accent)}
+.ym.ya .bo-body{color:var(--ink);font-size:13px;white-space:pre-line;max-height:min(32dvh,240px);overflow:auto}
+.ym.ya .bo-tests,.ym.ya .bo-verdict{background:var(--inset);padding:12px 14px;border-radius:12px;font-size:13px}
+.ym.ya .bo-tests .ym-row,.ym.ya .bo-verdict>.ym-row{color:var(--green);font-weight:560;flex-wrap:wrap}
+.ym.ya .bo-verdict p{color:var(--ink)}
+.ym.ya .bo-rating{text-align:center;justify-items:center;padding:6px 0}
+.ym.ya .bo-rating .ym-icon,.ym.ya .bo-verdict .bo-score{color:#ce9424}
+.ym.ya .bo-rating .ym-icon{min-width:36px;width:38px;height:42px}
+.ym.ya .bo-rating .ym-btn{width:100%}
+.ym.ya .bo-trail{font-size:13px;color:var(--muted)}
+.ym.ya .bo-trail summary{min-height:36px;list-style:none;cursor:pointer}
+.ym.ya .bo-trail summary:hover,.ym.ya .bo-trail[open] summary{color:var(--accent)}
+.ym.ya .bo-trail .ym-between{padding-block:5px;border-top:1px solid var(--edge)}
+.ym.ya .bo-light{border-radius:50%;width:9px;height:9px;background:var(--accent)}
+.ym.ya .bo-busy{font-size:12px;color:var(--muted)}
+.ym.ya [data-attention]{scroll-margin-block:60px}
+@container operation (max-width:400px){
+  .ym.ya .bo-figures,.ym.ya .bo-picks{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ym.ya .bo-picks>:only-child{grid-column:1/-1}
+  .ym.ya .bo-bar{flex-wrap:wrap}
+  .ym.ya .bo-choices button{justify-content:start}
+  .ym.ya .bo-rating>.ym-row{gap:2px}
+}
+@media(max-width:460px){.ym.ya .bo-work{padding:10px 14px 18px;gap:11px}}
+@keyframes bo-grow{from{transform:scaleY(.04)}}
+@keyframes bo-pulse{50%{box-shadow:0 0 0 4px var(--wash);opacity:.65}}
+@keyframes bo-appear{from{opacity:0;transform:translateY(4px)}}
+@media(prefers-reduced-motion:no-preference){
+  .ym.ya .bo-plot i{animation:bo-grow .38s cubic-bezier(.2,.65,.5,1)}
+  .ym.ya .bo-light[data-running=true]{animation:bo-pulse .75s infinite}
+  .ym.ya .bo-work :is(.bo-verdict,.bo-tests,.bo-rating,.bo-review){animation:bo-appear .22s both}
+}
+
+.ym.ya dialog.ym-modal[open]:has(.bo-work){width:min(655px,calc(100vw - 22px));max-height:min(94dvh,930px);padding:0;
+  display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+.ym.ya .ym-modal:has(.bo-work)>header{position:relative;margin:0;padding:10px 21px 8px;z-index:2;background:var(--panel)}
+.ym.ya .bo-work{min-height:0;overflow:auto;overscroll-behavior:contain;padding-block-start:0;scroll-padding-block:73px 12px}
+.ym.ya .bo-bar{position:sticky;top:0;z-index:2;padding:4px 0 10px;background:var(--panel);border-bottom:1px solid var(--edge)}
+.ym.ya .bo-work [data-attention]{scroll-margin-block:6px}
+.ym.ya .bo-work .bo-tests .ym-row,.ym.ya .bo-work .bo-verdict>.ym-row{display:grid;grid-template-columns:auto 1fr;gap:8px}
+.ym.ya .bo-work .bo-verdict>.bo-score{display:flex;gap:6px}
+@container operation (max-width:520px){
+  .ym.ya .bo-figures{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ym.ya .bo-figures>div:nth-child(3):last-child{grid-column:1/-1}
+}
+@media(max-width:460px){
+  .ym.ya dialog.ym-modal[open]:has(.bo-work){width:calc(100vw - 10px);max-height:calc(100dvh - 14px)}
+  .ym.ya .ym-modal:has(.bo-work)>header{padding:6px 14px 3px}
+  .ym.ya .ym-modal:has(.bo-work)>header h2{font-size:16px}
+  .ym.ya .bo-avatar{width:43px;height:43px}
+  .ym.ya .bo-work{font-size:13.5px}
+  .ym.ya .bo-bar{gap:7px}
+  .ym.ya .bo-work .bo-rating{padding-top:0}
+}
+@media(max-height:510px){
+  .ym.ya .bo-bar{position:static}
+  .ym.ya .bo-work{scroll-padding-top:6px}
+}
+
+.ym.ya .bo-work{grid-auto-rows:max-content;align-content:start}
+.ym.ya .bo-work .bo-body{min-height:min-content}
+.ym.ya .bo-work .bo-body[tabindex]{min-height:0}
+.ym.ya .bo-recent span{min-width:0;display:grid;gap:2px}
+.ym.ya .bo-recent span bdi{color:var(--ink);font-weight:550;font-size:13px;display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;
+  -webkit-box-orient:vertical;overflow-wrap:anywhere}
+.ym.ya .bo-rows>.ym-row{display:grid;grid-template-columns:minmax(0,1fr) auto}
+.ym.ya .bo-recent>span{flex:1 1 106px}
+.ym.ya .bo-recent>small{font-variant-numeric:tabular-nums}

@@ -1,0 +1,17 @@
+.ym-telegram{display:grid;align-content:start;gap:14px;max-width:760px;min-width:0}
+.ym-telegram p,.ym-telegram pre{margin:0;line-height:1.55}
+.ym-telegram .ym-actions,.ym-telegram form,.ym-pair-link{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
+.ym-telegram .ym-pair,.ym-telegram label{display:grid;gap:10px;min-width:0}
+.ym-telegram label,.ym-pair-link input{flex:1 1 200px}
+.ym-telegram small{flex:1 0 100%;opacity:.8}
+.ym-telegram input{width:100%;min-width:0;max-width:100%;font-size:16px}
+.ym-telegram summary{cursor:pointer}
+.ym-telegram pre{margin-top:8px;white-space:pre-wrap;border-radius:12px;padding:12px;background:color-mix(in srgb,currentColor 6%,transparent)}
+.ym-telegram [role=alert]{color:light-dark(#a32c31,#ff9994)}
+.ym-telegram .ym-bot-test{display:grid;gap:8px;min-width:0;padding:16px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:12px;background:color-mix(in srgb,currentColor 3%,transparent)}
+.ym-telegram .ym-bot-test .ym-actions{align-items:center;justify-content:space-between}
+.ym-telegram .ym-bot-test a{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.ym-test-status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.925rem}
+.ym-test-status span{padding:5px 9px;border-radius:7px;background:color-mix(in srgb,currentColor 9%,transparent);color:light-dark(#932424,#ffaba6);font-weight:600}
+.ym-test-status [data-good=true]{color:light-dark(#126443,#7bd9b3)}
+.ym-test-status time{font-variant-numeric:tabular-nums}
