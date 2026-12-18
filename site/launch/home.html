@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="{{lang}}" dir="{{dir}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f7f5">
+<meta name="color-scheme" content="light">
+<meta name="description" content="{{launch_a_campaign_hand_a}}">
+<title>{{bos_your_business_in_one}}</title>
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/explore.css">
+<script defer src="/portal.js"></script>
+<script defer src="/explore.js"></script>
+<link rel="stylesheet" href="/public.css">
+<link rel="canonical" href="{{origin}}{{base}}">
+<link rel="alternate" hreflang="uk" href="{{origin}}/">
+<link rel="alternate" hreflang="en" href="{{origin}}/en/">
+<link rel="alternate" hreflang="he" href="{{origin}}/he/">
+<link rel="alternate" hreflang="ru" href="{{origin}}/ru/">
+<meta name="referrer" content="no-referrer"></head>
+<body>
+<svg aria-hidden="true" class="sprite" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="back" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="point" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5M7 10.5h7m-3.5-3.5v7"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="world" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+<symbol id="copy-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2"/></symbol>
+<symbol id="laptop" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M4 16l-2 3v1h20v-1l-2-3M10 18h4"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L20 5"/></symbol>
+<symbol id="braces" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-4-13-2 16"/></symbol>
+<symbol id="server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M6 7.5h1m-1 9h1"/></symbol>
+<symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zm0 20V12M3 7l9 5 9-5M7.5 4.5l9 5"/></symbol>
+<symbol id="focus" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q6 4 12 4t10 8q-4 8-10 8T2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M7 4 20 12 7 20Z"/></symbol>
+<symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="add" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+</defs></svg>
+<a class="skip" href="#main" data-t="skip">{{skip_to_content}}</a>
+<header class="wrap top">
+  <a href="#main" class="logo" dir="ltr"><img src="/logo.svg" alt="" width="36" height="36">bOS</a>
+  <nav><a href="#products" data-t="products">{{workspace}}</a><a href="#tour" data-t="tour">{{how_it_works}}</a><a data-hub href="{{base}}install/" data-t="setup">{{installation}}</a><a href="{{base}}guide/" data-books="0">{{guide}}</a></nav>
+  <div class="tools">
+    <label class="language"><svg><use href="#world"/></svg><span id="code">{{code}}</span>
+      <select aria-label="Language / Мова" id="language"><option value="uk">Українська</option><option value="en">English</option><option value="he">עברית</option><option value="ru">Русский</option></select></label>
+    <a class="btn slim" data-hub href="{{base}}install/"><span data-t="mac">{{for_mac}}</span><svg class="dir"><use href="#point"/></svg></a>
+  </div>
+</header>
+<main id="main">
+<section class="wrap hero" id="products">
+  <div class="intro">
+    <div class="caption"><span class="pulse"></span><bdi>Workspace bOS</bdi><span class="sep"></span><bdi>6.5.0</bdi>
+      <button type="button" id="open3d" aria-haspopup="dialog" aria-controls="preview3d"><svg aria-hidden="true"><use href="#cube"/></svg><span>Демо в 3D</span></button>
+    </div>
+<h1><span data-t="main">{{your_business}}</span> <em data-t="window">{{in_one_window}}</em></h1>
+<p data-t="intro">{{launch_a_campaign_hand_a}}</p>
+<div class="actions">
+<a class="btn dark" id="workspace-demo" href="/demo/?lang={{lang}}"><span data-t="watch">{{open_demo}}</span><svg class="dir"><use href="#point"/></svg></a>
+      <a class="more" id="hero-mac" data-hub href="{{base}}install/"><svg><use href="#laptop"/></svg><span data-t="install">{{install_on_mac}}</span></a></div>
+<p class="fine" id="hero-note">macOS 14+ · Apple Silicon</p>
+  </div>
+  <div class="stage">
+    <svg class="orbits" aria-hidden="true" viewBox="0 0 840 660" preserveAspectRatio="xMidYMid slice">
+      <defs>
+<linearGradient id="flare" x2=".85" y2=".97"><stop stop-color="white"/><stop offset=".53" stop-color="#426756" stop-opacity=".75"/><stop offset="1" stop-color="white"/></linearGradient></defs>
+      <g transform="rotate(-24 428 330)" stroke="url(#flare)" fill="none" stroke-width=".85">
+        <ellipse cx="440" cy="311" rx="386" ry="233"/><ellipse cx="437" cy="311.5" rx="396" ry="243"/><ellipse cx="434" cy="312" rx="406" ry="253"/><ellipse cx="431" cy="312.5" rx="416" ry="263"/><ellipse cx="428" cy="313" rx="426" ry="273"/><ellipse cx="425" cy="313.5" rx="436" ry="283"/><ellipse cx="422" cy="314" rx="446" ry="293"/><ellipse cx="419" cy="314.5" rx="456" ry="303"/><ellipse cx="416" cy="315" rx="466" ry="313"/><ellipse cx="413" cy="315.5" rx="476" ry="323"/><ellipse cx="410" cy="316" rx="486" ry="333"/><ellipse cx="407" cy="316.5" rx="496" ry="343"/><ellipse cx="404" cy="317" rx="506" ry="353"/><ellipse cx="401" cy="317.5" rx="516" ry="363"/><ellipse cx="398" cy="318" rx="526" ry="373"/><ellipse cx="395" cy="318.5" rx="536" ry="383"/><ellipse cx="392" cy="319" rx="546" ry="393"/><ellipse cx="389" cy="319.5" rx="556" ry="403"/><ellipse cx="386" cy="320" rx="566" ry="413"/><ellipse cx="383" cy="320.5" rx="576" ry="423"/>
+      </g>
+    </svg>
+    <div class="frame">
+      <div class="traffic" dir="ltr"><i></i><i></i><i></i><bdi id="preview-name">bOS Core</bdi></div>
+      <button class="zoom" type="button" data-full="main" aria-label="bOS Core"><img id="preview" src="/images/suite.png" width="1384" height="924" alt="bOS Core · Demo" fetchpriority="high">
+        <span><svg><use href="#plus"/></svg></span></button>
+    </div>
+    <div class="subnav" role="group" aria-label="bOS" dir="ltr">
+      <button type="button" data-product="suite" aria-pressed="true">Core</button>
+      <button type="button" data-product="crm" aria-pressed="false">CRM</button>
+      <button type="button" data-product="tracker" aria-pressed="false">Tracker</button>
+      <button type="button" data-product="workspace" aria-pressed="false">Workspace</button>
+      <button type="button" data-product="trading" aria-pressed="false">Trading</button>
+      <button type="button" data-product="finance" aria-pressed="false">Finance</button>
+    </div>
+  </div>
+</section>
+<section class="wrap note">
+  <div><b class="mark" dir="ltr" id="module-name">bOS Core</b><span dir="ltr" id="product-line">Business operating system</span></div>
+  <div class="module-info">
+<p id="module-detail" aria-live="polite">{{give_your_workspace_a_name}}</p><a id="finance-link" data-t="financeLink" href="/demo/?lang={{lang}}&amp;view=suite">{{try_bos_core}}</a></div>
+  <span class="step" dir="ltr"><b id="program">01</b> / 06</span>
+</section>
+<section class="wrap together" id="cooperate">
+  <div class="explain">
+   <div class="caption"><span class="pulse"></span><span data-t="pairTag">{{interactive_demo_nothing_is_sent}}</span></div>
+<h2 data-t="pairTitle">{{agree_on_a_meeting}}</h2>
+<p data-t="pairNote">{{in_bos_each_person_works}}</p>
+   <button class="more show-conversation" data-full="case" type="button"><img src="/images/conversation.png" alt="bOS · DEMO" hidden loading="lazy"><span data-t="reviewPair">{{see_the_chat_in_bos}}</span><svg class="dir"><use href="#point"/></svg></button>
+  </div>
+  <div class="exchange" id="exchange" tabindex="-1" data-person="0">
+    <div class="ex-head">
+     <i id="person" aria-hidden="true"></i><div><strong id="role"></strong><span id="turn"></span></div>
+     <button id="restart" type="button"><svg><use href="#back"/></svg><span data-t="again">{{replay}}</span></button>
+    </div>
+    <div aria-live="polite" aria-atomic="true" class="ex-current">
+     <div id="said"><b></b><p></p></div>
+     <div class="advice"><div class="pair-head"><div class="eyes" aria-hidden="true"><i></i><i></i></div><b data-t="privateNote" id="scope">{{only_you}}</b></div>
+<p id="suggestion"></p>
+<p id="draft"></p></div>
+    </div>
+    <div id="options" class="ex-actions"></div>
+    <div class="ex-progress" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+</section>
+<section class="tour" id="tour">
+ <div class="wrap">
+  <div class="cap"><div class="caption"><span class="pulse"></span><span data-t="example">{{sample_company}}</span></div>
+    <span class="fine" dir="ltr">Forma Studio · DEMO</span></div>
+<h2 data-t="flow">{{from_click_to_decision}}</h2>
+  <div class="walk">
+   <div class="steps">
+    <button type="button" aria-pressed="true" data-step="0"><span class="num">01</span>
+     <span><b data-t="step0">{{trace_the_traffic}}</b><small data-t="about0">{{one_demo_campaign_drove_25}}</small></span><svg class="dir"><use href="#arrow"/></svg></button><button type="button" aria-pressed="false" data-step="1"><span class="num">02</span>
+     <span><b data-t="step1">{{see_who_needs_a_call}}</b><small data-t="about1">{{the_same_6_leads_are}}</small></span><svg class="dir"><use href="#arrow"/></svg></button><button type="button" aria-pressed="false" data-step="2"><span class="num">03</span>
+     <span><b data-t="step2">{{choose_what_your_agent_sees}}</b><small data-t="about2">{{share_totals_for_5_15}}</small></span><svg class="dir"><use href="#arrow"/></svg></button><button type="button" aria-pressed="false" data-step="3"><span class="num">04</span>
+     <span><b data-t="step3">{{plan_your_follow_up}}</b><small data-t="about3">{{add_follow_ups_to_the}}</small></span><svg class="dir"><use href="#arrow"/></svg></button>
+   </div>
+   <div class="demo"><button type="button" class="zoom" data-full="demo" aria-label="bOS Tracker"><img loading="lazy" id="demoview" width="1384" height="924" src="/images/tracker.png" alt="bOS Tracker · DEMO"><span><svg><use href="#plus"/></svg></span></button>
+    <div class="demobar"><span id="demo-caption" aria-live="polite"></span><button type="button" id="next"><b data-t="next">{{next}}</b><svg class="dir"><use href="#arrow"/></svg></button></div></div>
+  </div>
+ </div>
+</section>
+<section class="wrap setup" id="install">
+ <div class="install-main">
+  <div class="caption"><span class="pulse"></span><span data-t="setup">{{installation}}</span></div>
+<h2 data-t="start">{{your_first_launch}}</h2>
+<p data-t="first">{{start_a_new_company_or}}</p>
+  <div class="toggle" role="group" aria-label="Installation">
+    <button type="button" data-mode="0" data-t="new" aria-pressed="true">{{new_company}}</button>
+    <button type="button" data-mode="1" data-t="team" aria-pressed="false">{{team_member}}</button>
+    <button type="button" data-mode="2" data-t="server" aria-pressed="false">{{self_host}}</button>
+  </div>
+<ol id="instructions" aria-live="polite">
+<li></li>
+<li></li>
+<li></li></ol>
+  <div class="hub-actions"><a href="{{base}}guide/" class="more read-guide" data-books="1">{{code_and_documentation}}</a>
+<a class="btn dark" data-hub data-follow href="{{base}}install/" data-t="startSetup">{{set_up_on_mac}}</a></div>
+  <div id="release" aria-live="polite">
+    <a id="download-mac" class="btn dark" hidden><svg><use href="#download"/></svg><span></span></a>
+<p class="fine" id="availability"></p>
+<details hidden id="integrity"><summary>SHA-256</summary><div dir="ltr"><code id="checksum"></code><button id="copy" aria-label="Copy SHA-256" type="button"><svg><use href="#copy-icon"/></svg></button></div></details>
+<p class="fine" data-t="privacy">{{each_person_signs_in_and}}</p>
+  </div>
+ </div>
+ <figure class="first-window"><img src="/images/first-{{lang}}.png" alt="Workspace bOS" id="first" width="984" height="1320" loading="lazy"><figcaption data-t="preview">{{demo_account_macos}}</figcaption></figure>
+</section>
+<section class="wrap self">
+ <div>
+<h2 data-t="control">{{make_it_your_own}}</h2>
+<p data-t="custom">{{choose_a_monogram_theme_and}}</p></div>
+ <div class="pack">
+   <div class="pack-row"><svg><use href="#server"/></svg><div><b>bOS Server</b>
+<p data-t="serve">{{a_dedicated_database_encrypted_attachments}}</p>
+<a class="server-link" data-hub data-server href="{{base}}install/#server" data-t="seeServer">{{download_bos_server}}</a></div></div>
+   <div class="pack-row"><svg><use href="#braces"/></svg><div><b data-t="developer">{{developer_kit}}</b>
+<p data-t="code">{{app_and_server_sources_local}}</p></div></div>
+ </div>
+</section>
+</main>
+<footer class="wrap foot">
+  <a href="#main" class="logo" dir="ltr"><img src="/logo.svg" alt="" width="29" height="29">bOS</a>
+  <span data-t="private">{{this_site_uses_no_analytics}}</span>
+<a class="more" href="{{base}}guide/" data-books="0">{{guide}}</a>
+  <a class="more" href="#products"><span data-t="top">{{back_to_top}}</span><svg><use href="#point"/></svg></a>
+</footer>
+<dialog id="viewer" aria-label="Workspace bOS"><div><bdi id="title"></bdi><button aria-label="Close / Закрити" type="button" id="close"><svg><use href="#x"/></svg></button></div>
+  <div class="scroll"><img width="1384" height="924" id="large" alt="bOS"></div>
+</dialog>
+<dialog id="preview3d" aria-labelledby="space-title">
+ <div class="map-head">
+  <span id="space-title" dir="ltr"><svg aria-hidden="true"><use href="#cube"/></svg> bOS <span>· DEMO</span></span>
+  <div class="map-modes" dir="ltr" role="group" aria-label="bOS 3D">
+   <button type="button" data-scene="core" aria-pressed="false">Core</button>
+   <button type="button" data-scene="workspace" aria-pressed="true">Workspace</button>
+  </div>
+  <div class="map-display">
+   <button type="button" id="map-list"><svg><use href="#list"/></svg></button>
+   <button type="button" id="map-close" autofocus><svg><use href="#x"/></svg></button>
+  </div>
+ </div>
+<section id="map-board">
+  <div id="map-world" dir="ltr" role="group" tabindex="0" aria-describedby="map-hint"></div>
+  <div id="map-alt" hidden>
+<p role="status"></p><div></div></div>
+  <div id="map-bar">
+   <span id="map-hint"></span>
+   <div class="map-tools" dir="ltr">
+    <button type="button" data-cam="left"><svg><use href="#back"/></svg></button>
+    <button type="button" data-cam="right"><svg><use href="#back"/></svg></button>
+    <button type="button" data-cam="tilt"><svg><use href="#eye"/></svg></button>
+    <button type="button" data-cam="out"><svg><use href="#minus"/></svg></button>
+    <button type="button" data-cam="in"><svg><use href="#add"/></svg></button>
+    <button type="button" data-cam="home"><svg><use href="#focus"/></svg></button>
+    <button type="button" id="map-pause"><svg><use href="#pause"/></svg></button>
+   </div>
+  </div>
+ </section>
+<footer class="map-summary">
+  <div class="map-pager">
+   <button type="button" id="previous3d"><svg class="dir"><use href="#arrow"/></svg></button>
+   <bdi id="map-count"></bdi>
+   <button type="button" id="next3d"><svg class="dir"><use href="#arrow"/></svg></button>
+  </div>
+  <div id="map-copy" role="status" aria-atomic="true">
+   <h3></h3><p></p>
+  </div>
+  <button type="button" class="btn" id="map-action"><span></span><svg class="dir"><use href="#arrow"/></svg></button>
+ </footer>
+</dialog>
+</body>
+</html>

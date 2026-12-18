@@ -12,12 +12,13 @@ const roleNames={
 const locations={
   space:['Workspace 3D','/crm?view=space'],suite:['bOS Core','/crm?view=suite'],
   finance:['bOS Finance','/crm?view=finance&show=ledger'],
+  leads:[t('Заявки','Заявки','Leads','פניות'),'/crm?view=leads'],
   tracker:['Tracker','/buyer?view=traffic&channel=meta'],aio:['AIO','/crm?view=aio'],adspower:['AdsPower','/crm?view=adspower'],
   trading:['bOS Trading','/crm?view=trading'],crm:['CRM','/crm?view=service'],chat:[t('Чати','Чаты','Chats','צ׳אטים'),'/crm?view=chat'],
   plan:[t('Завдання','Задачи','Tasks','משימות'),'/crm?view=plan'],
   customer:[roleNames.customer,'/client?lang='+language]
 }
-const allowed={employee:['space','suite','finance','tracker','aio','adspower','crm','trading','chat','plan'],
+const allowed={employee:['space','suite','finance','tracker','aio','adspower','leads','crm','trading','chat','plan'],
   buyer:['aio','adspower','tracker','space','chat','plan','suite'],finance:['finance','space','chat','plan','suite'],
   colleague:['space','chat','plan','suite'],customer:['customer']}
 const role=el('role'),destination=el('destination')
@@ -33,6 +34,24 @@ el('reset').title=t('Почати спочатку','Начать заново',
 el('reset').setAttribute('aria-label',el('reset').title)
 el('task').textContent=t('Отримати завдання','Получить задачу','Receive task','קבלת משימה')
 el('retry').textContent=t('Повторити','Повторить','Retry','ניסיון נוסף')
+const options=el('options'),actions=el('actions')
+options.setAttribute('aria-label',t('Дії в демо','Действия в демо','Demo actions','פעולות בהדגמה'))
+el('sample').textContent=el('note').textContent
+el('reset').querySelector('span').textContent=el('reset').title
+el('lang').setAttribute('aria-label',t('Мова демо','Язык демо','Demo language','שפת ההדגמה'))
+const optionsOpen=()=>options.getAttribute('aria-expanded')==='true'
+function closeOptions(focus=false){
+  if(!optionsOpen())return
+  options.setAttribute('aria-expanded','false')
+  if(focus)options.focus()
+}
+options.onclick=()=>options.setAttribute('aria-expanded',String(!optionsOpen()))
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeOptions(true)})
+const outside=event=>{if(!options.contains(event.target)&&!actions.contains(event.target))closeOptions()}
+document.addEventListener('pointerdown',outside)
+document.addEventListener('focusin',outside)
+window.addEventListener('blur',()=>{if(document.activeElement?.tagName==='IFRAME')closeOptions()})
+matchMedia('(max-width:735px)').addEventListener('change',()=>closeOptions())
 const loading=t('Готуємо тестові дані у вкладці…','Готовим тестовые данные во вкладке…','Preparing sample data in this tab…','מכינים נתוני דוגמה בכרטיסייה…')
 el('status').textContent=loading
 const failure=t('Не вдалося відкрити демо. Спробуйте ще раз.','Не удалось открыть демо. Повторите попытку.','The demo could not load. Please try again.','לא ניתן לפתוח את ההדגמה. נסו שוב.')
@@ -124,6 +143,7 @@ destination.onchange=()=>{
   current.port.postMessage({op:'goto',path:locations[key][1]+(key==='crm'?'&case='+room:'')})
 }
 el('task').onclick=()=>{
+  closeOptions(true)
   el('task').disabled=true
   send({op:'assign'},r=>{
     el('task').disabled=false
@@ -141,6 +161,8 @@ el('reset').onclick=()=>{if(confirm(prompt))location.reload()}
 el('lang').onchange=()=>{
   if(!confirm(prompt)){el('lang').value=language;return}
   params.set('lang',el('lang').value)
+  params.set('role',role.value)
+  if(destination.value)params.set('view',destination.value)
   location.search=params.toString()
 }
 try{

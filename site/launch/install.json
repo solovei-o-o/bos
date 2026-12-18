@@ -1,0 +1,548 @@
+{
+  "start_with_bos_6_5": [
+    "Перший запуск bOS · 6.5.0",
+    "Start with bOS · 6.5.0",
+    "צעדים ראשונים ב‑bOS · 6.5.0",
+    "Первый запуск bOS · 6.5.0"
+  ],
+  "create_a_workspace_with_chatgpt": [
+    "Створи простір із ChatGPT Pro або вищим планом. Обери домен, підключи Gmail та інші інструменти і продовжуй роботу в одному чаті. З ChatGPT Free доступне демо на вигаданих даних.",
+    "Create a workspace with ChatGPT Pro or above. Choose your domain, connect Gmail and other tools, then continue in the same chat. ChatGPT Free opens a demo with fictional data.",
+    "צרו סביבת עבודה עם ChatGPT Pro ומעלה. בחרו דומיין, חברו את Gmail וכלים נוספים והמשיכו לעבוד באותה שיחה. ב־ChatGPT Free זמינה הדגמה עם נתונים מדומים.",
+    "Создай пространство с ChatGPT Pro или выше. Выбери домен, подключи Gmail и другие инструменты и продолжай работу в одном чате. С ChatGPT Free доступно демо на вымышленных данных."
+  ],
+  "about_bos": [
+    "Про bOS",
+    "About bOS",
+    "על bOS",
+    "О bOS"
+  ],
+  "demo": [
+    "Демо",
+    "Demo",
+    "הדגמה",
+    "Демо"
+  ],
+  "language": [
+    "Мова",
+    "Language",
+    "שפה",
+    "Язык"
+  ],
+  "set_up_on_mac": [
+    "Налаштувати на Mac",
+    "Set up on Mac",
+    "הגדרה ב‑Mac",
+    "Настроить на Mac"
+  ],
+  "owner": [
+    "Власник",
+    "Owner",
+    "בעלים",
+    "Владелец"
+  ],
+  "team": [
+    "Команда",
+    "Team",
+    "צוות",
+    "Команда"
+  ],
+  "server": [
+    "Сервер",
+    "Server",
+    "שרת",
+    "Сервер"
+  ],
+  "your_workspace_on_mac": [
+    "Твій простір на Mac",
+    "Your workspace on Mac",
+    "סביבת העבודה שלך ב‑Mac",
+    "Твоё пространство на Mac"
+  ],
+  "create_a_workspace_with_chatgpt2": [
+    "Створи простір із ChatGPT Pro або вищим планом. Обери домен, підключи Gmail та інші інструменти і продовжуй роботу в одному чаті.",
+    "Create a workspace with ChatGPT Pro or above. Choose your domain, connect Gmail and other tools, then continue in the same chat.",
+    "צרו סביבת עבודה עם ChatGPT Pro ומעלה. בחרו דומיין, חברו את Gmail וכלים נוספים והמשיכו לעבוד באותה שיחה.",
+    "Создай пространство с ChatGPT Pro или выше. Выбери домен, подключи Gmail и другие инструменты и продолжай работу в одном чате."
+  ],
+  "explore_five_roles_with_sample": [
+    "Без встановлення й підписки. П’ять ролей, тестові дані, зміни лише в цій вкладці.",
+    "Explore five roles with sample data. No install or subscription. Changes stay in this tab.",
+    "חמישה תפקידים ונתוני דוגמה ללא התקנה או מינוי. השינויים נשארים בכרטיסייה זו.",
+    "Без установки и подписки. Пять ролей, тестовые данные, изменения только в этой вкладке."
+  ],
+  "open_demo_workspace": [
+    "Відкрити демопростір ↗",
+    "Open demo workspace ↗",
+    "פתיחת סביבת ההדגמה ↗",
+    "Открыть демопространство ↗"
+  ],
+  "open_workspace_bos": [
+    "Відкрити Workspace bOS",
+    "Open Workspace bOS",
+    "פתיחת Workspace bOS",
+    "Открыть Workspace bOS"
+  ],
+  "setup_with_codex": [
+    "Інструкція для Codex ↗",
+    "Setup with Codex ↗",
+    "התקנה עם Codex ↗",
+    "Инструкция для Codex ↗"
+  ],
+  "open_the_dmg_and_drag": [
+    "DMG містить тестову збірку без нотаризації Apple. Перетягни застосунок у «Програми». Якщо macOS блокує запуск, скористайся Codex або демо.",
+    "The DMG contains a preview without Apple notarization. Drag the app to Applications. If macOS blocks it, use Codex or open the demo.",
+    "קובץ ה־DMG כולל גרסת תצוגה מקדימה ללא אישור נוטריוני של Apple. יש לגרור את היישום לתיקיית היישומים. אם macOS חוסמת אותו, אפשר להשתמש ב־Codex או לפתוח את ההדגמה.",
+    "DMG содержит тестовую сборку без нотариального заверения Apple. Перетащи приложение в «Программы». Если macOS блокирует запуск, используй Codex или демо."
+  ],
+  "if_the_app_does_not": [
+    "Якщо застосунок не відкрився",
+    "If the app does not open",
+    "אם היישום לא נפתח",
+    "Если приложение не открылось"
+  ],
+  "in_finder_press_a_and": [
+    "У Finder натисни ⇧⌘A та відкрий Workspace bOS. Перед заміною застосунку заверши його через ⌘Q в усіх профілях. Червона кнопка залишає помічника активним.",
+    "Press ⇧⌘A in Finder and open Workspace bOS. Before replacing it, quit with ⌘Q in every Mac profile. The red button keeps the assistant running.",
+    "ב־Finder יש ללחוץ ⇧⌘A ולפתוח את Workspace bOS. לפני החלפה יש לצאת עם ⌘Q בכל פרופיל. הכפתור האדום משאיר את העוזר פעיל.",
+    "В Finder нажми ⇧⌘A и открой Workspace bOS. Перед заменой закрой его через ⌘Q во всех профилях Mac. Красная кнопка оставляет помощника активным."
+  ],
+  "how_to_add_a_mac": [
+    "Як створити профіль Mac",
+    "How to add a Mac user",
+    "הוספת פרופיל ב‑Mac",
+    "Как создать профиль Mac"
+  ],
+  "in_system_settings_open_users": [
+    "У Системних параметрах відкрий «Користувачі та групи» й додай стандартного користувача. Увійди в новий профіль і відкрий цю сторінку ще раз. ",
+    "In System Settings, open Users & Groups and add a standard user. Sign in to that profile and reopen this page. ",
+    "בהגדרות המערכת פתחו משתמשים וקבוצות והוסיפו משתמש רגיל. היכנסו לפרופיל החדש ופתחו את הדף שוב. ",
+    "В Системных настройках открой «Пользователи и группы» и добавь стандартного пользователя. Войди в новый профиль и снова открой эту страницу. "
+  ],
+  "https_support_apple_com_guide": [
+    "https://support.apple.com/uk-ua/guide/mac-help/mchl3e281fc9/mac",
+    "https://support.apple.com/guide/mac-help/mchl3e281fc9/mac",
+    "https://support.apple.com/guide/mac-help/mchl3e281fc9/mac",
+    "https://support.apple.com/guide/mac-help/mchl3e281fc9/mac"
+  ],
+  "apple_guide": [
+    "Інструкція Apple",
+    "Apple guide",
+    "מדריך Apple",
+    "Инструкция Apple"
+  ],
+  "verify_the_file_sha_256": [
+    "Перевірка файлу · SHA-256",
+    "Verify the file · SHA-256",
+    "אימות הקובץ · SHA-256",
+    "Проверить файл · SHA-256"
+  ],
+  "sign_in_to_chatgpt_on": [
+    "Увійди в ChatGPT на Mac",
+    "Sign in to ChatGPT on Mac",
+    "היכנסו ל־ChatGPT ב־Mac",
+    "Войди в ChatGPT на Mac"
+  ],
+  "open_codex_in_chatgpt_in": [
+    "Відкрий Codex у застосунку ChatGPT. У bOS звір акаунт, введи назву компанії, збережи резервний пароль і натисни «Створити простір».",
+    "Open Codex in ChatGPT. In bOS, check the account, enter your company name, save your recovery password and select Create workspace.",
+    "פתחו את Codex ב־ChatGPT. ב־bOS בדקו את החשבון, הזינו את שם החברה, שמרו את סיסמת השחזור ובחרו ביצירת סביבת עבודה.",
+    "Открой Codex в приложении ChatGPT. В bOS проверь аккаунт, введи название компании, сохрани резервный пароль и нажми «Создать пространство»."
+  ],
+  "get_chatgpt": [
+    "Отримати ChatGPT",
+    "Get ChatGPT",
+    "הורדת ChatGPT",
+    "Скачать ChatGPT"
+  ],
+  "choose_a_domain": [
+    "Обери домен",
+    "Choose a domain",
+    "בחרו דומיין",
+    "Выбери домен"
+  ],
+  "look_up_a_new_domain": [
+    "Знайди новий домен у Dynadot або Cloudflare, перевір наявну адресу чи залишся на цьому Mac. Купівлю підтверджуєш у реєстратора окремо.",
+    "Look up a new domain with Dynadot or Cloudflare, check your existing address or stay on this Mac. Confirm any purchase separately with the registrar.",
+    "חפשו דומיין חדש ב־Dynadot או ב־Cloudflare, בדקו כתובת קיימת או המשיכו במחשב הזה. רכישה דורשת אישור נפרד אצל הרשם.",
+    "Найди новый домен в Dynadot или Cloudflare, проверь свой адрес или останься на этом Mac. Покупку подтверди у регистратора отдельно."
+  ],
+  "connect_plugins": [
+    "Підключи плагіни",
+    "Connect plugins",
+    "חברו תוספים",
+    "Подключи плагины"
+  ],
+  "select_gmail_google_calendar_drive": [
+    "Обери Gmail, Google Calendar, Drive чи інший сервіс. Надай доступ у тому ж акаунті ChatGPT. Повернися в bOS, щоб оновити статус.",
+    "Select Gmail, Google Calendar, Drive or another tool. Grant access in the same ChatGPT account and return to bOS to refresh the status.",
+    "בחרו ב־Gmail, ביומן Google, ב־Drive או בכלי אחר. אשרו גישה באותו חשבון ChatGPT וחזרו ל־bOS לעדכון המצב.",
+    "Выбери Gmail, Google Calendar, Drive или другой сервис. Дай доступ в том же аккаунте ChatGPT и вернись в bOS, чтобы обновить статус."
+  ],
+  "open_your_work_chats": [
+    "Відкрий робочі чати",
+    "Open your work chats",
+    "פתחו את שיחות העבודה",
+    "Открой рабочие чаты"
+  ],
+  "check_dot_and_click_link": [
+    "Перевір Dot і натисни «Прив’язати й відкрити». З’явиться bOS · Installation. Перше привітання може використати частину ліміту. Відкрити майстер повторно можна через ⇧⌘I.",
+    "Check Dot and click Link and open. bOS · Installation will appear. The welcome message may use part of your allowance. Press ⇧⌘I to reopen setup.",
+    "בדקו את Dot ובחרו בקישור ופתיחה. תיפתח שיחת bOS · Installation. הודעת הפתיחה עשויה לצרוך חלק מהמכסה. לחזרה להגדרות לחצו על ⇧⌘I.",
+    "Проверь Dot и нажми «Связать и открыть». Появится bOS · Installation. Приветствие может использовать часть лимита. Нажми ⇧⌘I, чтобы вернуться к настройкам."
+  ],
+  "join_your_team": [
+    "Приєднайся до команди",
+    "Join your team",
+    "התחברות לצוות שלך",
+    "Подключись к команде"
+  ],
+  "use_your_own_paid_chatgpt": [
+    "Увійди з особистим платним ChatGPT. Для Go чи Plus достатньо адреси bOS і доступу, який видав адміністратор компанії.",
+    "Use your own paid ChatGPT account. On Go or Plus, all you need is your bOS address and access from your company administrator.",
+    "היכנסו עם חשבון ChatGPT אישי בתשלום. עם Go או Plus מספיקים כתובת bOS ואישור ממנהל החברה.",
+    "Войди с личным платным ChatGPT. Для Go или Plus достаточно адреса bOS и доступа от администратора компании."
+  ],
+  "open_chatgpt_and_bos": [
+    "Відкрий ChatGPT і bOS",
+    "Open ChatGPT and bOS",
+    "פתחו את ChatGPT ואת bOS",
+    "Открой ChatGPT и bOS"
+  ],
+  "sign_in_to_chatgpt_on2": [
+    "Увійди у свій ChatGPT на Mac і відкрий Codex. Якщо бачиш кілька варіантів, обери «Команда». Щоб вибрати інший простір, утримуй Option під час запуску bOS.",
+    "Sign in to ChatGPT on Mac and open Codex. If you see several options, choose Team. Hold Option when starting bOS to choose another workspace.",
+    "היכנסו לחשבון ChatGPT ב־Mac ופתחו את Codex. אם מופיעות כמה אפשרויות בחרו בצוות. לבחירת סביבת עבודה אחרת החזיקו את Option בזמן הפעלת bOS.",
+    "Войди в свой ChatGPT на Mac и открой Codex. Если есть несколько вариантов, выбери «Команда». Для выбора другого пространства удерживай Option при запуске bOS."
+  ],
+  "sign_in_to_your_company": [
+    "Увійди в компанію",
+    "Sign in to your company",
+    "היכנסו לחברה",
+    "Войди в компанию"
+  ],
+  "enter_the_https_address_from": [
+    "Введи HTTPS-адресу від адміністратора. Після перевірки адреси авторизуйся за доступом, який тобі видала компанія.",
+    "Enter the HTTPS address from your administrator. After bOS checks the address, sign in with the access provided by your company.",
+    "הזינו את כתובת ה־HTTPS שקיבלתם מהמנהל. אחרי אימות הכתובת היכנסו עם פרטי הגישה שקיבלתם מהחברה.",
+    "Введи HTTPS-адрес от администратора. После проверки адреса войди с доступом от компании."
+  ],
+  "choose_your_tools": [
+    "Налаштуй свої інструменти",
+    "Choose your tools",
+    "הגדירו את הכלים שלכם",
+    "Настрой свои инструменты"
+  ],
+  "connect_the_plugins_you_need": [
+    "Підключи потрібні плагіни у своєму ChatGPT. Повернися в bOS, відкрий «Чати» та підтвердь прив’язку. Особисті чати залишаться приватними.",
+    "Connect the plugins you need in ChatGPT. Return to bOS, open Chats and confirm linking. Your personal conversations stay private.",
+    "חברו את התוספים הדרושים ב־ChatGPT. חזרו ל־bOS, פתחו שיחות ואשרו את הקישור. השיחות האישיות שלכם יישארו פרטיות.",
+    "Подключи нужные плагины в своём ChatGPT. Вернись в bOS, открой «Чаты» и подтверди привязку. Личные чаты останутся приватными."
+  ],
+  "in_safari_open_the_team": [
+    "У Safari можна відкрити адресу команди та вибрати «Файл → Додати в Dock».",
+    "In Safari open the team address and choose File → Add to Dock.",
+    "ב‑Safari פתחו את כתובת הצוות ובחרו קובץ ← הוספה ל‑Dock.",
+    "В Safari открой адрес команды и выбери «Файл → Добавить в Dock»."
+  ],
+  "bos_on_your_server": [
+    "bOS на твоєму сервері",
+    "bOS on your server",
+    "bOS בשרת שלך",
+    "bOS на твоём сервере"
+  ],
+  "for_company_administrators_includes_the": [
+    "Для адміністратора компанії. Архів містить сервер, вебзастосунок і перевірку підпису. Для першого запуску на Mac цей архів не потрібен.",
+    "For company administrators. Includes the server, web app and signature verifier. You can start on Mac without this archive.",
+    "למנהלי הארגון. החבילה כוללת שרת, יישום רשת ואימות חתימה. אפשר להתחיל ב‑Mac ללא הארכיון.",
+    "Для администратора компании. В архиве сервер, веб-приложение и проверка подписи. Для первого запуска на Mac архив не нужен."
+  ],
+  "download_bos_server": [
+    "Завантажити bOS Server",
+    "Download bOS Server",
+    "הורדת bOS Server",
+    "Скачать bOS Server"
+  ],
+  "agent_deployment_guide_uk": [
+    "Інструкція для агента · UK",
+    "Agent deployment guide · UK",
+    "מדריך פריסה לסוכן · UK",
+    "Инструкция для агента · UK"
+  ],
+  "before_running_the_package_verify": [
+    "Звір обидва значення з постачальником окремим захищеним каналом до запуску.",
+    "Before running the package, verify both values with the distributor over a separate trusted channel.",
+    "לפני ההפעלה, אמתו את שני הערכים מול הספק בערוץ מאובטח נפרד.",
+    "Перед запуском сверь оба значения с поставщиком по отдельному защищённому каналу."
+  ],
+  "installation_choices": [
+    "Налаштування інсталяції",
+    "Installation choices",
+    "אפשרויות התקנה",
+    "Варианты установки"
+  ],
+  "start": [
+    "Старт",
+    "Start",
+    "התחלה",
+    "Старт"
+  ],
+  "join_a_team": [
+    "Вхід у команду",
+    "Join a team",
+    "כניסה לצוות",
+    "Вход в команду"
+  ],
+  "domain": [
+    "Домен",
+    "Domain",
+    "דומיין",
+    "Домен"
+  ],
+  "plugins": [
+    "Плагіни",
+    "Plugins",
+    "תוספים",
+    "Плагины"
+  ],
+  "chats": [
+    "Чати",
+    "Chats",
+    "שיחות",
+    "Чаты"
+  ],
+  "first_run_on_mac_example": [
+    "Перший запуск на Mac · приклад",
+    "First run on Mac · Example",
+    "הפעלה ראשונה ב־Mac · דוגמה",
+    "Первый запуск на Mac · пример"
+  ],
+  "connect_your_accounts": [
+    "Підключення з нуля",
+    "Connect your accounts",
+    "חיבור החשבונות",
+    "Подключения с нуля"
+  ],
+  "check_off_what_you_verified": [
+    "Позначай те, що перевірив у застосунку. Це список для тебе. Сайт не має доступу до твоїх акаунтів і не зберігає відмітки.",
+    "Check off what you verified in the app. This page cannot access your accounts or save your selections.",
+    "סמנו מה שבדקתם ביישום. לדף אין גישה לחשבונות והוא אינו שומר את בחירתכם.",
+    "Отмечай то, что проверил в приложении. Сайт не видит твои аккаунты и не сохраняет отметки."
+  ],
+  "checked": [
+    "Перевірено",
+    "Checked",
+    "נבדקו",
+    "Проверено"
+  ],
+  "checked2": [
+    "Перевірено · ",
+    "Checked · ",
+    "נבדקו · ",
+    "Проверено · "
+  ],
+  "chatgpt_prompt": [
+    "Запит для ChatGPT",
+    "ChatGPT prompt",
+    "בקשה ל‑ChatGPT",
+    "Запрос для ChatGPT"
+  ],
+  "show_my_day_using_bos": [
+    "Покажи мій день за даними bOS. Звір профіль і підключення. Покажи лише мої завдання й порадь один наступний крок. Нічого не змінюй.",
+    "Show my day using bOS. Check my profile and connections. Show only my tasks and recommend one next step. Make no changes.",
+    "הצג את היום שלי לפי נתוני bOS. בדוק את הפרופיל והחיבורים. הצג רק את המשימות שלי והמלץ על צעד אחד. אל תשנה דבר.",
+    "Покажи мой день по данным bOS. Проверь профиль и подключения. Покажи только мои задачи и предложи один следующий шаг. Ничего не меняй."
+  ],
+  "copied": [
+    "Скопійовано",
+    "Copied",
+    "הועתק",
+    "Скопировано"
+  ],
+  "selected_for_copying": [
+    "Виділено для копіювання",
+    "Selected for copying",
+    "סומן להעתקה",
+    "Выделено для копирования"
+  ],
+  "copy_prompt": [
+    "Скопіювати запит",
+    "Copy prompt",
+    "העתקת הבקשה",
+    "Скопировать запрос"
+  ],
+  "chatgpt_plugins": [
+    "Плагіни ChatGPT",
+    "ChatGPT plugins",
+    "תוספי ChatGPT",
+    "Плагины ChatGPT"
+  ],
+  "grant_access_to_mail_files": [
+    "Дозволи на пошту, файли й календар надаються окремо. Натисни ⇧⌘I на Mac, щоб повернутися до перевірки.",
+    "Grant access to mail, files and calendars separately. Press ⇧⌘I on Mac to check your connections again.",
+    "אשרו בנפרד גישה לדואר, קבצים ולוח שנה. לבדיקה חוזרת ב־Mac לחצו על ⇧⌘I.",
+    "Доступ к почте, файлам и календарю предоставляется отдельно. Чтобы вернуться к проверке на Mac, нажми ⇧⌘I."
+  ],
+  "chatgpt_and_work_chats": [
+    "ChatGPT і робочі чати",
+    "ChatGPT and work chats",
+    "ChatGPT ושיחות העבודה",
+    "ChatGPT и рабочие чаты"
+  ],
+  "for_a_new_company_check": [
+    "Для нової компанії перевір bOS Work, bOS Connections і чотири чати в bOS · Workspace. Якщо вступу немає, напиши «Почати» у bOS · Installation.",
+    "For a new company check bOS Work, bOS Connections and four chats in bOS · Workspace. If the welcome is missing, type “Start” in bOS · Installation.",
+    "בארגון חדש בדקו את bOS Work ו‑bOS Connections וארבע שיחות ב‑bOS · Workspace. אם אין ברכה, כתבו ״התחלה״ ב‑bOS · Installation.",
+    "Для новой компании проверь bOS Work, bOS Connections и четыре чата в bOS · Workspace. Если приветствия нет, напиши «Начать» в bOS · Installation."
+  ],
+  "work_apps": [
+    "Робочі застосунки",
+    "Work apps",
+    "יישומי העבודה",
+    "Рабочие приложения"
+  ],
+  "company_services": [
+    "Сервіси компанії",
+    "Company services",
+    "שירותי הארגון",
+    "Сервисы компании"
+  ],
+  "the_owner_configures_company_integrations": [
+    "Власник налаштовує потрібні інтеграції в bOS Core. Для AIO й AdsPower увійди окремо в кожному застосунку. Паролі та ключі не надсилай у чат.",
+    "The owner configures company integrations in bOS Core. Sign in to AIO and AdsPower separately in each app. Keep passwords and keys out of chat.",
+    "הבעלים מגדיר את חיבורי הארגון ב‑bOS Core. היכנסו בנפרד ל‑AIO ול‑AdsPower. אל תשלחו סיסמאות או מפתחות בצ׳אט.",
+    "Владелец настраивает интеграции в bOS Core. В AIO и AdsPower войди по отдельности. Не отправляй пароли и ключи в чат."
+  ],
+  "your_first_report": [
+    "Перший звіт у bOS",
+    "Your first report",
+    "דוח ראשון ב‑bOS",
+    "Первый отчёт в bOS"
+  ],
+  "start_with_a_daily_summary": [
+    "Почни зі зведення за день. Дозволь читання лише своїх завдань і звір кількість у bOS. У порожньому просторі очікуй нуль.",
+    "Start with a daily summary. Grant read access to your tasks only and check the count in bOS. A new empty workspace should show zero.",
+    "התחילו בסיכום יומי. אשרו קריאה של המשימות שלכם בלבד והשוו את המספר ב‑bOS. בסביבה ריקה המספר אמור להיות אפס.",
+    "Начни со сводки за день. Разреши чтение только своих задач и сверь количество в bOS. В пустом пространстве ожидай ноль."
+  ],
+  "guides_and_downloads": [
+    "Інструкції та завантаження",
+    "Guides and downloads",
+    "מדריכים והורדות",
+    "Инструкции и загрузки"
+  ],
+  "code_and_documentation": [
+    "Код і документація ",
+    "Code and documentation ",
+    "קוד ותיעוד ",
+    "Код и документация "
+  ],
+  "mac_setup_guide": [
+    "Налаштування на Mac ",
+    "Mac setup guide ",
+    "מדריך התקנה ל‑Mac ",
+    "Настройка на Mac "
+  ],
+  "connector_guide": [
+    "Довідник підключень ",
+    "Connector guide ",
+    "מדריך החיבורים ",
+    "Справочник подключений "
+  ],
+  "browser_demo": [
+    "Демо у браузері ",
+    "Browser demo ",
+    "דמו בדפדפן ",
+    "Демо в браузере "
+  ],
+  "begin": [
+    "Почати з Codex",
+    "Start with Codex",
+    "התחלה עם Codex",
+    "Начать с Codex"
+  ],
+  "download": [
+    "DMG для Mac",
+    "Mac DMG",
+    "DMG ל־Mac",
+    "DMG для Mac"
+  ],
+  "openNote": [
+    "У ChatGPT відкриється чернетка. Перевір і надішли її, щоб Codex зібрав застосунок на Mac.",
+    "ChatGPT opens a draft. Review and send it for Codex to build the app on your Mac.",
+    "טיוטה תיפתח ב־ChatGPT. בדקו ושלחו אותה כדי ש־Codex יבנה את היישום ב־Mac.",
+    "В ChatGPT откроется черновик. Проверь и отправь его, чтобы Codex собрал приложение на Mac."
+  ],
+  "chooseDMG": [
+    "Вибрати DMG для перевірки",
+    "Choose a DMG to verify",
+    "בחירת קובץ DMG לבדיקה",
+    "Выбрать DMG для проверки"
+  ],
+  "localCheck": [
+    "Файл залишається на твоєму пристрої.",
+    "The file stays on your device.",
+    "הקובץ נשאר במכשיר שלך.",
+    "Файл остаётся на твоём устройстве."
+  ],
+  "checking": [
+    "Перевіряю SHA-256…",
+    "Checking SHA-256…",
+    "בדיקת SHA-256…",
+    "Проверяю SHA-256…"
+  ],
+  "matches": [
+    "SHA-256 збігається з цим випуском.",
+    "SHA-256 matches this release.",
+    "ערך SHA-256 תואם לגרסה זו.",
+    "SHA-256 совпадает с этой сборкой."
+  ],
+  "mismatch": [
+    "Файл не збігається з цим випуском. Завантаж його ще раз.",
+    "This file differs from the release. Download it again.",
+    "הקובץ שונה מהגרסה הזו. יש להוריד אותו מחדש.",
+    "Файл не совпадает с этой сборкой. Скачай его ещё раз."
+  ],
+  "manual": [
+    "Звір SHA-256 вручну.",
+    "Check the SHA-256 manually.",
+    "יש להשוות את ערך SHA-256 באופן ידני.",
+    "Сверь SHA-256 вручную."
+  ],
+  "template": [
+    "Створити власну копію",
+    "Use the template",
+    "יצירת עותק מהתבנית",
+    "Создать свою копию"
+  ],
+  "sources": [
+    "Вихідний код",
+    "Source code",
+    "קוד המקור",
+    "Исходный код"
+  ],
+  "manualStart": [
+    "Якщо Codex не відкрився",
+    "If Codex didn’t open",
+    "אם Codex לא נפתח",
+    "Если Codex не открылся"
+  ],
+  "handoffNote": [
+    "Скопіюй запит у новий чат Codex на Mac і перевір його перед надсиланням.",
+    "Copy this request into a new Codex chat on your Mac and review it before sending.",
+    "העתיקו את הבקשה לצ׳אט חדש עם Codex ב־Mac ובדקו אותה לפני השליחה.",
+    "Скопируй запрос в новый чат Codex на Mac и проверь перед отправкой."
+  ],
+  "forOwner": [
+    "Я створюю простір компанії. Проведи мене через вибір назви, домену, плагінів і робочих чатів.",
+    "I am setting up a company. Guide me through the name, domain, plugins and work chats.",
+    "אני מקים מרחב לחברה. עזור לי בבחירת שם, דומיין, תוספים ושיחות עבודה.",
+    "Я создаю пространство компании. Помоги выбрать название, домен, плагины и рабочие чаты."
+  ],
+  "forMember": [
+    "Я приєднуюся до наявної команди. Відкрий крок «Команда». Я сам введу запрошення в bOS. Не створюй нову компанію.",
+    "I am joining an existing team. Guide me to Team. I will enter my invitation in bOS myself. Do not create a company.",
+    "אני מצטרף לצוות קיים. פתח את שלב הצוות. אזין את ההזמנה בעצמי ב־bOS. אל תיצור חברה חדשה.",
+    "Я присоединяюсь к существующей команде. Открой шаг «Команда». Приглашение я введу в bOS самостоятельно. Не создавай новую компанию."
+  ]
+}

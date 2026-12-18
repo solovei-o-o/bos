@@ -33,7 +33,7 @@ version="$(/usr/bin/plutil -extract CFBundleShortVersionString raw "$root/Info.p
 plutil -lint "$root/Info.plist"
 cp "$nodebin" "$root/Helpers/node"
 cp "$(dirname "$(dirname "$nodebin")")/LICENSE" "$assets/Node-LICENSE.txt"
-cp src/{showcase,demo-seed,demo-finance}.mjs "$workspace/mac/"
+cp src/{showcase,demo-seed,demo-finance,demo-intake}.mjs "$workspace/mac/"
 mkdir -p "$workspace/instructions"
 cp dist/instructions/check-receipt.mjs "$workspace/instructions/"
 cp -R dist/runtime dist/web dist/package.json "$workspace/"

@@ -1,4 +1,6 @@
 'use strict'
+const hosted=!!document.querySelector('[data-hub]')
+const guideTitle={"uk": ["Довідник", "Почати з Codex", "Код і документація", "Демо у браузері", "Інструкція для Codex"], "en": ["Guide", "Start with Codex", "Code and documentation", "Browser demo", "Setup with Codex"], "ru": ["Руководство", "Начать с Codex", "Код и документация", "Демо в браузере", "Инструкция для Codex"], "he": ["מדריך", "התחלה עם Codex", "קוד ותיעוד", "דמו בדפדפן", "התקנה עם Codex"]}
 const copy={
  "skip": [
   "До вмісту",
@@ -523,6 +525,7 @@ const copy={
   "Посмотреть чат в bOS"
  ]
 }
+if(hosted)Object.assign(copy,{"i00": ["Відкрий Workspace bOS у «Програмах». Для знайомства з обома сторонами розмови запусти bOS Demo без входу.", "Open Workspace bOS in Applications. Try both sides of a conversation in bOS Demo without signing in.", "פתחו את Workspace bOS בתיקיית היישומים. אפשר לנסות את שני צידי השיחה ב‑bOS Demo בלי להיכנס לחשבון.", "Открой Workspace bOS в «Программах». Чтобы попробовать обе стороны диалога без входа, запусти bOS Demo."], "previewRelease": ["Відкрий DMG і перетягни Workspace bOS у «Програми». Тестова збірка без підпису Developer ID та нотаризації Apple. Якщо macOS блокує запуск, скористайся встановленою версією або демо.", "Open the DMG and drag Workspace bOS into Applications. This preview lacks Developer ID signing and Apple notarization. If blocked, use the installed app or the demo.", "פתחו את קובץ ה‑DMG וגררו את Workspace bOS ליישומים. לגרסת הניסיון אין חתימת Developer ID או אימות של Apple. אם ההפעלה חסומה השתמשו ביישום המותקן או בהדגמה.", "Открой DMG и перетащи Workspace bOS в «Программы». Тестовая сборка без подписи Developer ID и нотарификации Apple. При блокировке используй установленную версию или демо."], "activate": ["Відкрити Workspace bOS", "Open Workspace bOS", "פתיחת Workspace bOS", "Открыть Workspace bOS"], "startSetup": ["Налаштувати на Mac", "Set up on Mac", "הגדרה ב‑Mac", "Настроить на Mac"], "seeServer": ["Завантажити bOS Server", "Download bOS Server", "הורדת bOS Server", "Скачать bOS Server"]})
 Object.assign(copy,{
  "intro": [
   "Запусти кампанію, передай заявку менеджеру й перевір витрати. Спробуй роботу баєра, фінансиста і власника в одному демопросторі.",
@@ -562,7 +565,7 @@ let lang='uk',product=0,step=0,mode=0,mac=null,channel='preview'
 const t=id=>copy[id][codes.indexOf(lang)]
 const pressed=(keys,value)=>each(keys,(node,i)=>node.setAttribute('aria-pressed',String(i===value)))
 const change=(node,id,title)=>{
-  const target='./images/'+id+'.png'
+  const target=(hosted?'/images/':'./images/')+id+'.png'
   if(node.getAttribute('src')!==target){
     node.src=target
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -644,6 +647,10 @@ function setMode(n){
   pressed('[data-mode]',n)
   each('#instructions li',(li,i)=>li.textContent=t('i'+n+i))
   $('#release').hidden=n===2
+  const base=lang==='uk'?'/':'/'+lang+'/'
+  if(hosted)$('[data-follow]').textContent=t(n===2?'seeServer':'startSetup')
+  each('[data-books]',link=>{link.href=base+'guide/';link.textContent=guideTitle[lang][link.dataset.books==='1'?2:0]})
+  each('[data-hub]',a=>a.href=base+'install/'+(a.hasAttribute('data-server')?'#server':a.hasAttribute('data-follow')?['','#team','#server'][mode]:''))
 }
 function update(){
   const tag=channel==='local'?' · '+t('regional'):''
@@ -651,7 +658,7 @@ function update(){
   const download=$('#download-mac'),hero=$('#hero-mac')
   download.hidden=$('#integrity').hidden=!mac
   $('#availability').textContent=t(mac?channel:'previewRelease')
-  $('#hero-mac span').textContent=t(mac?'install':'guide')
+  $('#hero-mac span').textContent=t(hosted?'startSetup':mac?'install':'guide')
   if(!mac)return
   download.href=mac.href
   download.download=mac.href.split('/').pop()
@@ -673,11 +680,11 @@ function language(next){
   $('#code').textContent=lang.toUpperCase()
   each('[data-t]',e=>e.textContent=t(e.dataset.t))
   const file=location.protocol==='file:'
-  const dest=file?'https://workspace-bos.chokopie.chatgpt.site/demo/?lang='+lang:'/demo/?lang='+lang
+  const dest=file?'https://b10s.click/demo/?lang='+lang:'/demo/?lang='+lang
   $('#workspace-demo').href=dest
   document.title='bOS · '+t('main')+' '+t('window')
   $('meta[name=description]').content=t('intro')
-  $('#first').src='./images/first-'+lang+'.png'
+  $('#first').src=(hosted?'/images/first-':'./images/first-')+lang+'.png'
   $('#close').setAttribute('aria-label',t('close'))
   show(product)
   demo(step)
@@ -703,7 +710,13 @@ function controls(keys,select){
 controls('[data-product]',show)
 controls('[data-step]',demo)
 controls('[data-mode]',setMode)
-$('#language').onchange=e=>language(e.target.value)
+$('#language').onchange=e=>{
+  language(e.target.value)
+  const base=lang==='uk'?'/':'/'+lang+'/'
+  if(!hosted)return
+  history.replaceState(null,'',base+location.hash)
+  document.querySelector('link[rel=canonical]').href=location.origin+base
+}
 $('#next').onclick=()=>demo((step+1)%4)
 $('#hero-mac').addEventListener('click',()=>{
   setMode(0)
@@ -730,6 +743,7 @@ $('#copy').onclick=async()=>{
     window.getSelection().addRange(r)
   }
 }
+
 function manifest(data){
   if(!data||data.version!=='6.5.0'||!['local','notarized'].includes(data.channel))return
   if(data.channel==='local'&&!['file:','http:'].includes(location.protocol))return
@@ -738,6 +752,6 @@ function manifest(data){
   if(data.mac.href!==(data.channel==='local'?'':'/')+'downloads/Workspace-bOS-6.5.0-macOS-arm64.dmg')return
   mac=data.mac;channel=data.channel;update()
 }
-language('uk')
+language(hosted?document.documentElement.lang:'uk')
 if(location.protocol==='file:')manifest(window.bosLocal)
-else fetch('/api/release',{credentials:'omit',redirect:'error',cache:'no-store'}).then(r=>r.ok?r.json():null).then(manifest).catch(()=>{})
+else if(!hosted)fetch('/api/release',{credentials:'omit',redirect:'error',cache:'no-store'}).then(r=>r.ok?r.json():null).then(manifest).catch(()=>{})

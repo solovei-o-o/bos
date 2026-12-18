@@ -18,12 +18,14 @@
     <span id="note"></span>
     <select id="role"></select>
     <select id="destination"></select>
-    <button id="task" type="button"></button>
-    <div class="right">
+    <button id="options" type="button" aria-controls="actions" aria-expanded="false">•••</button>
+    <div id="actions">
+      <span id="sample"></span>
+      <button id="task" type="button"></button>
       <select id="lang" aria-label="Language"><option value="uk">UK</option><option value="en">EN</option><option value="he">HE</option><option value="ru">RU</option></select>
-      <button id="reset" type="button">↻</button>
-      <a id="install" href="/install/">Mac ↓</a>
+      <button id="reset" type="button">↻<span></span></button>
     </div>
+    <a id="install" href="/install/">Mac ↓</a>
   </header>
   <main id="stage" aria-busy="true"></main>
   <div id="splash"><i aria-hidden="true"></i><b>Money Station</b><span id="status" role="status">bOS Workspace</span>

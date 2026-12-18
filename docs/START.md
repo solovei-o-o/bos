@@ -2,7 +2,13 @@
 
 ## Try a real workflow first
 
-[Open the synthetic office](https://workspace-bos.chokopie.chatgpt.site/demo/?lang=en) or [start with the cash-flow problem](https://workspace-bos.chokopie.chatgpt.site/demo/?lang=en&view=finance). Ask about a cash gap, inspect the timeline, propose moving the top-up by three days, then switch to Finance and review the new date. Return to Core. The forecast changes once the reviewer accepts. No bank transaction occurs. This walkthrough uses built-in calculations and training data. No real provider credentials belong in it.
+[Open the synthetic office](https://b10s.click/demo/?lang=en) or [start with the cash-flow problem](https://b10s.click/demo/?lang=en&view=finance). Ask about a cash gap, inspect the timeline, propose moving the top-up by three days, then switch to Finance and review the new date. Return to Core. The forecast changes once the reviewer accepts. No bank transaction occurs. This walkthrough uses built-in calculations and training data. No real provider credentials belong in it.
+
+## Choose a setup path
+
+- [Create a workspace](https://b10s.click/en/install/#new) on a Mac or [join a team](https://b10s.click/en/install/#team). Select **Start with Codex** and review the draft on your Mac. If your browser cannot open the link, expand **If Codex didn’t open** and copy the same request into Codex. Send it yourself. Enter invitations, passwords and permissions only in bOS and the intended provider.
+- For a trial, open the [3D office](https://b10s.click/demo/?lang=en). Select **Lead overview** below the floor. The current statuses for the last 24 hours are compared with the previous 24 hours. Open Leads from the same conversation. The synthetic records disappear on reset. In the live workspace only the owner can read this cross-team report.
+- For a build you can maintain, use the [public template](https://github.com/solovei-o-o/bos) or the independent bundle below. Compare the code tree or bundle digest with the [release record](https://github.com/solovei-o-o/bos/releases/tag/v6.5.0-build.6504).
 
 ## Start from the clean Git release
 
@@ -29,7 +35,7 @@ git log --oneline --all
 bash tools/start-mac.sh demo
 ```
 
-A public template has one root commit and no company history. If you already have a fork, clone your reviewed fork at the same path instead. The archive ending in `.tar.gz` contains an equivalent file snapshot without Git history. Extract it in a new location, review it, initialize your own Git repository on `main` and commit that snapshot before using the build script. Prefer the bundle for reproducibility.
+The public bundle has one root commit and no company history. The public template can also contain earlier, reviewed public releases. To start from your own fork, clone the reviewed revision into a new folder. The server download `Workspace-bOS-6.5.0-server.tar.gz` is a compiled deployment package. For development use the Git bundle or a reviewed checkout.
 
 | Run from the clean Git checkout | Result |
 | --- | --- |
@@ -50,7 +56,7 @@ First build needs network access for software dependencies. It never buys a doma
 
 ## Перший результат українською
 
-Відкрийте [повне демо](https://workspace-bos.chokopie.chatgpt.site/demo/?lang=uk), натисніть на помічника в 3D і запитайте «Коли буде касовий розрив?». У [Finance](../engine/instructions/finance.md) перенесіть поповнення на три дні, погодьте іншою роллю і перевірте прогноз у Core. Дані синтетичні. Гроші залишаються на місці.
+Відкрийте [повне демо](https://b10s.click/demo/?lang=uk), натисніть на помічника в 3D і запитайте «Коли буде касовий розрив?». У [Finance](../engine/instructions/finance.md) перенесіть поповнення на три дні, погодьте іншою роллю і перевірте прогноз у Core. Дані синтетичні. Гроші залишаються на місці.
 
 Для власної розробки перевірте відбиток файлу `bOS-6.5.0-source.bundle` через незалежне джерело. Команди вище створюють чисту копію в `~/Developer/bOS` та відкривають демо. Щоб створити робочий простір, виконайте в цій папці `bash tools/start-mac.sh office`. Пройдіть [перший вхід, домен і підключення](../INSTALL-WITH-CHATGPT.md). Власник бачить панель розробки з перевіркою змін. Керівники можуть підготувати завдання, учасники працюють у межах свого доступу. Модель і режим поглибленої роботи визначаються доступністю в конкретному ChatGPT.
 

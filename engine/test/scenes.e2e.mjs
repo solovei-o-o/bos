@@ -61,7 +61,10 @@ test('Team floor keeps the same camera, a real assigned task, its receipt and a 
     const station=p.locator('[data-dest=service]')
     // A delayed native "close" must leave the next input/menu alone. Focus a
     // real station in the same event turn so this covers every frame rate.
-    await p.mouse.click(814,498)
+    // Quick actions and toolbars can change the camera fit after a close.
+    const nextPilot=await anchor('assistant',0,.104)
+    assert.equal(await spot(...nextPilot),'CANVAS')
+    await p.mouse.click(...nextPilot)
     await p.locator('.ym-messenger-window[open]').waitFor({timeout:4500})
     const kept=await station.evaluate(el=>new Promise(resolve=>{
       const chat=document.querySelector('.ym-messenger-window[open]')

@@ -75,7 +75,7 @@ for(const dep of ['ciphers','hashes','post-quantum'])licenses.push('@noble/'+dep
 write(join(out,'NOTICES.txt'),licenses.join('\n\n'))
 console.log(qa?'Local rehearsal':'Browser demo',script[0],read(join(out,'workspace.js')).length)
 
-if(process.argv.includes('--self-hosted')){
+if(process.argv.includes('--self-hosted')||process.argv.includes('--distribution')){
   assert.ok(!qa)
   const target=join(here,'../public/demo')
   if(existsSync(target)){

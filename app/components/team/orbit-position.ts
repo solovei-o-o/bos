@@ -21,7 +21,7 @@ export function pilotSize(root:HTMLElement,mode:'home'|'seat'|'free'):Size{
 }
 const hits=(p:Point,s:Size)=>[[.5,.5],[.18,.18],[.82,.18],[.18,.82],[.82,.82]]
   .some(([x,y])=>document.elementsFromPoint(p.x+s.w*x,p.y+s.h*y)
-    .some(el=>!el.closest('.or-fly')&&el.closest('button,a,input,label,summary,select,textarea,[role=button],[contenteditable],.ym-compose,.aj-compose,.aj-bubble,.aj-advice,.ym-bubble,.or-hello,.ym-bottom,.ym-top,.bc-identity,.bc-line,.bc-config,.ym-page-heading h1,.bp-details,.bp-campaign,.buyer-stat-grid,.buyer-score-table,.yf-banners,.ym-goal-body,.ym-stats,.yw-chart header,.yw-chart strong,.yw-chart-list,.yw-histogram,.yw-gantt-inner,.yw-workload td')))
+    .some(el=>!el.closest('.or-fly')&&el.closest('button,a,input,label,summary,select,textarea,[role=button],[contenteditable],.ym-compose,.aj-compose,.aj-bubble,.aj-advice,.ym-bubble,.or-hello,.ym-bottom,.ym-top,.bc-identity,.bc-line,.bc-config,.ym-page-heading h1,.bp-details,.bp-campaign,.buyer-stat-grid,.buyer-score-table,.yf-banners,.ym-goal-body,.ym-stats,.yw-chart header,.yw-chart strong,.yw-chart-list,.yw-histogram,.yw-gantt-inner,.yw-workload td,.bosfin,.bosfin-pulse-row,.ym-table td')))
 const defaultPoint=(area:Rect,size:Size,rtl:boolean,drift:number,writing:boolean)=>{
   const y=writing?.08:[1,.26,.62,.85][drift%4]
   const positions=[y,.35,.7,.1,.93,.5,0,1].map(y=>place({x:rtl?0:1,y},area,size))
@@ -65,7 +65,12 @@ export function usePosition(ref:RefObject<HTMLDivElement|null>,target:HTMLElemen
       const activeChat=bot??(inside?chat:room)
       const anchor=face&&visible&&face.top>=visible.top&&face.bottom<=visible.bottom?hello:
         document.querySelector('.aj[data-pane=talk] .or-seat')??activeChat??(perch?document.querySelector('.ax-ribbon-pilot>.ax-pilot'):null)
-      const seat=!!anchor?.matches('.or-seat,.im-assistant')
+      // Keep the idle pilot out of account balances and approval controls,
+      // including RTL layouts. Direct dragging and guided actions take priority.
+      const ledger=!origin&&!manually&&!target&&!modal?
+        document.querySelector('.ym-top .or-ledger-seat')?.getBoundingClientRect():undefined
+      const atLedger=!!ledger?.width&&ledger.top>=0&&ledger.bottom<=area.bottom
+      const seat=atLedger||!!anchor?.matches('.or-seat,.im-assistant')
       const pilot=!origin&&!manually&&!target?anchor?.getBoundingClientRect():null
       const writer=['chat','journey','mail','visitors'].includes(new URL(href).searchParams.get('view')??'')
       if(bounds&&target?.isConnected){
@@ -92,6 +97,9 @@ export function usePosition(ref:RefObject<HTMLDivElement|null>,target:HTMLElemen
         // Clamp the menu without dragging the character away from the pointer.
         const offset=Math.max(0,size.h/2-half)
         root.style.setProperty('--or-shift',clamp(point.y-p.y,-offset,offset)+'px')
+      }else if(atLedger&&ledger){
+        const dock=pilotSize(root,'seat')
+        p={x:Math.round((ledger.left+ledger.right-dock.w)/2),y:Math.round((ledger.top+ledger.bottom-dock.h)/2),perch:true}
       }else if(pilot&&(pilot.top>area.top-5||anchor?.matches('.visitor-seat')&&pilot.top>=0)&&pilot.bottom<area.bottom){
         const dock=pilotSize(root,seat?'seat':'home')
         p={...within({x:(pilot.left+pilot.right-dock.w)/2,y:(pilot.top+pilot.bottom-dock.h)/2},area,dock),perch:true}

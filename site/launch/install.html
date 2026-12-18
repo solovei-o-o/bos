@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="{{lang}}" dir="{{dir}}"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{start_with_bos_6_5}}</title><meta name="description" content="{{create_a_workspace_with_chatgpt}}">
+<meta name="theme-color" content="#f6f7f5">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="canonical" href="{{origin}}{{base}}install/">
+<link rel="alternate" hreflang="uk" href="{{origin}}/install/">
+<link rel="alternate" hreflang="en" href="{{origin}}/en/install/">
+<link rel="alternate" hreflang="he" href="{{origin}}/he/install/">
+<link rel="alternate" hreflang="ru" href="{{origin}}/ru/install/">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="/install.css?build={{build}}"><script defer src="/install.js?build={{build}}"></script>
+</head><body>
+<header class="wrap">
+<a class="logo" href="{{base}}" dir="ltr"><img width="36" height="36" src="/logo.svg" alt="">bOS</a>
+<a class="back" href="{{base}}">{{about_bos}}</a>
+<div class="right">
+<a class="demo" href="/demo/?lang={{lang}}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m4 6 8-4 8 4v12l-8 4-8-4ZM4 6l8 4 8-4m-8 4v12"/></svg>{{demo}}</a>
+<label class="lang"><span aria-hidden="true">{{code}}</span><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="m4 6 4 4 4-4"/></svg><select aria-label="{{language}}"><option value="/install/" lang="uk"{{selected_uk}}>Українська</option><option value="/en/install/" lang="en"{{selected_en}}>English</option><option value="/he/install/" lang="he"{{selected_he}}>עברית</option><option value="/ru/install/" lang="ru"{{selected_ru}}>Русский</option></select></label></div></header>
+<main class="wrap">
+<div class="hero"><div class="left">
+<div class="eyebrow" dir="ltr"><img src="/logo.svg" width="20" height="20" alt="">Workspace bOS <span>6.5.0</span></div>
+<nav aria-label="{{set_up_on_mac}}"><a aria-controls="view-new" data-choice="new" href="#new" aria-current="page">{{owner}}</a><a aria-controls="view-team" data-choice="team" href="#team">{{team}}</a><a aria-controls="view-server" data-choice="server" href="#server">{{server}}</a></nav>
+<section id="new" class="route" tabindex="-1" data-route="new">
+<h1>{{your_workspace_on_mac}}</h1>
+<p class="intro">{{create_a_workspace_with_chatgpt2}}</p>
+<p class="try-demo"><span>{{explore_five_roles_with_sample}}</span><a href="/demo/?lang={{lang}}">{{open_demo_workspace}}</a><a href="/demo/?lang={{lang}}&amp;view=finance">bOS Finance ↗</a></p>
+<div class="actions"><a class="cta setup-chat" href="{{ownerURL}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 8-4 4 4 4m10-8 4 4-4 4M14 4l-4 16"/></svg>{{begin}}</a>
+<a class="cta mac" download href="/download/{{file}}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>{{download}} <bdi dir="ltr">{{size}} MB</bdi></a>
+</div>
+<p class="launch-info">{{openNote}}</p>
+<details class="help handoff"><summary>{{manualStart}}</summary>
+<p>{{handoffNote}}</p><pre dir="auto"></pre>
+<button type="button" class="request-copy" data-done="{{copied}}" data-fallback="{{selected_for_copying}}">{{copy_prompt}}</button>
+<a href="https://chatgpt.com/download/" target="_blank" rel="noreferrer" class="under">{{get_chatgpt}}</a></details>
+<div class="launch-links"><a class="under" href="bosworkspace://open"><svg viewBox="0 0 24 24" fill="none" width="21" height="21"><rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M1 20h22M10 8l5 3-5 3Z"/></svg>{{open_workspace_bos}}</a><a class="under" href="{{base}}guide/">{{setup_with_codex}}</a></div>
+<p class="requirements platform"><bdi dir="ltr">macOS 14+ · Apple Silicon</bdi></p>
+<p class="requirements">{{open_the_dmg_and_drag}}</p>
+<details class="help"><summary>{{if_the_app_does_not}}</summary><p>{{in_finder_press_a_and}}</p></details>
+<details class="help"><summary>{{how_to_add_a_mac}}</summary><p>{{in_system_settings_open_users}}<a class="under" href="{{https_support_apple_com_guide}}" target="_blank" rel="noreferrer">{{apple_guide}}</a></p></details>
+<details class="help verify"><summary>{{verify_the_file_sha_256}}</summary><bdi dir="ltr">DMG · 6.5.0 ({{build}}) · {{size}} MB</bdi><code dir="ltr">{{digest}}</code>
+<label class="verify-input">{{chooseDMG}}<input type="file" accept=".dmg" data-length="{{bytes}}" data-expected="{{digest}}"></label>
+<p class="verify-note">{{localCheck}} <a class="under" href="{{releaseURL}}" target="_blank" rel="noreferrer">GitHub · {{build}} ↗</a></p>
+<output role="status" data-checking="{{checking}}" data-ok="{{matches}}" data-other="{{mismatch}}" data-error="{{manual}}"></output></details>
+<ol class="steps">
+<li><div>
+<h2>{{sign_in_to_chatgpt_on}}</h2><p>{{open_codex_in_chatgpt_in}}</p><a href="https://chatgpt.com/download/" rel="noreferrer" class="under" target="_blank">{{get_chatgpt}}</a></div></li>
+<li><div>
+<h2>{{choose_a_domain}}</h2><p>{{look_up_a_new_domain}}</p></div></li>
+<li><div>
+<h2>{{connect_plugins}}</h2><p>{{select_gmail_google_calendar_drive}}</p></div></li>
+<li><div>
+<h2>{{open_your_work_chats}}</h2><p>{{check_dot_and_click_link}}</p></div></li></ol></section>
+<section id="team" class="route" tabindex="-1" data-route="team">
+<h1>{{join_your_team}}</h1>
+<p class="intro">{{use_your_own_paid_chatgpt}}</p>
+<p class="try-demo"><span>{{explore_five_roles_with_sample}}</span><a href="/demo/?lang={{lang}}">{{open_demo_workspace}}</a><a href="/demo/?lang={{lang}}&amp;view=finance">bOS Finance ↗</a></p>
+<div class="actions"><a class="cta setup-chat" href="{{teamURL}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 8-4 4 4 4m10-8 4 4-4 4M14 4l-4 16"/></svg>{{begin}}</a>
+<a class="cta mac" download href="/download/{{file}}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>{{download}} <bdi dir="ltr">{{size}} MB</bdi></a>
+</div>
+<p class="launch-info">{{openNote}}</p>
+<details class="help handoff"><summary>{{manualStart}}</summary>
+<p>{{handoffNote}}</p><pre dir="auto"></pre>
+<button type="button" class="request-copy" data-done="{{copied}}" data-fallback="{{selected_for_copying}}">{{copy_prompt}}</button>
+<a href="https://chatgpt.com/download/" target="_blank" rel="noreferrer" class="under">{{get_chatgpt}}</a></details>
+<div class="launch-links"><a class="under" href="bosworkspace://open"><svg viewBox="0 0 24 24" fill="none" width="21" height="21"><rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M1 20h22M10 8l5 3-5 3Z"/></svg>{{open_workspace_bos}}</a><a class="under" href="{{base}}guide/">{{setup_with_codex}}</a></div>
+<p class="requirements platform"><bdi dir="ltr">macOS 14+ · Apple Silicon</bdi></p>
+<p class="requirements">{{open_the_dmg_and_drag}}</p>
+<details class="help"><summary>{{if_the_app_does_not}}</summary><p>{{in_finder_press_a_and}}</p></details>
+<details class="help verify"><summary>{{verify_the_file_sha_256}}</summary><bdi dir="ltr">DMG · 6.5.0 ({{build}}) · {{size}} MB</bdi><code dir="ltr">{{digest}}</code>
+<label class="verify-input">{{chooseDMG}}<input type="file" accept=".dmg" data-length="{{bytes}}" data-expected="{{digest}}"></label>
+<p class="verify-note">{{localCheck}} <a class="under" href="{{releaseURL}}" target="_blank" rel="noreferrer">GitHub · {{build}} ↗</a></p>
+<output role="status" data-checking="{{checking}}" data-ok="{{matches}}" data-other="{{mismatch}}" data-error="{{manual}}"></output></details>
+<ol class="steps">
+<li><div>
+<h2>{{open_chatgpt_and_bos}}</h2><p>{{sign_in_to_chatgpt_on2}}</p><a href="https://chatgpt.com/download/" rel="noreferrer" class="under" target="_blank">{{get_chatgpt}}</a></div></li>
+<li><div>
+<h2>{{sign_in_to_your_company}}</h2><p>{{enter_the_https_address_from}}</p></div></li>
+<li><div>
+<h2>{{choose_your_tools}}</h2><p>{{connect_the_plugins_you_need}}</p></div></li></ol>
+<p class="note">{{in_safari_open_the_team}}</p></section>
+<section id="server" class="route" tabindex="-1" data-route="server">
+<h1>{{bos_on_your_server}}</h1>
+<p class="intro">{{for_company_administrators_includes_the}}</p>
+<div class="actions">
+<a class="cta" download href="/download/Workspace-bOS-6.5.0-server.tar.gz">{{download_bos_server}}</a>
+<a class="under" download href="/download/DEPLOY-WITH-AGENT.md">{{agent_deployment_guide_uk}}</a></div>
+<p class="requirements" dir="ltr">bOS Server 6.5.0 · 11.8 MiB · tar.gz</p>
+    <div class="binary">
+<h2>SHA-256</h2><code dir="ltr">{{serverDigest}}</code>
+<h2>ML-DSA-65 · SHA-256</h2><code dir="ltr">{{serverPin}}</code><p>{{before_running_the_package_verify}}</p>
+    <a href="/download/SHA256SUMS.txt" download>SHA256SUMS.txt</a></div></section>
+</div>
+<aside data-gallery>
+<div class="preview-steps" role="group" aria-label="{{installation_choices}}">
+<button type="button" data-shot="first" aria-pressed="true" data-route-for="new" data-src="/images/first-{{lang}}.png" data-size="portrait" data-label="{{start}}">{{start}}</button>
+<button type="button" data-shot="member" aria-pressed="false" data-route-for="team" data-src="/images/member-{{lang}}.webp" data-size="portrait" data-label="{{join_a_team}}" hidden>{{join_a_team}}</button>
+<button type="button" data-shot="domain" aria-pressed="false" data-route-for="new" data-src="/images/domain-{{lang}}.webp" data-size="wide" data-label="{{domain}}">{{domain}}</button>
+<button type="button" data-shot="apps" aria-pressed="false" data-route-for="new" data-src="/images/apps-{{lang}}.webp" data-size="wide" data-label="{{plugins}}">{{plugins}}</button>
+<button type="button" data-shot="team-apps" aria-pressed="false" data-route-for="team" data-src="/images/team-apps-{{lang}}.webp" data-size="wide" data-label="{{plugins}}" hidden>{{plugins}}</button>
+<button type="button" data-shot="sync" aria-pressed="false" data-route-for="new" data-src="/images/sync-{{lang}}.webp" data-size="wide" data-label="{{chats}}">{{chats}}</button>
+<button type="button" data-shot="free" aria-pressed="false" data-route-for="new team" data-src="/images/free-{{lang}}.webp" data-size="portrait" data-label="Free">Free</button></div><figure><img data-preview alt="{{first_run_on_mac_example}}" src="/images/first-{{lang}}.png" height="1320" width="984" fetchpriority="high"><figcaption aria-live="polite">{{first_run_on_mac_example}}</figcaption></figure></aside>
+</div>
+<section class="connections">
+<div>
+<h2>{{connect_your_accounts}}</h2><p>{{check_off_what_you_verified}}</p><div class="progress-row"><progress max="4" value="0" aria-label="{{checked}}"></progress><output aria-live="polite">{{checked2}}<bdi>0 / 4</bdi></output></div>
+<div class="prompt">
+<div class="prompt-name">{{chatgpt_prompt}}</div>
+<p id="text">{{show_my_day_using_bos}}</p><button id="copy" data-done="{{copied}}" data-fallback="{{selected_for_copying}}">{{copy_prompt}}</button></div><div class="plugins"><h3>{{chatgpt_plugins}}</h3><p>{{grant_access_to_mail_files}}</p><div class="plugin-links"><a dir="ltr" href="https://chatgpt.com/plugins/gmail" target="_blank" rel="noopener noreferrer">Gmail ↗</a><a dir="ltr" href="https://chatgpt.com/plugins/google-calendar" target="_blank" rel="noopener noreferrer">Google Calendar ↗</a><a dir="ltr" href="https://chatgpt.com/plugins/google-drive" target="_blank" rel="noopener noreferrer">Google Drive ↗</a><a dir="ltr" href="https://chatgpt.com/plugins/github" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a dir="ltr" href="https://chatgpt.com/plugins/cloudflare" target="_blank" rel="noopener noreferrer">Cloudflare ↗</a><a dir="ltr" href="https://chatgpt.com/dots" target="_blank" rel="noopener noreferrer">Dot ↗</a></div></div>
+</div>
+<ol class="list">
+<li><label><input type="checkbox" autocomplete="off" name="done0" aria-label="{{chatgpt_and_work_chats}}"><span><b>{{chatgpt_and_work_chats}}</b><span class="desc">{{for_a_new_company_check}}</span><small dir="ltr">bOS · Installation &nbsp;/&nbsp; Мій день &nbsp;/&nbsp; Робочі матеріали &nbsp;/&nbsp; Рішення й перевірки</small></span></label></li>
+<li><label><input type="checkbox" autocomplete="off" name="done1" aria-label="{{work_apps}}"><span><b>{{work_apps}}</b><span class="desc">{{select_gmail_google_calendar_drive}}</span><small dir="ltr">Gmail · Google Drive · Google Calendar · GitHub · iCloud Calendar · Slack · Cloudflare · iCloud Mail · SharePoint · Outlook · Ads Manager</small></span></label></li>
+<li><label><input type="checkbox" autocomplete="off" name="done2" aria-label="{{company_services}}"><span><b>{{company_services}}</b><span class="desc">{{the_owner_configures_company_integrations}}</span><small dir="ltr">GitHub · Cloudflare Workers / D1 · Dynadot · ClickUp · Telegram · Meta Ads</small></span></label></li>
+<li><label><input type="checkbox" autocomplete="off" name="done3" aria-label="{{your_first_report}}"><span><b>{{your_first_report}}</b><span class="desc">{{start_with_a_daily_summary}}</span></span></label></li></ol></section>
+<section class="documents">
+<h2>{{guides_and_downloads}}</h2>
+<div class="docs">
+<a href="{{repository}}/generate" rel="noreferrer">{{template}} <small>GitHub ↗</small></a>
+<a href="{{repository}}" rel="noreferrer">{{sources}} <small>GitHub ↗</small></a>
+<a href="{{base}}guide/">{{code_and_documentation}}<small>Apache-2.0</small></a>
+<a download href="/download/bOS-6.5.0-source.bundle">Git bundle <small>6.5.0 · {{build}}</small></a>
+<a download href="/download/INSTALL-WITH-CHATGPT.md">{{mac_setup_guide}}<small>UK · MD</small></a>
+<a download href="/download/instructions/connectors.md">{{connector_guide}}<small>UK · MD</small></a>
+<a href="#server" data-server>bOS Server <small>6.5.0</small></a>
+<a href="/demo/?lang={{lang}}">{{browser_demo}}<small>Windows · Mac</small></a>
+</div></section>
+</main>
+<footer class="wrap"><a href="{{base}}">{{about_bos}}</a><bdi>Workspace bOS · 6.5.0 ({{build}})</bdi></footer>
+</body></html>

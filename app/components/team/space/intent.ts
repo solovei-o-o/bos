@@ -11,7 +11,8 @@ import type {MapInfo} from './catalogue'
 // pasted URL nor the action of another person can be executed as a command.
 export const shortcutsFor=(w:Label)=>[
   ['finance',w('Касовий розрив','Кассовый разрыв','Cash shortfall','פער תזרימי')],
-  ['service',w('Огляд заявок','Обзор заявок','Lead overview','סקירת פניות')],
+  ['leads',w('Огляд заявок','Обзор заявок','Lead overview','סקירת פניות')],
+  ['service',w('Діалоги з клієнтами','Диалоги с клиентами','Customer chats','שיחות עם לקוחות')],
   ['traffic',w('Мій трекер','Мой трекер','My tracker','מעקב תנועה')],
   ['plan',w('План на день','План на день','Plan my day','תכנון היום שלי')],
   ['calendar',ui('Календар')],['chat',ui('Чат')],['docs',ui('Документи')],
@@ -21,7 +22,8 @@ export const shortcutsFor=(w:Label)=>[
 const topics:[string,RegExp][]=[
   ['finance',/фінанс|финанс|кас[оа]|cash|income|budget|finance|розрив|разрыв|заборг|витрат|расход|תזרימ|תקציב|כספ/iu],
   ['calendar',/календар|зустріч|встреч|мітинг|meeting|calendar|פגיש|יומן/iu],
-  ['service',/crm|(?<!\p{L})ліди?(?:ів|а|у|ами|ах)?(?!\p{L})|заяв[ок]|(?<!\p{L})лид[ыаов]?|lead|передзвон|פניות|ליד/iu],
+  ['leads',/(?<!\p{L})лід(?:и|ів|а|у|ами|ах)?(?!\p{L})|заяв[ок]|(?<!\p{L})лид(?:ы|а|ов|у|ами|ах)?(?!\p{L})|\bleads?\b|передзвон|перезвон|\bcall[ -]?backs?\b|פניות|ליד/iu],
+  ['service',/\bcrm\b|клієнт|клиент|customer|לקוחות/iu],
   ['adspower',/ads\s?power/iu],['aio',/\baio\b/iu],
   ['traffic',/траф[іи]к|кампан[іи]|трекер|tracker|traffic|campaign|קמפיי|תנועה/iu],
   ['plan',/план|задач|завдан|термінов|task|today|plan|משימ|תכנון/iu],
@@ -35,9 +37,38 @@ export function destination(text:string,pages:Page[],forced?:string){
   if(target==='space')return
   return pages.find(p=>p.id===target)
 }
-export type Insight={heading:string;detail:string;cta?:string;href?:string;source:string}
+type Cohort={received:number;valid:number;new:number;contacting:number;noAnswer:number;callback:number;confirmed:number;other:number}
+type Snapshot={current:Cohort;previous:Cohort}
+export type Insight={heading:string;detail:string;cta?:string;href?:string;source:string;
+  compare?:{now:string;before:string;lines:{label:string;value:number;earlier:number}[]}}
+function leadAnswer({current:c,previous:p}:Snapshot,w:Label,href:string):Insight{
+  const label=w('Заявки за 24 год','Заявки за 24 ч','Leads in 24h','פניות ב־24 שעות')
+  const lines:[keyof Cohort,string][]=[
+    ['received',w('Надійшло','Поступило','Received','התקבלו')],
+    ['valid',w('Валідні','Валидные','Valid','תקינות')],
+    ['new',w('Нові','Новые','New','חדשות')],
+    ['contacting',w('В роботі','В работе','Contacting','בטיפול')],
+    ['noAnswer',w('Без відповіді','Нет ответа','No answer','ללא מענה')],
+    ['callback',w('Передзвонити','Перезвонить','Callback','חזרה')],
+    ['confirmed',w('Підтверджені','Подтверждены','Confirmed','מאושרות')],
+    ['other',w('Інші статуси','Другие статусы','Other statuses','שאר המצבים')]
+  ]
+  const delta=c.received-p.received
+  return {
+    heading:label+' · '+c.received+(delta!==0?' ('+(delta>0?'+':'−')+Math.abs(delta)+')':''),
+    detail:w('Поточні статуси валідних заявок. Тестові записи виключено.',
+      'Текущие статусы валидных заявок. Тестовые записи исключены.',
+      'Current statuses of valid leads. Test records are excluded.',
+      'מצב נוכחי של פניות תקינות. רשומות בדיקה הוחרגו.'),
+    source:'bOS CRM',cta:w('Відкрити заявки','Открыть заявки','Open leads','פתיחת פניות'),href,
+    compare:{now:w('Останні 24 год','За 24 ч','Last 24h','24 ש׳ אחרונות'),
+      before:w('Попередні 24 год','Прошлые 24 ч','Prior 24h','24 ש׳ קודמות'),
+      lines:lines.map(([key,label])=>({label,value:c[key],earlier:p[key]}))}
+  }
+}
 export async function inspect(page:Page,text:string,d:Desk,locale:Language,w:Label,signal:AbortSignal):Promise<Insight>{
   const heading=ui(page.name),cta=w('Відкрити','Открыть','Open','פתיחה')+' · '+heading,href='/crm?view='+encodeURIComponent(page.id)
+  if(d.owner&&page.id==='leads')return leadAnswer(await api<Snapshot>('/api/bos/core?lead-brief',{signal}),w,href)
   if(page.id==='finance'&&(d.owner||d.role==='finance')){
     const currency=currencies.find(k=>new RegExp('\\b'+k+'\\b','i').test(text))??'USD'
     const day=(n:number)=>new Date(Date.now()+n*86400000).toISOString().slice(0,10)

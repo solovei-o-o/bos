@@ -1,3 +1,4 @@
+import {leadBrief} from './lead-brief.mjs'
 import {crewSchema} from './crew.mjs'
 import {financeSchema} from './finance/schema.mjs'
 import {pulse} from './finance/read.mjs'
@@ -89,7 +90,12 @@ export async function productHome(req,env){
       documentRevision:row.revision,updatedAt:row.at,standards:['charter','policies','principles'].filter(key=>d[key]?.trim()).length}
   }
   if(req.method==='GET'){
-    if(new URL(req.url).search==='?identity')return Response.json(snapshot())
+    const search=new URL(req.url).search
+    if(search==='?identity')return Response.json(snapshot())
+    if(search==='?lead-brief'){
+      if(!owner||actor.mobileGrant)return fail(403,'owner_only')
+      return Response.json(leadBrief(db,workspace),{headers:{'Cache-Control':'private, no-store'}})
+    }
     // The spatial map uses only aggregates, never audit rows or provider names.
     const compact=new URL(req.url).search==='?space'
     if(compact&&!owner)return Response.json(snapshot())

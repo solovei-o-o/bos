@@ -1,0 +1,290 @@
+{
+  "launch_a_campaign_hand_a": [
+    "Запусти кампанію, передай заявку менеджеру й перевір витрати. Спробуй роботу баєра, фінансиста і власника в одному демопросторі.",
+    "Launch a campaign, hand a lead to sales and check the cost. Try the same workspace as a buyer, a finance manager or an owner.",
+    "הפעילו קמפיין, העבירו ליד לצוות המכירות ובדקו כמה זה עלה. אפשר לנסות את אותו מרחב דרך העיניים של צוות המדיה, הכספים או הבעלים.",
+    "Запусти кампанию, передай заявку менеджеру и проверь расходы. Попробуй работу байера, финансиста и владельца в одном демопространстве."
+  ],
+  "bos_your_business_in_one": [
+    "bOS · Бізнес в одному вікні.",
+    "bOS · Your business in one window.",
+    "bOS · העסק שלך בחלון אחד.",
+    "bOS · Бизнес в одном окне."
+  ],
+  "skip_to_content": [
+    "До вмісту",
+    "Skip to content",
+    "לתוכן",
+    "К содержимому"
+  ],
+  "workspace": [
+    "Простір",
+    "Workspace",
+    "מרחב העבודה",
+    "Пространство"
+  ],
+  "how_it_works": [
+    "Як працює",
+    "How it works",
+    "איך זה עובד",
+    "Как это работает"
+  ],
+  "installation": [
+    "Встановлення",
+    "Installation",
+    "התקנה",
+    "Установка"
+  ],
+  "guide": [
+    "Довідник",
+    "Guide",
+    "מדריך",
+    "Руководство"
+  ],
+  "for_mac": [
+    "Для Mac",
+    "For Mac",
+    "עבור Mac",
+    "Для Mac"
+  ],
+  "your_business": [
+    "Бізнес",
+    "Your business",
+    "העסק שלך",
+    "Бизнес"
+  ],
+  "in_one_window": [
+    "в одному вікні.",
+    "in one window.",
+    "בחלון אחד.",
+    "в одном окне."
+  ],
+  "open_demo": [
+    "Відкрити демо",
+    "Open demo",
+    "לפתוח הדגמה",
+    "Открыть демо"
+  ],
+  "install_on_mac": [
+    "Встановити на Mac",
+    "Install on Mac",
+    "התקנה ב‑Mac",
+    "Установить на Mac"
+  ],
+  "give_your_workspace_a_name": [
+    "Задай назву, кольори й правила компанії. У кожного свій набір інструментів. Керівник бачить, хто і коли вніс зміни.",
+    "Give your workspace a name, a look and a set of rules. Give each person the right tools and trace each change to its author.",
+    "אפשר לקבוע שם, צבעים וכללי עבודה. לכל אדם סט כלים משלו, ולמנהל היסטוריית שינויים עם שמות ותאריכים.",
+    "Задай название, цвета и правила компании. У каждого свой набор инструментов. Руководитель видит, кто и когда внёс изменения."
+  ],
+  "try_bos_core": [
+    "Спробувати bOS Core",
+    "Try bOS Core",
+    "לנסות את bOS Core",
+    "Попробовать bOS Core"
+  ],
+  "interactive_demo_nothing_is_sent": [
+    "Інтерактивне демо · без відправки",
+    "Interactive demo · nothing is sent",
+    "הדגמה מקומית · ללא שליחה",
+    "Интерактивное демо · без отправки"
+  ],
+  "agree_on_a_meeting": [
+    "Як домовитися про зустріч",
+    "Agree on a meeting",
+    "קובעים פגישה יחד",
+    "Как договориться о встрече"
+  ],
+  "in_bos_each_person_works": [
+    "У bOS людина та її ШІ працюють як пара. Спробуй побути клієнткою і менеджером. Обоє бачать спільну розмову. Підказки кожного залишаються приватними.",
+    "In bOS each person works with their own AI. Try both sides of a conversation. The customer and manager share a chat and keep their drafts private.",
+    "ב־bOS כל אדם עובד עם העוזר שלו. נסו את שני הצדדים בשיחה אחת. הלקוחה והמנהל משתפים הודעות והטיוטות נשארות פרטיות.",
+    "В bOS человек и его ИИ работают в паре. Попробуй побыть клиенткой и менеджером. Разговор общий, подсказки у каждого свои."
+  ],
+  "see_the_chat_in_bos": [
+    "Подивитися чат у bOS",
+    "See the chat in bOS",
+    "לצפייה בשיחה ב־bOS",
+    "Посмотреть чат в bOS"
+  ],
+  "replay": [
+    "Спочатку",
+    "Replay",
+    "מהתחלה",
+    "Сначала"
+  ],
+  "only_you": [
+    "Лише тобі",
+    "Only you",
+    "פרטי",
+    "Только тебе"
+  ],
+  "sample_company": [
+    "Тестова компанія",
+    "Sample company",
+    "חברה לדוגמה",
+    "Тестовая компания"
+  ],
+  "from_click_to_decision": [
+    "Від кліка до рішення",
+    "From click to decision",
+    "מקליק להחלטה",
+    "От клика до решения"
+  ],
+  "trace_the_traffic": [
+    "Звідки прийшли клієнти",
+    "Trace the traffic",
+    "מקור התנועה",
+    "Откуда пришли клиенты"
+  ],
+  "one_demo_campaign_drove_25": [
+    "Тестова кампанія привела 25 відвідувачів. Шестеро залишили заявку. Ідентифікатор у посиланні пов’язав події з кампанією.",
+    "One demo campaign drove 25 visits and 6 submissions. A link identifier tied each event back to its campaign.",
+    "קמפיין ההדגמה הביא 25 ביקורים ו־6 פניות. מזהה הקישור שייך כל אירוע לקמפיין.",
+    "Тестовая кампания привела 25 посетителей. Шестеро оставили заявку. Идентификатор в ссылке связал события с кампанией."
+  ],
+  "see_who_needs_a_call": [
+    "Кому час подзвонити",
+    "See who needs a call",
+    "למי צריך להתקשר",
+    "Кому пора позвонить"
+  ],
+  "the_same_6_leads_are": [
+    "Ті самі 6 заявок уже в CRM. На екрані видно, що всі чекають першого дзвінка. Керівник може розподілити їх між менеджерами.",
+    "The same 6 leads are now in CRM, all awaiting a first call. A supervisor can assign them to the sales team.",
+    "אותן 6 פניות כבר במערכת וממתינות לשיחה ראשונה. אפשר לחלק אותן בין נציגי המכירות.",
+    "Те же 6 заявок уже в CRM. Все ожидают первого звонка. Руководитель может распределить их между менеджерами."
+  ],
+  "choose_what_your_agent_sees": [
+    "Що бачить агент",
+    "Choose what your agent sees",
+    "מה הסוכן רשאי לראות",
+    "Что видит агент"
+  ],
+  "share_totals_for_5_15": [
+    "Дай агенту доступ до зведення на 5, 15 або 30 хвилин. Він отримає лічильники та порівняння за днями. Імена, контакти й тексти розмов залишаться в CRM.",
+    "Share totals for 5, 15 or 30 minutes. Your agent can compare days and ask you to review a decision. Names, contact details and messages stay in the workspace.",
+    "אפשר לשתף נתונים מצטברים למשך 5, 15 או 30 דקות. הסוכן משווה ימים ומבקש בדיקה. פרטי הקשר והשיחות נשארים בסביבת העבודה.",
+    "Дай агенту доступ к сводке на 5, 15 или 30 минут. Он получит цифры и сравнение по дням. Имена, контакты и переписка останутся в CRM."
+  ],
+  "plan_your_follow_up": [
+    "Як продовжити роботу",
+    "Plan your follow-up",
+    "תכנון ההמשך",
+    "Как продолжить работу"
+  ],
+  "add_follow_ups_to_the": [
+    "Додай дзвінки до плану, признач відповідального й перевір результат у кінці зміни. Команда бачить свої доручення у спільному просторі.",
+    "Add follow-ups to the plan, assign responsibility and check the result at the end of the shift. Each person sees their assignments in the workspace.",
+    "מוסיפים שיחות לתוכנית, מקצים אחראים ובודקים תוצאות בסיום המשמרת. כל חבר צוות רואה את המשימות שלו.",
+    "Добавь звонки в план, назначь ответственного и проверь результат в конце смены. Команда видит свои поручения в общем пространстве."
+  ],
+  "next": [
+    "Далі",
+    "Next",
+    "הבא",
+    "Далее"
+  ],
+  "your_first_launch": [
+    "Твій перший запуск",
+    "Your first launch",
+    "הפעלה ראשונה",
+    "Первый запуск"
+  ],
+  "start_a_new_company_or": [
+    "Створи власний простір або приєднайся до команди, яка вже працює в bOS.",
+    "Start a new company or join a team that already uses bOS.",
+    "ניתן ליצור סביבה חדשה או להצטרף לצוות שכבר עובד ב־bOS.",
+    "Создай рабочее пространство или присоединись к команде, которая уже работает в bOS."
+  ],
+  "new_company": [
+    "Нова компанія",
+    "New company",
+    "חברה חדשה",
+    "Новая компания"
+  ],
+  "team_member": [
+    "Співробітник",
+    "Team member",
+    "חבר צוות",
+    "Сотрудник"
+  ],
+  "self_host": [
+    "Свій сервер",
+    "Self-host",
+    "שרת פרטי",
+    "Свой сервер"
+  ],
+  "code_and_documentation": [
+    "Код і документація ↗",
+    "Code and documentation ↗",
+    "קוד ותיעוד ↗",
+    "Код и документация ↗"
+  ],
+  "set_up_on_mac": [
+    "Налаштувати на Mac",
+    "Set up on Mac",
+    "הגדרה ב‑Mac",
+    "Настроить на Mac"
+  ],
+  "each_person_signs_in_and": [
+    "Кожна людина самостійно підтверджує вхід і доступ до вибраних сервісів.",
+    "Each person signs in and approves their own service connections.",
+    "כל משתמש נכנס ומאשר גישה לשירותים שבחר באופן אישי.",
+    "Каждый самостоятельно подтверждает вход и доступ к выбранным сервисам."
+  ],
+  "demo_account_macos": [
+    "Демонстраційний профіль · macOS",
+    "Demo account · macOS",
+    "חשבון לדוגמה · macOS",
+    "Демонстрационный профиль · macOS"
+  ],
+  "make_it_your_own": [
+    "Під брендом компанії",
+    "Make it your own",
+    "המותג של החברה שלך",
+    "Под брендом компании"
+  ],
+  "choose_a_monogram_theme_and": [
+    "У bOS Core налаштуй монограму, палітру та правила. Клієнт починає з чистою базою й сам вибирає підключення.",
+    "Choose a monogram, theme and policies in bOS Core. Each company starts with an empty database and connects its own services.",
+    "ב־bOS Core קובעים ראשי תיבות, צבעים וכללי עבודה. כל חברה מתחילה עם בסיס נתונים ריק ושירותים לבחירתה.",
+    "В bOS Core настрой монограмму, цвета и правила. Каждая компания начинает с чистой базы и подключает свои сервисы."
+  ],
+  "a_dedicated_database_encrypted_attachments": [
+    "Окрема база, зашифровані вкладення й перевірка відновлення. Сервер працює на обладнанні компанії.",
+    "A dedicated database, encrypted attachments and a recovery check. Run it on company infrastructure.",
+    "מסד נתונים ייעודי, קבצים מוצפנים ובדיקת שחזור בתשתית של הארגון.",
+    "Отдельная база, зашифрованные вложения и проверка восстановления на серверах компании."
+  ],
+  "download_bos_server": [
+    "Завантажити bOS Server",
+    "Download bOS Server",
+    "הורדת bOS Server",
+    "Скачать bOS Server"
+  ],
+  "developer_kit": [
+    "Комплект розробника",
+    "Developer kit",
+    "ערכת פיתוח",
+    "Комплект разработчика"
+  ],
+  "app_and_server_sources_local": [
+    "Код застосунку й сервера, локальна історія Git, плагіни та шаблон сайту для Cloudflare.",
+    "App and server sources, local Git history, plugins and a Cloudflare site template.",
+    "קוד האפליקציה והשרת, היסטוריית Git מקומית, תוספים ותבנית אתר ל־Cloudflare.",
+    "Код приложения и сервера, локальная история Git, плагины и шаблон сайта для Cloudflare."
+  ],
+  "this_site_uses_no_analytics": [
+    "На цьому сайті немає аналітики й рекламних трекерів.",
+    "This site uses no analytics or advertising trackers.",
+    "האתר אינו משתמש בכלי מעקב או פרסום.",
+    "На этом сайте нет аналитики и рекламных трекеров."
+  ],
+  "back_to_top": [
+    "Нагору",
+    "Back to top",
+    "למעלה",
+    "Наверх"
+  ]
+}

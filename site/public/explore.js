@@ -64,7 +64,7 @@
  function fetchScene(){
    if(source)return source
    const script=document.createElement('script')
-   script.src='./spatial.js'
+   script.src=document.querySelector('[data-hub]')?'/spatial.js':'./spatial.js'
    source=new Promise((done,fail)=>{
      script.onload=()=>done(window.bOSScene)
      script.onerror=()=>{script.remove();source=undefined;fail(new Error('scene'))}
@@ -216,3 +216,7 @@
  prepare()
  $('#language').addEventListener('change',prepare)
 })()
+
+if(document.querySelector('[data-hub]')&&location.hash==='#demo')location.replace(document.querySelector('#workspace-demo').href)
+const anchors={'#tools':'products','#process':'tour','#questions':'install'}
+if(anchors[location.hash])document.getElementById(anchors[location.hash]).scrollIntoView()

@@ -1,4 +1,5 @@
 import {randomUUID} from 'node:crypto'
+import {sampleIntake} from './demo-intake.mjs'
 import {demoFinance} from './demo-finance.mjs'
 const newId=randomUUID
 export const copy={
@@ -62,6 +63,7 @@ export async function seed(store,account,lang,request,{handleSiteApi,append,chec
   db.prepare("INSERT INTO lg_buyer_channel_members(workspace_id,channel_id,member_id) SELECT workspace_id,'meta',id FROM lg_members WHERE id=?").run(buyer.id)
   await demoFinance({api,db,employee,ledger,buyer,newId})
   const nina=seat(seller,'manager'),kai=seat(buyer,'buying_head')
+  sampleIntake(env,nina.workspaceId,seller.id)
   const trail=[
     [nina,'work.open'],[nina,'crm.open'],[nina,'customer.open'],[kai,'work.open'],
     [kai,'tracker.open'],[kai,'tracker.copied'],[nina,'customer.reply'],[kai,'aio.campaigns'],

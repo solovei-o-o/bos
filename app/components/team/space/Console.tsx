@@ -1,6 +1,6 @@
 'use client'
 import {useEffect,useRef,useState} from 'react'
-import {ArrowUpRight,Check,ChevronRight,Code2,LoaderCircle,MessagesSquare,Monitor,ShieldCheck,X} from 'lucide-react'
+import {ArrowUpRight,CalendarDays,ChartNoAxesColumn,ClipboardCheck,Inbox,Wallet,Check,ChevronRight,Code2,LoaderCircle,MessagesSquare,Monitor,ShieldCheck,X} from 'lucide-react'
 import {words} from '../../../lib/journey'
 import type {Page} from '../../../lib/team-navigation'
 import {ui} from '../../i18n/interface'
@@ -41,6 +41,11 @@ export function Console({desk,pages,talk,move,disabled,working,open,explore}:Pro
   const role=desk.assistantTier
   const preset=role==='control'?'Skydive + Codex':role==='lead'?'Codex':'ChatGPT'
   const shortcut=shortcutsFor(w).filter(([id])=>pages.some(p=>p.id===id))
+  const suggested=desk.owner?['finance','leads','plan']:desk.role==='finance'?['finance','plan','calendar']:
+    shortcut.some(([k])=>k==='traffic')?['traffic','plan','calendar']:['leads','plan','calendar','chat']
+  const icons={finance:Wallet,leads:Inbox,traffic:ChartNoAxesColumn,plan:ClipboardCheck,calendar:CalendarDays,chat:MessagesSquare}
+  const picks=suggested.flatMap(key=>shortcut.filter(([id])=>id===key)).slice(0,3)
+  const quick=w('Дії у просторі','Действия в пространстве','Workspace actions','פעולות במרחב')
   const profile=w('Профіль помічника','Профиль помощника','Assistant profile','פרופיל עוזר')
   const close=w('Закрити','Закрыть','Close','סגירה')
   const dialog=w('Увесь чат','Весь чат','Full chat','כל השיחה')
@@ -165,17 +170,34 @@ export function Console({desk,pages,talk,move,disabled,working,open,explore}:Pro
           'תשלום ופרסום דורשים אישור של אדם מורשה.')}</p>
       </>}
       <button type="button" onClick={()=>{show(undefined);talk()}}><MessagesSquare/>{dialog}<ArrowUpRight/></button>
-    </section>:screen&&<section className="ba-sheet ba-card" data-ba="answer" aria-live="polite">
+    </section>:screen&&<section className="ba-sheet ba-card" data-report={card?.compare?'leads':undefined} data-ba="answer" aria-live="polite">
       <header>{busy?<LoaderCircle className="ba-spin"/>:<Check/>}
         <b>{tip?w('Перевір з’єднання','Проверь соединение','Check connection','בדקו את החיבור'):card?.source??current?.model??(request?'ChatGPT':lookup)}</b>
         <button type="button" data-ba="full" onClick={talk}>{dialog}<ArrowUpRight/></button>
         {!busy&&<button type="button" data-ba="dismiss" aria-label={close} onClick={dismiss}><X/></button>}</header>
       {card?.heading&&<strong>{card.heading}</strong>}
-      <p dir="auto">{tip??card?.detail??activity}</p>
+      {card?.compare?<div className="ba-leads">
+        <div className="ba-figures">{card.compare.lines.slice(4,7).map(row=><div key={row.label}>
+          <bdi>{row.value}</bdi><span>{row.label}</span>
+        </div>)}</div>
+        <details className="ba-windows"><summary>{w('Порівняти періоди','Сравнить периоды','Compare periods','השוואת תקופות')}</summary>
+          <table><thead><tr><th scope="col">CRM</th><th scope="col">{card.compare.now}</th><th scope="col">{card.compare.before}</th></tr></thead>
+            <tbody>{card.compare.lines.map(row=><tr key={row.label}><th scope="row">{row.label}</th>
+              <td>{row.value}</td><td>{row.earlier}</td></tr>)}</tbody></table>
+          <p>{card.detail}</p></details>
+        </div>:<p dir="auto">{tip??card?.detail??activity}</p>}
       {card?.href&&<button type="button" data-ba="open" onClick={()=>{
         if(open(card.href!)!==false)dismiss()
       }}>{card.cta}<ArrowUpRight/></button>}
     </section>}
+    {!sheet&&!screen&&!busy&&!saved.text&&!disabled&&picks.length>0&&
+      <div className="ba-suggest" role="group" aria-label={quick}>
+        {picks.map(([id,label])=>{
+          const Icon=icons[id as keyof typeof icons]
+          return <button type="button" key={id} data-ba-suggest={id} onClick={()=>void ask(id)} title={lookup+' · '+label}>
+            <Icon aria-hidden="true"/>{label}</button>
+        })}
+      </div>}
     <AgentBar field={input} value={saved.text} set={v=>saved.type(v,route)}
       hint={changed?<button type="button" data-ba="accept-route" onClick={()=>saved.route(route)}>{w('Змінився отримувач. Залишити чернетку для','Получатель изменился. Оставить черновик для','Destination changed. Keep this draft for','היעד השתנה. לשמור את הטיוטה עבור')} {ai?'ChatGPT':lookup}?</button>:undefined} prompt={prompt} working={busy} test={desk.rehearsal}
       disabled={disabled||changed} warm={bridge.warm} remote={ai} submit={()=>void ask()} stop={stop}

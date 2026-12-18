@@ -129,3 +129,13 @@
 /* The visitor header can switch sides (RTL) or move above the keyboard.
    Keep its anchor inside the header while the viewport is changing. */
 .ym.ya[data-page=visitors][data-motion=true] .or-fly[data-quiet=false][data-ready=true][data-perch=true][data-seat=true][data-menu=false]{transition:none}
+
+.ym.ya .ym-top .or-ledger-seat{display:block;width:44px;height:40px;flex:none;margin-inline-start:6px}
+@media(max-width:545px){
+  .ym.ya .ym-top .or-ledger-seat{width:38px;height:38px;margin-inline-start:0}
+  .ym.ya .ym-top:has(.or-ledger-seat) .ax-running .ax-pilot{display:none}
+}
+@media(max-width:375px){
+  .ym.ya .ym-top:has(.or-ledger-seat) .ym-sync{display:none}
+  .ym.ya .ym-top:has(.or-ledger-seat){padding-inline:8px;gap:2px}
+}

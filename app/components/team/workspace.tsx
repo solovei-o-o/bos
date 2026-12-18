@@ -628,6 +628,7 @@ function EmployeeDesk({session,desk:d,at,failed}:{session:Session;desk:Desk;at:n
             <LayoutGrid size={16}/><bdi dir="ltr">bOS {product}</bdi><ChevronDown size={13}/>
           </button>
           <button type="button" dir="ltr" data-work-jump="suite" data-bos="phone-suite" aria-label="bOS Core" className="ya-phone-logo" onClick={()=>go('suite')}>{brand?.brand.mark||<>b<em>OS</em></>}</button>
+          {view==='finance'&&companion?.pilot&&<span aria-hidden className="or-ledger-seat"/>}
           {view!=='profile'&&view!=='overview'&&<FocusChip/>}
         </span>
         <button type="button" className="ya-search" aria-label={ui('Пошук і дії')} onClick={()=>show('search')}>

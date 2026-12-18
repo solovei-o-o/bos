@@ -21,9 +21,15 @@ test(`${earlier} → 6.5.0 keeps encrypted messages, permissions, agent and atta
   assert.ok(legacy||earlier==='6.4.1'||earlier==='6.4.2'||earlier==='6.5.0','Choose a supported previous release')
   assert.ok(process.env.BOS_PREVIOUS_DIST,'Set BOS_PREVIOUS_DIST to the verified unpacked server')
   const base=resolve(process.env.BOS_PREVIOUS_DIST)
-  const pin=earlier==='6.5.0'?(process.env.BOS_PREVIOUS_CHANNEL==='site'?
-    '410972aa944a339ce679b2cf5192d9fdb03e76da23817ed37f6bcdf2d9db4c42':
-    '3340b7f31157160cf12df453b5c369c816dff8ee97dfad5b0e0a8cd9ca365225'):legacy?'b0b5240c729d12ebbe67763959b999cef46f23018394845d15acb3abf266948d':
+  const build=process.env.BOS_PREVIOUS_BUILD||(process.env.BOS_PREVIOUS_CHANNEL==='site'?'6501':'6502')
+  const builds=new Map([
+    ['6500','f6b6bdde62cec82a4c3db2bc5c564b969ffb77b1610283537c3efe71e0240476'],
+    ['6501','410972aa944a339ce679b2cf5192d9fdb03e76da23817ed37f6bcdf2d9db4c42'],
+    ['6502','3340b7f31157160cf12df453b5c369c816dff8ee97dfad5b0e0a8cd9ca365225'],
+    ['6503','679037843633d148bb7a0e9e36b5ca0aaa6215efc588cb7b74092ae720f9015f']
+  ])
+  if(earlier==='6.5.0')assert.ok(builds.has(build),'Choose a verified previous build')
+  const pin=earlier==='6.5.0'?builds.get(build):legacy?'b0b5240c729d12ebbe67763959b999cef46f23018394845d15acb3abf266948d':
     earlier==='6.4.1'?'a4e82e419c9588c5a0fc9fde75da7475731356cd6d60f936bed20b7044135019':
     '91ac00b4a827146f4af6558a880e54c0af932dc66b4b40708a66e8bd63027dee'
   assert.equal(inspect(pin,base).release,earlier)

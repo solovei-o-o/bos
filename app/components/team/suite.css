@@ -8,7 +8,7 @@
 html[data-office-theme=light] .ym.ya[data-brand]{--accent:var(--bc-day,#5b46c2);--glow:var(--bc-night,#b7acff);--accent-ink:white}
 .ym.ya .ym-brand.bos-brand{min-width:0;max-width:100%}
 .ym.ya .ym-brand.bos-brand bdi{display:grid;text-align:start;gap:4px}
-.ym.ya .ym-brand.bos-brand bdi strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px;letter-spacing:-.025em}
+.ym.ya .ym-brand.bos-brand bdi strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere;overflow:hidden;font-size:15px;line-height:1.15;letter-spacing:-.025em}
 .ym.ya .ym-brand.bos-brand i,.ym .bc-mark{
   flex:none;border:1px solid #ffffff4d;color:#0e1627;letter-spacing:-.045em;
   background:linear-gradient(143deg,color-mix(in srgb,white 30%,var(--bc-night)),var(--bc-night) 75%,color-mix(in srgb,#000 8%,var(--bc-night)));

@@ -76,3 +76,51 @@
 @media(max-width:960px){
   .ym.ya[data-writing-space] .b3-console .ba-card{position:absolute;bottom:calc(100% + 8px);margin:0}
 }
+
+.ym.ya .b3-console .ba-suggest{
+  display:flex;justify-content:center;gap:7px;min-width:0;margin-bottom:9px
+}
+.ym.ya .b3-console .ba-suggest button{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.25;
+  padding:7px 13px;border:1px solid #b3c2f033;border-radius:99px;
+  font-size:13px;font-weight:550;min-height:35px;
+  color:#e4e8ff;background:#212946bc
+}
+.ym.ya .b3-console .ba-suggest button svg{width:15px;height:15px;color:#baaafa;flex:none}
+.ym.ya .b3-console .ba-suggest button:is(:hover,:focus-visible){color:#fff;background:#3b3964;border-color:#aca1f9}
+.ym.ya .b3-console .ba-card[data-report]{
+  max-height:clamp(210px,36dvh,318px);overflow-y:auto;
+  overscroll-behavior-y:contain;scrollbar-width:thin
+}
+.ym.ya .b3-console .ba-card[data-report]:has(details[open]){max-height:min(58dvh,550px)}
+.ym.ya .b3-console .ba-figures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:3px 0}
+.ym.ya .b3-console .ba-figures div{display:grid;align-content:start;gap:2px;text-align:start;padding-inline:11px}
+.ym.ya .b3-console .ba-figures div+div{border-inline-start:1px solid #b2b9db35}
+.ym.ya .b3-console .ba-figures div:first-child{padding-inline-start:0}
+.ym.ya .b3-console .ba-figures bdi{font-size:21px;line-height:1.13;font-weight:650;font-variant-numeric:tabular-nums}
+.ym.ya .b3-console .ba-figures span{font-size:13px;line-height:1.25;overflow-wrap:anywhere;color:#c5cbea}
+.ym.ya .b3-console .ba-windows{font-size:13px;color:#d8d1ff}
+.ym.ya .b3-console .ba-windows summary{cursor:pointer;text-align:start;padding:8px 0;min-height:34px}
+.ym.ya .b3-console .ba-windows table{width:100%;font:inherit;color:#ecf0ff;table-layout:fixed;margin:0 0 5px;line-height:1.25;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.ym.ya .b3-console .ba-windows :is(th,td){text-align:end;padding:5px 2px;border-bottom:1px solid #b2b9db25;white-space:normal;overflow-wrap:anywhere}
+.ym.ya .b3-console .ba-windows th{font-weight:550;color:#c8ceec}
+.ym.ya .b3-console .ba-windows th:first-child{text-align:start;width:40%}
+.ym.ya .b3-console .ba-windows tbody tr:first-child *{font-weight:650;color:#fff}
+.ym.ya .b3-console .ba-windows p{font-size:12px}
+@container b3 (max-width:535px){
+  .ym.ya .b3-console .ba-suggest{margin-bottom:6px;gap:6px}
+  .ym.ya .b3-console .ba-suggest button{min-height:39px;max-width:50%;padding:5px 10px;font-size:12.5px}
+  .ym.ya .b3-console .ba-suggest button:nth-child(n+3){display:none}
+  .ym.ya .b3-console .ba-figures div{padding-inline:6px}
+  .ym.ya .b3-console .ba-figures span{font-size:12px}
+}
+@container b3 (max-width:360px){
+  .ym.ya .b3-console .ba-suggest button svg{display:none}
+}
+@media(max-height:740px){
+  .ym.ya .b3-console .ba-suggest{display:none}
+}
+@media(max-width:960px){
+  .ym.ya[data-writing-space] .b3-console .ba-suggest{display:none}
+  .ym.ya[data-writing-space] .b3-console .ba-card[data-report]{max-height:calc(var(--ym-view-height,100dvh) - 150px)}
+}

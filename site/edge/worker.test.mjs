@@ -4,7 +4,7 @@ import {distribution} from './worker.mjs'
 test('Public Worker drops provider state, isolates the demo and never serves an office route or a native update',async()=>{
   const origin='https://office.example'
   const files=['/index.html','/guide/index.html','/demo/index.html','/demo/desk/index.html','/download/test.bundle','/download/test.mjs']
-  const app=distribution({origin,files,version:'6.5.0',build:6503})
+  const app=distribution({origin,files,version:'6.5.0',build:6504})
   let reads=0
   const env={ASSETS:{async fetch(req){
     const u=new URL(req.url)
@@ -32,4 +32,45 @@ test('Public Worker drops provider state, isolates the demo and never serves an 
     assert.equal((await get(f,'HEAD')).body,null)
   }
   assert.equal(reads,files.length*2)
+})
+
+test('www is opt-in. Canonical links keep install and demo parameters and never use an untrusted redirect target',async()=>{
+  const origin='https://office.example'
+  const common={origin,files:['/install/index.html','/demo/index.html'],version:'6.5.0',build:6504}
+  const env={ASSETS:{fetch:()=>assert.fail('No request for a redirect or invalid host')}}
+  const get=(u,method='GET',www=true)=>distribution({...common,www}).fetch(new Request(u,{method}),env)
+  for(const protocol of ['http','https'])for(const method of ['GET','HEAD']){
+    const r=await get(protocol+'://www.office.example/install?lang=he&next=https%3A%2F%2Fother.example',method)
+    assert.equal(r.status,308)
+    assert.equal(r.headers.get('location'),origin+'/install/?lang=he&next=https%3A%2F%2Fother.example')
+    assert.equal(r.headers.get('set-cookie'),null)
+    assert.equal(r.body,null)
+  }
+  assert.equal((await get('http://office.example/demo?lang=uk')).headers.get('location'),origin+'/demo/?lang=uk')
+  assert.equal((await get('https://www.office.example/install','GET',false)).status,404)
+  assert.equal((await get('https://www.office.example/install','POST')).status,405)
+  for(const host of ['www.office.example.evil.example','www.office.example:444','www.www.office.example']){
+    assert.equal((await get('https://'+host+'/')).status,404)
+  }
+  for(const path of ['//bad.example','/%2f%2fevil','/.hidden']){
+    assert.equal((await get('https://www.office.example'+path)).status,404)
+  }
+})
+
+test('Only versioned public demo code is reusable. No caching of navigation, updates or unrecognised parameters',async()=>{
+  const origin='https://office.example',digest='a'.repeat(64),asset='/demo/workspace.js',style='/demo/app.css'
+  const chunk='/demo/assets/workspace-DZrA8Fc-.js'
+  const files=[asset,style,chunk,'/demo/index.html','/demo/desk/index.html','/demo/index.js','/demo/assets/worker.js']
+  const env={ASSETS:{fetch:async req=>{
+    assert.equal(new URL(req.url).search,'')
+    return new Response('public')
+  }}}
+  const versions={[asset]:digest,[style]:digest,'/demo/index.js':digest}
+  const app=distribution({origin,files,version:'6.5.0',build:6504,versions})
+  const get=async(path,backend=env)=>(await app.fetch(new Request(origin+path),backend)).headers.get('Cache-Control')
+  const v='?v='+digest
+  for(const name of [asset+v,style+v,chunk])assert.equal(await get(name),'public, max-age=86400, immutable')
+  for(const name of ['/demo/','/demo/desk/','/api/release',asset,style,style+'?v=wrong',asset+v+'&x=1',chunk+'?x=1',
+    '/demo/index.js'+v,'/demo/assets/worker.js','/demo/index.html'+v])assert.equal(await get(name),'no-store',name)
+  assert.equal(await get(asset+v,{ASSETS:{fetch:async()=>new Response(null,{status:404})}}),'no-store')
 })

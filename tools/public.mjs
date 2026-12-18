@@ -45,8 +45,19 @@ try{
     return s.isFile()
   })
   assert.deepEqual(actual.sort(),tree.sort())
+  const fonts=new Map([
+    ['site/launch/assets/manrope-cyrillic-wght-normal.woff2','447c49583b1b735cc6f566151db1d24354cec41076c55dd98455cfbde9e806c1'],
+    ['site/launch/assets/manrope-latin-wght-normal.woff2','8c2def024c1bf31aacf3624ae3c4d701269b4ec3dc765c04830839f0d36b2d9e'],
+    ['site/launch/assets/heebo-hebrew-wght-normal.woff2','f1f7cfaef59431c7b391df81fb05520273303840bbe917213a2ab9f41b839675']
+  ])
   for(const name of actual){
     const bytes=readFileSync(join(target,name))
+    if(fonts.has(name)){
+      assert.equal(bytes.subarray(0,4).toString(),'wOF2')
+      assert.equal(createHash('sha256').update(bytes).digest('hex'),fonts.get(name))
+      assert(readFileSync(join(target,name.split('-')[0]+'-license.txt'),'utf8').includes('SIL Open Font License'))
+      continue
+    }
     if(/\.(?:png|webp)$/.test(name)){
       assert.ok(bytes.length<3_500_000&&(/\.png$/.test(name)?bytes.readUInt32BE()===0x89504e47:bytes.subarray(8,12).toString()==='WEBP'))
       assert.ok(!bytes.includes('Exif\0')&&!bytes.includes('GPSLatitude')&&!bytes.includes('http://ns.adobe.com/xap'),'Review metadata '+name)
