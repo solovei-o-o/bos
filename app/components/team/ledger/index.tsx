@@ -1,3 +1,4 @@
+import {utcDay as day} from '../../../lib/utc-day.ts'
 import {useState} from 'react'
 import {ArrowDownLeft,ArrowUpRight,ChevronDown,Plus,RefreshCw,Wallet,CheckCircle2} from 'lucide-react'
 import {useI18n} from '../../i18n'
@@ -17,7 +18,6 @@ export default function Ledger(){
   const [period,change]=useState('30'),[page,setPage]=useState(0)
   const [section,set]=useState('summary'),[interval,setIntervalView]=useState('week')
   const [draft,edit]=useState<Draft>(),[saved,notice]=useState('')
-  const day=(n:number)=>new Date(Date.now()+n*86400000).toISOString().slice(0,10)
   const now=day(0)
   const [month,setMonth]=useState(now.slice(0,7))
   const [startDay,setFrom]=useState(day(-29)),[endDay,setTo]=useState(now)

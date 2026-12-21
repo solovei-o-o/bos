@@ -2,7 +2,7 @@ import type { ResolvedSiteActor } from './accounts.ts';
 import { membershipFence } from './accounts.ts';
 import { buyerReportScope, buyerSources, resolveBuyerCabinet, type BuyerCabinet } from './buyer-cabinets.ts';
 import { facebookFormName, facebookReviewForms } from './meta-lead-forms.ts';
-import { privateHeaders } from './identity.ts';
+import { privateJson as json } from './identity.ts';
 import { changeInput, conflict, failZap, linkAccess, reviewInput, selectedCabinet, sourceKeyActive, unavailable } from './zapier-access.ts';
 import { makeZapCode } from './zapier-template.ts';
 import { expectedFormId, preset } from './buyer-zap-code.ts';
@@ -11,7 +11,6 @@ import { zapPath, type ZapCheck, type ZapReview, type ZapSource } from '../lib/b
 type Source = {id:string;projectId:string;project:string;name:string;formId:string|null;sourceId:string;subid:string|null};
 type Link = Omit<ZapCheck,'settings'|'receipt'|'active'> & {settings:string;projectId:string;intakeId:string;
   receivedAt:string|null;receiptId:string|null;fields:string|null;active:number};
-const json=(data:unknown,status=200)=>Response.json(data,{status,headers:privateHeaders});
 const denied=()=>failZap(403,'zap_forbidden','This feature is only available in your own buyer workspace.');
 const inputError=()=>failZap(422,'zap_input','Check the Zap ID, form, source and field names.');
 const read=(r:Request)=>r.json().catch(()=>null);

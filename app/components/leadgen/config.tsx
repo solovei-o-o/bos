@@ -1,6 +1,7 @@
+import {useDraftGuard} from '../draft-guard'
 import { tr } from '../i18n/core'
 import { useI18n } from '../i18n'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { jsonBody } from '../api'
 import type { Api, ConfigItem, ConfigKind, Project, QualificationField, Snapshot } from './types'
@@ -23,11 +24,7 @@ export function ConfigDialog({ kind, entityLabel, item, data, apiClient, onClose
  const existing = (item || {}) as ConfigItem & Record<string, unknown>
  const [fields, setFields] = useState<QualificationField[]>(kind === 'projects' ? (item as Project | undefined)?.qualificationFields || [] : [])
  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [dirty, setDirty] = useState(false)
- useEffect(() => {
-  if (!dirty) return
-  const protect = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = '' }
-  window.addEventListener('beforeunload', protect); return () => window.removeEventListener('beforeunload', protect)
- }, [dirty])
+ useDraftGuard(dirty)
  function onClose() { if (!busy && (!dirty || window.confirm(tr('Есть несохранённые изменения. Перейти и удалить черновик?')))) closeWithoutSave() }
  function changeFields(next: QualificationField[] | ((old: QualificationField[]) => QualificationField[])) { setDirty(true); setFields(next) }
  async function submit(event: React.FormEvent<HTMLFormElement>) {

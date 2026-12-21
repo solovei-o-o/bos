@@ -1,5 +1,6 @@
 import {company} from './configuration.mjs'
 import {transport} from './transport.mjs'
+import {serveRequests} from './http-lifecycle.mjs'
 import {protectionView} from './protection.mjs'
 import {ownerLinks} from './owner-links.mjs'
 import {applicationPolicy,policy} from './browser-policy.mjs'
@@ -19,7 +20,7 @@ import {nativeStart,nativeReturn,marker} from './native.mjs'
 import {readFileSync,lstatSync} from 'node:fs'
 import {join,extname} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {createHash} from 'node:crypto'
+import {assetName,assetDigest} from './asset-index.mjs'
 import {Readable} from 'node:stream'
 import {pipeline} from 'node:stream/promises'
 import {check,local,site,verifyCertificate,workspace} from './instance.mjs'
@@ -41,18 +42,17 @@ const fail=(code,name='unavailable')=>Response.json({code:name},{status:code})
 const publicFiles=new WeakMap()
 export function resources(){
   const files=new Map()
-  const hash=data=>createHash('sha384').update(data).digest('base64')
   const {index,entry,routes}=JSON.parse(readFileSync(new URL('web.json',import.meta.url),'utf8'))
   function variant(name,id){
     const path=join(base,name)
     check(lstatSync(path).isFile(),'Missing static asset')
     const bytes=readFileSync(path)
-    check(hash(bytes)===id,'Incorrect static asset digest')
+    check(assetDigest(bytes)===id,'Incorrect static asset digest')
     return bytes
   }
   for(const [f,meta] of Object.entries(index)){
     const type=types[extname(f)]
-    check(type&&/^[\w./@-]+$/.test(f)&&!f.startsWith('/')&&!f.includes('..'),'Unknown static asset')
+    check(type&&assetName(f),'Unknown static asset')
     const raw=variant(f,meta.id)
     const compressed=meta.br?variant(f+'.br',meta.br):null
     files.set('/'+f,{type,raw,compressed,id:meta.id,br:meta.br})
@@ -265,16 +265,9 @@ export function makeServer(instance,route=router(instance)){
   const {c,env}=instance,u=site(c.origin)
   const cert=verifyCertificate(u,c.tls)
   const reserve=requestBudget()
-  const requests=new Set()
   const server=createServer({
     ...transport(c),
     maxHeaderSize:24000,headersTimeout:15000,requestTimeout:45000,keepAliveTimeout:5000,handshakeTimeout:12000,
-  },(req,res)=>{
-    // A socket can disappear before its asynchronous handler. The office
-    // still owns any transactions, streams and audit work until this settles.
-    const done=serve(req,res)
-    requests.add(done)
-    done.then(()=>requests.delete(done),()=>{requests.delete(done);res.destroy()})
   })
   async function serve(req,res){
     let out
@@ -312,7 +305,7 @@ export function makeServer(instance,route=router(instance)){
   server.maxConnections=200
   server.maxRequestsPerSocket=200
   server.setTimeout(120000,s=>s.destroy())
-  return {server,cert,u,drain:()=>Promise.allSettled(requests)}
+  return {cert,u,...serveRequests(server,serve)}
 }
 export const safeCode=e=>/^SQLITE_[A-Z_]{1,60}$/.test(e?.code)?e.code:'unavailable'
 export function clocks(env){
@@ -346,19 +339,11 @@ export function clocks(env){
   return async()=>{for(const job of jobs)clearInterval(job);await Promise.allSettled(busy)}
 }
 export async function listen(instance,settings={}){
-  const {server,cert,u,drain}=makeServer(instance,settings.route)
+  const {server,cert,u,stop}=makeServer(instance,settings.route)
   const host=settings.bind??'127.0.0.1',port=Number(settings.port??(u.port||443))
   check(['127.0.0.1','0.0.0.0'].includes(host)&&Number.isInteger(port)&&port>=0&&port<=65535,'Invalid bind address or port')
   check(host==='127.0.0.1'||!local(u),'Local-only TLS needs a loopback listener')
   await new Promise((ok,fail)=>{server.once('error',fail);server.listen({host,port},()=>{server.off('error',fail);ok()})})
   const end=settings.disableJobs?async()=>{}:clocks(instance.env)
-  let stopped
-  async function stop(){
-    const wait=new Promise(ok=>server.close(ok))
-    await end()
-    server.closeAllConnections()
-    await wait
-    await drain()
-  }
-  return {server,cert,u,stop:()=>stopped??=stop()}
+  return {server,cert,u,stop:()=>stop(end)}
 }

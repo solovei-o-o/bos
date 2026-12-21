@@ -1,3 +1,4 @@
+import {boundedBytes} from './bounded-body.ts'
 export type IdentityEnvironment = {
   LEADGEN_OWNER_EMAIL?: string;
   LEADGEN_SITE_ORIGIN?: string;
@@ -92,24 +93,8 @@ export function authorizeMutation(request: Request, env: IdentityEnvironment, ma
 
 export async function boundMutationBody(request: Request, maxBytes = 131072): Promise<Request> {
   if (['GET', 'HEAD', 'OPTIONS'].includes(request.method.toUpperCase()) || !request.body) return request;
-  const reader = request.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  try {
-    while (true) {
-      const part = await reader.read();
-      if (part.done) break;
-      size += part.value.byteLength;
-      if (size > maxBytes) {
-        await reader.cancel().catch(() => undefined);
-        throw new RequestDenied(413, 'site_request_too_large', 'Запрос слишком большой.');
-      }
-      chunks.push(part.value);
-    }
-  } finally { reader.releaseLock(); }
-  const body = new Uint8Array(size);
-  let offset = 0;
-  for (const chunk of chunks) { body.set(chunk, offset); offset += chunk.byteLength; }
+  const body = await boundedBytes(request.body,maxBytes,
+    () => new RequestDenied(413,'site_request_too_large','Запрос слишком большой.'));
   return new Request(request.url, { method: request.method, headers: request.headers, body });
 }
 
@@ -119,8 +104,12 @@ export const privateHeaders = {
   'Referrer-Policy': 'same-origin',
 };
 
+export function privateJson(value: unknown, status = 200): Response {
+  return Response.json(value, { status, headers: privateHeaders });
+}
+
 export function deniedResponse(error: unknown): Response {
-  if (error instanceof RequestDenied) return Response.json({ code: error.code, message: error.message }, { status: error.status, headers: privateHeaders });
+  if (error instanceof RequestDenied) return privateJson({ code: error.code, message: error.message }, error.status);
   console.error('Leadgen request failed', error instanceof Error ? error.name : 'unknown');
-  return Response.json({ code: 'site_request_failed', message: 'Не удалось выполнить действие. Обновите страницу и повторите.' }, { status: 500, headers: privateHeaders });
+  return privateJson({ code: 'site_request_failed', message: 'Не удалось выполнить действие. Обновите страницу и повторите.' }, 500);
 }

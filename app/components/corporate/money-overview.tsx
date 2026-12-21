@@ -1,4 +1,5 @@
 'use client';
+import {utcDay as onDay,dayOffset} from '../../lib/utc-day.ts'
 import {useLivePanel} from './live-panel';
 
 import {registerLanguages} from '../i18n/uk.ts'
@@ -12,13 +13,12 @@ import {assertMoneyCalendarComplete,moneyCalendarTotalsKey,selectedMoneyPlans,su
 import { AdHistory } from './ad-history';
 import './money-overview.css';
 
-const onDay=(offset=0)=>new Date(Date.now()+offset*86400000).toISOString().slice(0,10);
 const views=['overview','payments','operations','coverage'] as const;
 type View=typeof views[number];
 type Plans={from:string;to:string;rows:PlannedPayment[]};
 
 async function readCalendar(path:string,signal:AbortSignal):Promise<Plans>{
-  const from=onDay(),to=new Date(Date.parse(from)+365*86400000).toISOString().slice(0,10)
+  const from=onDay(),to=dayOffset(from,365)
   const rows:PlannedPayment[]=[],seen=new Set<string>()
   let totals:PaymentCalendar['totals']|null=null
   for(let index=1;index<=100;index++){

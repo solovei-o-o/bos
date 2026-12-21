@@ -200,7 +200,7 @@ function createPlan(tx:Transaction,proposal:Proposal,automatic:boolean,lang:Lang
   if(!validDay(deadline)||deadline<work.day||deadline>dayOffset(work.day,365)||
     new Set(items.map(i=>i.toLowerCase())).size!==items.length)throw invalid()
   const skills=automatic?activeAbilities(s):new Set<Talent>()
-  const days=daysFor(proposal,work.day,skills.has('pace'))
+  const days=daysFor(proposal,work.day,skills.has('pace'),skills.has('buffer'))
   const jobs=items.map((item,i)=>approvedJob(item,days[i],work.day,lang,skills.has('guide')))
   tx.require("EXISTS(SELECT 1 FROM lg_core_nodes WHERE workspace_id=? AND id='core')",tx.t.workspace)
   book.goal={language:lang,title,deadline,start:work.day,ids:jobs.map(j=>j.id),paused:!automatic,last:null,ended:null,report:false}
@@ -208,6 +208,7 @@ function createPlan(tx:Transaction,proposal:Proposal,automatic:boolean,lang:Lang
   book.asking=false
   event(book,'approved',String(items.length))
   if(skills.has('pace'))event(book,'pace')
+  if(skills.has('buffer')&&days.at(-1)!==deadline)event(book,'buffer')
   if(skills.has('guide'))event(book,'guide',String(items.length*2))
   if(automatic)launch(tx,jobs[0],skills,true)
   for(const job of jobs)tx.create(job)
@@ -224,13 +225,20 @@ function advance(tx:Transaction){
     event(book,'finished')
     if(active.has('brief')&&!g.report){
       const t=words(g.language)
-      const summary=g.ids.map((id,i)=>(i+1)+'. '+work.tasks.find(job=>job.id===id)!.title).join('\n')
+      const detailed=active.has('handoff')
+      const summary=g.ids.map((id,i)=>{
+        const job=work.tasks.find(job=>job.id===id)!
+        const count=job.steps.filter(s=>s.done).length
+        const review=detailed?' · '+job.day+' · '+t('Звірено кроків','Проверено шагов','Steps checked','שלבים שנבדקו')+' '+count+'/'+job.steps.length:''
+        return (i+1)+'. '+job.title+review
+      }).join('\n')
       const note=t('Завершені завдання','Выполненные задачи','Finished tasks','משימות שהושלמו')+' · '+g.start+' → '+work.day+'\n'+summary
       const report=approvedJob((t('Підсумок','Итог','Summary','סיכום')+' · '+g.title).slice(0,160),work.day,work.day,g.language)
       report.status='done'
       tx.create(report,note)
       g.report=true
       event(book,'brief')
+      if(detailed)event(book,'handoff')
     }
   }else if(next){
     g.ended=null
@@ -246,7 +254,7 @@ function setTalent(tx:Transaction,id:Talent,enabled:boolean){
     if(!talent.eligible||talent.requires&&!activeAbilities(tx.state).has(talent.requires))throw forbidden()
     if(!book.talents.includes(id))book.talents.push(id)
   }else{
-    const affected=cards.filter(a=>a.requires===id||a.id===id)
+    const affected=cards.filter(a=>a.root===talent.root&&a.tier>=talent.tier)
     book.talents=book.talents.filter(value=>!affected.some(a=>a.id===value))
   }
   event(book,enabled?'enabled':'disabled',id)

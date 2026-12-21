@@ -1,14 +1,12 @@
+import {statement as stmt} from './bindings.ts'
+import {utcDay as today} from '../lib/utc-day.ts';
+import {calendarDate as date} from './calendar-date.ts';
 import { z } from 'zod';
 import { handlePaymentCalendar, validBooking } from './payment-calendar.ts';
 import { membershipFence, type ResolvedSiteActor } from './accounts.ts';
 import { RequestDenied } from './identity.ts';
 import { financeCurrencies, type FinanceMoney, type FinanceReport, type ProfitSummary } from '../components/corporate/finance-types.ts';
 
-const today = () => new Date().toISOString().slice(0,10);
-const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
-  const time = Date.parse(value + 'T00:00:00Z');
-  return Number.isFinite(time) && new Date(time).toISOString().slice(0,10) === value;
-});
 const id = z.string().trim().min(1).max(160).regex(/^[^\u0000-\u001f\u007f]+$/);
 const common = {
   requestId: id, bookedOn: date.refine(day => day <= today()),
@@ -37,8 +35,6 @@ const query=z.object({...rangeFields,
 type ProfitFilters=z.infer<typeof profitQuery>;
 
 type Actor = ResolvedSiteActor;
-type Param = string | number | null;
-const stmt = (db: D1Database, sql: string, params: Param[]) => db.prepare(sql).bind(...params);
 function denied(status: number, code: string, message: string): never { throw new RequestDenied(status,code,message); }
 function financeAccess(actor:Actor) {
   if (!['owner','admin','finance'].includes(actor.appRole)) denied(403,'finance_forbidden','Нет доступа к финансовому учёту.');

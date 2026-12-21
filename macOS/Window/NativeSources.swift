@@ -92,15 +92,16 @@ enum FeedItem:Identifiable {
         return rows.filter{$0.to==target && $0.hidden != true}
     }
     var shared:[RemoteMessage] {links.flatMap{feeds[$0.id]?.lines ?? []}}
-    func start(_ value:Seat) {
+    func start(_ value:Seat, activity:WindowActivity) {
         if previous !== value {reset();previous=value}
         user=value
         heartbeat?.cancel()
         refresh(force:true)
         heartbeat=Task { [weak self] in
             while !Task.isCancelled {
-                do{try await Task.sleep(for:.seconds(11))}catch{return}
-                if let self, NSApp.isActive {self.refresh()}
+                do{try await activity.nextRead(after:11)}catch{return}
+                guard let self else{return}
+                self.refresh()
             }
         }
     }

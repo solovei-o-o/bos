@@ -1,3 +1,5 @@
+import {statement as stmt, type Row} from './bindings.ts'
+import {receiptDigest as payloadDigest} from './fingerprint.ts';
 import { singleLine as printable } from './plain-line.ts';
 import { offsetDateTime } from './date-time.ts';
 import {applyStaffLaunch} from './staff-launch.ts';
@@ -12,8 +14,6 @@ type LaunchEnvironment = {
   LEADGEN_STAFF_LAUNCH?: string;
   LEADGEN_SALES_LAUNCH_PLAN?: string;
 };
-type Param = string | number | null;
-type Row = Record<string, unknown>;
 
 export const launchProvisionPath = '/api/leadgen/ingress/setup';
 const workspaceId = 'leadgen-sites-v1';
@@ -28,7 +28,6 @@ const launchConfig = z.object({
   keyHash: z.string().regex(hex32), keySuffix: z.string().regex(/^[0-9a-f]{4}$/),
 }).strict();
 type LaunchConfig = z.infer<typeof launchConfig>;
-const stmt = (db: D1Database, sql: string, params: Param[]) => db.prepare(sql).bind(...params);
 
 function authorizeRelease(request: Request, env: LaunchEnvironment) {
   const expected = env.LEADGEN_LAUNCH_SECRET ?? '';
@@ -52,8 +51,7 @@ function intakePlan(env: LaunchEnvironment): LaunchConfig {
 }
 
 async function receiptDigest(plan: LaunchConfig) {
-  const bytes = new TextEncoder().encode(JSON.stringify([plan.projectId, plan.sourceName, plan.buyerEmail, plan.keyHash, plan.keySuffix]));
-  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), value => value.toString(16).padStart(2, '0')).join('');
+  return payloadDigest([plan.projectId, plan.sourceName, plan.buyerEmail, plan.keyHash, plan.keySuffix]);
 }
 
 async function matchedSetup(db: D1Database, plan: LaunchConfig) {

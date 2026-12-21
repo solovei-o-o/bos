@@ -1,6 +1,5 @@
 import { utcDateTime } from './date-time.ts';
 import { z } from 'zod';
-import { RequestDenied } from './identity.ts';
 import type { ResolvedSiteActor } from './accounts.ts';
 
 type Actor=ResolvedSiteActor;
@@ -43,9 +42,4 @@ export async function readAudit(db:D1Database,a:Actor,raw:unknown={}){
   await a.validate(db);
   const entries=res.results.slice(0,40),last=entries.at(-1);
   return {entries,next:res.results.length>40&&last?{before:last.at,cursor:last.id}:null};
-}
-export async function handleAudit(request:Request,db:D1Database,a:Actor){
-  const url=new URL(request.url);if(url.pathname!=='/api/core/audit')return null;
-  if(request.method!=='GET')throw new RequestDenied(405,'audit_method','The journal is read-only.');
-  try{return Response.json(await readAudit(db,a,Object.fromEntries(url.searchParams)));}catch(e){if(e instanceof z.ZodError)throw new RequestDenied(422,'audit_input','Invalid filter.');throw e;}
 }

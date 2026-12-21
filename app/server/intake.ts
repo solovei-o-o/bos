@@ -1,19 +1,18 @@
+import {statement as stmt, first as one, type Row} from './bindings.ts'
+import {hexBytes as toHex,textDigest as keyHash} from './fingerprint.ts';
+import {intakeURL} from './intake-url.ts';
 import { z } from 'zod';
 import { resolveZapDelivery } from './zapier-receipts.ts';
 import { isCrmExecutive, membershipFence, type ResolvedSiteActor } from './accounts.ts';
 import { boundMutationBody, privateHeaders, RequestDenied } from './identity.ts';
 import { ApiError, receiveBuyerLead, type LeadgenActor } from './leadgen.ts';
 
-type Row = Record<string, unknown>;
-type Param = string | number | null;
 const workspaceId = 'leadgen-sites-v1';
 const ingressPath = '/api/leadgen/ingress';
 const maxIngressBytes = 32 * 1024;
 const sourceKeyPattern = /^Bearer (cdk_[0-9a-f]{64})$/i;
 const sourceId = z.string().trim().min(1).max(160).refine(value => !/[\u0000-\u001f\u007f]/.test(value));
 const keyInput = z.object({ action: z.enum(['rotate', 'revoke']), sourceId, revision: z.number().int().positive().optional() }).strict();
-const stmt = (db: D1Database, sql: string, params: Param[]) => db.prepare(sql).bind(...params);
-const one = (db: D1Database, sql: string, params: Param[]) => stmt(db, sql, params).first<Row>();
 const now = () => new Date().toISOString();
 const fromSource = `FROM lg_sources s
   JOIN lg_projects p ON p.workspace_id=s.workspace_id AND p.id=s.project_id
@@ -25,14 +24,6 @@ const keyColumns = `s.id AS source_id,s.project_id,s.name AS source_name,(${sour
 
 function deny(status: number, code: string, message: string): never {
   throw new RequestDenied(status, code, message);
-}
-
-function toHex(bytes: Uint8Array) {
-  return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
-}
-
-async function keyHash(token: string) {
-  return toHex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token))));
 }
 
 function metadata(row: Row) {
@@ -102,14 +93,6 @@ async function changeKey(db: D1Database, actor: ResolvedSiteActor, body: unknown
   return { key: metadata(saved), token };
 }
 
-function ingressEndpoint(configured?: string) {
-  try {
-    const url = new URL(configured ?? '');
-    if (url.protocol === 'https:' && !url.username && !url.password && !url.search && !url.hash && url.pathname === '/v1/leads') return url.href;
-  } catch { /* Unconfigured or invalid origins are not advertised to staff. */ }
-  return null;
-}
-
 export async function handleIntakeKeyRequest(request: Request, db: D1Database, actor: ResolvedSiteActor, configuredEndpoint?: string): Promise<Response | null> {
   if (!/^\/api\/(?:admin\/)?leadgen\/intake-keys$/.test(new URL(request.url).pathname)) return null;
   if (!isCrmExecutive(actor)) {
@@ -122,7 +105,7 @@ export async function handleIntakeKeyRequest(request: Request, db: D1Database, a
     }
     const result = request.method === 'GET' ? await keyList(db, actor) : await changeKey(db, actor, await request.json());
     await actor.validate(db);
-    return Response.json({ ...result, endpoint: ingressEndpoint(configuredEndpoint) }, { headers: privateHeaders });
+    return Response.json({ ...result, endpoint: intakeURL(configuredEndpoint)?.href??null }, { headers: privateHeaders });
   } catch (error) {
     if (error instanceof z.ZodError || error instanceof SyntaxError) deny(422, 'intake_input_invalid', 'Проверьте источник и действие с ключом.');
     throw error;

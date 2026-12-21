@@ -1,7 +1,7 @@
 import {z} from 'zod'
 import type {LeadgenActor} from './leadgen.ts'
 import {membershipFence} from './accounts.ts'
-import {privateHeaders,RequestDenied} from './identity.ts'
+import {privateJson as reply,RequestDenied} from './identity.ts'
 import {customerNumberSql,ensureDeskNumbers,joins,trackedDesks} from './desk-outcomes.ts'
 import {managerGrant,bookedTime} from './sale-booking.ts'
 import {noContactWithdrawal} from './manual-contact.ts'
@@ -24,7 +24,6 @@ type Row={
 }
 type Guard={sql:string;values:(string|number|null)[]}
 type Reporter={channel:'telegram'|'crm';id:string;name:string;guard:Guard}
-const reply=(body:unknown)=>Response.json(body,{headers:privateHeaders})
 const deny=()=>new RequestDenied(403,'sale_forbidden','Sales access required.')
 const conflict=()=>new RequestDenied(409,'sale_changed','This record changed. Reload the sale details.')
 const eligible=`l.is_test=0 AND l.quality_status='valid' AND l.quality_reason IS NOT 'review_required'

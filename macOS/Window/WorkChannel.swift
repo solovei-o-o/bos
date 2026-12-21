@@ -8,6 +8,8 @@ import Foundation
     // renders the account, prompt, response, employee or customer name.
     enum Delivery {case working, ready, uncertain}
     @Published private(set) var delivery:Delivery?
+    private let activity:WindowActivity
+    init(activity:WindowActivity){self.activity=activity}
     private var detached=false
     private var following=false
     func park(_ hidden:Bool) {
@@ -106,10 +108,15 @@ import Foundation
         if instance==nil {start()}
         else if !loading {request("view")}
         watch?.cancel()
-        watch=Task { [weak self] in
+        watch=Task { [weak self,activity] in
             while !Task.isCancelled {
-                do {try await Task.sleep(for:.seconds(self?.sending==true || self?.live==true ? 3:8))}catch{return}
-                if let self,NSApp.isActive,self.instance != nil,!self.loading {self.request("view")}
+                do {
+                    try await Task.sleep(for:.seconds(self?.sending==true || self?.live==true ? 3:8))
+                    try await activity.waitForUse(inFlight:self?.sending==true || self?.live==true)
+                }catch{return}
+                guard let self,self.instance != nil,!self.loading else {continue}
+                // Complete an existing turn for the detached delivery badge.
+                if self.activity.foreground || self.sending || self.live {self.request("view")}
             }
         }
     }

@@ -1,10 +1,10 @@
+import {receiptDigest} from '../fingerprint.ts'
 import {forbidden,invalid,type Team} from './access.ts'
 
 // The work acceptance ledger predates lg_members and identifies people by
 // workspace + account. Reuse this identity across API, assignments and cards.
 export async function reviewActor(workspace:string,user:string){
-  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([workspace,user])))
-  return 'u_'+Array.from(new Uint8Array(bytes).slice(0,16),b=>b.toString(16).padStart(2,'0')).join('')
+  return 'u_'+(await receiptDigest([workspace,user])).slice(0,32)
 }
 
 export async function reviewAccess(t:Team){

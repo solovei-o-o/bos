@@ -43,7 +43,17 @@ struct DemoFrame:Decodable,Sendable {
 
 // One process per rehearsal. Each role retains a separate ephemeral WK data
 // store even in split view. Browsing never leaves the demo's pinned origin.
-@MainActor final class Exhibit:NSObject,ObservableObject,WKNavigationDelegate,WKUIDelegate {
+// WKWebView retains its delegates weakly. Both rehearsal modes deny
+// camera, microphone and local file dialogs, even when switching roles.
+@MainActor final class PreviewUI:NSObject,WKUIDelegate {
+    static let shared=PreviewUI()
+    func webView(_ web:WKWebView,requestMediaCapturePermissionFor site:WKSecurityOrigin,initiatedByFrame frame:WKFrameInfo,
+                 type:WKMediaCaptureType,decisionHandler:@escaping (WKPermissionDecision)->Void){decisionHandler(.deny)}
+    func webView(_ web:WKWebView,runOpenPanelWith p:WKOpenPanelParameters,initiatedByFrame frame:WKFrameInfo,
+                 completionHandler:@escaping ([URL]?)->Void){completionHandler(nil)}
+}
+
+@MainActor final class Exhibit:NSObject,ObservableObject,WKNavigationDelegate {
     @Published var mode:StageView = .space
     @Published private(set) var lang="uk"
     @Published private(set) var ready=false
@@ -97,7 +107,7 @@ struct DemoFrame:Decodable,Sendable {
         let v=WKWebView(frame:.zero,configuration:conf)
         v.underPageBackgroundColor=NSColor(red:0.051,green:0.061,blue:0.101,alpha:1)
         v.navigationDelegate=self
-        v.uiDelegate=self
+        v.uiDelegate=PreviewUI.shared
         v.allowsBackForwardNavigationGestures=false
         v.allowsMagnification=false
         return v
@@ -253,8 +263,4 @@ struct DemoFrame:Decodable,Sendable {
     func webView(_ web:WKWebView,didFailProvisionalNavigation nav:WKNavigation!,withError error:Error){if pages.contains(web){fail()}}
     func webView(_ web:WKWebView,didFail nav:WKNavigation!,withError error:Error){if pages.contains(web){fail()}}
     func webViewWebContentProcessDidTerminate(_ web:WKWebView){if pages.contains(web){fail()}}
-    func webView(_ web:WKWebView,requestMediaCapturePermissionFor site:WKSecurityOrigin,initiatedByFrame frame:WKFrameInfo,
-                 type:WKMediaCaptureType,decisionHandler:@escaping (WKPermissionDecision)->Void){decisionHandler(.deny)}
-    func webView(_ web:WKWebView,runOpenPanelWith p:WKOpenPanelParameters,initiatedByFrame frame:WKFrameInfo,
-                 completionHandler:@escaping ([URL]?)->Void){completionHandler(nil)}
 }

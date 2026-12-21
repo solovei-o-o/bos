@@ -2,6 +2,8 @@ import {projectTeam} from '../../lib/team-roles.ts'
 import {z} from 'zod'
 import type {Score} from '../../lib/workday.ts'
 import {earned as xpSQL,joinGrade,scoreColumns} from './scores.ts'
+import {readPrivate} from './private-records.ts'
+import {talentCards,type Notebook} from '../../lib/journey.ts'
 import {companionFor,hulls,levelFor,ranked,spectra,type Companion} from '../../lib/astra.ts'
 import {dayOffset,kyivDay} from '../../lib/team.ts'
 import {personalPlanningScope,planningCatalog,visibleEntries} from '../core-planning.ts'
@@ -28,11 +30,22 @@ export function personalProgress(t:Team,nodeIds:string[]){
   const personal=personalPlanningScope(actor)
   const tasks=`e.workspace_id=? AND e.kind='task' AND e.node_id IN (SELECT value FROM json_each(?)) AND (${personal.sql})`
   const args=[workspace,JSON.stringify(nodeIds),...personal.args]
-  const count=db.prepare(`SELECT COUNT(*) total,COUNT(CASE WHEN e.status='done' THEN 1 END) done,COALESCE(sum(${xpSQL}),0) xp
+  const count=db.prepare(`SELECT COUNT(*) total,COUNT(CASE WHEN (${xpSQL})>0 THEN 1 END) done,COALESCE(sum(${xpSQL}),0) xp
        FROM lg_core_plan_entries e ${joinGrade} WHERE ${tasks}`).bind(...args)
   return {tasks,args,count}
 }
 
+// The lightweight Dot window uses the same style and earned badge as the
+// workspace. Send no name, task, timer, history or stored notebook contents.
+export async function appearance(t:Team){
+  const id=who(t),params=[t.workspace,t.key,id]
+  const [pilot,badges]=await t.db.batch([
+    t.db.prepare('SELECT skin,color FROM lg_astra_companions WHERE '+row).bind(...params),
+    t.db.prepare("SELECT json_extract(state_json,'$.badge') AS badge FROM lg_astra_journeys WHERE "+row).bind(...params)
+  ])
+  const {skin,color}=pilot.results[0] as Companion??companionFor(id)
+  return {skin,color,badge:(badges.results[0] as {badge:number|null}|undefined)?.badge??null}
+}
 export async function companion(req:Request,t:Team){
   const {workspace,key,db,fence,actor}=t,identity=who(t)
   const {nodes}=await planningCatalog(db,actor)
@@ -81,12 +94,18 @@ export async function companion(req:Request,t:Team){
       FROM picks p LEFT JOIN lg_team_task_steps first_step ON first_step.workspace_id=? AND first_step.task_id=p.id
         AND first_step.id=(SELECT s.id FROM lg_team_task_steps s WHERE s.workspace_id=? AND s.task_id=p.id AND s.removed=0 AND s.done=0
           ORDER BY s.created_at,s.id LIMIT 1)`).bind(...args,current,today,today,today,workspace,workspace,workspace,workspace),
-    db.prepare(`SELECT json_extract(state_json,'$.badge') badge FROM lg_astra_journeys WHERE ${row}`).bind(...pk),
+    db.prepare(`SELECT json_extract(state_json,'$.badge') badge,${current?'revision,state_json':'0 AS revision'} FROM lg_astra_journeys WHERE ${row}`).bind(...pk),
   ])
   const badge=(earned.results[0] as {badge:number|null}|undefined)?.badge??null
   const {total,done,xp}=count.results[0] as {total:number;done:number;xp:number}
   const next=list.results as Suggestion[]
-  const focus=current&&next[0]?.id===current?{task:current,until}:null
+  const record=earned.results[0] as {revision:number;state_json?:string}|undefined
+  const enabled=record?.state_json?readPrivate<Notebook>(t,'journey',record.revision,record.state_json).talents:[]
+  // The focus branch uses personal task completions exclusively. Reuse the
+  // same rules when a task is reopened or a prerequisite is switched off.
+  const shield=!!current&&Array.isArray(enabled)&&talentCards('uk',{done,onTime:0,withSteps:0,early:0,today:0,ticks:0},enabled)
+    .some(c=>c.id==='shield'&&c.active)
+  const focus=current&&next[0]?.id===current?{task:current,until,...(shield?{shield:true}:{})}:null
   return {pilot:style(settings),badge,revision:settings.revision,minutes:settings.minutes,progress:{total,done,...levelFor(xp)},focus,serverTime,today,next}
 }
 export type CompanionState=Awaited<ReturnType<typeof companion>>
@@ -143,7 +162,7 @@ export async function league(req:Request,t:Team){
       AND NOT EXISTS(SELECT 1 FROM lg_symbiotic_cases b WHERE b.workspace_id=e.workspace_id AND b.id=e.id AND b.kind IN ('budget_draft','budget_review'))
       GROUP BY e.assignee_id`).bind(workspace,workspace,ids,...(weekly?[period.from,period.to]:[period.id,...args])),
     db.prepare('SELECT identity,name,skin,color FROM lg_astra_companions WHERE workspace_id=?').bind(workspace),
-    db.prepare(`SELECT identity,json_extract(state_json,'$.badge') badge FROM lg_astra_journeys
+    db.prepare(`SELECT identity,json_extract(state_json,'$.badge') badge,json_extract(state_json,'$.talents') talents FROM lg_astra_journeys
       WHERE workspace_id=? AND json_type(state_json,'$.badge')='integer'`).bind(workspace),
   ])
   const badges=new Map((earned.results as {identity:string;badge:number}[]).map(b=>[b.identity,b.badge]))

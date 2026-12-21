@@ -2,7 +2,7 @@ import {z} from 'zod'
 import {validSchedule} from '../lib/shift-schedule.ts'
 import {hasDeskSupervision,membershipFence,type ResolvedSiteActor as Actor} from './accounts.ts'
 import {offsetDateTime} from './date-time.ts'
-import {privateHeaders,RequestDenied} from './identity.ts'
+import {privateJson as response,RequestDenied} from './identity.ts'
 import {schedule} from './shift-deadlines.ts'
 import {conflict,statement,unavailable,type ShiftRow} from './shift-store.ts'
 
@@ -20,7 +20,6 @@ const changeTime=z.object({
 const invalid=()=>new RequestDenied(422,'shift_control','Check the schedule or time range.')
 const duplicate=()=>conflict('This request ID was already used with different values.')
 const stale=()=>conflict('This record changed or overlaps another shift. Refresh before saving.')
-const response=(data:unknown)=>Response.json(data,{headers:privateHeaders})
 const globalDesk=(a:Actor)=>a.appRole==='owner'||a.appRole==='admin'
 function checkScope(a:Actor,p:string){
   if(!globalDesk(a)&&!a.projectIds.includes(p))throw unavailable()

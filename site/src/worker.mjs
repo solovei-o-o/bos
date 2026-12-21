@@ -1,6 +1,6 @@
 // This is a distribution surface only. It never receives company records,
 // employee tokens or install profiles. A source build is unavailable here.
-export const version='7.7.7'
+export const version='8.0.0'
 export const download='/downloads/Workspace-bOS-'+version+'-macOS-arm64.dmg'
 export const publicPaths=new Set(['/', '/index.html', '/styles.css', '/portal.js', '/explore.js', '/explore.css', '/spatial.js', '/logo.svg', '/release.js',
   ...['suite','crm','tracker','workspace','agent','trading','finance','conversation'].map(id=>'/images/'+id+'.png'),

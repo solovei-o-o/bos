@@ -1,4 +1,5 @@
 'use client'
+import {watchReads} from '../../lib/refresh-loop.ts'
 import {useEffect,useRef,useState} from 'react'
 import {BookOpen,ChevronLeft,FileText,Plus,RefreshCw,Save,Search} from 'lucide-react'
 import {useI18n} from '../i18n'
@@ -18,20 +19,12 @@ export default function GoogleDocs({desk}:{desk:Desk}){
   const more=useAction(()=>{})
   useEffect(()=>{
     if(!active)return
-    const controller=new AbortController()
-    let loading=false
-    const run=async()=>{
-      if(document.hidden||loading)return
-      loading=true
+    return watchReads(async signal=>{
       try{
-        const list=await read<DocPage>({action:'list',query:filter.trim()||undefined},controller.signal)
-        if(!controller.signal.aborted){fill(list);report('')}
-      }catch(e){if(!controller.signal.aborted){fill(undefined);report(readError(e))}}
-      finally{loading=false}
-    }
-    const start=setTimeout(run,filter?300:0),tick=setInterval(run,60000)
-    document.addEventListener('visibilitychange',run)
-    return ()=>{clearTimeout(start);clearInterval(tick);controller.abort();document.removeEventListener('visibilitychange',run)}
+        const list=await read<DocPage>({action:'list',query:filter.trim()||undefined},signal)
+        if(!signal.aborted){fill(list);report('')}
+      }catch(e){if(!signal.aborted){fill(undefined);report(readError(e))}}
+    },60000,{delay:filter?300:0}).stop
   },[active,count,filter])
   const choose=(id:string)=>{if(id!==file&&(!file||canNavigate()))select(id)}
   return <div className="ym-stack">
@@ -100,25 +93,17 @@ export function DocEditor({file,close,changed}:{file:string;close:()=>void;chang
   const dirty=!!draft,clash=draft&&draft.revision!==doc?.revision
   useDraftGuard(dirty)
   useEffect(()=>{
-    const controller=new AbortController()
     if(action.busy)return
-    let busy=false
-    const refresh=async()=>{
-      if(document.hidden||busy)return
-      busy=true
+    return watchReads(async signal=>{
       try{
-        const d=await read<OpenDoc>({action:'open',file},controller.signal)
-        if(!controller.signal.aborted){set(d);issue('')}
+        const d=await read<OpenDoc>({action:'open',file},signal)
+        if(!signal.aborted){set(d);issue('')}
       }catch(e){
-        if(controller.signal.aborted)return
+        if(signal.aborted)return
         if([401,403,404,409].includes((e as {status:number}).status)){set(undefined);write(undefined)}
         issue(readError(e))
-      }finally{busy=false}
-    }
-    void refresh()
-    const timer=setInterval(refresh,35000)
-    document.addEventListener('visibilitychange',refresh)
-    return ()=>{controller.abort();clearInterval(timer);document.removeEventListener('visibilitychange',refresh)}
+      }
+    },35000).stop
   },[file,action.busy,tick])
   const edit=leaf?.editable?'edit':'append'
   const label=w('Додати нотатку','Добавить заметку','Append a note','הוספת הערה')

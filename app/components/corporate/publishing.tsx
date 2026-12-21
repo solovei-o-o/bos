@@ -1,4 +1,5 @@
 'use client';
+import {useLeaveGuard} from '../draft-guard.ts'
 
 import {useEffect,useId,useRef,useState,type FormEvent} from 'react';
 import {ArrowUpRight,Check,ChevronDown,ChevronUp,Copy,FileText,Globe,Heart,MessageCircle,PenLine,Plus,RefreshCw,Send} from 'lucide-react';
@@ -96,14 +97,7 @@ function PageLibraryPanel(){
   const editorHeading=useRef<HTMLHeadingElement>(null), slugHelp=useId(),sourceHelp=useId();
   const editing=editor?.id;
   useEffect(()=>{if(editing)editorHeading.current?.focus();},[editing]);
-  useEffect(()=>{
-    if(!dirty)return;
-    const warn=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};
-    const navigate=(e:MouseEvent)=>{const a=e.target instanceof Element?e.target.closest('a[href]'):null;
-      if(a instanceof HTMLAnchorElement&&a.target!=='_blank'&&!e.ctrlKey&&!e.metaKey&&!window.confirm(l.leaving)){e.preventDefault();e.stopPropagation();}};
-    window.addEventListener('beforeunload',warn);document.addEventListener('click',navigate,true);
-    return()=>{window.removeEventListener('beforeunload',warn);document.removeEventListener('click',navigate,true);};
-  },[dirty,l.leaving]);
+  useLeaveGuard(dirty,l.leaving);
   function allowLeave(){return !write.busy&&(!dirty||window.confirm(l.leaving));}
   function close(){setEditor(null);setDirty(false);setNotice(null);write.clearError();setManualUrl('');}
   function start(record?:PageRecord){

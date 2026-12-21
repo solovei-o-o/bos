@@ -1,6 +1,6 @@
 import {createHash,timingSafeEqual} from 'node:crypto'
 import {z} from 'zod'
-import {boundMutationBody,privateHeaders,RequestDenied} from './identity.ts'
+import {boundMutationBody,privateJson as reply,RequestDenied} from './identity.ts'
 import {recordShiftCallEvent,shiftRoutingState} from './shift-calls.ts'
 
 export type ShiftProviderEnvironment={LEADGEN_SHIFT_PROVIDER_KEYS?:string}
@@ -10,7 +10,6 @@ const event=line.extend({legId:z.string().regex(/^[\w.-]{1,128}$/),eventId:z.str
  occurredAt:z.iso.datetime({offset:true}),type:z.enum(['offered','answered','ended','rona','busy','overflow','failed'])}).strict()
 const credential=z.object({workspaceId:z.string().min(1).max(160),sha256:z.string().regex(/^[0-9a-f]{64}$/)}).strict()
 const denied=()=>new RequestDenied(401,'shift_provider_auth','Provider authentication required.')
-const reply=(data:unknown)=>Response.json(data,{headers:privateHeaders})
 
 // Inbound router calls routing before delivery, then posts the events for that individual agent leg.
 // Caller identity and project come exclusively from the credential and provisioned extension.

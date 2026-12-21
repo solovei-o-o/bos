@@ -1,4 +1,6 @@
 'use client'
+import {nameLookup} from '../../lib/name-lookup.ts'
+import {useDraftGuard} from '../draft-guard'
 import {buyingLeadHelp} from '../../lib/team-roles.ts'
 import {usePanel} from '../team/panel'
 import {openLink} from '../team/tools'
@@ -56,11 +58,7 @@ export function RoleWorkspace({ session, apiClient, technical = false }: { sessi
  const isOwner = session.appRole === 'owner', isAdmin = session.appRole === 'admin'
  const markDirty = useCallback<DirtyHandler>((key, dirty) => setDirtyForms(old => dirty ? old.includes(key) ? old : [...old, key] : old.filter(value => value !== key)), [])
  const names:Record<Tab,string>={projects:'Проекты',teams:'Афилейты',sources:'Источники',tools:'Технические инструменты',overview:'Обзор владельца',members:'Команда и доступы'}
- useEffect(() => {
-  if (!dirtyForms.length) return
-  const protect = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = '' }
-  window.addEventListener('beforeunload', protect); return () => window.removeEventListener('beforeunload', protect)
- }, [dirtyForms.length])
+ useDraftGuard(!!dirtyForms.length)
  function discardDrafts() {
   if (dirtyForms.length && !window.confirm(t('Есть несохранённые изменения. Перейти и удалить черновик?'))) return false
   setDirtyForms([]); return true
@@ -105,8 +103,8 @@ export function RoleWorkspace({ session, apiClient, technical = false }: { sessi
  const resetFilters = () => setFilters(old => ({ ...old, [tab]: { ...emptyFilters } }))
  const totals = data?.report.totals || {}
  const number = (key: string) => typeof totals[key] === 'number' ? String(totals[key]) : '—'
- const projectName = (id: string) => data?.projects.find(project => project.id === id)?.name || id
- const teamName = (id: string) => data?.teams.find(team => team.id === id)?.name || id
+ const projectName = nameLookup(data?.projects)
+ const teamName = nameLookup(data?.teams)
  const title = technical ? 'Технический кабинет' : 'Кабинет владельца'
  const filteredProjects = data?.projects.filter(project => matchesActive(project.active, filter.status) && matchesSearch(filter.search, project.name, project.niche)) || []
  const filteredTeams = data?.teams.filter(team => matchesActive(team.active, filter.status) && matchesSearch(filter.search, team.name)) || []

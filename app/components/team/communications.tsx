@@ -1,6 +1,7 @@
 'use client'
 import {usePrepared} from './messenger-state'
-import {positionLabel,type Position} from '../../lib/team-roles'
+import type {Position} from '../../lib/team-roles'
+import {jobLabel} from '../../lib/server-seat'
 import {ui} from '../i18n/interface'
 import {useI18n} from '../i18n'
 import {words} from '../../lib/journey'
@@ -54,7 +55,7 @@ function Staff(){
     })
   }
   const [search,setSearch]=useState('')
-  const label=(p:Person)=>positionLabel[p.project??(p.role==='buying_head'?'meta_ads':p.role as Position)]??ui(roomNames[p.department])
+  const label=(p:Person)=>jobLabel(p.project??(p.role==='buying_head'?'meta_ads':p.role as Position))??ui(roomNames[p.department])
   const rows=query.data?.people.filter(p=>[p.name,label(p),p.google,p.chatgpt,ui(roomNames[p.department])].some(v=>v?.toLowerCase().includes(search.toLowerCase())))
   return <div className="ym-stack">
     <div className="ym-between ym-wrap"><input type="search" data-orbit="staff" value={search} onChange={e=>setSearch(e.target.value)} placeholder={ui("Ім’я або пошта")} aria-label={ui("Пошук у команді")}/>

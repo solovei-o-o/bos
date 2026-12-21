@@ -1,10 +1,12 @@
 'use client'
+import {watchReads} from '../../lib/refresh-loop.ts'
 import {lazy,Suspense,useEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react'
 import {Link2,Archive,ArchiveRestore,ArrowLeft,AtSign,Bell,BellOff,Bookmark,CheckCheck,ChevronRight,Hash,LockKeyhole,MessageCircle,MessagesSquare,
   Pin,PinOff,Pencil,Search,SquarePen,UsersRound,X} from 'lucide-react'
 import {ServiceContact} from '../service/Signal'
 import {chatTarget,iconFor,type ChatFolder,type ChatHit,type ChatTarget,type Conversation,type DialogList} from '../../lib/messenger'
 import {roomLabel} from '../../lib/team'
+import {api,jsonBody} from '../api'
 import {ui} from '../i18n/interface'
 import {WorkMenuButton} from '../work-menu/context'
 import {PilotBadge,useAstra} from './companion'
@@ -60,22 +62,19 @@ export default function Chat({desk,target,onChoose}:Props){
   const query=useLoad<DialogList>(preview?null:chats+'?limit='+limit,live?24000:4300)
   useInboxRefresh(query.revalidate)
   const action=useAction(()=>notifyInbox(true))
-  const linked=useLoad<ChatSources>(telegram&&!preview?sourcePath:null,40000)
+  const overview=!panel&&(!!selected.list||empty)
+  // A Telegram sync already refreshes this list. Keep the slower fallback
+  // only outside that view or when no account is linked.
+  const linked=useLoad<ChatSources>(telegram&&!preview?sourcePath:null,overview?data=>data?.telegram?0:40000:40000)
   const sources=linked.error?[]:linked.data?.rows??[]
   const updateSources=linked.revalidate
-  const syncOpen=!!linked.data?.telegram&&!panel&&(!!selected.list||empty)
+  const syncOpen=!!linked.data?.telegram&&overview
   useEffect(()=>{
     if(!syncOpen)return
-    let alive=true,busy=false
-    const update=async()=>{
-      if(document.hidden||busy)return
-      busy=true
-      try{await send('/api/team/telegram',{action:'sync'})}catch{/* Access is rechecked on every list read. */}
-      finally{if(alive)updateSources();busy=false}
-    }
-    void update()
-    const id=setInterval(update,19000)
-    return ()=>{alive=false;clearInterval(id)}
+    return watchReads(async signal=>{
+      try{await api('/api/team/telegram',{method:'POST',signal,...jsonBody({action:'sync'})})}catch{/* Access is rechecked on every list read. */}
+      finally{if(!signal.aborted)updateSources()}
+    },19000).stop
   },[syncOpen,updateSources])
   const forTarget=(to:ChatTarget)=>sources.find(r=>!r.hidden&&same(to,r.to))
   const visible=sources.filter(r=>!r.hidden&&!r.to&&

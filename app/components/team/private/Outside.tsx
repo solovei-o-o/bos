@@ -1,3 +1,4 @@
+import {watchReads} from '../../../lib/refresh-loop.ts'
 import {serverSeat} from '../../../lib/server-seat'
 import {useEffect,useRef,useState} from 'react'
 import {ArrowUpRight,Check,Copy,ExternalLink,History,KeyRound,Maximize2,Minimize2,PanelsTopLeft,ShieldCheck,X} from 'lucide-react'
@@ -8,6 +9,7 @@ import {useI18n} from '../../i18n'
 import {ui} from '../../i18n/interface'
 import {record,work,type Destination,type Outside} from '../../work-activity'
 import {Tile,panelNative,take,openApp} from './Launchpad'
+import AdsPanel from './AdsPanel'
 import './outside.css'
 
 const locations={home:aioHome,...aioSections}
@@ -45,10 +47,8 @@ function ExternalApp({app,shown,open}:Props&{shown:boolean}){
     const ctrl=new AbortController(),{signal}=ctrl
     if(!shown){widen(false);if(!visited.current)return}
     visited.current=true
-    let running=false,first=true
-    const check=async()=>{
-      if(running)return
-      running=true
+    let first=true
+    const loop=watchReads(async signal=>{
       try{
         const a=await work<Access>('outside',{app},signal)
         if(signal.aborted)return
@@ -63,15 +63,12 @@ function ExternalApp({app,shown,open}:Props&{shown:boolean}){
           }
         }
       }catch{if(!signal.aborted){allow(undefined);fail(true);select(undefined);launch(false);widen(false)}}
-      finally{running=false;first=false}
-    }
-    void check()
-    const pulse=window.setInterval(()=>{if(!document.hidden)void check()},20000)
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden)void check()},{signal})
+      finally{if(!signal.aborted)first=false}
+    },20000,{initialWhileHidden:true})
     window.addEventListener('bos:work-delayed',()=>warn(true),{signal})
     document.addEventListener('keydown',e=>{if(e.key==='Escape')widen(false)},{signal})
     return ()=>{
-      ctrl.abort();clearInterval(pulse)
+      ctrl.abort();loop.stop()
       if(shown&&attached.current){attached.current=false;record(desk?'adspower.return':'aio.return')}
     }
   },[app,native,retry,shown])
@@ -105,8 +102,8 @@ function ExternalApp({app,shown,open}:Props&{shown:boolean}){
       {bad&&<p role="alert">{w('Не вдалося підтвердити дію.','Не удалось подтвердить действие.','Could not confirm the action.','הפעולה לא אושרה.')}</p>}
       <div className="bo-card" ref={frame} data-large={wide||undefined}>
         <header>
-          <Tile id={app}/><div><h2>{title}{demo&&<b>DEMO</b>}</h2>
-            <p><bdi dir="ltr">{desk?'www.adspower.com':'app.aio.tech/app/'}</bdi> · {demo?w('Навчальний приклад без зовнішнього з’єднання','Учебный пример без внешнего подключения',
+          <Tile id={app}/><div>{(!serverSeat||demo)&&<h2>{title}{demo&&<b>DEMO</b>}</h2>}
+            <p><bdi dir="ltr">{desk?'app.adspower.com':'app.aio.tech/app/'}</bdi> · {demo?w('Навчальний приклад без зовнішнього з’єднання','Учебный пример без внешнего подключения',
               'Offline practice. No external connections.','תרגול מקומי ללא חיבור חיצוני'):account}</p></div>
           {shown&&<button type="button" data-vault title={ui('Робочі паролі')} aria-label={ui('Робочі паролі')} onClick={()=>open('/crm?view=locker&app='+app)}><KeyRound/></button>}
           {selected&&<>
@@ -121,16 +118,14 @@ function ExternalApp({app,shown,open}:Props&{shown:boolean}){
             onClick={()=>{report(true);record('aio.link')}}>{marked?<Check/>:<History/>}{w('Позначити копіювання','Отметить копирование','Mark link copied','סימון העתקת קישור')}</button>}
           {!demo&&!native&&<a href={locations[selected??'home']} target="_blank" rel="noopener noreferrer" onClick={()=>record('aio.open')}><ExternalLink/>AIO</a>}
         </div>}
-        {desk&&!demo&&<div className="bo-shelf">
+        {desk&&!demo&&serverSeat&&!native&&shown&&<AdsPanel wide={wide} widen={widen}/>}
+        {desk&&!demo&&(!serverSeat||native)&&<div className="bo-shelf">
           {native?<button type="button" data-bos-outside="adspower"><PanelsTopLeft/>{launchText} AdsPower</button>:
             <a href={adsPortal} rel="noopener noreferrer" target="_blank" data-open-outside onClick={()=>record('adspower.open')}>
               {launchText} AdsPower <ExternalLink/></a>}
           {native?<button type="button" data-bos-outside="adspower.site">www.adspower.com</button>:
             <a href={adsWebsite} rel="noopener noreferrer" target="_blank">www.adspower.com <ExternalLink/></a>}
-          <p>{serverSeat?w('Для входу через Google відкрий AdsPower в окремій вкладці. Профілі запускаються в застосунку AdsPower.',
-            'Для входа через Google открой AdsPower в отдельной вкладке. Профили запускаются в приложении AdsPower.',
-            'Open AdsPower in a separate tab to sign in with Google. Profiles run in the AdsPower app.',
-            'לכניסה דרך Google יש לפתוח את AdsPower בכרטיסייה נפרדת. הפרופילים פועלים ביישום AdsPower.'):native?w('Кабінет відкриється поруч. Профіль запускається в AdsPower на цьому Mac.',
+          <p>{native?w('Кабінет відкриється поруч. Профіль запускається в AdsPower на цьому Mac.',
             'Кабинет откроется рядом. Профиль запускается в AdsPower на этом Mac.',
             'The console opens alongside bOS. Profiles run in AdsPower on this Mac.',
             'המסוף ייפתח לצד bOS. הפרופיל פועל ביישום AdsPower במחשב זה.'):

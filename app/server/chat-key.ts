@@ -1,9 +1,9 @@
-import {createHash} from 'node:crypto'
+import {sha256Hex as digest} from './sha256.ts'
 import type {ResolvedSiteActor} from './accounts.ts'
 import {chatTarget,type Attachment,type ChatTarget} from '../lib/messenger.ts'
 
 type Identity=Pick<ResolvedSiteActor,'appRole'|'membershipId'|'membershipRevision'|'userId'|'workspaceId'|'ownerMailboxKey'>
-export const digest=(s:string)=>createHash('sha256').update(s).digest('hex')
+export {digest}
 export const chatSeat=(a:Identity)=>digest(JSON.stringify([a.workspaceId,a.userId,a.appRole==='owner'?a.ownerMailboxKey:a.membershipId,a.membershipRevision??0]))
 export type StoredFile=Attachment&{key:string;hash:string}
 export const fileTag=(file?:StoredFile)=>file?[file.name,file.type,file.size,file.hash]:null

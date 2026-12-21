@@ -1,3 +1,4 @@
+import {base64url as encode, fromBase64url} from '../../lib/binary-text.ts'
 export type DraftFields = { id: string; revision: number; privateNote: string; teamUpdate: string };
 export type DraftScope = { projectId: string; scopeKey: string };
 type Archive = { format: 'core-work-1'; iv: string; data: string };
@@ -5,14 +6,9 @@ const format = 'core-work-1';
 const text = new TextEncoder();
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export const archiveLimit = 64 * 1024;
-function encode(bytes: Uint8Array) {
-  let binary = '';
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
 function decode(value: string) {
   if (typeof value !== 'string' || !/^[A-Za-z0-9_-]+$/.test(value)) throw new Error('file');
-  return Uint8Array.from(atob(value.replace(/-/g, '+').replace(/_/g, '/')), char => char.charCodeAt(0));
+  return fromBase64url(value);
 }
 function validDraft(row: DraftFields) {
   return row && typeof row.id === 'string' && uuid.test(row.id) && Number.isSafeInteger(row.revision) && row.revision >= 0 &&

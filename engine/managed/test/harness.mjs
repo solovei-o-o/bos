@@ -18,7 +18,7 @@ export function testDB(){
   }}
 }
 export const host='https://studio.example.test'
-export const people={owner:'Alex',buyer:'Parker',finance:'Noa',visitor:'Dana',out:'Dylan'}
+export const people={owner:'Alex',buyer:'Parker',finance:'Noa',assistant:'River',visitor:'Dana',out:'Dylan'}
 export const fake=id=>id?{'oai-authenticated-user-id':'test.'+id,'oai-authenticated-user-email':id+'@example.test','oai-authenticated-user-full-name':people[id]||'Unknown'}:{}
 export const env=()=>({DB:testDB(),BOS_COMPANY:'Studio',BOS_TENANT:'test-tenant',BOS_MASTER:randomBytes(32).toString('base64'),BOS_OWNER_LOGIN:'owner@example.test',BOS_PUBLIC_URL:host,BOS_SITES_URL:'https://test-site.example.test'})
 export function start(worker=serve({files:{},index:''})){

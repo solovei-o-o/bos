@@ -1,4 +1,5 @@
 'use client'
+import {useDraftGuard} from '../draft-guard'
 import {messageId,roomPathAt,type SharedPost} from '../../lib/messenger'
 import {useChatEvents} from './chat/events'
 import {Outbox} from './chat/outbox'
@@ -62,12 +63,7 @@ function useStateForSeat(enabled:boolean){
   useEffect(()=>outbox.attach(),[outbox])
   // Room changes and the drawer only change presentation. Warn on an actual
   // document exit, never on the workspace's reversible in-page navigation.
-  useEffect(()=>{
-    if(!drafts.size)return
-    const guard=(e:BeforeUnloadEvent)=>{if(e.isTrusted){e.preventDefault();e.returnValue=''}}
-    window.addEventListener('beforeunload',guard)
-    return ()=>window.removeEventListener('beforeunload',guard)
-  },[drafts.size])
+  useDraftGuard(!!drafts.size,true)
   useEffect(()=>{
     if(!prepared)return
     const timer=window.setTimeout(()=>prepare(old=>old===prepared?undefined:old),30000)

@@ -162,3 +162,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible{
 .handoff .request-copy:hover{background:#0b4836}
 .handoff .under{min-height:44px}
 @media(max-width:520px){.handoff:not([open]) summary{justify-content:center}}
+.cloud-start{margin-block:1.55rem 2rem;display:grid;gap:.9rem;justify-items:start;padding:clamp(1.05rem,3vw,1.5rem);border:1px solid #bcdbcd;border-radius:1rem;background:#ebf6f0;max-width:38rem;overflow-wrap:anywhere}
+.cloud-start strong{font:800 1.25rem/1.35 Manrope,Arial,sans-serif;letter-spacing:-.02em;color:#124c39}
+.cloud-start p{margin-block-start:.45rem;max-width:55ch}
+.cloud-start a{color:var(--sea);font-weight:680;min-height:2rem}
+.cloud-start+h2{font-size:1.28rem}

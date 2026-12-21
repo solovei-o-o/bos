@@ -1,7 +1,8 @@
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {resolve,join,dirname} from 'node:path'
 import {createReadStream,lstatSync,readFileSync,realpathSync} from 'node:fs'
-import {createHash} from 'node:crypto'
+import {fileSha256} from '../tools/file-digest.mjs'
+import {serveRequests} from '../engine/runtime/http-lifecycle.mjs'
 import {createServer} from 'node:http'
 import {Readable} from 'node:stream'
 import {pipeline} from 'node:stream/promises'
@@ -10,11 +11,6 @@ import worker,{download,version,deliver,publicPaths,demoFile} from './src/worker
 
 const defaults=fileURLToPath(new URL('./public/',import.meta.url))
 const types={json:'application/json',webp:'image/webp',txt:'text/plain',mjs:'text/javascript',png:'image/png',svg:'image/svg+xml',js:'text/javascript; charset=utf-8',html:'text/html; charset=utf-8',css:'text/css; charset=utf-8'}
-const hash=async path=>{
-  const h=createHash('sha256')
-  for await(const part of createReadStream(path))h.update(part)
-  return h.digest('hex')
-}
 export async function preview({folder=defaults,port=4587,local=false}={}){
   folder=realpathSync(folder)
   let model
@@ -34,13 +30,13 @@ export async function preview({folder=defaults,port=4587,local=false}={}){
   if(local){
     const stats=lstatSync(dmg)
     if(!stats.isFile()||realpathSync(dmg)!==dmg||stats.size<1)throw Error('Mac disk image expected')
-    const pin=await hash(dmg)
+    const pin=fileSha256(dmg)
     const manifest=JSON.parse(readFileSync(join(folder,'local-release.json'),'utf8'))
     if(manifest?.version!==version||manifest?.channel!=='local'||manifest.mac.href!==download.slice(1)||manifest.mac.sha256!==pin||manifest.mac.bytes!==stats.size)throw Error('Local manifest mismatch')
     release={info:{pin,object:{size:stats.size}},manifest,stats}
   }
   const fail=(res,n)=>{res.writeHead(n,{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end()}
-  const service=createServer(async(req,res)=>{
+  const {server:service,stop}=serveRequests(createServer(),async(req,res)=>{
     try{
       const host='127.0.0.1:'+service.address().port
       if(req.headers.host!==host||!req.url.startsWith('/')||req.url.startsWith('//')||
@@ -61,7 +57,7 @@ export async function preview({folder=defaults,port=4587,local=false}={}){
     }catch{if(res.headersSent)res.destroy();else fail(res,500)}
   })
   await new Promise((ok,bad)=>service.once('error',bad).listen(port,'127.0.0.1',ok))
-  return {base:'http://127.0.0.1:'+service.address().port,close:()=>new Promise(ok=>{service.close(ok);service.closeAllConnections()})}
+  return {base:'http://127.0.0.1:'+service.address().port,close:()=>stop()}
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){

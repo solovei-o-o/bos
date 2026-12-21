@@ -1,10 +1,11 @@
-import {randomUUID,randomBytes,createHash} from 'node:crypto'
+import {sha256Hex as digest} from '../core.mjs'
+import {randomUUID,randomBytes} from 'node:crypto'
 import {notify} from './updates.mjs'
 import {logOperation} from '../suite.mjs'
 
 export const uid=randomUUID
 export const token=()=>randomBytes(32).toString('base64url')
-export const digest=input=>createHash('sha256').update(input).digest('hex')
+export {digest}
 export const time=()=>new Date().toISOString()
 export const isId=s=>typeof s==='string'&&/^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/.test(s)
 export const isToken=s=>typeof s==='string'&&/^[a-zA-Z0-9_-]{43}$/.test(s)
@@ -56,11 +57,19 @@ export function controls(ctx){
   return !!staff&&(staff.role==='admin'||staff.role==='sales_head')
 }
 
-const rates=new WeakMap()
+// Each feature gets its own weak registry. Closing a company can release
+// its state without sharing entries across modules or storing them on disk.
+export function mapsByDatabase(){
+  const stores=new WeakMap()
+  return db=>{
+    let rows=stores.get(db)
+    if(!rows){rows=new Map();stores.set(db,rows)}
+    return rows
+  }
+}
+const rates=mapsByDatabase()
 export function rate(ctx,kind,cap,ms=60000){
-  const group=ctx.db
-  let buckets=rates.get(group)
-  if(!buckets){buckets=new Map();rates.set(group,buckets)}
+  const buckets=rates(ctx.db)
   const key=kind+'|'+ctx.person,now=Date.now()
   let bucket=buckets.get(key)
   if(!bucket||bucket.end<=now){

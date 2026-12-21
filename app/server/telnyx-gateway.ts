@@ -2,9 +2,10 @@ import { createHmac } from 'node:crypto';
 import { z } from 'zod';
 import { type ResolvedSiteActor as Actor } from './accounts';
 import { consumedCalls } from './garage-call-history';
-import { privateHeaders, RequestDenied } from './identity';
+import { privateHeaders, privateJson, RequestDenied } from './identity';
 
 export type TelnyxEnvironment = {LEADGEN_TELNYX?:string;LEADGEN_TELNYX_HIDDEN_CALL_IDS?:string;LEADGEN_TELNYX_ROUND_ROBIN_USERS?:string;LEADGEN_WEBRTC_GATEWAY?:string};
+export const lineReceipt = (revision:number,replayed:boolean) => privateJson({revision,replayed});
 export const extension = z.string().regex(/^\d{1,12}$/);
 export const id = z.string().regex(/^[a-f0-9]{32}$/);
 export const e164 = z.string().regex(/^\+1[2-9]\d{9}$/);

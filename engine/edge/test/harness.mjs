@@ -8,11 +8,12 @@ import {readFileSync} from 'node:fs'
 const {Miniflare,convertV4MiniflareOptions}=createRequire(new URL('../../../site/package.json',import.meta.url))('miniflare')
 export const edgeHost=['https://equipment',randomUUID(),'workers.dev'].join('.')
 export const credentials=()=>({BOS_EDGE_LINK:randomBytes(32).toString('base64'),BOS_INSTANCE:randomBytes(32).toString('base64'),BOS_PUBLIC_URL:host,BOS_SITES_URL:'https://test-site.example.test'})
-export async function fixture({bindings=credentials(),storage,assets,source,client}={}){
+export async function fixture({bindings=credentials(),storage,assets,source,client,outboundService,serviceBindings,services}={}){
   source=source||await bundle('worker.mjs',true)
-  const options={modules:[{type:'ESModule',path:'worker.mjs',contents:source}],compatibilityDate:'2026-12-18',compatibilityFlags:['nodejs_compat'],durableObjects:{COMPANY:{className:'Office',useSQLite:true}},ip:'127.0.0.1',port:0,bindings,
+  const options={modules:[{type:'ESModule',path:'worker.mjs',contents:source}],compatibilityDate:'2026-12-18',compatibilityFlags:['nodejs_compat'],durableObjects:{COMPANY:{className:'Office',useSQLite:true}},ip:'127.0.0.1',port:0,bindings,...(outboundService?{outboundService}:{}),...(serviceBindings?{serviceBindings}:{}),
    ...(storage?{durableObjectsPersist:storage}:{}),...(assets?{assets:{binding:'FILES',directory:assets,run_worker_first:true,routerConfig:{has_user_worker:true,invoke_user_worker_ahead_of_assets:true},assetConfig:{html_handling:'none'}}}:{})}
-  const mf=new Miniflare(convertV4MiniflareOptions(options))
+  const opts=()=>services?convertV4MiniflareOptions({ip:'127.0.0.1',port:0,workers:[{...options,name:'company'},...services]}):convertV4MiniflareOptions(options)
+  const mf=new Miniflare(opts())
   await mf.ready
   let intercept
   const forward=async(url,init)=>{
@@ -37,7 +38,8 @@ export async function fixture({bindings=credentials(),storage,assets,source,clie
     const key=await vault(config)
     const id=namespace.idFromName('office/1/'+await key.tag('office','tenant'))
     Object.assign(bindings,{BOS_MACHINE_ORIGIN:edgeHost,BOS_INTAKE_OFFICE:id.toString()})
-    await mf.setOptions(convertV4MiniflareOptions(options))
+    if(bindings.BOS_CODEX_DEVICE)bindings.BOS_CODEX_OFFICE=id.toString()
+    await mf.setOptions(opts())
   }
   return {...local,mf,pin,worker,intercept:fn=>{intercept=fn},close:()=>mf.dispose(),request,call,bindings,source}
 }

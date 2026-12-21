@@ -1,4 +1,5 @@
 'use client'
+import {watchReads} from '../../../lib/refresh-loop.ts'
 import {useEffect,useState} from 'react'
 import {ArrowUpRight,Check,Link2,Link2Off,MessagesSquare,Plus,Reply,Send,EyeOff,Eye,LockKeyhole} from 'lucide-react'
 import {chatTarget,type ChatTarget,type Conversation} from '../../../lib/messenger'
@@ -97,12 +98,8 @@ export function useOutside(rows:ChatSource[],to?:ChatTarget){
   useEffect(()=>{
     if(refs==='[]')return
     const entries=JSON.parse(refs) as ChatSource[]
-    let call:AbortController|undefined,alive=true
-    const run=async()=>{
-      if(document.hidden||call)return
-      const controller=new AbortController()
-      call=controller
-      const read=<T,>(key:string,body:object)=>api<T>(team+key,{method:'POST',signal:controller.signal,...jsonBody(body)})
+    return watchReads(async signal=>{
+      const read=<T,>(key:string,body:object)=>api<T>(team+key,{method:'POST',signal,...jsonBody(body)})
       const values=await Promise.allSettled(entries.map(async source=>{
         if(source.provider==='telegram'){
           const b=await read<Brief>('telegram',{action:'sync',room:source.room})
@@ -113,16 +110,10 @@ export function useOutside(rows:ChatSource[],to?:ChatTarget){
         if(s.room.id!==source.room)throw Error('changed')
         return s.messages.map(m=>({id:m.ts,at:m.when,author:m.author,source,text:m.text||m.files.join(', '),mine:m.mine,edited:m.edited}))
       }))
-      if(controller.signal.aborted||!alive)return
-      call=undefined
+      if(signal.aborted)return
       const lines=values.flatMap(v=>v.status==='fulfilled'?v.value:[]).sort((a,b)=>a.at.localeCompare(b.at))
       set({key:refs,lines,error:values.some(v=>v.status==='rejected')})
-    }
-    const visibility=()=>{if(document.hidden){call?.abort();call=undefined;set(undefined)}else void run()}
-    void run()
-    const timer=setInterval(run,entries.some(e=>e.provider==='slack')?65000:11000)
-    document.addEventListener('visibilitychange',visibility)
-    return ()=>{alive=false;call?.abort();clearInterval(timer);document.removeEventListener('visibilitychange',visibility)}
+    },entries.some(e=>e.provider==='slack')?65000:11000,{paused:()=>set(undefined)}).stop
   },[refs])
   return page?.key===refs?page:undefined
 }

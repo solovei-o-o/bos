@@ -1,8 +1,8 @@
 import { z } from 'zod'
 import { holdReasons,type HoldEvent,type HoldReason } from '../lib/telnyx-holds.ts'
 import { membershipFence,type ResolvedSiteActor } from './accounts.ts'
-import { privateHeaders,RequestDenied } from './identity.ts'
-import { e164,extension } from './telnyx-gateway.ts'
+import { RequestDenied } from './identity.ts'
+import { e164,extension,lineReceipt } from './telnyx-gateway.ts'
 import { lineHoldEnd } from './telnyx-usage.ts'
 
 type Assigned={userId:string;projectId:string;number:string;extension:string}
@@ -16,7 +16,6 @@ const action=z.union([command.extend({days:z.literal(0),reason:z.literal('resume
   command.extend({days:z.literal([1,3,7,14]),reason:z.enum(holdReasons)})])
 const outdated=()=>new RequestDenied(409,'telnyx_hold_conflict','Line assignment or hold changed. Refresh the number list.')
 const labels:Record<HoldReason,string>={spam:'Spam Likely',sound:'Audio quality',service:'Maintenance'}
-const done=(revision:number,replayed:boolean)=>Response.json({revision,replayed},{headers:privateHeaders})
 
 export const activeHold=(info:{until:string|null;reason:string}|undefined,now:Date)=>{
   if(!info?.until||info.until<=now.toISOString())return undefined
@@ -55,10 +54,10 @@ export async function changeHold(data:unknown,db:D1Database,actor:ResolvedSiteAc
     ON CONFLICT DO NOTHING`).bind(w,number,revision+1,ext,agentId,actor.userId,actor.appRole==='owner'?'Owner':actor.label,
       at,days,until,reason,requestId,...fence.values,w,providerId,ext,agentId,projectId,w,number,revision,w,number,at).run()
   await actor.validate(db)
-  if(changed.meta.changes)return done(revision+1,false)
+  if(changed.meta.changes)return lineReceipt(revision+1,false)
   const same=await db.prepare(`SELECT number,extension,manager_id,revision,days,reason FROM lg_telnyx_line_holds
     WHERE workspace_id=? AND changed_by=? AND request_id=?`).bind(w,actor.userId,requestId).first<Receipt>()
   if(same&&same.number===number&&same.revision===revision+1&&same.days===days&&same.reason===reason&&same.extension===ext&&same.manager_id===agentId)
-    return done(same.revision,true)
+    return lineReceipt(same.revision,true)
   throw outdated()
 }

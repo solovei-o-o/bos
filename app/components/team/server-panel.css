@@ -14,3 +14,7 @@
 .bos-seat-link[data-bos=dot]{margin-block:6px;color:inherit}
 html[data-bos-server] .bc-products{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))}
 @media(max-width:650px){.bos-sidecar:not([hidden]){width:100%;inset:0;height:100dvh;padding-top:env(safe-area-inset-top);border:0;border-radius:0}.bos-sidecar header{min-height:48px}}
+.ym.ya .bos-lens-wait{height:clamp(214px,29dvh,280px);background:#101425}
+.ym.ya .bos-seat-link{white-space:nowrap;gap:8px;align-items:center}
+.ym.ya[data-compact=true] .ym-sidebar .bos-seat-link svg{flex:none}
+.ym.ya[data-companion-mode] .ym-sidebar [data-bos=codex]{background:#363050;color:#d9ceff}

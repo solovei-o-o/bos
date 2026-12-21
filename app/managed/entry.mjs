@@ -1,4 +1,5 @@
-import {api,me,command,action,local,lang,language,company} from './client.mjs'
+import {officeRoutes} from '../lib/server-seat.ts'
+import {api,me,managedSubmission,local,lang,language,company,rolePath} from './client.mjs'
 const l=language(),t=local(l)
 lang(l)
 const root=document.getElementById('root')
@@ -14,7 +15,7 @@ const el=(type,txt,cls)=>{
 }
 function start(head,description,call,fn,identity){
   const main=el('main','','gate'),panel=el('section','','welcome')
-  const mark=el('div','bOS','wordmark')
+  const mark=el('div','bOS 8.0 Infinity','wordmark')
   const emblem=el('img')
   emblem.src=document.querySelector('link[rel=icon]').href
   emblem.alt=''
@@ -47,6 +48,9 @@ async function init(){
   const state=await me()
   if(state.status==='ready'){
     lang(state.prefs.language||l)
+    const route=Object.keys(rolePath).find(k=>rolePath[k]===location.pathname)||state.prefs.start
+    // Resolve office deep links before mounting the unrelated Dot shell.
+    if(Object.hasOwn(officeRoutes,route)){location.replace(officeRoutes[route]);return}
     const {run}=await import('__APP__')
     return run(state,root)
   }
@@ -58,12 +62,13 @@ async function init(){
     return
   }
   if(state.status==='enroll'||state.status==='join'){
+    const submission=managedSubmission()
     const founder=state.status==='enroll'
-    const title=founder?t('Власник','Owner','Владелец','בעלים'):state.role==='buyer'?t('Баєр','Media buyer','Байер','רכישת מדיה'):t('Фінанси','Finance','Финансы','כספים')
+    const title=founder?t('Власник','Owner','Владелец','בעלים'):state.role==='assistant'?t('Помічник власника','Owner’s assistant','Помощник владельца','עוזר הבעלים'):state.role==='buyer'?t('Баєр','Media buyer','Байер','רכישת מדיה'):t('Фінанси','Finance','Финансы','כספים')
     start(title,founder?t('Підтвердь свій профіль. Запрошення для команди будуть доступні тільки тобі.','Confirm your profile. Only you will see the team invitation links.','Подтверди профиль. Приглашения будут доступны только тебе.','אישור הפרופיל יאפשר לך לגשת להזמנות הצוות.'):
       t('Команда побачить твоє ім’я. Робочі дії фіксуються в журналі. Особисті розмови з Dot залишаються приватними.','The team sees your name. Work activity is logged. Your Dot conversation stays private.','Команда видит твоё имя. Рабочие действия фиксируются. Чат с Dot остаётся личным.','הצוות רואה את שמך. פעולות העבודה מתועדות. שיחות Dot נשארות פרטיות.'),
       founder?t('Відкрити простір','Open workspace','Открыть пространство','פתיחת סביבת העבודה'):t('Прийняти запрошення','Accept invitation','Принять приглашение','אישור ההזמנה'),
-      async()=>{await action(command(state.status,{role:state.role}));history.replaceState(null,'','/');await init()},state.name)
+      async()=>{await submission.submit(state.status,{role:state.role});history.replaceState(null,'','/');await init()},state.name)
     return
   }
   start(t('Потрібне запрошення','Invitation required','Нужно приглашение','נדרשת הזמנה'),

@@ -18,7 +18,7 @@ test('Runtime floor matches the release engines range',()=>{
 function synthetic(t){
   const root=mkdtempSync(join(tmpdir(),'bos-proof-'))
   t.after(()=>rmSync(root,{recursive:true,force:true}))
-  const p={name:'workspace-bos',version:'7.7.7'}
+  const p={name:'workspace-bos',version:'8.0.0'}
   writeFileSync(join(root,'package.json'),JSON.stringify(p))
   writeFileSync(join(root,'TEST'),'safe test')
   const {publicKey,privateKey}=generateKeyPairSync('ml-dsa-65')

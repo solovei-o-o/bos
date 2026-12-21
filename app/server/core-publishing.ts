@@ -1,3 +1,5 @@
+import {publicPagesOrigin} from './intake-url.ts';
+export {publicPagesOrigin};
 import {garageQuizQuestions, normalizeGarageQuiz} from '../office-surface/gateway/garage-quiz-schema.js';
 import {aduQuizQuestions, normalizeAduQuiz} from '../office-surface/gateway/adu-quiz-schema.js';
 import {garageAddressZip, garageIssues, garageServiceCompany, normalizeGarageEmergency} from '../office-surface/gateway/garage-emergency.js';
@@ -43,10 +45,6 @@ const projects=' FROM lg_projects p WHERE p.active=1 AND p.workspace_id=?';
 const sources=' FROM lg_sources s JOIN lg_projects p ON s.workspace_id=p.workspace_id AND s.project_id=p.id JOIN lg_teams t ON s.workspace_id=t.workspace_id AND s.team_id=t.id WHERE s.workspace_id=? AND s.active=1 AND p.active=1 AND t.active=1';
 const unavailable=()=>new RequestDenied(404,'page_missing','Page unavailable.');
 const conflict=()=>new RequestDenied(409,'page_changed','The page, address or source changed. Refresh the editor.');
-export function publicPagesOrigin(configured?:string){
-  try{const u=new URL(configured??'');if(u.protocol==='https:'&&!u.username&&!u.password&&u.pathname==='/v1/leads'&&!u.search&&!u.hash)return u.origin;}catch{}
-  return null;
-}
 // Domain owners bind each alias to the public gateway and verify TLS before adding it here.
 export function publicationOrigins(base:string|null,configured?:string){
   if(!base)return [];

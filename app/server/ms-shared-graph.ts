@@ -1,3 +1,5 @@
+import {boundedJson} from './bounded-body.ts'
+import {parser} from './parse-input.ts'
 // Graph v1.0 contracts: https://learn.microsoft.com/graph/api/user-list-messages
 // https://learn.microsoft.com/graph/api/user-sendmail | https://learn.microsoft.com/graph/api/message-createreply
 // https://learn.microsoft.com/graph/api/singlevaluelegacyextendedproperty-get
@@ -21,11 +23,7 @@ const graphId=z.string().regex(/^[A-Za-z0-9_+=/-]{1,1024}$/);
 const markerId=z.guid();
 const pageSize=20, bodyLimit=32_000, responseLimit=2_000_000;
 
-function input<T>(schema:z.ZodType<T>,value:unknown):T{
-  const parsed=schema.safeParse(value);
-  if(!parsed.success)throw new GraphFault(422);
-  return parsed.data;
-}
+const input=parser(()=>new GraphFault(422));
 function base(mailbox:string){
   return origin+'/v1.0/users/'+encodeURIComponent(input(email,mailbox).toLowerCase());
 }
@@ -48,20 +46,8 @@ function valueList(data:Data):unknown[]{
   return data.value;
 }
 async function readResponse(response:Response):Promise<Data>{
-  const reader=response.body?.getReader();
-  if(!reader)throw new GraphFault(502);
-  const decoder=new TextDecoder();
-  let bytes=0,json='';
-  try{
-    while(true){
-      const part=await reader.read();if(part.done)break;
-      bytes+=part.value.byteLength;
-      if(bytes>responseLimit){await reader.cancel();throw new GraphFault(502);}
-      json+=decoder.decode(part.value,{stream:true});
-    }
-    return object(JSON.parse(json+decoder.decode()));
-  }catch{throw new GraphFault(502);}
-  finally{reader.releaseLock();}
+  try{return object(await boundedJson(response,responseLimit,()=>new GraphFault(502)))}
+  catch{throw new GraphFault(502)}
 }
 // All URLs are built by this module. Redirects and provider error contents never leave this boundary.
 async function request(token:string,url:string,status:number,method='GET',payload?:unknown,delivery=false):Promise<Data>{

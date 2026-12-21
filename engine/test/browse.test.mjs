@@ -76,8 +76,21 @@ test('Private window → consent → one control holder → transient highlight 
   assert.deepEqual((await get(s)).tabs,[home,other])
   assert.deepEqual((await get(s)).bookmarks,[other])
   assert.ok(!(await get(c)))
-  assert.doesNotMatch(JSON.stringify(a.db.prepare('SELECT * FROM bos_view_log').all()),/academy|231|502/)
-  assert.ok(a.db.prepare('SELECT count(*) n FROM bos_view_log WHERE room=?').get(room).n>7)
+  // Check every stored field. A coordinate can also occur by chance in a UUID or timestamp.
+  const staffId='seat/'+a.db.prepare("SELECT owner_user_id FROM lg_password_credentials WHERE member_id='owner'").get().owner_user_id
+  const visitor='guest/'+room
+  const expected=[
+    [staffId,'start'],[staffId,'new'],[staffId,'bookmark'],[staffId,'invite'],
+    [visitor,'join'],[staffId,'pass'],[visitor,'accept'],[visitor,'open'],[visitor,'back'],
+    [visitor,'pass'],[staffId,'accept'],[staffId,'save'],[visitor,'stop'],[staffId,'restore'],
+  ]
+  const audit=a.db.prepare('SELECT * FROM bos_view_log ORDER BY seq').all()
+  assert.equal(audit.length,expected.length)
+  for(const [i,row] of audit.entries()){
+    const [who,kind]=expected[i]
+    assert.deepEqual({...row},{seq:i+1,room,session:kind==='restore'?restored.id:x.id,who,kind,
+      created:new Date(row.created).toISOString()})
+  }
 })
 test('No session crosses room, reassignment or device recovery. A client can decline a guide',async t=>{
   const {c,s,member,start,owner,room,guest}=await fixture(t)

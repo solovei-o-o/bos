@@ -48,9 +48,9 @@ export async function render(directory,pin,origin){
   audit(dh,pin)
   const {mac,downloads,release}=JSON.parse(read(join(dh,'manifest.json')))
   assert(mac.distribution==='preview'&&!mac.notarized)
-  assert(release==='7.7.7'&&Number.isSafeInteger(mac.build))
+  assert(release==='8.0.0'&&Number.isSafeInteger(mac.build))
   const {source,server}=downloads
-  assert.equal(source.file,'bOS-7.7.7-source.bundle')
+  assert.equal(source.file,'bOS-8.0.0-source.bundle')
   assert(/^[a-f0-9]{64}$/.test(source.sha256))
   for(const name of ['styles.css','explore.css','explore.js','portal.js','logo.svg'])copy(web,name)
   for(const name of ['public.css','install.css','install.js'])copy(here,name)
@@ -73,14 +73,14 @@ export async function render(directory,pin,origin){
   for(const [i,lang] of languages.entries()){
     const base=lang==='uk'?'/':'/'+lang+'/'
     const releaseURL=repository+'/releases/tag/v'+release+'-build.'+mac.build
-    const request=role=>[prompts[lang],labels.install[role][i],'macOS 14+ · Apple Silicon · Command Line Tools',
+    const request=role=>[labels.install[role][i],prompts[lang],'macOS 14+ · Apple Silicon · Command Line Tools',
       'Git bundle · '+origin+'/download/'+source.file,'SHA-256 · '+source.sha256,
       releaseURL,
       'git clone --branch main · git fsck --full · bash tools/start-mac.sh office'].join('\n')
     const vars={origin,base,lang,repository,code:lang.toUpperCase(),dir:lang==='he'?'rtl':'ltr',
       ...Object.fromEntries(languages.map(l=>['selected_'+l,lang===l?' selected':''])),
       build:mac.build,file:mac.file,bytes:mac.bytes,size:(mac.bytes/1e6).toFixed(1),digest:mac.sha256,
-      serverDigest:server.sha256,serverPin:server.fingerprint,releaseURL,
+      serverSize:(server.bytes/1048576).toFixed(1),serverDigest:server.sha256,serverPin:server.fingerprint,releaseURL,
       ownerURL:'codex://new?prompt='+encodeURIComponent(request('forOwner')),
       teamURL:'codex://new?prompt='+encodeURIComponent(request('forMember'))}
     write(base.slice(1)+'index.html',text('home',vars,i))

@@ -154,6 +154,11 @@ function NumberLimit({line,apiClient,refresh,onCalls}:{line:PoolEntry;apiClient:
   const [busy,saving]=useState(false),[error,warn]=useState('')
   const key=useRef('')
   if(!budget||!control)return null
+  const callsLabel=t('View calls','Смотреть звонки','הצגת שיחות')
+  const viewCalls=<button type="button" className={line.rotationOnly?undefined:'lr-secondary'}
+    onClick={()=>onCalls(line.number)} aria-label={callsLabel+' · '+line.number}>
+    <History size={15} aria-hidden="true"/>{callsLabel}
+  </button>
   if(line.rotationOnly)return <details className="np-budget">
     <summary>
       <strong>{t('No CRM limit','Без лимита CRM','ללא הגבלת CRM')}</strong>
@@ -162,10 +167,7 @@ function NumberLimit({line,apiClient,refresh,onCalls}:{line:PoolEntry;apiClient:
       {needsAttention(line)&&<span className="admin-pill" data-tone="warn">{t('Review calls','Проверить звонки','בדיקת שיחות')}</span>}
     </summary>
     <div className="np-review">
-      <button type="button" onClick={()=>onCalls(line.number)}
-        aria-label={t('View calls','Смотреть звонки','הצגת שיחות')+' · '+line.number}>
-        <History size={15} aria-hidden="true"/>{t('View calls','Смотреть звонки','הצגת שיחות')}
-      </button>
+      {viewCalls}
     </div>
     <RecentActivity budget={budget}/>
   </details>
@@ -215,10 +217,7 @@ function NumberLimit({line,apiClient,refresh,onCalls}:{line:PoolEntry;apiClient:
         {t('Technical errors in recent calls over the last hour','Ошибки в последних вызовах за час','תקלות בשיחות האחרונות בשעה האחרונה')}
         {' · '}<bdi dir="ltr">{budget.recentFault.failed} / {budget.recentFault.total}</bdi>
       </span>}
-      <button type="button" className="lr-secondary" onClick={()=>onCalls(line.number)}
-        aria-label={t('View calls','Смотреть звонки','הצגת שיחות')+' · '+line.number}>
-        <History size={15} aria-hidden="true"/>{t('View calls','Смотреть звонки','הצגת שיחות')}
-      </button>
+      {viewCalls}
     </div>
     <div className="np-change">
       <div>

@@ -9,7 +9,7 @@ export function Welcome(){
  const list=sum(s)
  const guest=s.me.role==='owner'&&s.people.filter(p=>p.active).length===1
  const name=s.me.name.split(/\s+/)[0]
- const text=guest?t('Спершу запроси баєра й фінансиста або сплануй свій день.','Invite your buyer and finance partner, or plan your own day.','Пригласи байера и финансиста или спланируй свой день.','אפשר להזמין את צוות המדיה והכספים או לתכנן את היום שלך.'):
+ const text=guest?t('Запроси команду або сплануй свій день.','Invite your team or plan your day.','Пригласи команду или спланируй свой день.','אפשר להזמין את הצוות או לתכנן את היום שלך.'):
    list.length?t('Почнімо з найважливішого.','Let’s start with the priority.','Начнём с самого важного.','נתחיל במה שהכי חשוב.'):
    t('У черзі все спокійно. Що хочеш зробити сьогодні?','Your queue is clear. What would you like to do today?','В очереди всё спокойно. Что хочешь сделать сегодня?','התור פנוי. מה תרצו לעשות היום?')
  const plan=()=>prepare(t('Допоможи визначити пріоритети на сьогодні. Запропонуй перший крок і що варто відкласти.','Help me prioritize today. Suggest a first step and what can wait.','Помоги расставить приоритеты на сегодня. Предложи первый шаг и что отложить.','עזרו לתעדף את היום ולבחור צעד ראשון ומה יכול להמתין.'),true)
@@ -102,7 +102,7 @@ export function EditText({type,o}){
  </form></Sheet>
 }
 export function Conversation(){
- const {s,t,w,l,go,save,show,composer,busy,context,toggleContext,text,setText,loadMore,read,mark,since}=useDesk()
+ const {s,t,w,l,go,save,show,composer,busy,context,toggleContext,text,setText,loadMore,read,mark,since,visible}=useDesk()
  const [jump,skip]=useState(false)
  const key='dot'
  const rows=s.briefs.filter(q=>q.status!=='forgotten').sort((a,b)=>a.at-b.at||a.seq-b.seq)
@@ -111,7 +111,7 @@ export function Conversation(){
  const lastRead=read[key]||0
  const latest=rows.reduce((seq,m)=>Math.max(seq,m.status==='answered'?m.answeredSeq||m.seq:0),0)
  useEffect(()=>{
-   if(latest<=lastRead||jump)return
+   if(!visible||latest<=lastRead||jump)return
    let id
    const schedule=()=>{
      clearTimeout(id)
@@ -124,7 +124,7 @@ export function Conversation(){
    window.addEventListener('focus',schedule)
    document.addEventListener('close',schedule,true)
    return ()=>{clearTimeout(id);document.removeEventListener('visibilitychange',schedule);window.removeEventListener('focus',schedule);document.removeEventListener('close',schedule,true)}
- },[key,lastRead,latest,jump,mark])
+ },[visible,key,lastRead,latest,jump,mark])
  const more=s.more.brief
  function toEnd(){const node=scroll.current;if(node){node.scrollTop=node.scrollHeight;stick.current=true;skip(false)}}
  useLayoutEffect(()=>{stick.current=true;toEnd()},[key])

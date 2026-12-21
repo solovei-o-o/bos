@@ -11,7 +11,9 @@ const app=resolve(import.meta.dirname,'../app')
 const load=createRequire(join(app,'package.json'))
 export async function sceneBytes(){
   const renderer='components/team/space/'
-  const permits=new Set(['stage','layout','office','core','pilot','kit','crew'].map(n=>renderer+n+'.ts'))
+  const permits=new Set(['stage','layout','office','core','pilot','kit','crew','flight'].map(n=>renderer+n+'.ts'))
+  // Shared palette, level thresholds and hull types. No profile or network code.
+  permits.add('lib/astra.ts')
   const license=readFileSync(join(app,'node_modules/three/LICENSE'),'utf8').trim()
   assert.ok(license.includes('three.js authors')&&!license.includes('*/'))
   const {metafile,outputFiles}=await load('esbuild').build({

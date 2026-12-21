@@ -3,7 +3,7 @@
 // Historical surfaces and generic MCP aliases stay closed in both modes.
 type GatewaySettings = {ASTRA_INTERNAL_REVIEW?:string; ASTRA_TEAM_GATEWAY?:string};
 export const teamGatewayEnabled = (env?:GatewaySettings) =>
-  env?.ASTRA_INTERNAL_REVIEW === '1' || env?.ASTRA_TEAM_GATEWAY === '7.7.7';
+  env?.ASTRA_INTERNAL_REVIEW === '1' || env?.ASTRA_TEAM_GATEWAY === '8.0.0';
 
 const gateway = /^\/(?:mcp|(?:api\/)?dot-connect|api\/(?:team\/(?:assistant|journey|window)|core\/chat(?:\/balance)?))$/;
 const removed = /^\/(?:mcp|(?:office|platinum)\/mcp|(?:api\/)?dot-connect|api\/(?:office\/draft|(?:admin\/)?leadgen\/(?:ops\/)?dot|core\/(?:chat|aios|handoffs|symbiotic|owner-decision)|internal\/aios))(?:\/|$)/;

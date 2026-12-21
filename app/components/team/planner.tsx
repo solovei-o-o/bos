@@ -261,18 +261,14 @@ export function PlanEditor({entry,plan,close,selectedDate,sprintId,selectedAssig
     </form>
   </Modal>
 }
-function SprintEditor({id,from,to,close}:{id:string;from:string;to:string;close:()=>void}){
+type SelectedEntry={id:string;kind:'task'|'sprint'}
+function EntryEditor({id,kind,from,to,close}:SelectedEntry&{from:string;to:string;close:()=>void}){
   const query=useLoad<Plan>(planPath(from,to,1,{entryId:id}))
-  const sprint=query.data?.entries.find(e=>e.id===id&&e.kind==='sprint')
-  return query.data&&sprint?<PlanEditor entry={sprint} plan={query.data} close={close}/>:
-    <Modal title={ui("Спринт")} onClose={close}><State query={query}/>{query.data&&<p>{ui("Запис недоступний.")}</p>}</Modal>
-}
-
-function TaskResult({id,start,to,close}:{id:string;start:string;to:string;close:()=>void}){
-  const query=useLoad<Plan>(planPath(start,to,1,{entryId:id}))
-  const entry=query.data?.entries.find(i=>i.kind==='task'&&i.id===id)
-  return entry&&query.data?<PlanEditor entry={entry} plan={query.data} close={close}/>:
-    <Modal title={ui("Завдання")} onClose={close}><State query={query}/>{query.data&&<p>{ui("Запис недоступний.")}</p>}</Modal>
+  const entry=query.data?.entries.find(item=>item.id===id&&item.kind===kind)
+  if(query.data&&entry)return <PlanEditor entry={entry} plan={query.data} close={close}/>
+  return <Modal title={kind==='sprint'?ui("Спринт"):ui("Завдання")} onClose={close}>
+    <State query={query}/>{query.data&&<p>{ui("Запис недоступний.")}</p>}
+  </Modal>
 }
 function currentDay(){
   const day=new URLSearchParams(location.search).get('day')
@@ -281,16 +277,19 @@ function currentDay(){
 type Layout='board'|'list'
 export function Planner({layout,changeLayout,assignments}:{assignments?:boolean;layout:Layout;changeLayout:(v:Layout)=>void}){
   const [params]=useState(()=>new URLSearchParams(location.search))
-  const [entry,select]=useState(()=>params.get('entry'))
+  const [entry,select]=useState<SelectedEntry|null>(()=>{
+    const id=params.get('entry')
+    return id?{id,kind:'task'}:null
+  })
   const [reference,referenceTo]=useState(()=>linkFromQuery(params))
 
   const [anchor,setAnchor]=useState(currentDay)
   const c=useViews({layout,changeLayout},anchor)
-  const [edit,setEdit]=useState<Entry|'task'|'sprint'|null>(()=>params.get('create')==='task'?'task':null)
+  const [edit,setEdit]=useState<Entry|'task'|'sprint'|null>(()=>!entry&&params.get('create')==='task'?'task':null)
   const [createOptions,prepare]=useState<Parameters<NewTask>[0]>()
   const create:NewTask=options=>{prepare(options);setEdit('task')}
   const [hours,showHours]=useState(false)
-  const [sprint,setSprint]=useState(''),[editingSprint,setEditingSprint]=useState('')
+  const [sprint,setSprint]=useState('')
   const {from:start,to}=c
   const query=useLoad<Plan>(planPath(start,to,1,{focus:'tasks',...(sprint?{sprintId:sprint}:{})}),24000)
   const plan=query.data
@@ -330,19 +329,21 @@ export function Planner({layout,changeLayout,assignments}:{assignments?:boolean;
         </div>
         <div className="yw-sprint-info">
           {active&&<><span><Hourglass size={13}/>{dateRange(active.startDate,active.endDate)}{ui(" · дедлайн ")}{dateText(active.endDate,true)}</span>
-            {plan.canManage&&<button type="button" className="ym-link" onClick={()=>setEditingSprint(sprint)}>{ui("Редагувати спринт")}</button>}</>}
+            {plan.canManage&&<button type="button" className="ym-link" onClick={()=>select({kind:'sprint',id:sprint})}>{ui("Редагувати спринт")}</button>}</>}
           <span><progress value={plan.report.done} max={plan.report.tasks||1}/>{plan.report.done}{ui(" із ")}{plan.report.tasks}{ui(" виконано")}</span>
         </div>
       </section>}
       {c.library&&<Workbench c={c} plan={plan} sprint={active?sprint:''} open={setEdit} create={create}/>}
       {!source&&lists}
-      {entry&&<TaskResult id={entry} start={start} to={to} close={()=>{select(null);history.replaceState({},'','/crm?view=plan')}}/>}
-      {editingSprint&&<SprintEditor id={editingSprint} from={start} to={to} close={()=>setEditingSprint('')}/>}
+      {entry&&<EntryEditor key={entry.id} {...entry} from={start} to={to} close={()=>{
+        select(null)
+        if(entry.kind==='task')history.replaceState({},'','/crm?view=plan')
+      }}/>}
       {edit&&<PlanEditor entry={edit} plan={plan} sprintId={active?sprint:undefined} selectedAssignee={createOptions?.assignee??assignee}
         initialCard={edit==='task'?initialCard:undefined} seed={edit==='task'?seed:undefined}
         selectedDate={createOptions?.day??(kyivDay()>=start&&kyivDay()<=to?kyivDay():start)} reference={edit==='task'?reference:undefined}
         linked={(id,day)=>{
-          setEdit(null);prepare(undefined);referenceTo(undefined);move(day);select(id)
+          setEdit(null);prepare(undefined);referenceTo(undefined);move(day);select({kind:'task',id})
           history.replaceState({},'','/crm?view=plan&'+new URLSearchParams({entry:id,day}))
         }}
         close={()=>{

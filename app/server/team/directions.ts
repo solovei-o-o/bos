@@ -84,7 +84,7 @@ export function showDirection(s:State,lang:Language){
       return job?card(t('Почати фокус','Начать фокус','Start focus','התחלת מיקוד')+' · '+d.minutes+' '+t('хв','мин','min','דק׳'),[job.title]):null
     case 'enable':case 'disable':
       return skill?card(d.kind==='enable'?t('Увімкнути','Включить','Enable','הפעלה'):t('Вимкнути','Выключить','Disable','כיבוי'),
-        [skill.title,skill.details,...skills.filter(a=>d.kind==='disable'&&a.requires===skill.id&&a.selected).map(a=>a.title)]):null
+        [skill.title,skill.details,...skills.filter(a=>d.kind==='disable'&&a.root===skill.root&&a.tier>skill.tier&&a.selected).map(a=>a.title)]):null
     case 'department':case 'briefing':case 'review':return null
     case 'locate':
       return d.spot&&stops.includes(d.spot)?{kind:'locate' as const,spot:d.spot,tool:d.tool,job:null,
@@ -112,6 +112,9 @@ const normalize=(text:string)=>text.toLowerCase().trim().replace(/^[\s«"'“]+|
   .replace(/^(?:(?:будь ласка|пожалуйста|please|привіт|привет|hi|hello|שלום|можеш|можешь|can you|בבקשה)[, ]+)+/iu,'')
   .replace(/\s+/gu,' ')
 const aliases:Record<Talent,RegExp>={
+  buffer:/день запасу|день запаса|review day|יום בקרה/iu,
+  shield:/тиха година|тихий час|quiet shield|שעה שקטה/iu,
+  handoff:/передача результат|handoff|העברת התוצאה/iu,
   relay:/естафет|эстафет|relay|שליחים/iu,pace:/розподіл|распределени|pacing|חלוקת זמן/iu,
   focus:/потік|поток|фокус|flow|focus|רצף|מיקוד/iu,adaptive:/свій ритм|свой ритм|adaptive|адаптив|קצב אישי/iu,
   guide:/навігатор|навигатор|navigator|ניווט/iu,brief:/літопис|летопись|field notes|יומן מסע/iu,

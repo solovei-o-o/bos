@@ -1,3 +1,5 @@
+import {boundedJson} from './bounded-body.ts'
+import {receiptDigest} from './fingerprint.ts';
 import { z } from 'zod';
 import { RequestDenied } from './identity.ts';
 
@@ -53,9 +55,7 @@ export function configuredLists(raw:string|undefined, workspaceId:string) {
 }
 
 export async function clickUpPlanningId(workspaceId: string, id: string) {
-  const source = new TextEncoder().encode(JSON.stringify([workspaceId, id]));
-  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', source));
-  return 'clickup-' + Array.from(hash, byte => byte.toString(16).padStart(2,'0')).join('');
+  return 'clickup-' + await receiptDigest([workspaceId, id]);
 }
 
 export function clickUpPlanningTitle(name: string) {
@@ -82,35 +82,13 @@ const kyivDate = new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Kyiv', year:
 const responseLimit = 8 * 1024 * 1024;
 
 // ClickUp returns full task documents, including descriptions and attachments, even for a list.
-async function readJson(response: Response): Promise<unknown> {
-  const reader = response.body?.getReader();
-  if (!reader) throw invalidResponse();
-  const decoder = new TextDecoder();
-  let bytes = 0, text = '';
-  try {
-    while (true) {
-      const part = await reader.read();
-      if (part.done) break;
-      bytes += part.value.byteLength;
-      if (bytes > responseLimit) {
-        await reader.cancel();
-        throw invalidResponse();
-      }
-      text += decoder.decode(part.value, {stream:true});
-    }
-    return JSON.parse(text + decoder.decode());
-  } finally {
-    reader.releaseLock();
-  }
-}
-
 async function request(token: string, path: string, singleTask = false): Promise<unknown> {
   const signal = AbortSignal.timeout(10_000);
   try {
     const response = await fetch('https://api.clickup.com/api/v2' + path, {
       method:'GET', redirect:'manual', signal, headers:{Authorization:token, Accept:'application/json'},
     });
-    if (response.status === 200) return await readJson(response);
+    if (response.status === 200) return await boundedJson(response,responseLimit,invalidResponse);
     await response.body?.cancel();
     if (response.status === 404 || (singleTask && response.status === 403)) throw notFound();
     if (response.status === 401 || response.status === 403) {

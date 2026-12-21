@@ -335,7 +335,7 @@ export const office:Assembly=(art,kinds)=>{
       p.soft([x*1.89,.056,z*1.547],[.059,.029,.418],'#fff8c3','lamp')
     }
   },art.scene,true)
-  const pet=pilot(art,spots,.855)
+  const pet=pilot(art,spots,.961)
   const background=new T.HemisphereLight(0xfff7fc,0xbaadf5,1.716)
   const key=new T.DirectionalLight(0xfff1d6,2.32),fill=new T.DirectionalLight(0xcadfff,1.12)
   key.position.set(-4.8,10.2,5.4);fill.position.set(7,4,-5)
@@ -347,12 +347,12 @@ export const office:Assembly=(art,kinds)=>{
   art.onFree(()=>key.shadow.dispose())
   const bounds:XYZ[]=[]
   for(const x of [-6.4,6.4])for(const z of [-4.5,4.5])bounds.push([x,-.755,z],[x,z<0?3.34:1.894,z])
-  return {spots,at:.492,slope:.657,bounds,paint:(t,_dt,id,still,yaw)=>{
+  return {spots,at:.492,slope:.657,bounds,paint:(t,_dt,id,still,yaw,pulse)=>{
     structure.visible=Math.cos(yaw)>-.048
     const date=new Date()
     hands[0].rotation.z=-(date.getHours()+date.getMinutes()/60)*pi/6
     hands[1].rotation.z=-date.getMinutes()*pi/30
     trim.visible=id!==0;trim.position.set(...offices[id])
-    pet(t,id,still,yaw)
+    pet(t,id,still,yaw,pulse)
   }}
 }

@@ -40,8 +40,8 @@ export function Avatar({m,size=34}){
 }
 export function Face({size,lit=false,joy=false,sad=false,seat}){
  const {s}=useDesk()
- const pref=seat||s.me,lev=levelFor(s.xp).level
- return <span className="face" style={{width:size,height:size}}><Pilot pilot={{...companionFor(pref.id),...(seat?{}:{skin:s.prefs.skin||'lynx',color:s.prefs.color||'violet'})}} alive={lit} joy={joy} sad={sad} level={lev} badge={lev>=3?(lev-3)%12:null}/></span>
+ const pref=seat||s.me,lev=seat?1:levelFor(s.xp).level
+ return <span className="face" style={{width:size,height:size}}><Pilot pilot={{...companionFor(pref.id),...(seat?{}:s.look??{skin:s.prefs.skin||'lynx',color:s.prefs.color||'violet'})}} alive={lit} joy={joy} sad={sad} level={lev} badge={seat?null:s.look?.badge??null}/></span>
 }
 export function Pill({label,status,icon:Icon}){
  const {w}=useDesk()

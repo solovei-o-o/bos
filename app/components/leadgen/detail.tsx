@@ -1,3 +1,4 @@
+import {useDraftGuard} from '../draft-guard'
 import {record as noteWork} from '../work-activity'
 import {InquiryLink,ServiceFeed} from '../service/Signal'
 import {LanguageContext} from '../service/common'
@@ -124,7 +125,7 @@ export function LeadDetail({ id, base, apiClient, session, snapshot, onClose, on
  const discardRef=useRef<HTMLDivElement>(null)
  const leave=(kind:'close'|'next')=>{if(busy)return;if(dirtySections.length){setPendingLeave(kind);return}if(kind==='next')onNext?.();else onClose()}
  useEffect(()=>{if(pendingLeave){discardRef.current?.scrollIntoView({block:'nearest'});discardRef.current?.focus({preventScroll:true})}},[pendingLeave])
- useEffect(()=>{if(!dirtySections.length)return;const prevent=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue=''};window.addEventListener('beforeunload',prevent);return()=>window.removeEventListener('beforeunload',prevent)},[dirtySections.length])
+ useDraftGuard(!!dirtySections.length)
  const [qualificationDraft,setQualificationDraft] = useState<{lead:Lead;project?:Project;revision?:number}|null>(null)
  const [garageDraft,setGarageDraft] = useState<GarageQualificationPatch>()
  useEffect(()=>{if(followUp)actionStatus.current?.focus()},[followUp])

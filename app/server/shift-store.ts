@@ -1,13 +1,13 @@
+import {statement, type Param} from './bindings.ts'
 import { RequestDenied } from './identity.ts'
 
 export type ShiftState='available'|'on_call'|'wrap_up'|'break'|'lunch'|'away'|'offline'
 export type ShiftRow={id:string;workspace_id:string;project_id:string;user_id:string;state:ShiftState;started_at:string;state_since:string;ended_at:string|null;missed_streak:number;auto_away:number;revision:number}
 export type CallRow={workspace_id:string;project_id:string;user_id:string;call_id:string;shift_id:string|null;direction:'inbound'|'outbound';state:string;offered_at:string;answered_at:string|null;verified_answered:number|null;ended_at:string|null;eligible_offer:number;disposition:string|null;disposed_at:string|null;revision:number}
-type Param=string|number|null
 export const conflict=(message:string)=>new RequestDenied(409,'shift_conflict',message)
 export const unavailable=()=>new RequestDenied(404,'shift_unavailable','The requested shift or call is unavailable.')
 export const currentShiftState=(state:ShiftState):ShiftState=>state==='wrap_up'?'available':state
-export const statement=(db:D1Database,sql:string,values:Param[]=[])=>db.prepare(sql).bind(...values)
+export {statement}
 export const activeShift=(db:D1Database,w:string,u:string)=>statement(db,`SELECT * FROM lg_agent_shifts s WHERE workspace_id=? AND user_id=? AND ended_at IS NULL
   AND NOT EXISTS(SELECT 1 FROM lg_shift_deadlines d WHERE d.workspace_id=s.workspace_id AND d.shift_id=s.id AND d.due_at<=?)`,[w,u,new Date().toISOString()]).first<ShiftRow>()
 export const shiftById=(db:D1Database,w:string,u:string,id:string)=>statement(db,'SELECT * FROM lg_agent_shifts WHERE workspace_id=? AND user_id=? AND id=?',[w,u,id]).first<ShiftRow>()

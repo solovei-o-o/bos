@@ -1,4 +1,5 @@
 'use client';
+import {useLeaveGuard} from '../draft-guard.ts'
 import {localized} from '../i18n/uk.ts'
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {Mail} from 'lucide-react';
@@ -94,16 +95,7 @@ export function ExternalMailPanel(){
     api<Config>(path,{signal:ac.signal}).then(r=>{if(!ac.signal.aborted)applyConfig(r);}).catch(e=>{if(!ac.signal.aborted){applyConfig(null);report(e);}});
     return ()=>ac.abort();
   },[tick]);
-  useEffect(()=>{
-    if(!dirty)return;
-    const unload=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};
-    const leaving=(event:MouseEvent)=>{
-      const el=event.target instanceof Element?event.target.closest('a[href], .comms-folders button'):null;
-      if(el&&!(el instanceof HTMLAnchorElement&&el.target==='_blank')&&!event.ctrlKey&&!event.metaKey&&!window.confirm(leavePrompt)){event.preventDefault();event.stopPropagation();}
-    };
-    window.addEventListener('beforeunload',unload);document.addEventListener('click',leaving,true);
-    return()=>{window.removeEventListener('beforeunload',unload);document.removeEventListener('click',leaving,true);};
-  },[dirty,leavePrompt]);
+  useLeaveGuard(dirty,leavePrompt,{folders:true});
   const c=config?.connection,binding=c?.binding;
   const listKey=JSON.stringify([binding,folder,cursor,tick]);
   const list=listed?.key===listKey?listed.data:null;

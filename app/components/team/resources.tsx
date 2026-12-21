@@ -1,4 +1,5 @@
 'use client'
+import Playbook from './playbook'
 import {useState} from 'react'
 import {ArrowUpRight} from 'lucide-react'
 import type {Page} from '../../lib/team-navigation'
@@ -136,6 +137,7 @@ export default function Resources({pages,owner}:{pages:Page[];owner:boolean}){
   const query=useLoad<Preferences>(personal)
   const company=useLoad<Company>('/api/bos/company',30000)
   return <div className="ym-stack">
+    <Playbook/>
     <State query={company}/>
     {company.data&&<CompanyDocuments source={company.data} refresh={company.retry}/>}
     <State query={query}/>

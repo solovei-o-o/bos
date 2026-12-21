@@ -8,7 +8,7 @@ export function words(lang:Language){
   return (uk:string,ru:string,en:string,he:string)=>({uk,ru,en,he})[lang]
 }
 
-export const talents=['relay','pace','focus','adaptive','guide','brief'] as const
+export const talents=['relay','pace','buffer','focus','adaptive','shield','guide','brief','handoff'] as const
 export type Talent=typeof talents[number]
 export type Evidence={done:number;onTime:number;withSteps:number;today:number;ticks:number;early:number}
 export type PathGoal={language:Language;title:string;deadline:string;start:string;ids:string[];paused:boolean;last:string|null;ended:string|null;report:boolean}
@@ -52,32 +52,53 @@ export function talentCards(lang:Language,e:Evidence,enabled:Talent[]){
     ['pace',t('Розподіл часу','Распределение времени','Pacing','חלוקת זמן'),
       t('Розподіляю дедлайни до дати цілі. Напиши «Перенеси план до п’ятниці», щоб змінити дати відкритих завдань.','Распределяю сроки до даты цели. Напиши «Перенеси план на пятницу», чтобы изменить сроки открытых задач.','I spread deadlines across the days until your target date. Say “Reschedule the plan by Friday” to update open tasks.','אחלק את מועדי המשימות עד לתאריך היעד. כדי לשנות את מועדי המשימות הפתוחות אפשר לכתוב ״דחה את התוכנית עד יום שישי״.'),
       t('Виконані вчасно','Выполнены вовремя','Finished on time','הושלמו בזמן'),e.onTime,3],
+    ['buffer',t('День запасу','День запаса','Review day','יום בקרה'),
+      t('У новому автоплані від трьох днів залишаю останній день для перевірки. Строк цілі зберігається.',
+        'В новом автоплане от трёх дней оставляю последний день на проверку. Срок цели сохраняется.',
+        'In new automatic plans of three days or longer I reserve the last day for review. The goal keeps its deadline.',
+        'בתוכנית אוטומטית חדשה של שלושה ימים ומעלה אשמור את היום האחרון לבדיקה בלי לשנות את מועד היעד.'),
+      t('Виконані вчасно','Выполнены вовремя','Finished on time','הושלמו בזמן'),e.onTime,7],
     ['focus',t('Потік','Поток','Flow','רצף'),
       t('На старті кожного завдання запускаю таймер фокусу. Зберігаю активний таймер іншого завдання. З «Розподілом часу» відкривається команда «Знайди вільний час» у календарі.','В начале каждой задачи запускаю таймер фокуса, если нет другого активного таймера. С «Распределением времени» открывается команда «Найди свободное время» в календаре.','I start a focus timer for each new task, keeping any other running timer. Pair with Pacing to unlock “Find free time” in your calendar.','אפעיל טיימר מיקוד בתחילת כל משימה אם אין טיימר פעיל אחר. יחד עם חלוקת זמן ניתן לבקש ״מצא זמן פנוי״ ביומן.'),
       t('Завершені завдання','Завершённые задачи','Completed tasks','משימות שהושלמו'),e.done,2],
     ['adaptive',t('Свій ритм','Свой ритм','Adaptive focus','קצב אישי'),
       t('Обираю 15, 25 або 45 хвилин за кількістю відкритих кроків і строком.','Выбираю 15, 25 или 45 минут по числу открытых шагов и сроку.','I choose 15, 25 or 45 minutes based on remaining steps and deadline.','אבחר 15, 25 או 45 דקות לפי השלבים שנותרו ומועד היעד.'),
       t('Завершені завдання','Завершённые задачи','Completed tasks','משימות שהושלמו'),e.done,5],
+    ['shield',t('Тиха година','Тихий час','Quiet shield','שעה שקטה'),
+      t('Під час таймера показую у вікні тільки строки, зустрічі, дзвінки та прямі звернення. Інші події є у стрічці. Системні сповіщення не змінюю.',
+        'Во время таймера показываю только сроки, встречи, звонки и прямые обращения. Остальное есть в ленте. Системные уведомления сохраняются.',
+        'While a timer runs, I only show in-app alerts for deadlines, meetings, callbacks and direct mentions. All alerts stay in the inbox. Device notifications stay as configured.',
+        'בזמן הטיימר אציג בחלון רק מועדים, פגישות, שיחות ופניות ישירות. כל האירועים נשארים בתיבה. הגדרות המכשיר נשמרות.'),
+      t('Завершені завдання','Завершённые задачи','Completed tasks','משימות שהושלמו'),e.done,10],
     ['guide',t('Навігатор','Навигатор','Navigator','ניווט'),
       t('Додаю до кожного нового завдання два кроки перевірки результату.','Добавляю к каждой новой задаче два шага проверки результата.','I add two steps to verify the result of each new task.','אוסיף שני שלבים לבדיקת התוצאה לכל משימה חדשה.'),
       t('Завдання із завершеним кроком','Задачи с выполненным шагом','Tasks finished with a checked step','משימות שהושלמו עם שלב שסומן'),e.withSteps,1],
     ['brief',t('Літопис','Летопись','Field notes','יומן מסע'),
       t('Після завершення цілі складаю підсумок у планері. Підсумок бачать також керівники з доступом до плану.','После достижения цели создаю отчёт в планере. Его видят также руководители с доступом к плану.','I create a planner report on completion. Managers with plan access can read it too.','בסיום היעד אכין דוח ביומן התכנון. מנהלים עם גישה לתוכנית יוכלו לקרוא אותו.'),
       t('Завдання із завершеним кроком','Задачи с выполненным шагом','Tasks finished with a checked step','משימות שהושלמו עם שלב שסומן'),e.withSteps,3],
+    ['handoff',t('Передача результату','Передача результата','Handoff','העברת התוצאה'),
+      t('У звіті за завершеною ціллю додаю строк і кількість звірених кроків для кожного завдання.',
+        'В отчёт о завершённой цели добавляю срок и число проверенных шагов по каждой задаче.',
+        'I add each task’s due date and checked step count to the completed goal report.',
+        'בדוח הסיום אוסיף את מועד היעד ומספר השלבים שנבדקו לכל משימה.'),
+      t('Завдання із завершеним кроком','Задачи с выполненным шагом','Tasks finished with a checked step','משימות שהושלמו עם שלב שסומן'),e.withSteps,7],
   ]
   return def.map(([id,title,details,metric,value,threshold],i)=>{
-    const requires=i%2?def[i-1][0]:null
-    const eligible=value>=threshold&&(!requires||def[i-1][4]>=def[i-1][5])
+    const tier=i%3,root=def[i-tier][0],requires=tier?def[i-1][0]:null
+    const path=def.slice(i-tier,i+1)
+    const eligible=path.every(a=>a[4]>=a[5])
     const selected=enabled.includes(id)
-    const active=eligible&&selected&&(!requires||enabled.includes(requires))
-    return {id,title,details,metric,value,threshold,requires,branch:routes[Math.floor(i/2)],eligible,selected,active}
+    const active=eligible&&path.every(a=>enabled.includes(a[0]))
+    return {id,title,details,metric,value,threshold,requires,tier,root,branch:routes[Math.floor(i/3)],eligible,selected,active}
   })
 }
 export type TalentCard=ReturnType<typeof talentCards>[number]
 
-export function daysFor(plan:Proposal,day:string,pace:boolean){
-  const span=Math.round((Date.parse(plan.deadline)-Date.parse(day))/86400000)
-  return plan.items.map((_,i)=>pace&&plan.items.length>1?dayOffset(day,Math.round(span*i/(plan.items.length-1))):plan.deadline)
+export function daysFor(plan:Proposal,day:string,pace:boolean,reserve=false){
+  const total=Math.round((Date.parse(plan.deadline)-Date.parse(day))/86400000)
+  const buffer=pace&&reserve&&total>=2
+  const span=total-(buffer?1:0)
+  return plan.items.map((_,i)=>pace&&plan.items.length>1?dayOffset(day,Math.round(span*i/(plan.items.length-1))):buffer?dayOffset(plan.deadline,-1):plan.deadline)
 }
 export function focusLength(job:Pick<Job,'steps'|'day'>,day:string){
   const n=job.steps.filter(s=>!s.done).length

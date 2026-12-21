@@ -8,7 +8,7 @@ export function applicationPolicy(env,staffPage=false){
   const sockets=socketOrigins(env)
   const result=sockets.length?policy.replace("connect-src 'self'","connect-src 'self' "+sockets.join(' ')):policy
   const pages=[...(publicPages(env.BOS_CUSTOM_URLS)??[])]
-  if(staffPage&&!env.BOS_LOCAL_REHEARSAL)pages.push('https://app.aio.tech')
+  if(staffPage&&!env.BOS_LOCAL_REHEARSAL)pages.push('https://app.aio.tech','https://cloud.adspower.com/dashboard/')
   const embed=pages.length?result.replace("frame-src 'self' blob:","frame-src 'self' blob: "+pages.join(' ')):result
   if(!env.TEAM_REOWN_PROJECT_ID)return embed
   const verify=' https://verify.walletconnect.com https://verify.walletconnect.org'

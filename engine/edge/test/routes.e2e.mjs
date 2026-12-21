@@ -15,7 +15,7 @@ test('Every seat can open each of its advertised destinations directly',async t=
   const browser=await (web?webkit:chromium).launch(web?{headless:true}:{channel:'chrome',headless:true,args:['--disable-background-networking']})
   t.after(()=>browser.close())
   const issues=[]
-  for(const user of ['owner','buyer','finance']){
+  for(const user of ['owner','buyer','finance','assistant']){
     if(process.env.BOS_TEST_SEAT&&user!==process.env.BOS_TEST_SEAT)continue
     const origin=lab.urls[user]
     const list=destinations(await lab.request(user,'/api/leadgen/session'),await lab.request(user,'/api/team/desk'))

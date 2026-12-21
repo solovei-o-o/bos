@@ -1,3 +1,5 @@
+import {statement, first, rows as all, type Param, type Row} from './bindings.ts'
+import {textDigest} from './fingerprint.ts';
 import { storedStrings as ids } from './stored-json.ts';
 import {assignmentSQL,assignedBuyingLead,danMetaMember,type AstraAssignment} from './astra-assignment.ts';
 import { readTeamPrincipal } from './team/session.ts';
@@ -7,8 +9,6 @@ import { normalizedEmail, readNativeSiteIdentity, RequestDenied, type IdentityEn
 import { loginInput, newPasswordVerifier, readPasswordPrincipal, usernamePause } from './password-auth.ts';
 import type { KeyEnvironment } from '../vault/crypto.ts';
 
-type Row = Record<string, unknown>;
-type Param = string | number | null;
 const memberRoles = ['admin', 'buying_head', 'tech', 'manager', 'sales_head', 'worker', 'affiliate_manager', 'affiliate', 'finance', 'supervisor', 'shift_lead', 'desk_supervisor', 'founder_assistant','devops','project_manager'] as const;
 type MemberRole = typeof memberRoles[number];
 export type AppRole = 'owner' | Exclude<MemberRole,'desk_supervisor'|'founder_assistant'|'devops'|'project_manager'>;
@@ -32,9 +32,6 @@ export type AccountEnvironment = IdentityEnvironment & KeyEnvironment & AstraAss
 };
 export const crmWorkspaceId = 'leadgen-sites-v1';
 const workspace = crmWorkspaceId;
-const statement = (db: D1Database, sql: string, values: Param[] = []) => db.prepare(sql).bind(...values);
-const first = (db: D1Database, sql: string, values: Param[] = []) => statement(db, sql, values).first<Row>();
-const all = async (db: D1Database, sql: string, values: Param[] = []) => (await statement(db, sql, values).all<Row>()).results || [];
 const now = () => new Date().toISOString();
 const adminCapabilities = ['workspace.read', 'workspace.manage', 'technical.read', 'projects.manage', 'teams.manage', 'sources.manage', 'tools.manage', 'clients.manage', 'leads.work', 'calls.log', 'feedback.write', 'reports.read', 'team.dot.assign'] as const;
 const salesCapabilities = ['leads.work', 'calls.log', 'feedback.write', 'reports.own', 'jobs.assign.own', 'team.dot.work'] as const;
@@ -176,8 +173,7 @@ async function resolveAccount(env:AccountEnvironment, password:CredentialPrincip
   if (!ownerEmail) throw new RequestDenied(503, 'site_identity_unconfigured', 'Доступ владельца ещё не настроен.');
   const db = env.DB;
   if (!db) throw new RequestDenied(503, 'site_database_unavailable', 'Хранилище CRM ещё не подключено.');
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ownerEmail));
-  const ownerMailboxKey = '@owner/' + Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2,'0')).join('');
+  const ownerMailboxKey = '@owner/' + await textDigest(ownerEmail);
   const authMethod = password ? 'password' : 'chatgpt';
   if (identity?.email === ownerEmail || password?.memberId === 'owner') {
     if (password && password.ownerEmail !== ownerEmail) throw membershipDenied();

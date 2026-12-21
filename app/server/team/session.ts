@@ -1,9 +1,10 @@
-import {createHash,randomBytes} from 'node:crypto';
+import {sha256Hex as sha} from '../sha256.ts'
+import {randomBytes} from 'node:crypto';
 import type { ResolvedSiteActor } from '../accounts.ts';
 import type {TeamEnv} from './access.ts';
 import {RequestDenied} from '../identity.ts';
 
-export const sha=(value:string)=>createHash('sha256').update(value).digest('hex');
+export {sha}
 export const memberKey=(actor:ResolvedSiteActor)=>actor.appRole==='owner'?'@owner':actor.membershipId!;
 export const ownerGoogleAddress=(env:TeamEnv)=>(env.TEAM_GOOGLE_OWNER_EMAIL||env.LEADGEN_OWNER_EMAIL)?.trim().toLowerCase();
 export async function memberEmail(db:D1Database,workspace:string,key:string,env:TeamEnv){

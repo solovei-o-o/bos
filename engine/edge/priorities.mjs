@@ -1,4 +1,5 @@
-import {resolveSiteActor,teamContext,planningCatalog,visibleEntries,readRequests,personalProgress} from '../runtime/core.mjs'
+import {version} from '../managed/seats.mjs'
+import {resolveSiteActor,teamContext,planningCatalog,visibleEntries,readRequests,personalProgress,appearance} from '../runtime/core.mjs'
 
 // One plan and one payable ledger. The browser, Dot and the full desk use
 // the same membership fences. Never include receipts, customer files,
@@ -17,11 +18,11 @@ export async function priorities(req,env){
     ORDER BY e.assignee_id=? DESC, e.end_date ASC, ag.urgent DESC,e.id LIMIT 46`)
     .bind(a.workspaceId,JSON.stringify(nodes.map(n=>n.id)),...filter.args,t.key).all()
   const money=async filter=>readRequests(new Request(new URL('/api/team/finance?filter='+filter,req.url)),t)
-  const [pending,open,progress]=await Promise.all([money('pending'),money('unpaid'),
-    personalProgress(t,nodes.map(n=>n.id)).count.first()])
+  const [pending,open,progress,look]=await Promise.all([money('pending'),money('unpaid'),
+    personalProgress(t,nodes.map(n=>n.id)).count.first(),appearance(t)])
   await t.validate()
   const expenses=[...pending.rows,...open.rows]
-  return Response.json({version:'7.7.7',source:'workspace',progress:{xp:progress.xp,done:progress.done},
+  return Response.json({version,source:'workspace',progress:{xp:progress.xp,done:progress.done,look},
     tasks:visible.results.slice(0,45).map(x=>({id:x.id,title:x.title,due:x.due,status:x.status,
       priority:x.urgent?'urgent':x.tier==='complex'?'focus':'normal',assignedToMe:x.assignee===t.key})),
     expenses:expenses.slice(0,45).map(x=>({id:x.id,title:x.purpose.split('\n')[0].slice(0,155),minorUnits:String(x.amount),

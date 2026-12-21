@@ -1,3 +1,4 @@
+import {version,supportsOffice} from './seats.mjs'
 import {toOffice} from '../edge/bridge.mjs'
 import {check,Problem,uid,date,words,one} from './secure.mjs'
 import {participant} from './store.mjs'
@@ -14,7 +15,7 @@ export function connector(env,service){
     if(response.status===403)throw new Problem('denied',403)
     if(response.status===409)throw new Problem('stale',409)
     if([400,422].includes(response.status))throw new Problem('invalid',422)
-    check(response.ok&&response.headers.get('X-bOS-Version')==='7.7.7','service',503)
+    check(response.ok&&supportsOffice(response.headers,version),'service',503)
     return response.status===204?{}:await response.json()
   }
 }

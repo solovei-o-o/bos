@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import {useDraftGuard} from '../draft-guard'
+import { useRef, useState, type FormEvent } from 'react'
 import { useI18n } from '../i18n'
 import { jsonBody } from '../api'
 import { adminBase, errorText } from './api'
@@ -27,12 +28,7 @@ export function SpendDialog({data,desk,apiClient,onClose,onSaved}:Props){
  const zone=Intl.DateTimeFormat().resolvedOptions().timeZone
  const sourceOptions=data.sources.filter(s=>s.projectId===projectId)
 
- useEffect(()=>{
-  if(!dirty)return
-  const protect=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue=''}
-  window.addEventListener('beforeunload',protect)
-  return ()=>window.removeEventListener('beforeunload',protect)
- },[dirty])
+ useDraftGuard(dirty)
 
  function close(){
   if(sending.current)return

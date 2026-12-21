@@ -1,3 +1,5 @@
+import {sha256Hex} from './sha256.ts'
+import {prepareFor} from './bindings.ts'
 import { utcDateTime } from './date-time.ts';
 import {createHash,timingSafeEqual} from 'node:crypto';
 import {z} from 'zod';
@@ -23,7 +25,7 @@ export async function applyStaffLaunch(db:D1Database,raw:string|undefined,key:st
   if(!plan.success)throw denied();
   const p=plan.data,expiry=Date.parse(p.expiresAt);
   if(expiry<=Date.now()||expiry>Date.now()+3600000||!timingSafeEqual(createHash('sha256').update(key).digest(),Buffer.from(p.keyHash,'hex')))throw denied();
-  const q=(sql:string,...args:(string|number)[])=>db.prepare(sql).bind(...args);
+  const q=prepareFor<string|number>(db);
   const response=(replayed:boolean)=>Response.json({created:p.members.length,replayed},{status:replayed?200:201,headers:privateHeaders});
   const logged=async()=>!!await q('SELECT id FROM lg_ops_requests WHERE workspace_id=? AND request_id=? AND created_by=?',workspace,p.id,actor).first();
   if(await logged())return response(true);
@@ -33,7 +35,7 @@ export async function applyStaffLaunch(db:D1Database,raw:string|undefined,key:st
   const statements=[q(`INSERT INTO lg_ops_requests(id,workspace_id,request_id,created_by,action,payload_hash,target_id,created_at)
     SELECT ?,?,?,?,'staff_launch',?,?,? WHERE EXISTS(SELECT 1 FROM lg_projects WHERE workspace_id=? AND id=? AND active=1)
     AND julianday(?)>julianday('now') AND (SELECT count(*) FROM lg_members WHERE workspace_id=?)+?<=500
-    ON CONFLICT(workspace_id,created_by,request_id) DO NOTHING`,receipt,workspace,p.id,actor,createHash('sha256').update(raw).digest('hex'),p.project,at,workspace,p.project,p.expiresAt,workspace,p.members.length)];
+    ON CONFLICT(workspace_id,created_by,request_id) DO NOTHING`,receipt,workspace,p.id,actor,sha256Hex(raw),p.project,at,workspace,p.project,p.expiresAt,workspace,p.members.length)];
   for(const m of p.members){
     const projects=Array.from(new Set([p.project,...(m.extraProjects||[])]));
     if(m.extraProjects?.length){

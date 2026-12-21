@@ -27,7 +27,7 @@ export async function compile(){
   const start=asset('start.js',(await js('entry.mjs')).replaceAll('__APP__',app),'text/javascript')
   const css=asset('workspace.css',await js('style.css'),'text/css')
   const icon=asset('mark.svg',read(join(client,'mark.svg')),'image/svg+xml')
-  const index=read(join(client,'shell.html')).replace('__START__',start).replace('__CSS__',css).replace('__ICON__',icon)
+  const index=read(join(client,'shell.html')).replace('__BOOT__',()=>read(join(client,'boot.html'))).replace('__START__',start).replace('__CSS__',css).replace('__ICON__',icon)
   const assets={index,files}
   const code=await bundle({stdin:{contents:'import {serve} from "./http.mjs";export default serve('+JSON.stringify(assets)+')',resolveDir:server,loader:'js'}})
   assert.ok(!/demo-seed|bos(?:Demo|DemoState)|fakeIdentity|127\.0\.0\.1|__STAGE__|__APP__|\/v1\/demo\b|PRIVATE KEY-----[a-z0-9]{10}/i.test(code))

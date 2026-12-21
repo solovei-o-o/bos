@@ -1,13 +1,11 @@
+import {statement, first, type Row} from './bindings.ts'
+import {receiptDigest} from './fingerprint.ts';
 import { singleLine as short } from './plain-line.ts';
 import { handleGarageDomains } from './garage-domains.ts';
 import { z } from 'zod';
 import { isCrmExecutive, membershipFence, type ResolvedSiteActor } from './accounts.ts';
 import { RequestDenied } from './identity.ts';
 
-type Row = Record<string, unknown>;
-type Param = string | number | null;
-const statement = (db: D1Database, sql: string, values: Param[] = []) => db.prepare(sql).bind(...values);
-const first = (db: D1Database, sql: string, values: Param[] = []) => statement(db, sql, values).first<Row>();
 const toolInput = z.object({
   name: short(120), category: z.enum(['tracking', 'forms', 'telephony', 'analytics', 'documentation', 'other']),
   url: z.string().trim().max(2000).transform(value => {
@@ -64,8 +62,7 @@ export async function handleTechnicalRequest(request: Request, db: D1Database, a
         JSON.stringify({ category: p.category, active: p.active }), at, actor.workspaceId, id, token])];
     let fingerprint: string | undefined;
     if (p.requestId) {
-      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([p.name,p.category,p.url,p.description,p.active])));
-      fingerprint = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+      fingerprint = await receiptDigest([p.name,p.category,p.url,p.description,p.active]);
       batch.push(statement(db, `INSERT INTO lg_ops_requests(id,workspace_id,request_id,created_by,action,payload_hash,target_id,created_at)
         SELECT ?,workspace_id,?,created_by,'technical.tool.created',?,id,? FROM lg_technical_tools WHERE workspace_id=? AND id=? AND last_mutation_id=?`,
         [token, p.requestId, fingerprint, at, actor.workspaceId, id, token]));

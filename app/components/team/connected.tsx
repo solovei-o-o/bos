@@ -43,7 +43,8 @@ export function usePrivateRelay(visible:boolean){
   const [selection,open]=useState(false)
   const [context,attach]=useState('')
   const [previous,prepend]=useState<{messages:Turn[];end:boolean}>()
-  const q=useLoad<Connected>(visible?agentPath:null,30000)
+  const auto=(d?:Connected)=>choice===undefined&&d?.work==='auto'&&d.engines.includes('codex')
+  const q=useLoad<Connected>(visible?agentPath:null,d=>d?.messages.some(live)?3200:auto(d)?11000:30000)
   const {revalidate}=q
   const warmed=useRef(0)
   // Mobile tabs can sleep through a desktop restart. Check the registration
@@ -56,17 +57,12 @@ export function usePrivateRelay(visible:boolean){
   }
   const action=useAction(()=>window.dispatchEvent(new Event(signal)))
   const online=q.data?.engines??[]
-  const automatic=choice===undefined&&!q.error&&q.data?.work==='auto'&&online.includes('codex')
+  const automatic=!q.error&&auto(q.data)
   const active=automatic?'codex' as const:choice??null
   const messages=q.data?.messages
   const waiting=messages?.some(live)??false
   const turn=messages?.at(-1)
   const changed=turn&&turn.id+turn.state
-  useEffect(()=>{
-    if(!visible||!waiting&&!automatic)return
-    const id=window.setInterval(revalidate,waiting?3200:11000)
-    return ()=>window.clearInterval(id)
-  },[waiting,visible,automatic,revalidate])
   useEffect(()=>{
     if(!visible)return
     window.addEventListener(signal,revalidate)
@@ -84,7 +80,6 @@ export function usePrivateRelay(visible:boolean){
       catch(e){
         if((e as {status?:number}).status===409){
           // An old tab must not replay a private question to a new computer.
-          revalidate()
           const fresh=await api<Connected>(agentPath).catch(()=>null)
           if(fresh?.messages.some(m=>m.id===request.id&&m.engine===active&&m.prompt===prompt&&m.context===request.context))return
           if(fresh&&fresh.device!==device)throw new Error(text()(
@@ -105,7 +100,7 @@ export function usePrivateRelay(visible:boolean){
     if(!link?.work||!link.device||action.busy)return
     const enabled=link.work!=='auto'
     if(await action.run(()=>send(agentPath,{action:'work',enabled,device:link.device}))){
-      pick(enabled?undefined:null);attach('');revalidate()
+      pick(enabled?undefined:null);attach('')
     }
   }
   const more=async()=>{

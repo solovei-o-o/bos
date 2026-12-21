@@ -1,4 +1,7 @@
 'use client'
+import {nameLookup} from '../../lib/name-lookup.ts'
+import {requestError} from '../../lib/request-error.ts'
+import {useDraftGuard} from '../draft-guard'
 import {usePrepared} from '../team/messenger-state'
 import {LinkedTasks} from '../team/task-links'
 import {usePanel} from '../team/panel'
@@ -39,8 +42,7 @@ type Dirty = (id: string, value: boolean) => void
 const leadName = (lead: OpsLead) => [lead.firstName, lead.lastName].filter(Boolean).join(' ') || lead.externalId || lead.id
 const isExecutive = (session: Session) => session.appRole === 'owner' || session.appRole === 'admin' || session.appRole === 'buying_head'
 function operationsError(cause: unknown) {
-  if (cause instanceof Error && 'code' in cause && typeof cause.code === 'string' && /^ops_/.test(cause.code) && cause.message.length > 0 && cause.message.length <= 1000 && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(cause.message)) return cause.message
-  return errorText(cause)
+  return requestError(cause,/^ops_/)??errorText(cause)
 }
 
 function useReceipt() {
@@ -106,7 +108,7 @@ export function OperationsWorkspace({ session, apiClient }: { session: Session; 
     queueMicrotask(() => { if (!controller.signal.aborted) void load(controller.signal) })
     return () => controller.abort()
   }, [load])
-  useEffect(() => { if (!dirty.length) return; const protect = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = '' }; window.addEventListener('beforeunload', protect); return () => window.removeEventListener('beforeunload', protect) }, [dirty.length])
+  useDraftGuard(!!dirty.length)
   async function save(path: string, body: Body) {
     if (pendingMutation.current) return false
     pendingMutation.current = true; setBusy(true); setError(''); setNotice('')
@@ -163,7 +165,7 @@ export function OperationsWorkspace({ session, apiClient }: { session: Session; 
   }
   const selectedLead = data?.leads.find(lead => lead.id === selected)
   const managerDispatch = (lead: OpsLead) => session.appRole === 'manager' && lead.operatorId === session.userId && lead.qualityStatus === 'valid' && lead.confirmationStatus === 'confirmed' && !lead.isTest && !lead.isDuplicate && hasContactBasis(lead)
-  const projectName = (id: string) => data?.projects.find(project => project.id === id)?.name || id
+  const projectName = nameLookup(data?.projects)
   const personName = (id: string) => data?.people.find(person => person.id === id || person.userId === id)?.name || t('Назначен сотрудник')
   const filterCount = [search.trim(), projectId, inboxJob, inboxLead, sourceFilter].filter(Boolean).length
 

@@ -1,6 +1,8 @@
-# bOS 7.7.7
+# bOS 8.0 Infinity
 
-[Створити простір](https://b10s.click/install/#new) · [Увійти в команду](https://b10s.click/install/#team) · [Демо на п’ять ролей](https://b10s.click/demo/?lang=uk) · [Звірити контрольні суми 7777](https://github.com/solovei-o-o/bos/releases/tag/v7.7.7-build.7777)
+Версія 8.0.0, збірка 8000. [Командний запуск у Cloud](docs/MANAGED.md) · [Можливості й перевірка оновлення](docs/INFINITY.md)
+
+[Створити простір](https://b10s.click/install/#new) · [Увійти в команду](https://b10s.click/install/#team) · [Демо на п’ять ролей](https://b10s.click/demo/?lang=uk) · [Звірити контрольні суми 8000](https://github.com/solovei-o-o/bos/releases/tag/v8.0.0-build.8000)
 
 [Start on a Mac · Українська та English](docs/START.md) · [Засадничі принципи](docs/PRINCIPLES.md) · [Security and post-quantum review](docs/SECURITY.md) · [Apache-2.0](LICENSE) · [NOTICE](NOTICE)
 

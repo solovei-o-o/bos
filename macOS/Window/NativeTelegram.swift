@@ -160,8 +160,8 @@ struct TelegramSetup:View {
          .task {
              active=true;load()
              while !Task.isCancelled {
-                do {try await Task.sleep(for:.seconds(9))}catch{return}
-                if NSApp.isActive && (info?.linked==true || info?.waiting==true) {load(true)}
+                do {try await desk.activity.nextRead(after:9)}catch{return}
+                if info?.linked==true || info?.waiting==true {load(true)}
              }
          }
          .onDisappear {active=false;task?.cancel();token="";info=nil;invite=nil}

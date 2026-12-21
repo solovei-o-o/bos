@@ -7,8 +7,8 @@ import {join,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
 
-import {supported} from '../engine/verify.mjs'
-export {supported}
+import {binary,fingerprint,supported} from '../engine/verify.mjs'
+export {fingerprint,supported}
 const own=fileURLToPath(import.meta.url)
 const algorithm='ML-DSA-65'
 const sections=['Company','Developer','Mac','Website']
@@ -16,7 +16,6 @@ const maxFiles=8192
 const validPath=p=>typeof p==='string'&&p.length<2048&&!/[\\:\x00-\x1f\x7f]/.test(p)&&
   p.split('/').every(x=>x&&x!=='.'&&x!=='..')
 const raw=b=>JSON.stringify(b)+'\n'
-export const fingerprint=der=>createHash('sha256').update(der).digest('hex')
 export const signedBytes=manifest=>Buffer.from('Workspace bOS / portable delivery v1\0'+raw(manifest),'utf8')
 
 export function describe(path,name,expected){
@@ -63,12 +62,6 @@ export function tree(root,part='',expected){
   if(expected)assert.deepEqual(found.map(x=>x.name),expected.map(x=>x[0]))
   return found.map(({path,name},i)=>describe(path,name,expected?.[i]))
 }
-function from64(s,size){
-  assert.ok(typeof s==='string'&&s.length===4*Math.ceil(size/3))
-  const data=Buffer.from(s,'base64')
-  assert.ok(data.length===size&&data.toString('base64')===s)
-  return data
-}
 function record(row){
   assert.ok(Array.isArray(row)&&row.length===4&&validPath(row[0])&&Number.isSafeInteger(row[1])&&row[1]>=0&&
     typeof row[2]==='string'&&/^[a-f0-9]{96}$/.test(row[2])&&typeof row[3]==='boolean')
@@ -81,7 +74,7 @@ export function verifyProof(path,pin){
   const text=readFileSync(path,'utf8')
   const {spki,manifest,signature}=JSON.parse(text)
   assert.equal(raw({algorithm,spki,manifest,signature}),text)
-  const der=from64(spki,1974),sig=from64(signature,3309)
+  const der=binary(spki,1974),sig=binary(signature,3309)
   assert.equal(fingerprint(der),pin)
   const key=createPublicKey({key:der,type:'spki',format:'der'})
   assert.ok(key.asymmetricKeyType==='ml-dsa-65'&&key.export({type:'spki',format:'der'}).equals(der))

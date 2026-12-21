@@ -1,11 +1,9 @@
-import {aduFunnelLength,garageCampaignUrl,type GarageCampaign,type GarageVariant} from '../../lib/garage-campaigns'
+import {garageCampaignUrl,type GarageCampaign} from '../../lib/garage-campaigns'
 import {isLocalPreview as localPreviews} from '../../lib/local-preview'
 export {localPreviews}
 
-export function previewImage(variant:GarageVariant) {
-  const size=aduFunnelLength(variant)
-  return size ? '/adu-funnel-previews/'+size+'.jpg' : '/garage-funnel-previews/'+variant+'.jpg'
-}
+import {previewFor as previewImage} from '../../lib/funnel-templates'
+export {previewImage}
 
 // A local preview must never visit a public landing or count as traffic.
 // Use a screenshot for the first variant, including for split tests.

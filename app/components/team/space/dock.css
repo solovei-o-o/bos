@@ -74,7 +74,7 @@
 .ym .b3-finder .b3-results button:is(:hover,[aria-current]){background:#393065;border-color:#7c6ad1}
 .b3-finder svg{flex:none}
 
-.ym .b3-live{display:flex;align-items:center;gap:6px;margin:9px var(--b3-g) 1px;min-width:0}
+.ym .b3-live{z-index:5;display:flex;align-items:center;gap:6px;margin:9px var(--b3-g) 1px;min-width:0}
 .ym .b3-live>button,.ym .b3-bots button,.ym .b3-mytask button{color:var(--b3-ink);font-size:12px;min-height:34px;padding:3px 9px;border-radius:10px;background:#12192c9e;border-color:#ffffff1f;gap:6px}
 .ym .b3-live>button svg{color:#c1b4ff}
 .ym .b3-live b{font-weight:570}
@@ -83,7 +83,7 @@
 .ym .b3-bots i{position:absolute;inset:1px 0 auto auto;height:8px;width:8px;border-radius:50%;background:var(--tone)}
 .ym .b3-mytask{flex:1;min-width:0;display:flex;justify-content:flex-end}
 .ym .b3-mytask button{flex:0 1 auto;min-width:0;max-width:480px;border-color:#b1bcff40}
-.ym .b3-mytask button b{color:#c6b9ff;white-space:nowrap}
+.ym .b3-mytask button b{flex:none;color:#c6b9ff;white-space:nowrap}
 .ym .b3-mytask button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .ym .b3-mytask button[data-progress=done] b{color:#83f6cc}
 .ym .b3-mytask[data-incoming] button{background:#443575;border-color:#c596ff}
@@ -128,3 +128,47 @@
 .ym .b3 .b3-cycle [data-cam=quick]{width:36px;border-color:color-mix(in srgb,var(--place) 35%,transparent);background:color-mix(in srgb,var(--place) 9%,transparent);color:var(--place)}
 .ym .b3 .b3-cycle [data-cam=quick]:hover{background:color-mix(in srgb,var(--place) 22%,transparent)}
 .b3-stage canvas{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+/* The desktop rail already exposes these tools. Keep the 3D dock when the
+   rail is hidden, including the expanded stage and compact screens. */
+@media(min-width:961px){
+  .ym.ya .b3[data-server]:not([data-expanded]) .bo-pad{display:none}
+}
+.bos-signal{display:flex;align-items:center;gap:6px;min-width:0;margin:6px 12px 0;color:#d7d2ef;font-size:12px}
+.bos-signal [role=status]{display:flex;align-items:center;gap:6px;min-width:0;justify-content:center;flex:1}
+.bos-signal [role=status] bdi{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bos-signal svg{width:15px;height:15px;flex:none}
+.bos-signal [role=status] svg{color:#74ebc8}
+.ym .b3 .bos-signal button{gap:6px;font-size:12px;min-height:32px;padding:3px 9px;border-radius:10px;color:#dedbff;border:1px solid #ffffff24;background:#14192b}
+.ym .b3 .bos-signal button:hover{background:#363450}
+.bos-signal:is([data-signal=waiting],[data-signal=error],[data-signal=offline]) [role=status],
+.bos-signal:is([data-signal=waiting],[data-signal=error],[data-signal=offline]) [role=status] svg{color:#ffbd75}
+.bos-signal:is([data-signal=stopped],[data-signal=stale],[data-signal=connecting]) [role=status] svg{color:#b4bfd6}
+.bos-signal[data-signal=finished] [role=status]{color:#87edc3}
+.ym .b3[data-working] .bos-signal [role=status] svg{animation:bos-signal-glow 1s ease-in-out infinite alternate}
+@keyframes bos-signal-glow{to{filter:drop-shadow(0 0 5px #74ebc8);transform:scale(1.13)}}
+@media(prefers-reduced-motion:reduce){.ym .b3[data-working] .bos-signal [role=status] svg{animation:none}}
+@container b3 (max-width:475px){.ym .b3 .bos-signal button span{display:none}}
+@media(max-width:1189px),(max-height:689px){
+  .ym.ya[data-companion-mode][data-docked] .b3:not([data-expanded]){height:clamp(282px,40dvh,410px)}
+  .ym.ya[data-companion-mode][data-docked] .b3:not([data-expanded]) .bos-signal{order:2;margin:0 12px}
+  .ym.ya[data-companion-mode][data-docked] .b3:not([data-expanded]) .bo-pad{display:none}
+}
+@media(max-height:560px){
+  .ym.ya[data-companion-mode][data-docked] .b3:not([data-expanded]){height:auto}
+  .ym.ya[data-companion-mode][data-docked] .b3:not([data-expanded]) .b3-live{display:none}
+}
+
+@media(min-width:700px) and (max-width:1189px) and (min-height:561px){
+  .ym.ya[data-companion-mode][data-docked] .b3:not([data-expanded]) .bos-signal{
+    position:absolute;z-index:4;inset:56px auto auto 12px;flex-direction:column;align-items:start;
+    gap:10px;width:clamp(135px,21vw,205px);margin:0;pointer-events:none
+  }
+  .ym.ya .bos-signal button{pointer-events:auto}
+  .ym.ya .bos-signal [role=status]{order:-1;max-width:100%;font-size:13px;font-weight:550;min-height:24px}
+  .ym.ya[data-companion-mode][data-docked] .b3:not([data-expanded]) .b3-lens{position:absolute;inset:47px 4px 12px}
+  .ym.ya[data-companion-mode][data-docked] .b3:not([data-expanded]) .b3-live{position:absolute;bottom:2px;inset-inline:0;pointer-events:none}
+  .ym.ya[data-companion-mode][data-docked] .b3:not([data-expanded]) .b3-live button{pointer-events:auto}
+  .ym.ya[data-companion-mode][data-docked] .b3:not([data-expanded]) .b3-mytask button{max-width:22vw;background:#12192c}
+  .ym.ya[data-companion-mode][data-docked] .b3:not([data-expanded]) .b3-mytask b{display:none}
+  .ym.ya[data-companion-mode][data-docked] .b3:not([data-expanded])[data-view=list] .bos-signal{position:static;width:auto;flex-direction:row;align-items:center;margin:0 12px 45px}
+}

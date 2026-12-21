@@ -1,6 +1,6 @@
 {
   "name": "bos-connect",
-  "version": "7.7.7",
+  "version": "8.0.0",
   "description": "Use your own approved mail, calendar, document and collaboration apps in bOS work threads.",
   "author": {
     "name": "bOS"

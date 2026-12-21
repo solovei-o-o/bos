@@ -1,4 +1,5 @@
 'use client'
+import {watchReads} from '../../lib/refresh-loop.ts'
 import {useEffect,useRef,useState} from 'react'
 import {AlertTriangle,CheckCheck,CloudDownload,PauseCircle,RefreshCw} from 'lucide-react'
 import {words} from '../../lib/journey'
@@ -40,13 +41,14 @@ function ReplicaPanel({title,source,close,choose}:{title:string;source:RecordSou
   const active=useRef(false)
   const name=source==='crm'?'Leadgen CRM':'Workspace bOS'
   useEffect(()=>{
-    const c=new AbortController()
-    const check=()=>{if(!active.current)void api<Status>(endpoint,{signal:c.signal}).then(r=>{
-      if(!c.signal.aborted&&!active.current){set(r);fail(prev=>prev==='status'?'':prev)}
-    }).catch(()=>{if(!c.signal.aborted&&!active.current)fail('status')})}
-    check()
-    const timer=setInterval(()=>{if(!document.hidden)check()},30000)
-    return ()=>{stop.current=true;c.abort();clearInterval(timer)}
+    const loop=watchReads(async signal=>{
+      if(active.current)return
+      try{
+        const r=await api<Status>(endpoint,{signal})
+        if(!signal.aborted&&!active.current){set(r);fail(prev=>prev==='status'?'':prev)}
+      }catch{if(!signal.aborted&&!active.current)fail('status')}
+    },30000)
+    return ()=>{stop.current=true;loop.stop()}
   },[endpoint])
   const read=async()=>{
     if(active.current)return

@@ -30,7 +30,7 @@ const leadRoles = ['founder', 'owner', 'lead'];
 const reviewRoles = [...leadRoles, 'reviewer'];
 const initialScale = () => ({ stage: 'idea', version: 1, history: [] });
 
-function fail(code, message) { throw Object.assign(new Error(message), { code }); }
+export function fail(code, message) { throw Object.assign(new Error(message), { code }); }
 function identifier(value) { return typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$/.test(value); }
 function exact(value, keys) {
   if (!value || Object.getPrototypeOf(value) !== Object.prototype ||

@@ -1,3 +1,5 @@
+import {query as q, type Param} from './bindings.ts'
+import {receiptDigest} from './fingerprint.ts';
 import { z } from 'zod';
 import { membershipFence, type ResolvedSiteActor } from './accounts.ts';
 import { RequestDenied } from './identity.ts';
@@ -5,7 +7,6 @@ import { visibleGoalNodes } from './core-goal-scope.ts';
 import { planningCatalog } from './core-planning.ts';
 
 type Actor = ResolvedSiteActor;
-type Param = string | number | null;
 type Stage = 'idea' | 'active' | 'completed';
 type Goal = { id:string; nodeId:string; nodeTitle:string; taskNodeId:string; title:string; outcome:string; stage:Stage; completionNote:string; revision:number; updatedAt:string;
   tasks:number; done:number; open:number; overdue:number; blocked:number };
@@ -13,7 +14,6 @@ type Check = { total:number; ready:number; approved:number };
 const initialGoalId='office-onboarding-financial-plan';
 const owner = (a:Actor) => a.appRole==='owner';
 const leadership = (a:Actor) => owner(a) || a.appRole==='admin';
-const q=(db:D1Database,sql:string,...bind:Param[])=>db.prepare(sql).bind(...bind);
 const invalid=()=>new RequestDenied(422,'goal_input','Check the goal fields.');
 const conflict=()=>new RequestDenied(409,'goal_conflict','The goal changed. Reload its latest revision.');
 const unavailable=()=>new RequestDenied(404,'goal_unavailable','Goal unavailable.');
@@ -87,7 +87,7 @@ export async function mutateCoreGoals(db:D1Database,a:Actor,input:unknown) {
   const completionNote=p.action==='edit' && p.stage==='completed' ? p.completionNote??'' : '';
   if((p.stage!=='idea' && !p.outcome) || (p.stage==='completed' && !completionNote)) throw invalid();
   await a.validate(db);
-  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(p))))).map(n=>n.toString(16).padStart(2,'0')).join('');
+  const hash=await receiptDigest(p);
   const receipt=()=>q(db,'SELECT goal_id AS id,payload_hash AS hash FROM lg_core_goal_changes WHERE workspace_id=? AND actor_id=? AND request_id=?',a.workspaceId,a.userId,p.requestId).first<{id:string;hash:string}>();
   const prev=await receipt();
   if(prev){if(prev.hash!==hash)throw conflict();return {id:prev.id,replayed:true};}

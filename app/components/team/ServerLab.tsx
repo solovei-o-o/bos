@@ -84,7 +84,7 @@ export default function ServerLab({exit}:{exit:()=>void}){
  const preview=review?.preview??saved?.preview
  return <section className="bd-lab bd-server" data-bos="server-development">
    <button className="bd-back" type="button" onClick={exit}><ArrowLeft size={15}/>bOS Core</button>
-   <header><h2>{w('Розробка','Разработка','Development','פיתוח')}</h2><bdi>7.7.7 · ChatGPT</bdi></header>
+   <header><h2>{w('Розробка','Разработка','Development','פיתוח')}</h2><bdi>8.0.0 · ChatGPT</bdi></header>
    <div className="bd-grid">
    <div className="bc-pane">
     <label><FileCode2 size={16}/> {w('Файл релізу','Файл релиза','Release file','קובץ גרסה')}

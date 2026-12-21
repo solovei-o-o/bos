@@ -1,3 +1,4 @@
+import {utcDay} from '../../../lib/utc-day.ts'
 import {api} from '../../api'
 import {team,type Desk} from '../tools'
 import type {Page} from '../../../lib/team-navigation'
@@ -71,8 +72,7 @@ export async function inspect(page:Page,text:string,d:Desk,locale:Language,w:Lab
   if(d.owner&&page.id==='leads')return leadAnswer(await api<Snapshot>('/api/bos/core?lead-brief',{signal}),w,href)
   if(page.id==='finance'&&(d.owner||d.role==='finance')){
     const currency=currencies.find(k=>new RegExp('\\b'+k+'\\b','i').test(text))??'USD'
-    const day=(n:number)=>new Date(Date.now()+n*86400000).toISOString().slice(0,10)
-    const b=await api<Book>(endpoint+'?'+new URLSearchParams({currency,from:day(-29),to:day(0),page:'0',month:day(0).slice(0,7)}),{signal})
+    const b=await api<Book>(endpoint+'?'+new URLSearchParams({currency,from:utcDay(-29),to:utcDay(0),page:'0',month:utcDay(0).slice(0,7)}),{signal})
     const gap=b.forecast.shortfall,f=printer(locale,currency)
     const fmt=(v:number)=>f(Math.abs(v))+' '+currency
     const title=gap?w('Не вистачить','Не хватит','Shortfall','חוסר')+' '+fmt(gap.amount)+' · '+stamp(locale)(gap.date):

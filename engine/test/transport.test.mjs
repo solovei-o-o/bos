@@ -2,6 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {request} from 'node:https'
+import {connect as openSocket} from 'node:net'
+import {once} from 'node:events'
 import {tenant} from './tenant.mjs'
 import {listen} from '../dist/runtime/http.mjs'
 
@@ -246,6 +248,28 @@ test('Stop holds database ownership after a socket has closed, until outstanding
   }finally{
     last.resolve()
     req.destroy()
+    await local.stop()
+  }
+})
+
+test('Stop releases browser preconnections before they send an HTTP request',{timeout:12000},async t=>{
+  const a=await tenant(t)
+  const local=await listen(a.current,{port:0,disableJobs:true})
+  const accepted=once(local.server,'connection')
+  const client=openSocket(local.server.address().port,'127.0.0.1')
+  client.on('error',()=>{})
+  let timer
+  try{
+    await accepted
+    const stopped=local.stop()
+    assert.equal(local.stop(),stopped)
+    await Promise.race([stopped,new Promise((_,fail)=>{
+      timer=setTimeout(()=>fail(Error('A preconnected browser must not hold shutdown open')),1200)
+    })])
+    assert.equal(local.server.listening,false)
+  }finally{
+    clearTimeout(timer)
+    client.destroy()
     await local.stop()
   }
 })

@@ -1,8 +1,9 @@
+import {textDigest as hash} from './fingerprint.ts';
 import {z} from 'zod'
 import {aduPartnerDesk} from '../lib/adu-partner.ts'
 import {membershipFence} from './accounts.ts'
 import {numberOffset} from './desk-outcomes.ts'
-import {boundMutationBody,privateHeaders,RequestDenied} from './identity.ts'
+import {boundMutationBody,privateHeaders, privateJson as json,RequestDenied} from './identity.ts'
 import type {LeadgenActor} from './leadgen.ts'
 import {parseSaleReport} from './sale-report.ts'
 import {commitSale,reportSchema,saleCandidates,saleReadiness} from './sales-close.ts'
@@ -13,11 +14,8 @@ export const telegramIncoming='/api/leadgen/telegram-sales/incoming'
 type Config={username:string;secret_hash:string;revision:number;sender:string|null;invite_hash:string|null;
   invite_until:string|null;applicant:string|null;challenge_hash:string|null;attempts:number}
 const config=(db:D1Database,w:string)=>db.prepare('SELECT * FROM lg_sales_telegram WHERE workspace_id=?').bind(w).first<Config>()
-const json=(value:unknown)=>Response.json(value,{headers:privateHeaders})
 const discard=()=>new Response(null,{status:204,headers:privateHeaders})
 const random=()=>crypto.randomUUID().replaceAll('-','')
-const hash=async (value:string)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),
-  n=>n.toString(16).padStart(2,'0')).join('')
 const change=()=>new RequestDenied(409,'bot_changed','Bot settings changed. Refresh and retry.')
 const invalid=()=>new RequestDenied(400,'bot_invalid','Check the settings and try again.')
 const form=z.discriminatedUnion('action',[

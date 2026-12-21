@@ -178,10 +178,11 @@ struct OfficePilot:View {
     var acting=false
     var success=false
     @Environment(\.accessibilityReduceMotion) private var reduced
+    @Environment(\.bosWindowVisible) private var windowVisible
     @ViewState private var pulse=false
     var body:some View {
         let happy=success || desk.celebrating || desk.rested
-        let moving = !reduced && !desk.quiet
+        let moving = windowVisible && !reduced && !desk.quiet
         Button {desk.cheer()} label:{
             ZStack {
                 Circle().fill(RadialGradient(colors:[(happy ? Color.aqua:Color.plum).opacity(0.22),Color.clear],
@@ -195,7 +196,7 @@ struct OfficePilot:View {
                     .rotationEffect(.degrees(happy && moving ? -6:0))
                     .scaleEffect(happy && moving ? 1.055:1)
             }.frame(width:size,height:size).contentShape(Circle())
-        }.buttonStyle(.plain).onAppear{pulse=true}
+        }.buttonStyle(.plain).task(id:moving && acting){pulse=moving && acting}
             .animation(moving ? .spring(response:0.38,dampingFraction:0.56):nil,value:happy)
             .accessibilityLabel(desk.greeting?.pilot ?? shell.words.agent)
     }

@@ -1,3 +1,4 @@
+import {dayOffset as shiftDay} from './utc-day.ts'
 import {callbackInstants,clientWall} from './callback-time.ts'
 
 // 0 = Sunday, in America/Los_Angeles. A shift belongs to the day it starts.
@@ -20,7 +21,6 @@ export function validSchedule(days:ShiftDay[]){
   })
 }
 
-const shiftDay=(date:string,n:number)=>new Date(Date.parse(date+'T00:00:00Z')+n*86400000).toISOString().slice(0,10)
 function resolve(date:string,hhmm:string,last:boolean){
   let choices=callbackInstants(date+'T'+hhmm)
   // The spring-forward gap in Los Angeles has no 02:xx. Use its first valid

@@ -1,5 +1,7 @@
-import {useEffect,useLayoutEffect,useMemo,useRef,useState,type CSSProperties} from 'react'
-import {ArrowLeft,ArrowRight,Radio,CalendarDays,ShieldCheck,ChevronDown,History,List,Pause,Play,RefreshCw,Rotate3D,StepBack,StepForward,Users,X} from 'lucide-react'
+import {watchReads} from '../../../lib/refresh-loop.ts'
+import {useEffect,useEffectEvent,useLayoutEffect,useMemo,useRef,useState,type CSSProperties} from 'react'
+import {ArrowLeft,ArrowRight,Radio,Sparkles,CalendarDays,ShieldCheck,ChevronDown,History,List,Pause,Play,RefreshCw,Rotate3D,StepBack,StepForward,Users,X} from 'lucide-react'
+import {serverSeat,showSidecar} from '../../../lib/server-seat'
 import {words} from '../../../lib/journey'
 import {useI18n} from '../../i18n'
 import {work,type WorkFrame,type Capabilities} from '../../work-activity'
@@ -22,8 +24,8 @@ export function Playback({close,scene,motion}:{close:()=>void;scene:SceneName;mo
   const [broken,fail]=useState(false),[ready,setReady]=useState(false)
   const [frame,set]=useState<WorkFrame>(),[error,fault]=useState(false),[retry,refresh]=useState(0)
   const [page,paginate]=useState<{range?:{from:number;end:number};person?:string;cursors:number[]}>({cursors:[]})
-  const [mode,choose]=useState<'auto'|'sample'|'log'>('auto')
-  const [live,follow]=useState(false),[privacy,explain]=useState(false)
+  const [mode,choose]=useState<'auto'|'sample'|'log'>(serverSeat?'log':'auto')
+  const [live,follow]=useState(serverSeat),[privacy,explain]=useState(false)
   const [date,query]=useState(''),[who,filter]=useState(''),[index,seek]=useState(0)
   const [speed,tempo]=useState(1),[playing,play]=useState(false),[list,show]=useState(false)
   const [quiet,reduce]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -50,10 +52,23 @@ export function Playback({close,scene,motion}:{close:()=>void;scene:SceneName;mo
   const persons=useMemo(()=>[...new Map([...(frame?.people??[]),...visible].map(e=>[e.person,book.speaker(e)])).entries()]
     .sort((a,b)=>a[1].localeCompare(b[1],locale)),[visible,frame?.people,book,locale])
   const steps=useMemo(()=>visible.filter(e=>!who||who===e.person),[visible,who])
+  const currentFilter=useEffectEvent(()=>who)
   const cue=steps[index]
   const {orbits,prior}=useMemo(()=>actors(book,steps,index),[steps,index,book])
   const info=cue&&book.line(cue),slot=info?.slot??0
   const tone=orbits[0]?.color??colours[0]
+  function discuss(){
+    if(!cue||!info||demo){showSidecar();return}
+    // Freeze the selected point. Only a localized action and time enter the
+    // unsent draft. Do not copy member labels, internal IDs or raw payloads.
+    pick(index)
+    const context=[new Date(cue.at).toISOString(),info.app,info.message].join(' · ')
+    const request=w('Поясни цю подію та запропонуй наступний крок. Що потрібно перевірити?',
+      'Объясни событие и предложи следующий шаг. Что нужно проверить?',
+      'Explain this event and suggest the next step. What should I verify?',
+      'הסבר את האירוע והצע את הצעד הבא. מה כדאי לבדוק?')
+    showSidecar('dot',context+'\n'+request)
+  }
   const pick=(i:number)=>{follow(false);play(false);last.current=1;api.current?.progress(1);seek(i)}
   const reset=()=>{set(undefined);pick(0);filter('');paginate({cursors:[]})}
   const reload=()=>{pick(0);paginate({person:page.person,cursors:[]});refresh(x=>x+1)}
@@ -74,6 +89,7 @@ export function Playback({close,scene,motion}:{close:()=>void;scene:SceneName;mo
     const first=steps.findIndex(e=>book.line(e).slot===i)
     if(first>=0)pick(next>=0?index+next+1:first)
   }
+  const discussCurrent=useEffectEvent(discuss)
   const select=useRef(fromKey)
   select.current=fromKey
   useEffect(()=>{
@@ -81,21 +97,9 @@ export function Playback({close,scene,motion}:{close:()=>void;scene:SceneName;mo
     const m=matchMedia('(prefers-reduced-motion: reduce)')
     const changed=()=>reduce(m.matches)
     m.addEventListener('change',changed,{signal})
-    let checking=false
-    const verify=async()=>{
-      if(checking||document.hidden)return
-      checking=true
-      try{
-        const state=await work<Capabilities>('capabilities',{},signal)
-        if(!signal.aborted&&frame&&(state.team!==frame.team||state.viewer!==frame.viewer)){set(undefined);play(false);fault(true)}
-      }catch{if(!signal.aborted){set(undefined);play(false);fault(true)}}
-      finally{checking=false}
-    }
-    const timer=window.setInterval(verify,15000)
-    document.addEventListener('visibilitychange',()=>{if(document.hidden)play(false);else void verify()},{signal})
     window.addEventListener('bos:work-delayed',()=>delay(true),{signal})
-    return ()=>{ctrl.abort();clearInterval(timer)}
-  },[frame])
+    return ()=>ctrl.abort()
+  },[])
   useLayoutEffect(()=>{
     const ctrl=new AbortController()
     set(undefined);play(false);fault(false)
@@ -108,34 +112,37 @@ export function Playback({close,scene,motion}:{close:()=>void;scene:SceneName;mo
     return ()=>ctrl.abort()
   },[retry,date,page,mode])
   useEffect(()=>{
-    if(!live||!frame)return
-    const ctrl=new AbortController()
-    if(frame.sample)return
+    if(!frame)return
+    const paused=()=>play(false)
+    if(!live||frame.sample){
+      return watchReads(async signal=>{
+        try{
+          const access=await work<Capabilities>('capabilities',{},AbortSignal.any([signal,AbortSignal.timeout(9000)]))
+          if(access.team!==frame.team||access.viewer!==frame.viewer)throw Error()
+        }catch{if(!signal.aborted){set(undefined);play(false);fault(true)}}
+      },15000,{delay:15000,paused}).stop
+    }
+    // Every live page verifies the same viewer and team as capabilities.
+    // 4.5 s plus the 9 s timeout stays inside the separate 15 s check.
     const after=frame.events.reduce((n,e)=>Math.max(n,e.seq),0)
-    let busy=false
-    const poll=async()=>{
-      if(document.hidden||busy||ctrl.signal.aborted)return
-      busy=true
+    return watchReads(async signal=>{
       try{
-        const feed=await work<WorkFrame>('replay',{after},ctrl.signal)
-        if(ctrl.signal.aborted)return
+        const feed=await work<WorkFrame>('replay',{after},AbortSignal.any([signal,AbortSignal.timeout(9000)]))
+        if(signal.aborted)return
         if(feed.viewer!==frame.viewer||feed.team!==frame.team)throw Error()
         if(!feed.events.length&&(!frame.events.length||frame.events[0].at>=feed.from))return
         const events=feed.next?feed.events:[...frame.events,...feed.events].filter(e=>e.at>=feed.from).slice(-500)
         set({...feed,people:undefined,events,next:undefined})
-        const view=events.filter(e=>e.source!=='demo'&&(!who||e.person===who))
+        const person=currentFilter()
+        const view=events.filter(e=>e.source!=='demo'&&(!person||e.person===person))
         const fresh=view.findIndex(e=>e.seq>after)
         if(fresh>=0){seek(Math.max(fresh,view.length-5));play(true)}
         else seek(Math.max(0,view.length-1))
       }catch{
-        if(!ctrl.signal.aborted){set(undefined);play(false);follow(false);fault(true)}
-      }finally{busy=false}
-    }
-    const pulse=window.setInterval(poll,4500)
-    window.addEventListener('bos:work-update',poll,{signal:ctrl.signal})
-    document.addEventListener('visibilitychange',poll,{signal:ctrl.signal})
-    return ()=>{clearInterval(pulse);ctrl.abort()}
-  },[live,frame,who])
+        if(!signal.aborted){set(undefined);play(false);follow(false);fault(true)}
+      }
+    },4500,{delay:4500,refreshEvent:'bos:work-update',paused}).stop
+  },[live,frame])
   useEffect(()=>{
     const host=view.current
     if(!host||broken)return
@@ -143,7 +150,7 @@ export function Playback({close,scene,motion}:{close:()=>void;scene:SceneName;mo
     function brokenView(){if(live){fail(true);show(true)}}
     import('./stage').then(({mount})=>{
       if(!live)return
-      api.current=mount({host,scene,shapes,focus:0,move:false,menu:()=>{},pick:id=>select.current(id),talk:()=>select.current(0),
+      api.current=mount({host,scene,shapes,focus:0,move:false,menu:()=>{},pick:id=>select.current(id),talk:()=>serverSeat?discussCurrent():select.current(0),
         partner:()=>play(false),broken:brokenView,ready:()=>{if(live)setReady(true)}})
     }).catch(brokenView)
     return ()=>{live=false;api.current?.release();api.current=undefined}
@@ -215,6 +222,7 @@ export function Playback({close,scene,motion}:{close:()=>void;scene:SceneName;mo
   const note=live?w('Нові події кожні кілька секунд','Новые события каждые несколько секунд','Updates every few seconds','עדכונים מדי כמה שניות'):w('Час між подіями скорочено','Время между событиями сокращено','Gaps between events are compressed','הזמן בין האירועים קוצר')
   const previous=w('Попередня подія','Предыдущее событие','Previous event','אירוע קודם')
   const next=w('Наступна подія','Следующее событие','Next event','אירוע הבא')
+  const askLabel=w('Запитати Dot про подію','Спросить Dot о событии','Ask Dot about this event','שאלה ל־Dot על האירוע')
   const pageText=w('Раніші','Ранние','Earlier','קודם')
   const pageNew=w('Новіші','Новые','Newer','חדש יותר')
   return <div ref={container} tabIndex={-1} className="br-screen" dir={dir} data-log={broken||list||undefined} style={{'--tone':tone} as CSSProperties} onKeyDown={jump}>
@@ -282,6 +290,9 @@ export function Playback({close,scene,motion}:{close:()=>void;scene:SceneName;mo
           <div>{prior&&book.line(prior).slot!==slot&&orbits[0].route?.from!==slot&&<>{book.line(prior).app}<ArrowRight/></>}
             {info.app}<span className="br-source">{info.origin}</span></div>
         </div>
+        {serverSeat&&!demo&&<button type="button" data-history="ask" aria-label={askLabel} title={askLabel} onClick={discuss}>
+          <Sparkles/><span>Dot</span>
+        </button>}
       </section>
       <div className="br-transport" dir="ltr">
         <div className="br-buttons">

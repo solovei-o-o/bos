@@ -35,6 +35,6 @@ export async function inspect(req,env){
   const deliver=(body,type)=>new Response(body,{headers:{'Content-Type':type+'; charset=utf-8','Cache-Control':'private, no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'}})
   if(pathname===schemaRoot+'.js')return deliver(schemaBrowser,'text/javascript')
   const rows=dictionary(env.DB.handle)
-  if(pathname===schemaRoot+'.json')return deliver(JSON.stringify({version:'7.7.7',groups:rows}),'application/json')
+  if(pathname===schemaRoot+'.json')return deliver(JSON.stringify({version:'8.0.0',groups:rows}),'application/json')
   return deliver(schemaPage(rows,searchParams.get('lang'),false),'text/html')
 }

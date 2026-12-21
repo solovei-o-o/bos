@@ -6,7 +6,7 @@ import { reviewDecisions,reviewPageSize,type LineActivity,type ReviewLine,type R
 import { membershipFence,type ResolvedSiteActor as Actor } from './accounts.ts'
 import { civilCalendar } from '../lib/civil-calendar.ts'
 import { facebookFormName } from './meta-lead-forms.ts'
-import { privateHeaders,RequestDenied } from './identity.ts'
+import { privateJson as ok,RequestDenied } from './identity.ts'
 import { keepSignalDays } from './phone-attempt-signals.ts'
 import { recordingVisibility } from './recording-visibility.ts'
 import * as sql from './shift-review-sql.ts'
@@ -16,7 +16,6 @@ import { e164,id,readConfig,type Config,type TelnyxEnvironment } from './telnyx-
 const calendar=civilCalendar(clientZone)
 const denied=()=>new RequestDenied(403,'shift_review_forbidden','Administrator access required.')
 const invalid=()=>new RequestDenied(422,'shift_review_input','Choose a valid date, desk, agent and filter.')
-const ok=(data:unknown)=>Response.json(data,{headers:privateHeaders})
 const name=z.string().min(1).max(160)
 const day=z.iso.date()
 const period=z.string().regex(/^(?:recent|[0-9]|[1-4][0-9])$/).optional()

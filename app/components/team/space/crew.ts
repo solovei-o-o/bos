@@ -32,7 +32,7 @@ export function satellites(art:Art,world:World,office:boolean){
   const pulse=batch(new T.SphereGeometry(1,6,4),glow,cap/6,false)
   const batches=[shell,badge,eyes,pulse]
   const points=Array.from({length:satellites+1},()=>new T.Vector3())
-  const flight=new T.Vector3()
+  const flight=new T.Vector3(),trail=new T.Vector3()
   const origin=new T.Vector3(),goal=new T.Vector3()
   let crew:Orbit[]=[],progress=1
   function anchor(out:T.Vector3,slot:number,lane:number){
@@ -74,16 +74,38 @@ export function satellites(art:Art,world:World,office:boolean){
           // The dotted route remains visible when paused or scrubbed.
           for(let k=1;k<=25;k++){
             const u=k/26
-            m.makeScale(.041,.041,.041).setPosition(arc(u))
+            // Light travels with the active handoff. No new draw calls.
+            const energy=Math.max(0,1-Math.abs(u-progress)*6)
+            const radius=.027+.04*energy
+            m.makeScale(radius,radius,radius).setPosition(arc(u))
             pulse.setMatrixAt(pulse.count,m)
             pulse.setColorAt(pulse.count++,tint.set(u>progress?'#a4aadb':color))
           }
           const u=progress*progress*(3-2*progress)
           at.copy(arc(u))
         }else at.copy(goal)
+        if(highlight){
+          // An arrival wave also makes consecutive actions at one desk
+          // distinct. The playback clock freezes when paused or scrubbed.
+          const arrival=route.from===slot?progress:Math.max(0,(progress-.67)/.33)
+          const strength=Math.sin(Math.PI*arrival)
+          if(strength>.001){
+            const r=.21+arrival*.81
+            at.y+=.13*strength
+            for(let k=0;k<28&&pulse.count<cap;k++){
+              const theta=k*Math.PI/14
+              const scale=.039*strength
+              trail.set(goal.x+Math.cos(theta)*r,goal.y-.45,goal.z+Math.sin(theta)*r)
+              m.makeScale(scale,scale,scale).setPosition(trail)
+              pulse.setMatrixAt(pulse.count,m)
+              pulse.setColorAt(pulse.count++,tint.set(k%4?color:'#ffffff'))
+            }
+          }
+        }
       }
       body.position.copy(at)
-      body.rotation.set(-.14,angle,highlight?phase*.11:phase*.049)
+      const bank=route&&highlight&&route.from!==slot?Math.sin(progress*Math.PI)*Math.sign(origin.x-goal.x):0
+      body.rotation.set(-.14,angle-.28*bank,(highlight?phase*.11:phase*.049)+.23*bank)
       body.scale.setScalar((office?1:1.19)*(highlight?1.23:1))
       body.updateMatrix();m.copy(body.matrix)
       part(shell,0,-.25,-.03,.17,.177,.16,color)

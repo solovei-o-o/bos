@@ -1,3 +1,5 @@
+import {statement as stmt, rows, first as one, type Param, type Row} from './bindings.ts'
+import {textDigest} from './fingerprint.ts';
 import { storedJson as json } from './stored-json.ts';
 import {bookingWrites,bookedTime} from './sale-booking.ts';
 import {leadDeskInfo,numberNewCustomer} from './desk-outcomes.ts';
@@ -30,8 +32,6 @@ export type SourceIntakeGrant = { sourceId: string; keyHash: string; revision: n
  managed?:{form:AuthorizedForm;guard:{sql:string;values:Param[]}} } | {sourceId:string; pageId:string; edition:number; requiresConfirmation:boolean; questionnaire?:FacebookQuestionnaire; staffGrant?:{sql:string;values:Param[]}; issueDescription?:string; garageVisit?:GarageEmergencyRequest; campaign?:GarageIntakeCampaign; browser?:GarageBrowserGrant; attribution?:Partial<Record<"utm_source"|"utm_medium"|"utm_campaign"|"utm_content"|"utm_term"|"subid",string>>};
 export type LeadgenActor={workspaceId:string;userId:string;role:'admin'|'tech'|'operator'|'team'|'client'|'sales_head'|'worker'|'affiliate_manager'|'affiliate'|'finance'|'supervisor'|'integration';appRole?:string;membershipId?:string;membershipRevision?:number;membershipRole?:import('./accounts.ts').ResolvedSiteActor['membershipRole'];scopeId?:string;label?:string;sourceIntake?:SourceIntakeGrant;validate?:(db:D1Database)=>Promise<void>|void};
 export type LeadgenEnv=SipEnvironment & {DB:D1Database};
-type Row=Record<string,unknown>;
-type Param=string|number|null;
 export class ApiError extends Error{status:number;code:string;constructor(status:number,code:string,message:string){super(message);this.status=status;this.code=code}}
 function fail(status:number,code:string,message:string):never{throw new ApiError(status,code,message)}
 const id=z.string().trim().min(1).max(160),short=(n:number)=>z.string().trim().min(1).max(n).refine(s=>[...s].every(c=>c.charCodeAt(0)>=32&&c.charCodeAt(0)!==127)),revision=z.number().int().positive().optional();
@@ -71,10 +71,7 @@ const callInput=z.object({requestId:id,outcome:z.enum(['attempted','connected','
 const feedbackInput=z.object({eventId:id.optional(),requestId:id.optional(),status:z.enum(['contacted','appointment_scheduled','appointment_held','sale','rejected']),reason:short(250).optional(),occurredAt:offsetDateTime.optional(),amount:z.number().finite().min(0).max(1000000000).optional(),currency:z.string().regex(/^[A-Z]{3}$/).optional()}).strict().refine(v=>Boolean(v.eventId||v.requestId)).refine(v=>v.status!=='rejected'||!!v.reason).refine(v=>v.amount===undefined||!!v.currency);
 const timestamp=()=>new Date().toISOString(),uuid=()=>crypto.randomUUID();
 const stable=(v:unknown):string=>JSON.stringify(v,(_key,value)=>value&&typeof value==='object'&&!Array.isArray(value)?Object.fromEntries(Object.entries(value).sort(([a],[b])=>a.localeCompare(b))):value);
-async function hash(v:unknown){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(stable(v))))).map(n=>n.toString(16).padStart(2,'0')).join('')}
-const stmt=(db:D1Database,sql:string,args:Param[]=[])=>db.prepare(sql).bind(...args);
-async function rows(db:D1Database,sql:string,args:Param[]=[]){const result=await stmt(db,sql,args).all<Row>();return result.results??[]}
-async function one(db:D1Database,sql:string,args:Param[]=[]){return await stmt(db,sql,args).first<Row>()}
+const hash=(value:unknown)=>textDigest(stable(value))
 async function validate(actor:LeadgenActor,db:D1Database){if(!actor||!actor.workspaceId||!actor.userId||!['admin','tech','operator','team','client','sales_head','worker','affiliate_manager','affiliate','integration'].includes(actor.role))fail(401,'authentication_required','Sign in to this workspace.');if(actor.role==='integration'&&!actor.sourceIntake)fail(401,'buyer_key_invalid','Invalid or inactive intake key.');await actor.validate?.(db);if(['team','client'].includes(actor.role)){const table=actor.role==='team'?'lg_teams':'lg_clients';if(!actor.scopeId||!await one(db,`SELECT id FROM ${table} WHERE workspace_id=? AND id=? AND active=1`,[actor.workspaceId,actor.scopeId]))fail(403,'scope_unavailable','This access is no longer active.')}}
 function admin(a:LeadgenActor){if(a.role!=='admin')fail(403,'leadgen_admin_required','Administrator access is required.')}
 function staff(a:LeadgenActor){if(!['admin','operator','sales_head'].includes(a.role))fail(403,'leadgen_forbidden','Only confirmation staff can do this.')}

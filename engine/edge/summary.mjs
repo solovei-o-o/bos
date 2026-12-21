@@ -8,16 +8,17 @@ import {currencies} from '../runtime/finance/common.mjs'
 const iso=ms=>new Date(ms).toISOString()
 const leadCounts=t=>({leads:t.leads,valid:t.valid,confirmed:t.confirmed,appointments:t.appointments,sold:t.sales,waiting:t.waiting,
   callbacks:t.callbacks,unassigned:t.unassigned,duplicates:t.duplicates,testsExcluded:t.tests})
+import {version,seatRoles} from '../managed/seats.mjs'
 const cap={leads:['owner'],traffic:['owner','buyer'],finance:['owner','finance']}
 export async function summary(req,instance){
   const {env,context:{p}}=instance
   const u=new URL(req.url),args=u.searchParams,view=args.get('view')
   permit(req.method==='GET'&&Object.hasOwn(cap,view)&&cap[view].includes(p.role))
   const actor=await resolveSiteActor(req,env)
-  permit(actor.appRole===({owner:'owner',buyer:'affiliate',finance:'finance'})[p.role])
+  permit(actor.appRole===seatRoles[p.role])
   await actor.validate(env.DB)
   const now=Date.now()
-  const data={version:'7.7.7',view,asOf:iso(now),source:'workspace',role:p.role}
+  const data={version,view,asOf:iso(now),source:'workspace',role:p.role}
   const day=86400000
   const read=async (path,handler=handleSiteApi)=>{
     const r=await handler(new Request(u.origin+path,{headers:req.headers}),env)

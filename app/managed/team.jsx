@@ -1,14 +1,15 @@
 import {useEffect,useState} from 'react'
-import {Settings,Plus,Link2,RotateCw,ShieldCheck,Search,X,Wallet,ListChecks,CalendarDays,ShieldAlert,LogOut,CircleHelp,Boxes,ExternalLink,Check} from 'lucide-react'
+import {roles,handlesTraffic} from '../../engine/managed/seats.mjs'
+import {ClipboardCheck,Settings,Plus,Link2,RotateCw,ShieldCheck,Search,X,Wallet,ListChecks,CalendarDays,ShieldAlert,LogOut,CircleHelp,Boxes,ExternalLink,Check} from 'lucide-react'
 import {useDesk,IconButton,Sheet,Send,Field,Toggle,Timeline,person,logos,external,fmt,Avatar,Face,today,day,Row,sum} from './shared'
 import {api,company} from './client.mjs'
 import {dotURL} from './conversation'
-import {levelFor,paint,hulls,spectra} from '../lib/astra'
+import {edition,levelFor} from '../lib/astra'
 import {Pilot} from '../components/team/pilot'
 export function Team(){
  const {s,w,t,l,show,changeRoom,apiRead,copy,notice,notifyError,loadMore}=useDesk()
  const [verified,set]=useState(null),[copying,wait]=useState('')
- const owner=s.me.role==='owner',others=['buyer','finance']
+ const owner=s.me.role==='owner',others=roles
  const copyInvite=async role=>{
    wait(role)
    try{
@@ -25,7 +26,7 @@ export function Team(){
     {s.people.filter(m=>m.active).map(m=><div className="member-row" key={m.id}><Avatar m={m} size={44}/><span className="grow"><b>{m.name}</b><small>{w(m.role)} · {day(m.since,l,true)}</small></span>
      {m.id!==s.me.id?<div className="chips">
       <button onClick={()=>changeRoom(m.id)}>{w('write')}</button>
-      <IconButton label={w('task')} onClick={()=>show('task',{assignee:m.id})}><ListChecks size={18}/></IconButton>
+      {owner&&<IconButton label={w('task')} onClick={()=>show('task',{assignee:m.id})}><ListChecks size={18}/></IconButton>}
       {owner&&<IconButton label={w('revoke')} onClick={()=>show('confirm',{label:w('revoke'),body:m.name+' · '+w(m.role),action:'revoke',data:{id:m.id}})}><ShieldAlert size={18}/></IconButton>}
      </div>:<IconButton label={w('profile')} onClick={()=>show('settings')}><Settings size={20}/></IconButton>}
     </div>)}
@@ -43,7 +44,7 @@ export function Team(){
     <div className="collection invites">{others.map(role=>{
       if(s.people.some(m=>m.active&&m.role===role))return null
       const until=s.invites[role],ok=until>Date.now()
-      return <div key={role} className="member-row"><span className="tile violet">{role==='buyer'?<Boxes/>:<Wallet/>}</span><span className="grow"><b>{w(role)}</b>
+      return <div key={role} className="member-row"><span className="tile violet">{role==='assistant'?<ClipboardCheck/>:role==='buyer'?<Boxes/>:<Wallet/>}</span><span className="grow"><b>{w(role)}</b>
         <small>{ok?w('expires')+' '+fmt(until,l):w('expired')}</small></span>
         <div className="chips">
          {ok&&<button className="highlight" disabled={!!copying} aria-label={w('inviteLink')+' · '+w(role)} onClick={()=>copyInvite(role)}><Link2/>{copying===role?'…':w('inviteLink')}</button>}
@@ -64,21 +65,22 @@ export function Team(){
  </div></div>
 }
 export function Preferences(){
- const {s,w,t,l,save,close,testSound,workError,workLoading}=useDesk()
+ const {s,w,t,l,save,close,testSound,workError,workLoading,full}=useDesk()
  const [prefs,set]=useState({name:s.me.name,language:l,start:'dot',compact:false,contrast:false,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,quiet:false,sound:false,vibrate:false,color:'violet',skin:'lynx',...s.prefs})
- const setValue=(k,v)=>set(a=>({...a,[k]:v}))
+ const [changed,mark]=useState(false)
+ const setValue=(k,v)=>{mark(true);set(a=>({...a,[k]:v}))}
  const lev=levelFor(s.xp)
  const apply=async e=>{e.preventDefault();if(await save('settings',{prefs}))close()}
- const colors={violet:t('Ліловий','Lilac','Сиреневый','לילך'),mint:t('М’ята','Mint','Мята','מנטה'),rose:t('Рожевий','Rose','Розовый','ורוד'),sun:t('Сонце','Sun','Солнце','שמש'),ice:t('Лід','Ice','Лёд','קרח')}
- return <Sheet title={w('profile')} detail={w(s.me.role)+' · bOS '+s.version}>
+ return <Sheet title={w('profile')} detail={w(s.me.role)+' · bOS '+edition}>
   <form className="stack" onSubmit={apply}>
-   <div className="profile-face"><span className="face"><Pilot pilot={prefs} level={lev.level} alive joy={prefs.motion}/></span>
+   <div className="profile-face"><span className="face"><Pilot pilot={s.look??prefs} badge={s.look?.badge} level={lev.level} alive joy={prefs.motion}/></span>
     {!workLoading&&!workError&&<div className="grow"><b>{w('level')} {lev.level} · {lev.xp} XP</b><progress value={lev.xp} max={lev.goal}/>
      <small>{w('done')} · {s.wins}</small></div>}
    </div>
-   <div className="personalize"><div className="chips">{hulls.map(k=><button type="button" key={k} onClick={()=>setValue('skin',k)} aria-pressed={prefs.skin===k}>{k[0].toUpperCase()+k.slice(1)}</button>)}</div>
-    <div className="line">{spectra.map(k=><button type="button" key={k} title={colors[k]} aria-label={colors[k]} className="swatch" style={{background:paint[k][1]}} onClick={()=>setValue('color',k)} aria-pressed={prefs.color===k}>{prefs.color===k&&<Check size={16}/>}</button>)}</div>
-   </div>
+   <button type="button" className="btn" data-office="profile" disabled={changed} onClick={()=>full('profile')}>
+    <ListChecks size={17}/>{t('Вигляд і гілки розвитку','Appearance and skills','Облик и навыки','מראה ומיומנויות')}
+   </button>
+   {changed&&<small>{t('Збережи зміни перед переходом.','Save changes before continuing.','Сохрани изменения перед переходом.','שמור שינויים לפני המעבר.')}</small>}
    <Field label={t('Ім’я в команді','Team name','Имя в команде','שם בצוות')}><input name="name" required maxLength={42} value={prefs.name} onChange={e=>setValue('name',e.target.value)}/></Field>
    <div className="fields"><Field label={w('language')}><select value={prefs.language} onChange={e=>setValue('language',e.target.value)}><option value="uk">Українська</option><option value="en">English</option><option value="ru">Русский</option><option value="he">עברית</option></select></Field>
     <Field label={w('first')}><select value={prefs.start} onChange={e=>setValue('start',e.target.value)}>{['dot','chat','tasks','costs','space'].map(k=><option key={k} value={k}>{w(k)}</option>)}</select></Field></div>
@@ -97,7 +99,7 @@ export function QuickMenu({mode}){
    ['task',w('task'),ListChecks,()=>show('task')],['cost',w('newExpense'),Wallet,()=>show('cost')],
    ['message',w('message'),Plus,()=>show('share')],
    ...['dot','chat','tasks','costs','space','team','settings'].map(k=>[k,w(k),logos[k],()=>go(k)]),
-   ...Object.entries(s.me.role==='finance'?{}:external).map(([k,v])=>[k,v,logos[k],()=>launch(k)]),
+   ...Object.entries(handlesTraffic(s.me.role)?external:{}).map(([k,v])=>[k,v,logos[k],()=>launch(k)]),
    ['help',t('Як працює Dot','How Dot works','Как работает Dot','איך Dot עובד'),CircleHelp,()=>show('help')]
  ]
  const filtered=menu.filter(([id,n])=>(id+' '+n).toLocaleLowerCase().includes(q.toLocaleLowerCase().replace(/^\//,'')))
@@ -122,6 +124,7 @@ export function Utility({type,o}){
  if(type==='daily'){
    const queue=sum(s),recent=s.events.filter(e=>e.seq>since&&e.actor!==s.me.id)
    const intro=s.me.role==='buyer'?t('Звір мої дедлайни та витрати на рекламу. Що перевірити в AIO першим?','Review my deadlines and spend. What should I check in AIO first?','Проверь мои сроки и расходы на рекламу. Что посмотреть в AIO сначала?','בדקו את המועדים והוצאות הפרסום שלי. מה לבדוק קודם ב־AIO?'):
+      s.me.role==='assistant'?t('Які доручення потребують рішення власника? Покажи строки й наступний крок.','List handoffs awaiting the owner’s decision, with due dates and next steps.','Какие поручения требуют решения владельца? Покажи сроки и следующий шаг.','אילו משימות מחכות להחלטת הבעלים? מה המועד והצעד הבא?'):
       s.me.role==='finance'?t('Які запити ще потрібно перевірити? Розділи погоджені й оплачені за валютою.','Which expenses still need review? Separate approvals from payments by currency.','Какие запросы стоит проверить? Раздели согласованные и оплаченные по валютам.','אילו בקשות צריך לבדוק? הפרידו בין אישורים לתשלומים לפי מטבע.'):
       t('Які рішення зараз залежать від мене? Дай три пріоритети й наступний крок для кожного.','What decisions are waiting for me? Give three priorities and a next step for each.','Какие решения сейчас зависят от меня? Дай три приоритета и следующий шаг для каждого.','אילו החלטות מחכות לי? הציעו שלוש עדיפויות וצעד הבא לכל אחת.')
    return <Sheet title={w('session')} detail={day(Date.now(),l,true)+' · '+w(s.me.role)}>

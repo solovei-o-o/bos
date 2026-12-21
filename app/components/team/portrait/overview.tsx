@@ -2,8 +2,9 @@
 import {useId,useState} from 'react'
 import {ArrowUpRight,Award,BookOpenCheck,BrainCircuit,CalendarCheck,ChartNoAxesCombined,ChevronRight,CircleCheck,Clock3,Flag,Layers3,Link2,MessagesSquare,ShieldCheck,Sparkles,Target,UserRoundCog,Zap} from 'lucide-react'
 import {qualities,type Quality,type Career} from '../../../lib/portrait'
-import {positionLabel} from '../../../lib/team-roles'
+import {jobLabel} from '../../../lib/server-seat'
 import {emblemName} from '../../../lib/journey'
+import {profilePath} from '../companion'
 import {assistantChat} from '../../../lib/assistant'
 import {roomNames} from '../../../lib/team'
 import {levelFor} from '../../../lib/astra'
@@ -33,7 +34,7 @@ export function PersonalHeader({desk,s}:{desk:Desk;s?:Career}){
       <div className="ap-avatar" aria-hidden><bdi>{icon}</bdi>{s?.badge!=null&&<BadgeIcon id={s.badge}/>}</div>
       <div className="ap-title">
         <h2 dir="auto">{name}</h2>
-        <div><bdi>{positionLabel[desk.position]}</bdi>{' · '}{ui(roomNames[desk.department])}</div>
+        <div><bdi>{jobLabel(desk.position)}</bdi>{' · '}{ui(roomNames[desk.department])}</div>
         {s&&(s.since||s.first)&&<small>{s.since?say('Акаунт з','Аккаунт с','Account since','חשבון מאז'):
           say('Перша подія','Первое событие','First event','אירוע ראשון')} {dateText(s.since||s.first!,true)}</small>}
       </div>
@@ -71,7 +72,7 @@ export function Growth({s}:{s:Career}){
   const title=say('Карта розвитку','Карта развития','Growth map','מפת התפתחות')
   return <section id="ap-growth" className="ym-card ap-section ap-growth" tabIndex={-1}>
     <div className="ym-between"><h2><Target size={17}/>{title}</h2>
-      <button type="button" className="ym-link" onClick={()=>openLink(assistantChat+'&pane=tree')}>
+      <button type="button" className="ym-link" onClick={()=>openLink(profilePath+'&pane=tree')}>
         {say('Здібності','Способности','Skills','יכולות')}<ArrowUpRight size={14}/></button></div>
     <div className="ap-stats">
       <div><strong>{count(s.xp)} <small>XP</small></strong>{say('Рівень','Уровень','Level','רמה')} {levelFor(s.xp).level}</div>
@@ -112,7 +113,7 @@ export function Growth({s}:{s:Career}){
       <small>{say('Шкала показує поступ до відзнаки за роботу. Враховано доступні завдання.','Шкала показывает прогресс до значка по доступным задачам.',
         'Each axis tracks a badge milestone using accessible tasks.','הגרף מודד התקדמות לתגים במשימות הזמינות.')}</small></span>
     </div>
-    <button className="ap-collection" onClick={()=>openLink(assistantChat+'&pane='+(s.album.length?'badges':'missions'))}>
+    <button className="ap-collection" onClick={()=>openLink(profilePath+'&pane='+(s.album.length?'badges':'missions'))}>
       <div className="ym-row"><Award size={17}/>{say('Мої відзнаки','Мои награды','My badges','התגים שלי')} <bdi dir="ltr">{s.album.length} / 12</bdi></div>
       <div>{s.album.slice(-4).map(id=><span key={id} title={emblemName(currentLocale(),id)}><BadgeIcon id={id}/></span>)}
         {!s.album.length&&<small>{say('Місії дня','Миссии дня','Today’s missions','משימות היום')}</small>}<ChevronRight size={16}/></div>

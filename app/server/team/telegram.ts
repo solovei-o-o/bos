@@ -10,6 +10,8 @@ import {isRoot} from './frontier.ts'
 const ref=z.string().regex(/^[a-f0-9]{48}$/)
 const botToken=line(96).regex(/^\d{6,15}:[A-Za-z0-9_-]{30,70}$/)
 const actions=z.discriminatedUnion('action',[
+  z.object({action:z.literal('managed_start')}).strict(),
+  z.object({action:z.literal('managed_accept'),handle:line(32).regex(/^\w{4,32}$/)}).strict(),
   z.object({action:z.literal('activate')}).strict(),
   z.object({action:z.literal('connect'),token:botToken,dedicated:z.literal(true)}).strict(),
   z.object({action:z.literal('rotate'),stamp:ref,token:botToken}).strict(),
@@ -24,7 +26,8 @@ const table='ym_native_inbox'
 const day=86400000,expires=8*60000
 type DB=D1Database
 type Row={channel:string;kind:string;item:string;at:number;revision:number;box:string}
-type Bot={id:number;name:string;key:string;token:string;first:number;next?:number;retry?:number;last?:number}
+type Token=string|((method:string,args:object)=>Promise<{ok?:boolean;result?:unknown;error_code?:number}>)
+type Bot={id:number;name:string;key:string;token:Token;managed?:boolean;first:number;next?:number;retry?:number;last?:number}
 type Profile={uid:number;name:string;owner:string;since:number}
 type Room={chat:number;label:string;since:number;topic?:number;group:boolean}
 type Post={id:number;author:string;text:string;at:number;sender?:number;mine?:string;edited?:number}
@@ -68,13 +71,27 @@ const title=(bot:Bot,from?:string)=>from??'@'+bot.name
 const challenge=(e:TeamEnv,raw:string)=>opaque(e,'invite',raw)
 const isControl=(s:string)=>/^\/(?:start|bos|bos_off|bos_join)(?:@[\w]+)?(?:\s|$)/iu.test(s)
 
-async function api<T>(key:string,name:Endpoint,params:object={}):Promise<T>{
+function scopedBot(e:Env,saved:Row){
+  const b=decode<Bot>(e,saved)
+  if(b.managed){
+    const gateway=e.BOS_BOT_MANAGER
+    if(!gateway)throw issue('unavailable',503)
+    // Runtime-only capability, omitted by JSON serialization. No Bot API
+    // credentials for managed bots are persisted in the workspace.
+    b.token=(method,args)=>gateway.invoke(b.id,method,args)
+  }
+  return b
+}
+async function api<T>(key:Token,name:Endpoint,params:object={}):Promise<T>{
   let payload:{ok?:boolean;result?:T;error_code?:number}
   try{
+    if(typeof key==='function')payload=await key(name,params) as typeof payload
+    else{
     const r=await fetch('https://api.telegram.org/bot'+key+'/'+name,{method:'POST',redirect:'manual',
       headers:{'Content-Type':'application/json'},body:JSON.stringify(params),signal:AbortSignal.timeout(6500)})
     if((r.status>=300&&r.status<400)||Number(r.headers.get('content-length'))>2_600_000)throw Error()
     payload=await r.json() as typeof payload
+    }
   }catch{throw issue('network')}
   // Never log a Telegram URL, a third-party response or a token.
   if(payload?.ok!==true||payload.result===undefined){
@@ -223,7 +240,7 @@ export async function syncTelegram(e:Env,workspace:string,clock=Date.now()){
   if(!hasKey(e))return
   const db=e.DB,saved=await readBot(e,workspace)
   if(!saved||saved.at>clock-6000)return
-  const bot=decode<Bot>(e,saved)
+  const bot=scopedBot(e,saved)
   if((bot.retry??0)>clock)return
   const lease={...bot,retry:clock+50000}
   const lock=db.prepare('UPDATE '+table+" SET box=?,at=? WHERE channel=? AND kind='bot' AND item='current' AND revision=? AND at=?")
@@ -260,7 +277,28 @@ export async function telegram(req:Request,t:Team,env:TeamEnv){
   const db=t.db,e:Env={...env,DB:db},canConfigure=owner(t,e),who=principal(e,t)
   const saved=await readBot(e,t.workspace)
   const prepared=canConfigure&&e.ASTRA_OFFICE_SOURCE===true?botToken.safeParse(e.BOS_TELEGRAM_BOOTSTRAP).data:undefined
+  const gateway=e.BOS_BOT_MANAGER
+  if(p?.action==='managed_start'||p?.action==='managed_accept'){
+    if(!canConfigure||saved||!gateway)throw forbidden()
+    await t.validate()
+    const slot=await gateway.step(p.action==='managed_start'?'reserve':'status')
+    if(p.action==='managed_start')return {ok:true}
+    const id=slot.id
+    if(slot.stage!=='ready'||!numeric(id)||id<0||slot.handle!==p.handle)throw conflict()
+    const invoke:Token=(method,args)=>gateway.invoke(id,method,args)
+    const me=await api<Who>(invoke,'getMe')
+    if(!validBot(me)||id!==me.id||me.username!.toLowerCase()!==slot.handle.toLowerCase())throw conflict()
+    const hook=await api<{url:string}>(invoke,'getWebhookInfo')
+    if(hook?.url!=='')throw issue('busy',409)
+    await t.validate()
+    const key=host(e,t.workspace),now=Date.now()
+    const bot:Bot={key,token:invoke,managed:true,name:me.username!,id,first:now}
+    const [w]=await db.batch([put(e,key,'bot','current',bot,now,now,t.fence,false),audit(t,'telegram.connect','managed')])
+    if(!w.meta.changes)throw conflict()
+    return {ok:true}
+  }
   if(p?.action==='connect'||p?.action==='activate'){
+    if(gateway)throw forbidden()
     if(!canConfigure||saved)throw forbidden()
     const token=p.action==='activate'?prepared:p.token
     if(!token)throw forbidden()
@@ -276,11 +314,15 @@ export async function telegram(req:Request,t:Team,env:TeamEnv){
   }
   if(!saved){
     if(p)throw unavailable()
+    if(canConfigure&&gateway){
+      const {stage,handle,url,until}=await gateway.step('status')
+      return {enabled:false,canConfigure,linked:false,rooms:[],manager:{stage,handle,url,until}}
+    }
     return {enabled:false,canConfigure,linked:false,rooms:[],...prepared?{prepared:true}:{}}
   }
-  const bot=decode<Bot>(e,saved),group=bucket(e,bot)
+  const bot=scopedBot(e,saved),group=bucket(e,bot)
   if(p?.action==='rotate'){
-    if(!canConfigure||p.stamp!==group||bot.id!==Number(p.token.split(':')[0]))throw forbidden()
+    if(bot.managed||!canConfigure||p.stamp!==group||bot.id!==Number(p.token.split(':')[0]))throw forbidden()
     const me=await api<Who>(p.token,'getMe')
     if(!validBot(me)||me.id!==bot.id)throw issue('credentials',422)
     const hook=await api<{url:string}>(p.token,'getWebhookInfo')
@@ -351,7 +393,7 @@ export async function telegram(req:Request,t:Team,env:TeamEnv){
   const pending=profile?null:await get(db,group,'pending',who)
   const waiting=pending&&pending.at+expires>Date.now()
   if(p?.action==='sync'&&(profile||waiting||canConfigure))await syncTelegram(e,t.workspace)
-  const common={enabled:true,bot:bot.name,canConfigure,linked:!!profile,stamp:canConfigure?group:undefined,last:bot.last??null}
+  const common={enabled:true,bot:bot.name,...(bot.managed?{managed:true}:{}),canConfigure,linked:!!profile,stamp:canConfigure?group:undefined,last:bot.last??null}
   if(!profile){
     if(p?.action==='send'||p?.action==='sync'&&p.room)throw forbidden()
     const row=waiting?await get(db,group,'candidate',who):null

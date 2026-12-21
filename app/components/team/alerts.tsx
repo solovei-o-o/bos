@@ -75,10 +75,13 @@ function Banner({item,go,dismiss}:{item:WorkAlert;go:()=>void;dismiss:()=>void})
   </div>
 }
 
-export type AlertControls={reveal:(mode:'list'|'settings')=>void;togglePause:()=>void}
-type BellProps={controls:Ref<AlertControls>;host:HTMLElement|null;desk:Desk;pages:Page[];view:string;open:(href:string)=>boolean|undefined}
+// The scene gets routing hints and aggregate counts only. The existing feed
+// remains the authority for visibility, navigation and acknowledgement.
+export type AlertSignal={id:string;page:string;label:string;urgent:boolean}
+export type AlertControls={openItem:(id:string)=>void;reveal:(mode:'list'|'settings')=>void;togglePause:()=>void}
+type BellProps={shield?:boolean;signal?:(rows:AlertSignal[])=>void;controls:Ref<AlertControls>;host:HTMLElement|null;desk:Desk;pages:Page[];view:string;open:(href:string)=>boolean|undefined}
 const endpoint=team+'alerts'
-export function AlertBell({controls,host,desk,pages,view,open}:BellProps){
+export function AlertBell({controls,host,desk,pages,view,open,signal,shield}:BellProps){
   const {device:d,change,cue,notify}=useFeedback()
   const {locale}=useI18n()
   const query=useLoad<AlertFeed>(endpoint,15000,d.system&&!d.push)
@@ -101,6 +104,17 @@ export function AlertBell({controls,host,desk,pages,view,open}:BellProps){
   const count=unread.length,items=onlyNew?unread:rows
   const current=unread.find(a=>a.id===banner)
   const quietMode=quiet(d)
+  const previousSignals=useRef('')
+  useEffect(()=>{
+    if(!signal){previousSignals.current='';return}
+    const next=unread.flatMap(item=>{
+      const page=resolvePage(pages,new URL(item.href,location.origin))
+      if(!page)return []
+      return [{id:item.id,page:page.id,label:eventName(item),urgent:!!item.attention||item.kind==='late'||item.kind==='declined'}]
+    })
+    const key=JSON.stringify(next)
+    if(key!==previousSignals.current){previousSignals.current=key;signal(next)}
+  },[rows,signal,locale,pages])
   function reveal(mode:'list'|'settings'='list'){
     if(document.querySelector('dialog[open],[aria-modal="true"]')){control.current?.focus();return}
     announce(undefined);show(mode);filter(false);retry()
@@ -130,6 +144,11 @@ export function AlertBell({controls,host,desk,pages,view,open}:BellProps){
   }
   useImperativeHandle(controls,()=>({
     reveal,
+    openItem(id){
+      const item=rows.find(a=>!a.read&&a.id===id)
+      if(item)jump(item)
+      else reveal()
+    },
     async togglePause(){
       const quietUntil=quiet(d)?0:Date.now()+3600000
       try{
@@ -199,7 +218,8 @@ export function AlertBell({controls,host,desk,pages,view,open}:BellProps){
       channel.current?.postMessage('present')
     }
     if(calling())return
-    const first=fresh[0]
+    const first=focused&&shield?fresh.find(a=>a.attention||['late','due','meeting','callback'].includes(a.kind)):fresh[0]
+    if(!first)return
     if(!focused){
       if(d.system&&!d.push&&permission()==='granted'){
         if(pending.current)clearTimeout(pending.current)

@@ -1,3 +1,4 @@
+import {messageText as content} from './plain-line.ts';
 import {z} from 'zod';
 import type {ResolvedSiteActor} from './accounts.ts';
 import {communityProjectScope} from './core-community-scope.ts';
@@ -7,7 +8,6 @@ import {RequestDenied} from './identity.ts';
 type Actor=ResolvedSiteActor;
 const projectId=z.string().trim().min(1).max(160);
 const uuid=z.guid();
-const content=(limit:number)=>z.string().trim().min(1).max(limit).refine(s=>!/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(s));
 const writes=z.discriminatedUnion('action',[
   z.object({action:z.literal('share_page'),projectId,id:uuid,pageId:uuid,attribution:campaignAttribution.optional(),body:z.union([content(2400),z.literal('')])}).strict(),
   z.object({action:z.literal('post'),projectId,id:uuid,body:content(2400)}).strict(),

@@ -1,4 +1,5 @@
 'use client'
+import {dayOffset} from '../../lib/utc-day.ts'
 
 import { useEffect,useMemo,useRef,useState } from 'react'
 import { AlertTriangle, Check, Clipboard, Download, Inbox, MessageSquareText, PhoneCall, PhoneMissed, RefreshCw, Search, UsersRound } from 'lucide-react'
@@ -21,7 +22,6 @@ type State={tab:Tab;filter:ReviewFilter;page:number;search:string;label?:string}
   & Pick<ReviewQuery,'sourceId'|'campaign'|'formId'|'landing'>
 type Props={apiClient:Api;openLead:(id:string)=>void;active:boolean;initialProject?:string}
 const base:State={tab:'lines',filter:'all',page:1,search:''}
-const dayOffset=(day:string,offset:number)=>new Date(Date.parse(day+'T12:00:00.000Z')+offset*86400000).toISOString().slice(0,10)
 const labelFilters=(t:ShiftCopy): Record<ReviewFilter,string>=>({
   all:t.all,open:t.open,unreturned:t.unreturned,returned:t.returned,otherLine:t.otherLine,reviewed:t.reviewed,
   without:t.untouched,with:t.hasDial,incomplete:t.incomplete,

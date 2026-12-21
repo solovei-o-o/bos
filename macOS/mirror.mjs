@@ -1,75 +1,27 @@
 // <stdin>
-import { createInterface as createInterface2 } from "node:readline";
-import { createHash as createHash3 } from "node:crypto";
-import { realpathSync as realpathSync2 } from "node:fs";
+import { createInterface } from "node:readline";
+import { realpathSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
 
-import {cli,requireValue,accountKey} from './core-session.mjs'
+import {cli,requireValue as ok,accountKey,containsCredential,messageRequest,validId as uuid,validSeat,digest} from './core-session.mjs'
 var fixed;
 function pairedIdentity() {
   return fixed;
 }
 function bind(input) {
-  requireValue(Object.keys(input).length === 2 && typeof input.pin === "string" && /^[a-f0-9]{64}$/.test(input.pin) && (!fixed || fixed === input.pin) && input.request);
+  ok(Object.keys(input).length === 2 && validSeat(input.pin) && (!fixed || fixed === input.pin) && input.request);
   fixed = input.pin;
   return input.request;
 }
 
 // The console and mirror must pin exactly the same profile and Work topics.
+import {stopSession} from './codex-transport.mjs'
 import { launch, createWork, meta, validModel } from './work-chat.mjs';
 
-// shared/message-request.ts
-var groups = {
-  general: ["general", "\u0437\u0430\u0433\u0430\u043B\u044C\u043D\u0438\u0439", "\u043E\u0431\u0449\u0438\u0439", "\u043A\u043E\u043C\u0430\u043D\u0434\u0456", "\u043A\u043E\u043C\u0430\u043D\u0434\u0435", "team", "\u05E6\u05D5\u05D5\u05EA", "\u05DB\u05DC\u05DC\u05D9"],
-  buying: ["buying", "media buying", "\u043C\u0435\u0434\u0456\u0430\u0431\u0430\u0457\u043D\u0433", "\u043C\u0435\u0434\u0456\u0430\u0431\u0430\u0456\u043D\u0433", "\u0431\u0430\u0457\u043D\u0433", "\u043C\u0435\u0434\u0438\u0430\u0431\u0430\u0438\u043D\u0433", "\u0431\u0430\u0438\u043D\u0433", "\u05E8\u05DB\u05E9 \u05DE\u05D3\u05D9\u05D4"],
-  finance: ["finance", "\u0444\u0456\u043D\u0430\u043D\u0441\u0438", "\u0444\u0456\u043D\u0430\u043D\u0441\u043E\u0432\u0438\u0439", "\u0444\u0438\u043D\u0430\u043D\u0441\u044B", "\u0444\u0438\u043D\u0430\u043D\u0441\u043E\u0432\u044B\u0439", "\u05DB\u05E1\u05E4\u05D9\u05DD"],
-  tech: ["tech", "\u0442\u0435\u0445\u043D\u0456\u0447\u043D\u0438\u0439", "\u0442\u0435\u0445\u043D\u0438\u0447\u0435\u0441\u043A\u0438\u0439", "\u05D8\u05DB\u05E0\u05D9"],
-  calls: ["calls", "\u0434\u0437\u0432\u0456\u043D\u043A\u0438", "\u0437\u0432\u043E\u043D\u043A\u0438", "\u05E9\u05D9\u05D7\u05D5\u05EA"],
-  garage: ["garage", "garage doors"],
-  adu: ["adu"],
-  operations: ["operations", "\u043E\u043F\u0435\u0440\u0430\u0446\u0456\u0439\u043D\u0438\u0439", "\u043E\u043F\u0435\u0440\u0430\u0446\u0438\u043E\u043D\u043D\u044B\u0439", "\u05EA\u05E4\u05E2\u05D5\u05DC"],
-  management: ["management", "project management", "\u043C\u0435\u043D\u0435\u0434\u0436\u043C\u0435\u043D\u0442", "\u05E0\u05D9\u05D4\u05D5\u05DC"]
-};
-var prefix = /^(?:(?:напиши|надішли|відправ|підготуй|отправь|подготовь)\s+(?:(?:повідомлення|сообщение)\s+)?(?:(?:для|у|в|до)\s+)?(?:(?:чат|канал|групу|группу)\s+)?|(?:message|dm|text|write to|write a message to|send a message to|draft a message to)\s+|(?:כתוב|שלח)\s+(?:הודעה\s+)?ל[-־ ]?)/iu;
-var reserved = /^(?:листа?|письмо|пост|текст|план|звіт|таск|звітність|копірайт|задач[уіы]|воронк[уа]|код|мені|мне|an? |the |me |мейл|email|e-mail|מייל)(?:\s|$|:)/iu;
-function personKey(s) {
-  const key = s.trim().replace(/^@/u, "").normalize("NFKC").toLowerCase();
-  if (/^(?:дан[ау]?|dan)$/u.test(key)) return "dan";
-  if (/^(?:власник[ау]?|овнер[ау]?|owner|founder)$/u.test(key)) return "founder";
-  return key;
-}
-function messageRequest(text) {
-  const q = text.trim(), start = prefix.exec(q);
-  if (!start || q.length > 4e3) return;
-  const remaining = q.slice(start[0].length).trim();
-  if (!remaining || reserved.test(remaining) || /^(?:підготуй|подготовь)(?!\s+(?:повідомлення|сообщение))/iu.test(q)) return;
-  const parts = /^([^\n,:]{1,96}?)(?:\s*[:,\n]\s*|\s+[—–-]\s+)([\s\S]*)$/u.exec(remaining);
-  const one = /^(@?[\p{L}\p{M}\p{N}_.ʼ'’#-]+)(?:\s+([\s\S]+))?$/u.exec(remaining);
-  const pair = parts ?? one;
-  if (!pair || pair[1].includes("@") && !pair[1].startsWith("@")) return;
-  const name = pair[1].trim();
-  if (!name) return;
-  const key = personKey(name.replace(/^#/u, ""));
-  const group = !name.startsWith("@") && Object.keys(groups).find((id) => groups[id].includes(key));
-  const room = group || void 0;
-  if (!parts && !room && !name.startsWith("@") && key !== "dan" && key !== "founder" && !/(?:повідомлення|сообщение|message|dm |text |הודעה|чат\s)/iu.test(start[0])) return;
-  return { name, text: (pair[2] ?? "").trim(), ...room ? { room } : {} };
-}
-
-// shared/private-text.ts
-var secret2 = /(?:\b(?:\d{6,15}:[\w-]{30,70}|BOS[12]\.(?:codex|claude|mcp)\.[\w-]{43}|ya29\.[\w.-]{16,}|sk-(?:proj-|ant-)?[A-Za-z0-9_-]{18,}|gh[pousr]_[A-Za-z0-9_]{16,}|xox[bpars]-[\w-]{15,}|AIza[\w-]{30,}|eyJ[A-Za-z0-9_-]{10,}\.[\w-]{10,}\.[\w-]{8,})|-----BEGIN [^-\n]{0,32}PRIVATE KEY-----|__Host-leadgen_session[\w-]*\s*=|\b(?:access[_-]?token|secret|password|api[_-]?key|refresh[_-]?token|authorization|bot[_-]?token|passphrase|private[_-]?key|client[_-]?secret)["']?\s*[:=]\s*["']?\S{6,}|\bBearer\s+\S{9,})/i;
-var containsCredential = (s) => secret2.test(s);
-
-// <stdin>
-var ok = (value) => {
-  if (!value) throw Error("unavailable");
-};
-var uuid = (s) => typeof s === "string" && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(s);
 var tag2 = "bOS \xB7 \u041C\u0456\u0439 \u0434\u0435\u043D\u044C\n";
-var digest2 = (seat, id) => createHash3("sha256").update("bOS/work/day/1\0" + seat + "\0" + id).digest("hex");
 function receipt(seat, id) {
-  const h = digest2(seat, id);
+  const h = digest("bOS/work/day/1\0" + seat + "\0" + id);
   return [h.slice(0, 8), h.slice(8, 12), "4" + h.slice(13, 16), "a" + h.slice(17, 20), h.slice(20, 32)].join("-");
 }
 var validText = (text, cap) => typeof text === "string" && !!text.trim() && text.length <= cap && !meta.test(text.trim()) && !containsCredential(text) && !new RegExp("\\p{Cc}", "u").test(text.replace(/[\r\n\t]/g, ""));
@@ -92,7 +44,7 @@ function incoming(turn, seat, since) {
 }
 function validateRelay(q) {
   const keys = ["op", "seat"];
-  ok(q && typeof q.seat === "string" && /^[a-f0-9]{64}$/.test(q.seat));
+  ok(q && validSeat(q.seat));
   if (q.op === "poll") {
     ok(Number.isSafeInteger(q.since) && q.since > 0 && Number.isSafeInteger(q.after) && q.after >= q.since);
     keys.push("since", "after");
@@ -105,17 +57,20 @@ function validateRelay(q) {
 }
 function relay({ start = launch, owner = pairedIdentity, make = createWork } = {}) {
   let active, api, material, scope, handler, reply, finished = false;
+  let controller = new AbortController(), closing;
   function reset() {
-    const old = api;
-    api = void 0;
-    handler = void 0;
-    old?.close();
+    if (closing) return closing;
+    const old = api, work = handler;
+    api = handler = void 0;
+    return closing = stopSession(controller, work?.stop, old).finally(() => {
+      if (!finished) controller = new AbortController();
+      closing = void 0;
+    });
   }
   async function stop() {
     finished = true;
-    await handler?.stop().catch(() => {
-    });
-    reset();
+    reply?.(null);
+    await reset();
   }
   const check2 = (result) => {
     ok(!finished && material === owner() && accountKey(result) === material);
@@ -138,7 +93,11 @@ function relay({ start = launch, owner = pairedIdentity, make = createWork } = {
           finished = true;
           reply?.(null);
         }
-      });
+      }, controller.signal);
+      if (finished) {
+        await next.close();
+        throw Error("closed");
+      }
       api = next;
       const call = async (m, p) => {
         const r = await next.call(m, p);
@@ -192,25 +151,21 @@ function relay({ start = launch, owner = pairedIdentity, make = createWork } = {
       clearTimeout(timer);
       active = false;
       reply = void 0;
-      await work.stop().catch(() => {
-      });
-      reset();
+      await reset();
     }
   }
   return { run, stop };
 }
 async function main() {
   const bridge = relay();
-  const stream = createInterface2({ input: process.stdin });
+  const stream = createInterface({ input: process.stdin });
   let busy = false, closing = false, timer;
   const close = async () => {
     if (closing) return;
     closing = true;
-    const force = setTimeout(() => process.exit(1), 2400);
-    await bridge.stop();
-    clearTimeout(force);
+    clearTimeout(timer);
     stream.close();
-    process.exit(0);
+    await bridge.stop();
   };
   for (const s of ["SIGINT", "SIGTERM"]) process.once(s, close);
   process.stdout.on("error", close);
@@ -235,7 +190,7 @@ async function main() {
     }
   });
 }
-if (process.argv[2] === "--mirror" && process.argv[1] && import.meta.url === pathToFileURL(realpathSync2(process.argv[1])).href) void main();
+if (process.argv[2] === "--mirror" && process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) void main();
 export {
   incoming,
   relay,

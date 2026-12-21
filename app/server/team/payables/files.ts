@@ -1,4 +1,4 @@
-import {createHash} from 'node:crypto'
+import {sha256Hex} from '../../sha256.ts'
 import {z} from 'zod'
 import {maxFileBytes} from '../../../lib/messenger.ts'
 import {formats,kinds,type Support} from '../../../lib/payables.ts'
@@ -46,7 +46,7 @@ export async function file(req:Request,t:Team,env:TeamEnv){
     const object=await bucket.get(row.location)
     if(!object||object.size>8*1024*1024)throw unavailable()
     const bytes=unseal(env,scope(t,request,id,row.stamp),await object.text())
-    if(bytes.length!==f.size||createHash('sha256').update(bytes).digest('hex')!==f.checksum)throw unavailable()
+    if(bytes.length!==f.size||sha256Hex(bytes)!==f.checksum)throw unavailable()
     await t.validate()
     if(!await source(t,request).first())throw unavailable()
     return new Response(new Uint8Array(bytes),{headers:{...privateHeaders,
@@ -57,7 +57,7 @@ export async function file(req:Request,t:Team,env:TeamEnv){
   if(!await source(t,p.request).first())throw unavailable()
   if(p.kind==='payment'&&!t.finance)throw forbidden()
   const bytes=checked(p)
-  const hash=createHash('sha256').update(bytes).digest('hex'),digest=sign(t,'file-hash',hash)
+  const hash=sha256Hex(bytes),digest=sign(t,'file-hash',hash)
   const id=p.id,stamp=crypto.randomUUID(),at=now(),location=folder(t)+stamp
   const f:Support={id,type:p.type,name:p.name,size:bytes.length,kind:p.kind,by:t.name,checksum:hash,uploaded:at}
   const metadata=encrypt(t,'document',[p.request,id,stamp,p.kind,digest,location],f)

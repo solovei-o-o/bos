@@ -1,7 +1,7 @@
 import {z} from 'zod';
 import {createHash,timingSafeEqual} from 'node:crypto';
 import {membershipFence,type ResolvedSiteActor} from './accounts.ts';
-import {RequestDenied,privateHeaders,boundMutationBody} from './identity.ts';
+import {RequestDenied,privateJson as result,boundMutationBody} from './identity.ts';
 import {matchesProviderDomain,phoneProviderKinds,phoneProviderProfiles,type PhoneProviderKind} from '../lib/phone-providers.ts';
 import {telnyxProviderId} from '../lib/telnyx.ts';
 import {aduReserveLines,isLineReviewAdu} from './adu-phone-lines.ts';
@@ -19,7 +19,6 @@ const changes=z.discriminatedUnion('action',[
 const samples=z.object({providerId:id,observedAt:z.number().int(),lines:z.array(z.object({extension,status:z.enum(['online','offline','ringing','in_call'])}).strict()).max(400)}).strict();
 export const phoneMonitorPath='/api/leadgen/phone/telemetry';
 export type PhoneEnvironment={LEADGEN_PHONE_MONITOR_KEYS?:string};
-const result=(body:unknown)=>Response.json(body,{headers:privateHeaders});
 const bad=()=>new RequestDenied(422,'phone_input','Проверьте настройки линии или провайдера.');
 const conflict=()=>new RequestDenied(409,'phone_changed','Настройки изменились. Обновите список.');
 export function validatedRoute(domain:string,wss:string,kind:PhoneProviderKind='sip'){

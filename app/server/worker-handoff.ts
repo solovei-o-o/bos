@@ -1,3 +1,4 @@
+import {textDigest as hash} from './fingerprint.ts';
 import {customerNumberSql} from './desk-outcomes.ts';
 import {manualContactSql} from './manual-contact.ts';
 import {z} from 'zod';
@@ -51,7 +52,6 @@ const fields=`${customerNumberSql} AS customerNumber,j.workspace_id AS workspace
 const unavailable=()=>new RequestDenied(404,'work_order_unavailable','Заявка недоступна.');
 const conflict=()=>new RequestDenied(409,'work_order_changed','Заявка изменилась. Обновите страницу.');
 const error=(e:unknown)=>e instanceof z.ZodError||e instanceof SyntaxError?new RequestDenied(422,'work_order_input','Проверьте поля заявки.'):e;
-async function hash(value:string){const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');}
 
 function scope(a:Actor,projectAlias:'j'|'l'='j') {
   const f=membershipFence(a);

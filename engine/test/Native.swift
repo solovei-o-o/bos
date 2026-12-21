@@ -65,6 +65,7 @@ import Foundation
             }
             let desk=AstraDesktop(shell)
             desk.setup()
+            try check(!shell.desk.activity.visible,"a newly created hidden window must be idle")
             defer {shell.shutdown()}
             let window=desk.window!
             // An unattended or locked Mac reports a hidden app even with a
@@ -221,7 +222,25 @@ import Foundation
             // It must refresh without a manual reload or losing a local draft.
             // The QA window stays off screen. Supply the foreground state
             // explicitly, without changing which app owns the Mac keyboard.
-            let inbox=NativeMessenger(foreground:{true})
+            let activity=WindowActivity()
+            let inbox=NativeMessenger(activity:activity)
+            var completed=false
+            let turn=Task {
+                try await activity.waitForUse(inFlight:true)
+                completed=true
+            }
+            activity.update(visible:true,active:true,enabled:false)
+            try await Task.sleep(for:.milliseconds(50))
+            try check(!completed && !activity.visible,"screen sleep pauses detached completion")
+            activity.update(visible:false,active:true,enabled:true)
+            await wait{completed}
+            try check(completed && !activity.foreground,"only an in-flight turn may continue when hidden")
+            _=try await turn.value
+            let stopped=Task {try await activity.waitForUse()}
+            await Task.yield()
+            stopped.cancel()
+            activity.update(visible:true,active:true,enabled:true)
+            do {try await stopped.value;throw LaunchFault.denied}catch is CancellationError {}
             try check((try? NativeRoute.changes(UUID(),"123&extra=1").path()) == nil,"restricted update cursor")
             inbox.start(signed)
             await wait{!inbox.loading}
@@ -243,6 +262,15 @@ import Foundation
             let elapsed=Int(Date().timeIntervalSince(began)*1000)
             try check(inbox.lines.filter{$0.body==arrival}.count==1,"incoming native chat within two seconds")
             try check(inbox.draft=="TEST unsent on Mac","unsent native draft")
+            activity.update(visible:true,active:false,enabled:true)
+            let queued="TEST inactive window "+UUID().uuidString
+            let _:NativeAck=try await signed.native(.room(route),["action":"send","id":UUID().uuidString.lowercased(),"body":queued,"reply":NSNull()])
+            try await Task.sleep(for:.milliseconds(500))
+            try check(!inbox.lines.contains(where:{$0.body==queued}),"inactive window must not refresh messages")
+            activity.update(visible:true,active:true,enabled:true)
+            await wait{inbox.lines.contains(where:{$0.body==queued})}
+            try check(inbox.lines.filter{$0.body==queued}.count==1 && inbox.draft=="TEST unsent on Mac","one resumed delivery and unsent draft")
+            print("PASS: suspended user, cancelled reader, inactive window, one delivery on resume")
             inbox.hide()
             try check(inbox.lines.isEmpty && inbox.draft.isEmpty && inbox.dialogs.isEmpty,"closed native view clears visible content")
             inbox.reset()
@@ -418,6 +446,7 @@ import Foundation
             desk.floating?.alphaValue=0.01
             desk.floating?.ignoresMouseEvents=true
             try check(desk.windowShouldClose(window)==false,"close activates companion")
+            try check(!shell.desk.activity.visible,"closing the workspace must pause its readers")
             desk.floating?.orderOut(nil)
             print("PASS: isolated TLS, first login, active owner, same window team, wallet and companion")
             local.stop()

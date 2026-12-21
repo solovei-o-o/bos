@@ -1,4 +1,4 @@
-import {uid,time,digest,requireThat,permit,current,command,rate,isId,stamp,one,emit} from './base.mjs'
+import {uid,time,digest,requireThat,permit,current,command,rate,isId,stamp,one,emit,mapsByDatabase} from './base.mjs'
 import {publicPages} from '../review-sites.mjs'
 
 // One paired navigation surface per case. Browser credentials, field contents,
@@ -15,11 +15,7 @@ export function browseSchema(db){
     CREATE INDEX IF NOT EXISTS bos_view_actions ON bos_view_log(room,seq DESC);
   `)
 }
-const map=new WeakMap()
-function windows(db){
-  if(!map.has(db))map.set(db,new Map())
-  return map.get(db)
-}
+const windows=mapsByDatabase()
 export const closeBrowser=(db,id)=>windows(db).delete(id)
 const sample=['start','accounts','chart','review'].map(k=>'bos://academy/'+k)
 const pages=ctx=>[...sample,...(publicPages(ctx.env.BOS_CUSTOM_URLS)??[]).filter(s=>new URL(s).origin!==ctx.env.LEADGEN_SITE_ORIGIN)]

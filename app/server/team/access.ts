@@ -1,3 +1,4 @@
+import {parser} from '../parse-input.ts'
 import {bindRecords} from './private-records.ts'
 import type {Space} from '../../lib/messenger.ts'
 import { memberEmail,memberKey,ownerGoogleAddress } from './session.ts';
@@ -7,10 +8,14 @@ import {buyingLead,fullWorkspace, monitoring, projectTeam, position} from '../..
 import { z } from 'zod';
 import { departments, type Department } from '../../lib/team.ts';
 import { membershipFence, type ResolvedSiteActor } from '../accounts.ts';
-import { privateHeaders, RequestDenied, type IdentityEnvironment } from '../identity.ts';
+import { RequestDenied, type IdentityEnvironment } from '../identity.ts';
 
 export type TeamEnv = IdentityEnvironment & {
   AIO_BUYER_PILOT_PRINCIPAL?:string; DB?:D1Database; BUCKET?:R2Bucket; TEAM_GOOGLE_CLIENT_ID?:string; TEAM_GOOGLE_CLIENT_SECRET?:string;
+  BOS_BOT_MANAGER?:{
+    step:(action:'reserve'|'status')=>Promise<{stage:'available'|'verify'|'create'|'ready'|'expired'|'held'|'unavailable';until?:number;url?:string;handle?:string;id?:number}>
+    invoke:(id:number,method:string,args:object)=>Promise<{ok?:boolean;result?:unknown;error_code?:number}>
+  };
   BOS_TELEGRAM_BOOTSTRAP?:string; BOS_ICLOUD_OWNER_EMAIL?:string;
   BOS_APPLE_SERVICE_ID?:string; BOS_APPLE_TEAM_ID?:string; BOS_APPLE_KEY_ID?:string; BOS_APPLE_KEY?:string;
   BOS_OPENAI_CLIENT_ID?:string; BOS_OPENAI_CLIENT_SECRET?:string; BOS_OPENAI_AUTH_METHOD?:string;
@@ -34,14 +39,10 @@ export const conflict=()=>fail(409,'revision','Запис змінився. Он
 export const invalid=()=>fail(422,'input','Перевірте заповнені поля.');
 export const unavailable=()=>fail(404,'missing','Запис недоступний.');
 export const now=()=>new Date().toISOString();
-export const json=(value:unknown,status=200)=>Response.json(value,{status,headers:privateHeaders});
+export {privateJson as json} from '../identity.ts';
 export const line=(len:number)=>z.string().trim().min(1).max(len).regex(/^[^\p{Cc}]+$/u);
 export const body=(len:number)=>z.string().trim().min(1).max(len).refine(v=>!/\p{Cc}/u.test(v.replace(/[\n\r\t]/g,'')));
-export function parse<T>(schema:z.ZodType<T>,value:unknown) {
-  const result=schema.safeParse(value);
-  if(!result.success)throw invalid();
-  return result.data;
-}
+export const parse=parser(invalid);
 export async function input<T>(req:Request,schema:z.ZodType<T>){
   if(req.method!=='POST') throw fail(405,'method','Потрібен POST.');
   return parse(schema,await req.json().catch(()=>null));

@@ -53,7 +53,7 @@ import { handleSupervisor, supervisorLeadsPath } from './supervisor.ts';
 import { handleTechnicalRequest } from './technical.ts';
 import { handleDotRequest } from './dot.ts';
 import { handleTeamDotRequest } from './team-dot.ts';
-import { beginCommand,endCommand,describeMutation,handleAudit } from './core-audit.ts';
+import { beginCommand,endCommand,describeMutation } from './core-audit.ts';
 import {handleDirection} from './company-direction.ts';
 import {handleSymbiotic} from './symbiotic-monitor.ts';
 import { handleFocus } from './core-supervision.ts';
@@ -61,13 +61,12 @@ import { handleOnboarding } from './core-onboarding.ts';
 import { handleCoreGoals } from './core-goals.ts';
 import { handleCoreBudgetRequest } from './core-budget.ts';
 import { handleCoreHandoffs } from './core-handoffs.ts';
-import {handleAiosJob} from './aios-tools.ts';
+import {handleCoreView} from './core-views.ts';
 import {assistantRoute,handleAssistant} from './team/assistant.ts';
 import { handleCoreComms,readCommsUnread } from './core-comms.ts';
 import { handleSharedMail, type SharedMailEnvironment } from './core-external-mail.ts';
 import { handleCoreInbox } from './core-inbox.ts';
 import {handleAdminDesk} from './admin-desk.ts';
-import {handleGrowth} from './core-growth.ts';
 import {productionRelease,releasePath} from '../lib/production-release.ts';
 import {handleManagerDesk} from './manager-desk.ts';
 import {handleWorkerHandoff} from './worker-handoff.ts';
@@ -78,7 +77,6 @@ import {campaignPerformance} from './campaign-performance.ts';
 import {readSalesFeedback} from './buyer-sales-feedback.ts';
 import {handlePublishing,publicPagePrefix,servePublishedPage} from './core-publishing.ts';
 import { handleCoreModules } from './core-modules.ts';
-import { handleCoreDesk } from './core-desk.ts';
 import { handleCorePlanning } from './core-planning.ts';
 import { handleCoreMaterialsRequest } from './core-materials.ts';
 import { handleCoreFinanceRequest } from './core-finance.ts';
@@ -210,12 +208,12 @@ export async function handleSiteApi(request: Request, env: SiteEnvironment): Pro
     if (pathname === buyingPath) return await handleBuying(bounded, env.DB, actor);
     if (!['GET','HEAD','OPTIONS'].includes(request.method)) command=await beginCommand(env.DB,actor,await describeMutation(bounded),'site');
     if(pathname==='/api/core/comms/unread'&&request.method==='GET')return Response.json(await readCommsUnread(env.DB,actor),{headers:privateHeaders});
-    let response = (pathname === metaCampaignSubmissionsPath ? await handleMetaCampaignSubmissions(bounded, env.DB, actor, env) : null)
+    let response = await handleCoreView(bounded,url,env.DB,actor)
+      || (pathname === metaCampaignSubmissionsPath ? await handleMetaCampaignSubmissions(bounded, env.DB, actor, env) : null)
       || (pathname === garageCampaignPath ? await handleGarageCampaigns(bounded, env.DB, actor, env) : null)
       || await handleCoreComms(bounded,env.DB,actor,env.ASTRA_CHAT)
       || await handleSharedMail(bounded,env.DB,actor,env)
       || await handleAdminDesk(bounded,env.DB,actor,env)
-      || await handleGrowth(bounded,env.DB,actor)
       || await phoneConsole(bounded,env.DB,actor,env.LEADGEN_SIP_ROUTES)
       || await handleLeadPhone(bounded,env.DB,actor,env)
       || await handleManagerDesk(bounded,env.DB,actor)
@@ -226,17 +224,14 @@ export async function handleSiteApi(request: Request, env: SiteEnvironment): Pro
       || await handleSymbiotic(bounded,env.DB,actor)
       || await handleDirection(bounded, env.DB, actor)
       || await handleFocus(bounded,env.DB,actor)
-      || await handleAudit(bounded,env.DB,actor)
       || await handleOnboarding(bounded,env.DB,actor)
       || await handleOwnerDecision(bounded,env,actor)
       || await handleCoreGoals(bounded,env.DB,actor,!!env.ASTRA_TEAM_GATEWAY)
       || await handleCoreBudgetRequest(bounded,env.DB,actor)
       || await handleCoreHandoffs(bounded,env.DB,actor)
-      || await handleAiosJob(bounded,env.DB,actor)
       || await handleCoreInbox(bounded, env.DB, actor)
       || await handleNodeWork(bounded, env.DB, actor)
       || await handleCoreModules(bounded, env.DB, actor)
-      || await handleCoreDesk(bounded, env.DB, actor)
       || await handleCorePlanning(bounded, env.DB, actor, env.LEADGEN_CLICKUP_CONFIG, async id=>onPlannerSaved(await teamContext(env.DB!,actor,env),id))
       || await handleCoreMaterialsRequest(bounded, env.DB, actor)
       || await handleCoreFinanceRequest(bounded, env.DB, actor, env.FINANCE_AD_PLAN_RECONCILIATION, env.FINANCE_OWNER_CASH_REPORT)

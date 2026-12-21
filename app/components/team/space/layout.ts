@@ -8,7 +8,7 @@ export type World={
   bounds:XYZ[]
   at:number
   slope:number
-  paint:(seconds:number,delta:number,selected:number,still:boolean,yaw:number)=>void
+  paint:(seconds:number,delta:number,selected:number,still:boolean,yaw:number,pulse?:string)=>void
 }
 export type Assembly=(art:Art,shapes:Shape[])=>World
 // Matching DOM and materials keep the same location identifiable in 2D and 3D.

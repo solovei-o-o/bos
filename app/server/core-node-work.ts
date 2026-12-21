@@ -1,9 +1,10 @@
+import {statement as query} from './bindings.ts'
+import {receiptDigest as digest} from './fingerprint.ts';
 import {z} from 'zod';
 import type {ResolvedSiteActor as Actor} from './accounts.ts';
 import {communityProjectScope} from './core-community-scope.ts';
 import {privateHeaders,RequestDenied} from './identity.ts';
 
-type Param=string|number|null;
 type Project={id:string;name:string;nodeId:string|null;nodeTitle:string|null;linkRevision:string|null};
 type Draft={id:string;privateNote:string;teamUpdate:string;revision:number;postId:string|null;updatedAt:string};
 type Result={id:string;revision:number;postId:string|null};
@@ -22,11 +23,6 @@ const invalid=()=>new RequestDenied(422,'node_work_input','Check the project, te
 const missing=()=>new RequestDenied(404,'node_work_missing','The project or personal draft is unavailable.');
 const changed=()=>new RequestDenied(409,'node_work_conflict','Reload the current draft before making this change.');
 const scopeChanged=()=>new RequestDenied(403,'node_work_scope_changed','Access changed. Reopen this project.');
-const query=(db:D1Database,sql:string,args:Param[])=>db.prepare(sql).bind(...args);
-async function digest(value:unknown){
-  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(value)));
-  return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
-}
 function projects(a:Actor){
   if(a.appRole==='affiliate')throw new RequestDenied(403,'node_work_internal','This workspace is for internal project staff.');
   const scope=communityProjectScope(a);

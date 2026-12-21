@@ -1,6 +1,6 @@
 import {z} from 'zod';
 import {crmWorkspaceId,type ResolvedSiteActor} from './accounts.ts';
-import {privateHeaders,RequestDenied} from './identity.ts';
+import {privateJson as json,RequestDenied} from './identity.ts';
 import {lineReviewAuditStart,lineReviewAuditEnd,lineReviewAuditOpen,lineReviewAuditClientSteps,phoneAuditAgent,phoneAuditAgents,type PhoneAuditAgent,type LineReviewAuditData,type LineReviewAuditEvent} from '../lib/lineReview-call-audit.ts';
 import {voiceMomConnection,voiceMomHistory,type VoiceMomEnvironment} from './voicemom-recordings.ts';
 
@@ -16,7 +16,6 @@ export const lineReviewGatewaySnapshot=z.object({
     talkSeconds:z.number().int().min(0).max(86400),providerLeg:z.boolean(),
     direction:z.enum(['inbound','outbound']).optional(),lineNumber:z.string().regex(/^\+1\d{10}$/).optional()}).strict()).max(350),
 }).strict();
-const json=(body:unknown)=>Response.json(body,{headers:privateHeaders});
 const denied=()=>new RequestDenied(403,'lineReview_audit_forbidden','Call audit access denied.');
 const prefix=(agent:PhoneAuditAgent)=>agent==='lineReview'?'':agent+':';
 

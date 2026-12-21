@@ -14,23 +14,28 @@ export function Sidecar({open}:{open:(href:string)=>unknown}){
   const ref=useRef<HTMLIFrameElement>(null),target=useRef<HTMLElement|null>(null)
   const address=useRef(open),pending=useRef<Choice|undefined>(undefined)
   address.current=open
-  const sendDraft=()=>{
-    if(!pending.current)return
-    ref.current?.contentWindow?.postMessage({type:'bos:prepare',draft:pending.current.draft},location.origin)
+  const post=(type:'bos:prepare'|'bos:suspend')=>{
+    ref.current?.contentWindow?.postMessage({type,draft:type==='bos:prepare'?pending.current?.draft:undefined},location.origin)
   }
-  const close=()=>{show(false);target.current?.focus({preventScroll:true})}
+  const close=()=>{
+    pending.current=undefined
+    post('bos:suspend')
+    show(false)
+    target.current?.focus({preventScroll:true})
+  }
   useEffect(()=>{
     function start(event:Event){
       if(!active)target.current=document.activeElement as HTMLElement
       const choice=(event as CustomEvent<Choice>).detail
       pending.current=choice
       show(true);set(choice.pane)
-      if(pane===choice.pane)requestAnimationFrame(sendDraft)
+      if(pane===choice.pane)requestAnimationFrame(()=>{if(pending.current===choice)post('bos:prepare')})
     }
     const answer=(e:MessageEvent)=>{
       if(e.origin!==location.origin||e.source!==ref.current?.contentWindow||!e.data)return
       const {type,route}=e.data
-      if(type==='bos:ready')sendDraft()
+      if(type==='bos:ready')post(active?'bos:prepare':'bos:suspend')
+      if(type==='bos:signal'&&active&&pane==='dot')window.dispatchEvent(new Event('bos:signal'))
       if(type==='bos:prepared')pending.current=undefined
       if(type==='bos:close')close()
       if(type==='bos:office'&&active){
@@ -68,9 +73,9 @@ export function Sidecar({open}:{open:(href:string)=>unknown}){
 }
 export function SeatLink({team=false}:{team?:boolean}){
   const w=words(useI18n().locale)
-  return <button type="button" className="ym-btn bos-seat-link" data-bos={team?'invite':'dot'} onClick={()=>showSidecar(team?'team':'dot')}>
+  return <button type="button" className="ym-btn bos-seat-link" aria-label={team?undefined:'Dot'} title={team?undefined:'Dot'} data-bos={team?'invite':'dot'} onClick={()=>showSidecar(team?'team':'dot')}>
     {team?<UsersRound size={16}/>:<MessageCircle size={16}/>}
-    {team?w('Команда й запрошення','Команда и приглашения','Team & invitations','צוות והזמנות'):'Dot'}
+    <span>{team?w('Команда й запрошення','Команда и приглашения','Team & invitations','צוות והזמנות'):'Dot'}</span>
   </button>
 }
 export function Passphrase({saved}:{saved:()=>void}){

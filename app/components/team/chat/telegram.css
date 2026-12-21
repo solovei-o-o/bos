@@ -34,3 +34,10 @@
   .ym.ya .bt-telegram[data-list=true]>.ym-room-empty {display:none}
   .ym.ya .bt-telegram[data-list=true] {grid-template-rows:minmax(0,1fr)}
 }
+.bt-manager{display:grid;min-width:0;gap:12px;padding:15px 13px;border:1px solid #8782f13d;background:linear-gradient(145deg,#8b78ff12,#32c3da09);border-radius:16px}
+.bt-manager bdi{user-select:text;overflow-wrap:anywhere;font-size:13px;font-weight:600}
+.bt-manager .ym-btn{white-space:normal;min-height:44px;text-align:center;justify-content:center}
+.bt-steps{display:flex;gap:5px}
+.bt-steps i{flex:1;background:#8795ba38;border-radius:4px;height:4px}
+.bt-steps i[data-done=true]{background:#49b6a2}
+.bt-steps i[data-now=true]{background:var(--accent,#a99bfe)}

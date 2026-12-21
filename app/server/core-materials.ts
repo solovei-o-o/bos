@@ -1,3 +1,6 @@
+import {isoDate as dateKey} from '../lib/utc-day.ts';
+import {calendarDate} from './calendar-date.ts';
+import {receiptDigest} from './fingerprint.ts';
 import { singleLine } from './plain-line.ts';
 import { z } from 'zod';
 import { membershipFence, type ResolvedSiteActor } from './accounts.ts';
@@ -23,10 +26,7 @@ const mutation = z.discriminatedUnion('action', [
   z.object({ action: z.literal('archive'), ...change }).strict(),
   z.object({ action: z.literal('restore'), ...change }).strict(),
 ]).refine(input => !('kind' in input) || (input.kind === 'copy' ? !!input.adCopy : !!input.assetUrl));
-const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
-  const date = new Date(value + 'T00:00:00Z');
-  return Number.isFinite(date.valueOf()) && date.toISOString().slice(0,10) === value && !value.startsWith('9999');
-});
+const day = calendarDate.refine(value => !value.startsWith('9999'));
 const filters = z.object({ from: day.optional(), to: day.optional(), sourceId: singleLine(160).optional(), channel: channel.optional(),
   state: z.enum(['active','archived','all']).default('active'), q: singleLine(120).optional(),
   page: z.coerce.number().int().min(1).max(1000000).default(1),
@@ -47,7 +47,6 @@ const sourceJoin = `FROM lg_sources s JOIN lg_projects p ON p.workspace_id=s.wor
   JOIN lg_teams t ON t.workspace_id=s.workspace_id AND t.id=s.team_id`;
 const active = 's.active=1 AND p.active=1 AND t.active=1';
 const dayMs = 86400000;
-const dateKey = (time: number) => new Date(time).toISOString().slice(0,10);
 
 async function library(db: D1Database, actor: Actor, params: URLSearchParams) {
   const filter = filters.parse(Object.fromEntries(params));
@@ -102,8 +101,7 @@ async function save(db: D1Database, actor: Actor, body: unknown) {
   const allowed = scope(actor);
   const action = 'material.' + ({create:'created', update:'updated', archive:'archived', restore:'restored'} as const)[input.action];
   const receiptKind = 'core.' + action;
-  const digest = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(input)));
-  const fingerprint = Array.from(new Uint8Array(digest),byte => byte.toString(16).padStart(2,'0')).join('');
+  const fingerprint = await receiptDigest(input);
   const token = crypto.randomUUID(), id = input.action === 'create' ? crypto.randomUUID() : input.id;
   const at = new Date().toISOString();
   const sourceGuard = `${sourceJoin} WHERE s.workspace_id=? AND ${allowed.sql}`;

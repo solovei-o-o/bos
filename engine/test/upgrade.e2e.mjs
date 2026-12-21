@@ -17,7 +17,7 @@ import {assistant} from './mcp-test-client.mjs'
 
 const earlier=process.env.BOS_PREVIOUS_RELEASE||'6.4.0'
 const legacy=earlier==='6.4.0'
-test(`${earlier} → 7.7.7 keeps encrypted messages, permissions, agent and attachments. Recovery retires former access.`,async t=>{
+test(`${earlier} → 8.0.0 keeps encrypted messages, permissions, agent and attachments. Recovery retires former access.`,async t=>{
   assert.ok(legacy||earlier==='6.4.1'||earlier==='6.4.2'||earlier==='6.5.0','Choose a supported previous release')
   assert.ok(process.env.BOS_PREVIOUS_DIST,'Set BOS_PREVIOUS_DIST to the verified unpacked server')
   const base=resolve(process.env.BOS_PREVIOUS_DIST)

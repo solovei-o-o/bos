@@ -1,3 +1,4 @@
+import {messageText as content} from './plain-line.ts';
 import { z } from 'zod';
 import { isCrmExecutive, membershipFence, type ResolvedSiteActor } from './accounts.ts';
 import { RequestDenied } from './identity.ts';
@@ -5,8 +6,6 @@ import { RequestDenied } from './identity.ts';
 const recipientRoles = ['sales_head', 'manager', 'worker', 'affiliate_manager', 'affiliate'];
 const recipientRoleSql = "('sales_head','manager','worker','affiliate_manager','affiliate')";
 const id = z.string().trim().min(1).max(160);
-const content = (limit: number) => z.string().trim().min(1).max(limit)
-  .refine(value => !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value));
 const assignment = z.object({ requestId: id, recipientId: id, title: content(160), instruction: content(6000) }).strict();
 const changes = z.object({
   id, revision: z.number().int().positive(), status: z.enum(['in_progress', 'completed']), result: content(6000).optional(),

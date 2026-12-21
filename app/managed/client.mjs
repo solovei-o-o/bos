@@ -1,3 +1,5 @@
+import {createSubmission} from '../lib/submission.ts'
+
 export const company=document.querySelector('meta[name=application-name]').content
 export const rolePath={dot:'/dot',tasks:'/tasks',chat:'/chat',costs:'/finance',space:'/space',team:'/team',settings:'/settings'}
 export const language=()=>{const l=(navigator.language||'uk').split('-')[0];return ['uk','ru','he','en'].includes(l)?l:'uk'}
@@ -8,7 +10,6 @@ export function lang(l){
 export function local(l){
   return (uk,en,ru,he)=>l==='uk'?uk:l==='ru'?ru:l==='he'?he:en
 }
-export function command(action,fields){return {action,...fields,op:crypto.randomUUID()}}
 export async function api(path,data,signal){
   const timeout=AbortSignal.timeout(18000)
   const res=await fetch('/api/'+path,{method:'POST',headers:{'X-bOS':'7','Content-Type':'application/json'},
@@ -26,4 +27,4 @@ export async function api(path,data,signal){
   return body
 }
 export const me=(data,signal)=>api('me',data,signal)
-export const action=(d)=>api('act',d)
+export const managedSubmission=()=>createSubmission((action,fields)=>api('act',{action,...fields}),'op')

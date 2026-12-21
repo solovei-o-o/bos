@@ -1,3 +1,4 @@
+import {base64 as encode, fromBase64 as decode} from '../lib/binary-text.ts'
 import { z } from 'zod';
 import { membershipFence, createMember, updateMember, handleAccountRequest, type AccountEnvironment, type ResolvedSiteActor } from './accounts.ts';
 import { posting, handleCoreFinanceRequest } from './core-finance.ts';
@@ -21,8 +22,6 @@ const refusal=(status:number,code:string,text:string)=>new RequestDenied(status,
 const unavailable=()=>refusal(404,'decision_missing','This decision is unavailable.');
 export function requireOwner(a:Actor){if(a.appRole!=='owner'||a.role!=='admin')throw refusal(403,'decision_owner','Only the current workspace owner can do this.');}
 const encoder=new TextEncoder();
-function encode(bytes:Uint8Array){return btoa(Array.from(bytes,n=>String.fromCharCode(n)).join(''));}
-function decode(s:string){return Uint8Array.from(atob(s),c=>c.charCodeAt(0));}
 function sorted(v:unknown):unknown{
   if(Array.isArray(v))return v.map(sorted);
   return v&&typeof v==='object'?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:a>b?1:0).map(([k,value])=>[k,sorted(value)])):v;

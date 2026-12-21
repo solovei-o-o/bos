@@ -7,7 +7,7 @@ export type Group = (typeof groups)[number]
 export const groupLabels: Record<Group,string> = {
   personal:'Моя робота', sales:'Продажі', ads:'Трафік', delivery:'Проєкти', money:'Фінанси', people:'Команда й доступ', tools:'Інструменти',
 }
-export const personal=['overview','plan','calendar','chat','mail','docs','finance','wallets','staff','directory','resources','review','profile','studio'] as const
+export const personal=['overview','plan','calendar','chat','mail','docs','finance','wallets','flexcard','staff','directory','resources','review','profile','studio'] as const
 export type PersonalView = (typeof personal)[number]
 type Panel='team'|'admin'|'manager'|'owner'|'operations'|'tech'|'core'|'buyer'|'access'
 export type Page = {id:string; name:string; group:Group; panel:Panel; tab:string; href:string; tags:string; parent?:string; contextual?:boolean}
@@ -114,6 +114,7 @@ export function destinations(session:Session,desk:DeskScope){
   core('delivery','planning','Плани й звіти')
   core('delivery','node-work','Документи й нотатки')
   add('money','finance','Фінансові запити','team','finance','approval витрати погодження')
+  if(session.managed&&session.flexCard&&(owner||role==='finance'))add('money','flexcard','FlexCard','team','flexcard','cards картки BIN баланси транзакції')
   if(desk.wallets&&(full||role==='finance'))add('money','wallets','Гаманці','team','wallets','TRC20 TRON USDT')
   core('money','finance','Платежі й облік')
   core('money','budget','Бюджет')
@@ -141,7 +142,7 @@ export function destinations(session:Session,desk:DeskScope){
     performance:'leads',shiftReview:'leads','core-client-handoffs':'leads',
     traffic:'insights',partnerTracker:'insights',quality:'insights',spend:'insights',adLeads:'insights',
     studio:'campaigns',library:'campaigns',adTasks:'campaigns','core-materials':'campaigns','core-publishing':'campaigns',
-    wallets:'finance','core-finance':'finance','core-budget':'finance','core-growth':'finance',
+    flexcard:'finance',wallets:'finance','core-finance':'finance','core-budget':'finance','core-growth':'finance',
     accounts:'staff',rights:'staff',access:full?'staff':'accounts',assignments:full?'staff':'accounts',directory:'staff',channels:'staff',
     desks:'projects',teams:'projects',sources:'projects',salesSources:'projects',
     integrations:'tools',numbers:'tools','core-telephony':'tools','core-audit':'tools',control:'tools',assistant:'tools',

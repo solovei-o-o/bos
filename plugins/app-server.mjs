@@ -1,65 +1,85 @@
-// Private installer transport. The sole optional model turn is a fixed,
-// text-only greeting in an empty installation chat. Deny interactive calls.
-import { spawn } from 'node:child_process'
-import { createInterface } from 'node:readline'
-import { once } from 'node:events'
+// One stdio lifecycle for setup, Work and private prompts. Policy, account
+// binding and the allowed methods stay with the caller. No calls are replayed.
+import {spawn} from 'node:child_process'
+import {createInterface} from 'node:readline'
 
-export async function openServer(binary, cwd, {flags=[],notify}={}) {
-  const child = spawn(binary, [...flags, 'app-server', '--listen', 'stdio://'], {
-    cwd, windowsHide: true, shell: false, stdio: ['pipe','pipe','ignore'],
+export function openChannel(binary,cwd,{flags=[],env,notify,clientInfo,methods,onClose,signal,
+  disconnected='ChatGPT Work service disconnected',failure=(method,error)=>
+    Object.assign(Error('ChatGPT Work rejected '+method),{code:error.code})}){
+  signal?.throwIfAborted()
+  const child=spawn(binary,[...flags,'app-server','--listen','stdio://'],{
+    cwd,env,windowsHide:true,shell:false,stdio:['pipe','pipe','ignore']
   })
-  const pending = new Map()
-  let next = 0
-  const send = obj => { if(!child.stdin.destroyed) child.stdin.write(JSON.stringify(obj) + '\n') }
-  const rejectAll = () => {
-    for (const { fail } of pending.values()) fail(new Error('ChatGPT Work service disconnected'))
+  const stream=createInterface({input:child.stdout})
+  const pending=new Map()
+  let next=0,ended=false,finish,terminate,force,initialized
+  const stopped=new Promise(resolve=>{finish=resolve})
+  function close(){
+    if(ended)return stopped
+    ended=true
+    signal?.removeEventListener('abort',close)
+    stream.close()
+    for(const p of pending.values())p.reject(Error(disconnected))
     pending.clear()
+    child.stdin.end()
+    if(child.pid&&child.exitCode===null&&child.signalCode===null){
+      // Graceful EOF first. Bound cleanup only for the child we started.
+      terminate=setTimeout(()=>child.kill('SIGTERM'),signal?650:2200)
+      force=setTimeout(()=>child.kill('SIGKILL'),signal?1850:3500)
+    }
+    onClose?.()
+    return stopped
   }
-  child.once('error', rejectAll)
-  child.on('exit', rejectAll)
-  child.stdin.on('error', rejectAll)
-  const input = createInterface({ input:child.stdout })
-  input.on('line', line => {
-    let message
-    try { message = JSON.parse(line) } catch { return }
-    if (message.method) {
-      if (message.id != null) send({ id:message.id, error:{ code:-32601, message:'Interactive calls are disabled in setup' } })
-      else if(notify)notify(message.method,message.params)
+  signal?.addEventListener('abort',close,{once:true})
+  child.once('close',()=>{close();clearTimeout(terminate);clearTimeout(force);finish()})
+  child.once('error',close)
+  child.stdin.on('error',close)
+  stream.on('close',close)
+  stream.on('error',close)
+  const send=packet=>{
+    if(!ended&&!child.stdin.destroyed)child.stdin.write(JSON.stringify(packet)+'\n')
+    else close()
+  }
+  stream.on('line',raw=>{
+    if(ended)return
+    let packet
+    try{packet=JSON.parse(raw)}catch{return}
+    if(!packet||typeof packet!=='object')return
+    if(packet.method){
+      if(packet.id!==undefined)send({id:packet.id,error:{code:-32601,message:'Interactive calls are disabled.'}})
+      else notify?.(packet.method,packet.params||{})
       return
     }
-    const waiting = pending.get(message.id)
-    if (!waiting) return
-    pending.delete(message.id)
-    if (message.error) waiting.fail(Object.assign(new Error('ChatGPT Work rejected ' + waiting.name),{ code: message.error.code }))
-    else waiting.ok(message.result)
+    const p=pending.get(packet.id)
+    if(!p)return
+    pending.delete(packet.id)
+    if(packet.error)p.reject(failure(p.method,packet.error))
+    else p.resolve(packet.result)
   })
-  function call(method, params) {
-    return new Promise((resolve, reject) => {
-      const id = ++next
-      const timer = setTimeout(() => {
+  function call(method,params){
+    return new Promise((resolve,reject)=>{
+      if(ended||methods&&!methods.has(method))return reject(Error(disconnected))
+      const id=++next
+      const timeout=setTimeout(()=>{
         pending.delete(id)
-        reject(new Error('Timed out waiting for ' + method))
-      }, 25000)
-      pending.set(id, {
-        name: method,
-        ok(value) { clearTimeout(timer); resolve(value) },
-        fail(error) { clearTimeout(timer); reject(error) },
-      })
-      send({ id, method, params })
+        reject(Error(methods?'timeout':'Timed out waiting for '+method))
+      },25000)
+      pending.set(id,{method,resolve:r=>{clearTimeout(timeout);resolve(r)},reject:e=>{clearTimeout(timeout);reject(e)}})
+      try{send({id,method,params})}catch{close()}
     })
   }
-  async function close() {
-    if (child.exitCode !== null || child.signalCode !== null) return
-    const timer = setTimeout(() => child.kill('SIGKILL'), 3500)
-    try {
-      const done = once(child, 'exit').catch(() => {})
-      child.stdin.end()
-      await done
-    } finally { clearTimeout(timer); input.close() }
+  function ready(){
+    return initialized??=call('initialize',{clientInfo,capabilities:{experimentalApi:true}})
+      .then(()=>send({method:'initialized'}))
   }
-  try {
-    await call('initialize', { clientInfo:{ name:'bos_installer', title:'bOS Setup', version:'7.7.7' }, capabilities:{ experimentalApi: true } })
-    send({ method:'initialized' })
-    return {call,close}
-  } catch (error) { await close(); throw error }
+  return {call,ready,close}
+}
+
+// Setup alone can manage its plugin catalog and empty installation threads.
+export async function openServer(binary,cwd,{flags=[],notify}={}){
+  const channel=openChannel(binary,cwd,{flags,notify,clientInfo:{name:'bos_installer',title:'bOS Setup',version:'8.0.0'}})
+  try{
+    await channel.ready()
+    return {call:channel.call,close:channel.close}
+  }catch(e){await channel.close();throw e}
 }

@@ -1,4 +1,4 @@
-import {useEffect,useId,useRef,useState,type KeyboardEvent,type ReactNode} from 'react'
+import {useLayoutEffect,useId,useRef,useState,type KeyboardEvent,type ReactNode} from 'react'
 import {Ellipsis,type LucideIcon} from 'lucide-react'
 import {useTerms} from './common'
 import './quick-actions.css'
@@ -24,7 +24,7 @@ export function QuickActions({items,children,label,target,compact,name='quick',h
     set(true)
     panel.querySelector<HTMLElement>('button:not(:disabled)')?.focus({preventScroll:true})
   }
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     const root=target?trigger.current?.closest<HTMLElement>(target):trigger.current?.parentElement
     if(!root)return
     let selected=false
@@ -41,40 +41,35 @@ export function QuickActions({items,children,label,target,compact,name='quick',h
         e.preventDefault();e.stopPropagation();show()
       }
     }
-    let timer=0,start:{x:number;y:number}|undefined,swallow=0
+    let timer=0,start:{id:number;x:number;y:number}|undefined,swallow=0
     const cancel=()=>{clearTimeout(timer);start=undefined}
     const down=(e:PointerEvent)=>{
       cancel()
       if(!e.isPrimary||e.pointerType!=='touch'||!(e.target instanceof Element)||e.target.closest('input,select,textarea,.bc-quick,a,[contenteditable]'))return
       const x=e.clientX,y=e.clientY
-      start={x,y}
+      start={id:e.pointerId,x,y}
       timer=window.setTimeout(()=>{swallow=Date.now()+700;show(x,y);cancel()},510)
     }
-    const move=(e:PointerEvent)=>{if(start&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>9)cancel()}
+    // Pointer events for a trackpad can arrive during a touch hold.
+    // Only the finger that started this hold may move or release it.
+    const active=(e:PointerEvent)=>e.pointerType==='touch'&&start?.id===e.pointerId
+    const end=(e:PointerEvent)=>{if(active(e))cancel()}
+    const move=(e:PointerEvent)=>{if(start&&active(e)&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>9)cancel()}
     const tap=(e:MouseEvent)=>{
       if(Date.now()<swallow&&!dialog.current?.contains(e.target as Node)){e.preventDefault();e.stopPropagation()}
     }
+    const watch=new AbortController(),options={signal:watch.signal},capture={...options,capture:true}
     if(hold){
-      root.addEventListener('pointerdown',down)
-      root.addEventListener('pointermove',move)
-      root.addEventListener('pointerup',cancel)
-      root.addEventListener('pointercancel',cancel)
-      root.addEventListener('click',tap,true)
+      root.addEventListener('pointerdown',down,options)
+      root.addEventListener('pointermove',move,options)
+      root.addEventListener('pointerup',end,options)
+      root.addEventListener('pointercancel',end,options)
+      root.addEventListener('click',tap,capture)
     }
-    root.addEventListener('mousedown',remember,true)
-    root.addEventListener('contextmenu',context)
-    root.addEventListener('keydown',keyboard)
-    return ()=>{
-      cancel()
-      root.removeEventListener('pointerdown',down)
-      root.removeEventListener('pointermove',move)
-      root.removeEventListener('pointerup',cancel)
-      root.removeEventListener('pointercancel',cancel)
-      root.removeEventListener('click',tap,true)
-      root.removeEventListener('mousedown',remember,true)
-      root.removeEventListener('contextmenu',context)
-      root.removeEventListener('keydown',keyboard)
-    }
+    root.addEventListener('mousedown',remember,capture)
+    root.addEventListener('contextmenu',context,options)
+    root.addEventListener('keydown',keyboard,options)
+    return ()=>{watch.abort();cancel()}
   },[target,hold])
   function move(e:KeyboardEvent<HTMLDialogElement>){
     const enabled=Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'))

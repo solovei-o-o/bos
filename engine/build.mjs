@@ -1,5 +1,5 @@
 import {createRequire} from 'node:module'
-import {createHash} from 'node:crypto'
+import {assetName,assetDigest} from './runtime/asset-index.mjs'
 import {brotliCompressSync,constants} from 'node:zlib'
 import {DatabaseSync} from 'node:sqlite'
 import {readFileSync,readdirSync,mkdirSync,writeFileSync,cpSync,rmSync,statSync,existsSync} from 'node:fs'
@@ -133,20 +133,19 @@ if(!options.size||options.has('web')){
   assert.ok(existsSync(join(staticDir,jsPath))&&existsSync(join(staticDir,'app.css')))
   // Only static application code and stock artwork enter this index.
   // Generate every variant once and check it before serving either form.
-  const digest=bytes=>createHash('sha384').update(bytes).digest('base64')
   const index=Object.create(null)
   let n=0,total=0
   for(const rel of readdirSync(staticDir,{recursive:true}).sort()){
     const path=join(staticDir,rel)
     if(!statSync(path).isFile())continue
-    if(!/^[\w./@-]+$/.test(rel)||rel.includes('..'))throw Error('Unexpected asset name')
+    if(!assetName(rel))throw Error('Unexpected asset name')
     const raw=readFileSync(path)
-    const row=index[rel]={id:digest(raw)}
+    const row=index[rel]={id:assetDigest(raw)}
     if(raw.length>1280&&/\.(?:m?js|css|svg|json|txt)$/.test(rel)){
       const compressed=brotliCompressSync(raw,{params:{[constants.BROTLI_PARAM_QUALITY]:7}})
       if(compressed.length<raw.length*.94){
         writeFileSync(path+'.br',compressed)
-        row.br=digest(compressed)
+        row.br=assetDigest(compressed)
         n+=compressed.length;total+=raw.length
       }
     }

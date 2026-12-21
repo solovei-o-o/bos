@@ -1,6 +1,7 @@
 'use client';
 import { useRef, useState, type FormEvent } from 'react';
 import { useI18n } from '../i18n';
+import {useSubmission} from '../requests'
 import { api, jsonBody } from '../api';
 import type { readCoreGoals } from '../../server/core-goals';
 import { goalCopy,goalOutcome,goalTitle,type GoalLabels } from './goals-copy';
@@ -46,7 +47,7 @@ export function GoalsPanel(){
   const params=new URLSearchParams({page:String(page),...(target?{id:target}:{})})
   const {data,error:readFailed}=useLivePanel<Data>('/api/core/goals?'+params,{version})
   const [writeError,setError]=useState<keyof GoalLabels|null>(null),[saved,setSaved]=useState(false);
-  const pending=useRef<{key:string;id:string}|null>(null),lock=useRef(false);
+  const request=useSubmission(),lock=useRef(false);
   const error=readFailed?'error':writeError
   const current=useLivePanel<{directionRevision:number;direction:{id:string}|null}>(data?.canDefine?'/api/core/direction':null);
   const [directionNotice,setDirectionNotice]=useState<'changed'|'failed'|'chosen'|null>(null);
@@ -61,8 +62,7 @@ export function GoalsPanel(){
   }
   async function write(payload:Record<string,unknown>){
     if(lock.current)return false;lock.current=true;setBusy(true);setError(null);setSaved(false);
-    const key=JSON.stringify(payload);if(pending.current?.key!==key)pending.current={key,id:crypto.randomUUID()};
-    try{await api('/api/core/goals',{method:'POST',...jsonBody({...payload,requestId:pending.current.id})});pending.current=null;setSaved(true);setVersion(v=>v+1);return true;}
+    try{await request.submit('/api/core/goals',payload);setSaved(true);setVersion(v=>v+1);return true;}
     catch(e){const {status,code}=e as {status?:number;code?:string};setError(code==='goal_evidence_required'?'gate':status===409?'stale':status===422?'invalid':'error');return false;}
     finally{lock.current=false;setBusy(false);}
   }

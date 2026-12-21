@@ -1,3 +1,5 @@
+import {textDigest as digest} from './fingerprint.ts';
+import {publicPagesOrigin} from './intake-url.ts';
 import {manualContactSql} from './manual-contact.ts';
 import {z} from 'zod';
 import {membershipFence,type ResolvedSiteActor} from './accounts.ts';
@@ -52,16 +54,6 @@ function publicMetadata(r:LinkInfo){
     !r.bindingMatches?'unavailable':Date.parse(r.expiresAt!)<=Date.now()?'expired':'active';
   return {deliveryId:r.deliveryId,revision:r.revision,status,expiresAt:r.expiresAt};
 }
-function parsePublicOrigin(config?:string){
-  try{const u=new URL(config??'');
-    if(u.protocol==='https:'&&!u.username&&!u.password&&u.pathname==='/v1/leads'&&!u.search&&!u.hash)return u.origin;
-  }catch{/* Missing configuration is actionable to the issuing office. */}
-  throw new RequestDenied(503,'handoff_origin','Configure the public intake origin.');
-}
-async function digest(token:string){
-  const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token)));
-  return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
-}
 export async function handleClientHandoff(req:Request,db:D1Database,a:ResolvedSiteActor,configuredIntake?:string){
   const url=new URL(req.url);if(url.pathname!==path)return null;
   if(!officeRoles.includes(a.appRole))throw new RequestDenied(403,'handoff_staff','Client handoffs require sales access.');
@@ -97,7 +89,8 @@ export async function handleClientHandoff(req:Request,db:D1Database,a:ResolvedSi
     const now=new Date(),at=now.toISOString();
     if(v.action==='issue'){
       if(!current.eligible)throw conflict();
-      const origin=parsePublicOrigin(configuredIntake);
+      const origin=publicPagesOrigin(configuredIntake);
+      if(!origin)throw new RequestDenied(503,'handoff_origin','Configure the public intake origin.');
       const token='hnd_'+Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
       const hash=await digest(token),expiry=new Date(now.getTime()+week).toISOString();
       const result=await db.prepare(`INSERT INTO lg_client_handoff_links

@@ -1,4 +1,5 @@
 'use client'
+import {watchReads} from '../../../lib/refresh-loop.ts'
 import {useCallback,useEffect,useRef,useState} from 'react'
 import {ArrowLeft,Check,ExternalLink,Hash,LockKeyhole,RefreshCw,Reply,Send,Unplug,X} from 'lucide-react'
 import {words} from '../../../lib/journey'
@@ -9,7 +10,8 @@ import {useFeedback} from '../feedback'
 import './telegram.css'
 
 const url='/api/team/telegram'
-export type Brief={enabled:boolean;prepared?:boolean;linked:boolean;bot?:string;canConfigure:boolean;stamp?:string;candidate?:{ticket:string;name:string}
+import {Setup,type Manager} from './managed-bot'
+export type Brief={enabled:boolean;manager?:Manager;managed?:boolean;prepared?:boolean;linked:boolean;bot?:string;canConfigure:boolean;stamp?:string;candidate?:{ticket:string;name:string}
   waiting?:boolean;rooms:{id:string;name:string;group:boolean;write:boolean;epoch:string}[];lines?:Post[]}
 type Post={id:string;mine:boolean;author:string;at:number;edited:boolean;text:string}
 type Invite={url:string;until:number}
@@ -29,6 +31,7 @@ export default function TelegramPane({home,initial='',epoch,showQuote}:{home:()=
     if(!showQuote||quoted.current||!room||!brief?.lines)return
     quoted.current=true;reply(brief.lines.find(m=>m.id===showQuote))
   },[brief,room,showQuote])
+  const enrolling=brief?.manager?.stage==='verify'||brief?.manager?.stage==='create'
   const linked=brief?.linked===true,refreshing=linked||!!(brief?.waiting||pair)
   useDraftGuard(!!draft)
   const load=useCallback(async(sync=false)=>{
@@ -60,12 +63,10 @@ export default function TelegramPane({home,initial='',epoch,showQuote}:{home:()=
   },[])
   useEffect(()=>{
     if(busy)return
-    const refresh=()=>void load(refreshing||!!chosen)
-    const onVisibility=()=>{if(document.hidden)call.current?.abort();else refresh()}
-    const start=window.setTimeout(refresh,0),id=window.setInterval(refresh,refreshing?9200:60000)
-    document.addEventListener('visibilitychange',onVisibility)
-    return ()=>{call.current?.abort();window.clearTimeout(start);window.clearInterval(id);document.removeEventListener('visibilitychange',onVisibility)}
-  },[busy,refreshing,load])
+    const pause=()=>call.current?.abort()
+    const loop=watchReads(()=>load(refreshing||!!chosen),enrolling?4000:refreshing?9200:60000,{delay:0,paused:pause})
+    return ()=>{loop.stop();pause()}
+  },[busy,refreshing,enrolling,load,chosen])
   const last=brief?.lines?.at(-1)?.id
   useEffect(()=>{if(scroll.current&&timeline.current)timeline.current.scrollTop=timeline.current.scrollHeight},[last])
   const mutate=async(command:Record<string,unknown>)=>{
@@ -136,7 +137,8 @@ export default function TelegramPane({home,initial='',epoch,showQuote}:{home:()=
           'רק הודעות חדשות שהבוט מקבל יופיעו כאן. השיחות הפרטיות וההיסטוריה נשארות בטלגרם.')}</p>}
         {!brief.enabled&&brief.prepared&&<button type="button" disabled={busy} className="ym-btn ym-primary" data-tg-activate onClick={()=>void mutate({action:'activate'})}>
           <Check size={16}/>{w('Активувати бота компанії','Активировать бота компании','Activate the company bot','הפעלת הבוט הארגוני')}</button>}
-        {!brief.enabled&&brief.canConfigure&&!brief.prepared&&<>
+        {!brief.enabled&&brief.canConfigure&&brief.manager&&<Setup slot={brief.manager} busy={busy} run={mutate}/>}
+        {!brief.enabled&&brief.canConfigure&&!brief.prepared&&!brief.manager&&<>
           <p>{w('Створіть окремого бота в @BotFather. Ключ зберігається зашифрованим на сервері компанії.',
               'Создайте отдельного бота в @BotFather. Ключ хранится на сервере в зашифрованном виде.',
               'Create a dedicated bot in @BotFather. The token is encrypted on the company server.',
@@ -174,7 +176,7 @@ export default function TelegramPane({home,initial='',epoch,showQuote}:{home:()=
         <button className="ym-btn" disabled={busy} onClick={()=>stop(false)}><Unplug size={16}/>{w('Від’єднати мій профіль','Отключить мой профиль','Disconnect my profile','ניתוק הפרופיל שלי')}</button>
       </section>}
       {brief?.enabled&&brief.canConfigure&&<section className="bt-intro">
-        <details><summary>{w('Замінити токен BotFather','Заменить токен BotFather','Replace BotFather token','החלפת אסימון BotFather')}</summary>
+        {!brief.managed&&<details><summary>{w('Замінити токен BotFather','Заменить токен BotFather','Replace BotFather token','החלפת אסימון BotFather')}</summary>
           <p>{w('Новий токен того самого бота. Чати й підключення збережуться.','Новый токен того же бота. Чаты и подключения сохранятся.',
             'Use a fresh token for this bot. Chats and connections are preserved.','אסימון חדש לאותו בוט. הצ׳אטים והחיבורים יישמרו.')}</p>
           <input ref={token} dir="ltr" type="password" className="ym-input" spellCheck={false} maxLength={96} autoComplete="new-password"
@@ -186,7 +188,7 @@ export default function TelegramPane({home,initial='',epoch,showQuote}:{home:()=
             void mutate({action:'rotate',token:key,stamp:brief.stamp})
           }}>{w('Зберегти токен','Сохранить токен','Save token','שמירת האסימון')}</button>
           {rotated&&<p role="status">{w('Токен оновлено','Токен обновлён','Token updated','האסימון עודכן')}</p>}
-        </details>
+        </details>}
         <button disabled={busy} className="ym-btn" onClick={()=>stop(true)}>
         {w('Вимкнути бота компанії','Отключить бота компании','Disconnect company bot','ניתוק הבוט הארגוני')}</button></section>}
     </div>}

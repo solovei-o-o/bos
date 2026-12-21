@@ -1,7 +1,7 @@
 'use client'
 import {useRef,useState} from 'react'
 import {ArrowRight,CalendarClock,Check,ChevronRight,ClipboardCheck,FileCheck2,Focus,
-  Gift,Lock,Orbit,Route,Sparkles,Star,Timer,Unlock,Zap} from 'lucide-react'
+  Gift,Lock,ShieldCheck,CalendarCheck2,Send,Orbit,Route,Sparkles,Star,Timer,Unlock,Zap} from 'lucide-react'
 import {BadgeIcon} from './pilot'
 import {type TalentCard,type Talent} from '../../lib/journey'
 import {ui} from '../i18n/interface'
@@ -10,7 +10,7 @@ import {Portrait,type PilotUI} from './journey'
 import {OrbitField} from './companion'
 import {Modal,dateText} from './tools'
 
-const icons={relay:ArrowRight,pace:CalendarClock,focus:Focus,adaptive:Timer,guide:ClipboardCheck,brief:FileCheck2}
+const icons={relay:ArrowRight,pace:CalendarClock,focus:Focus,adaptive:Timer,guide:ClipboardCheck,brief:FileCheck2,shield:ShieldCheck,buffer:CalendarCheck2,handoff:Send}
 function Gauge({value,threshold}:{value:number;threshold:number}){
   return <div className="aj-gauge" aria-hidden><i style={{width:Math.min(100,value*100/threshold)+'%'}}/></div>
 }
@@ -27,7 +27,7 @@ function Skill({card,selected,onClick}:{card:TalentCard;selected:boolean;onClick
 function Details({ctx,power}:{ctx:PilotUI;power:TalentCard}){
   const {s,busy,run}=ctx
   const prev=s.skills.find(sk=>sk.id===power.requires)
-  const linked=s.skills.find(sk=>sk.selected&&sk.requires===power.id)
+  const linked=s.skills.filter(sk=>sk.selected&&sk.root===power.root&&sk.tier>power.tier)
   const Icon=icons[power.id]
   return <section className="ym-card ym-stack aj-detail">
     <div className="ym-between"><small>{power.branch}</small><small>{t(power.active?'enabled':power.eligible?'availableNow':'locked')}</small></div>
@@ -36,7 +36,7 @@ function Details({ctx,power}:{ctx:PilotUI;power:TalentCard}){
     <div className="ym-between"><span>{power.metric}</span><bdi>{power.value} / {power.threshold}</bdi></div>
     <Gauge {...power}/>
     {prev&&<small>{t('requires')} · {prev.title} · {t(prev.active?'enabled':'disabled')}</small>}
-    {linked&&<small>{t('alsoOff')} · {linked.title}</small>}
+    {!!linked.length&&<small>{t('alsoOff')} · {linked.map(a=>a.title).join(', ')}</small>}
     {(power.selected||power.eligible&&(!prev||prev.active))&&<button className={'ym-btn '+(power.selected?'':'ym-primary')} disabled={busy}
       data-aj-toggle={power.id} onClick={()=>void run({action:'toggle',talent:power.id,enabled:!power.selected})}>
       {power.selected?<Check size={16}/>:<Zap size={16}/>}{t(power.selected?'disable':'enable')}</button>}
@@ -51,8 +51,10 @@ export function Tree(ctx:PilotUI){
     select(key)
     requestAnimationFrame(()=>{
       const panel=details.current
-      if(!panel||panel.getBoundingClientRect().bottom<innerHeight-75)return
-      if((panel.closest('.aj-layout')?.clientWidth??0)<766)panel.scrollIntoView({block:'center'})
+      if(!panel)return
+      const box=panel.getBoundingClientRect()
+      const top=panel.closest('.ym-inner')?.getBoundingClientRect().top??0
+      if(box.top<Math.max(top,60)||box.bottom>innerHeight-75)panel.scrollIntoView({block:'center'})
     })
   }
   const card=s.skills.find(c=>c.id===key)!
@@ -69,7 +71,7 @@ export function Tree(ctx:PilotUI){
       <div className="aj-branches">
         {branches.map((root,i)=><div key={root.id} data-branch={i}>
           <strong>{root.branch}</strong>
-          {s.skills.filter(skill=>skill.id===root.id||skill.requires===root.id).map(skill=>
+          {s.skills.filter(skill=>skill.root===root.id).map(skill=>
             <Skill key={skill.id} card={skill} selected={skill.id===key} onClick={()=>pick(skill.id)}/>)}
         </div>)}
       </div>

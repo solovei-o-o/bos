@@ -1,4 +1,5 @@
 'use client'
+import {nameLookup} from '../../lib/name-lookup.ts'
 import {registerLanguages} from '../i18n/uk.ts'
 import {useCallback,useRef,useState,type FormEvent} from 'react'
 import {useLivePanel} from '../use-live-panel'
@@ -66,8 +67,8 @@ export function PhoneConsole({apiClient}:{apiClient:Api}){
   const {providerId,extension,projectId,userId,enabled,revision}=line
   void save({action:'line',providerId,extension,projectId,userId,enabled:!!enabled,revision},()=>setLine(null))
  }
- const names=(id:string)=>data?.groups.find(g=>g.id===id)?.name||id
- const providerName=(id:string)=>data?.providers.find(p=>p.id===id)?.name||id
+ const names = nameLookup(data?.groups)
+ const providerName = nameLookup(data?.providers)
  const statusText=(s:string)=>t[({online:23,ringing:24,in_call:25,offline:26,unknown:27,disabled:28} as Record<string,number>)[s]??27]
  function lineStatus(line:Line,provider:Provider|undefined){
   if(line.status!=='disabled')return t[11]+' · '+statusText(line.status)

@@ -1,3 +1,6 @@
+import {query as stmt} from './bindings.ts'
+import {calendarDate as day} from './calendar-date.ts';
+import {receiptDigest as digest} from './fingerprint.ts';
 import { z } from 'zod';
 import { membershipFence, type ResolvedSiteActor } from './accounts.ts';
 import { RequestDenied } from './identity.ts';
@@ -6,12 +9,7 @@ import { financeCurrencies } from '../components/corporate/finance-types.ts';
 import { targetFields, type BudgetDesk, type BudgetStatus, type BudgetVersion, type BudgetValues } from '../components/corporate/budget-types.ts';
 
 type Actor=ResolvedSiteActor;
-type Bind=string|number|null;
 const identifier=z.string().trim().min(1).max(160).regex(/^[^\u0000-\u001f\u007f]+$/);
-const day=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value=>{
-  const ms=Date.parse(value+'T00:00:00Z');
-  return Number.isFinite(ms)&&new Date(ms).toISOString().slice(0,10)===value;
-});
 const minor=z.number().int().min(0).max(100_000_000_000).nullable();
 const text=(n:number)=>z.string().trim().max(n).regex(/^[^\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]*$/);
 const values=z.object({
@@ -39,7 +37,6 @@ const cols='id,workspace_id,plan_id,version,title,status,action,node_id,project_
 const projected=`v.plan_id AS planId,v.version,v.title,v.status,v.action,v.node_id AS nodeId,v.project_id AS projectId,v.source_id AS sourceId,
   v.start_date AS startDate,v.end_date AS endDate,v.currency,v.revenue,v.media,v.expense,v.accrued,v.assumptions,v.decision_note AS decisionNote,
   v.actor_role AS actorRole,COALESCE((SELECT m.name FROM lg_members m WHERE m.workspace_id=v.workspace_id AND m.user_id=v.actor_id),v.actor_role) AS actorLabel,v.created_at AS createdAt`;
-const stmt=(db:D1Database,sql:string,...params:Bind[])=>db.prepare(sql).bind(...params);
 const fail=(status:number,code:string):never=>{throw new RequestDenied(status,code,code);};
 const writable=(a:Actor)=>a.appRole==='finance'||a.appRole==='owner';
 const checkRead=(a:Actor)=>{if(!writable(a)&&a.appRole!=='admin')fail(403,'budget_forbidden');};
@@ -70,8 +67,6 @@ export async function readBudgetProgress(db:D1Database,workspaceId:string){
 }
 const lookupVersion=(db:D1Database,w:string,id:string,version?:number)=>stmt(db,`SELECT ${projected} FROM lg_core_budget_versions v
   WHERE v.workspace_id=? AND v.plan_id=? ${version?'AND v.version=?':''} ORDER BY v.version DESC LIMIT 1`,w,id,...(version?[version]:[])).first<BudgetVersion>();
-const digest=async(v:unknown)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(v)))))
-  .map(byte=>byte.toString(16).padStart(2,'0')).join('');
 
 export async function mutateBudget(db:D1Database,a:Actor,input:unknown){
   if(!writable(a))fail(403,'budget_forbidden');

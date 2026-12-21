@@ -35,6 +35,7 @@ function gradient(){
 }
 export class Art {
   copilot?:T.Group
+  mission?:import('./pilot').Mission
   private shapes=new Map<string,T.BufferGeometry>()
   private paints=new Map<Finish,T.Material>()
   private masks=gradient()

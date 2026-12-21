@@ -1,5 +1,6 @@
 'use client'
-import {PersonalHeader,Growth,Models} from './portrait/overview'
+import {JourneyInProfile} from './journey'
+import {PersonalHeader,Growth,Models,toArea} from './portrait/overview'
 import {WorkProfile} from './operations/desk'
 import {HistoryPanel} from './portrait/events'
 import {MemoryCenter} from './portrait/memory'
@@ -9,7 +10,7 @@ import {openMessenger} from './messenger-state'
 import {t as copy} from './astra-text'
 import {useEffect,useRef,useState} from 'react'
 import {ArrowUpRight,Check,CheckCircle2,Circle,Clock3,GraduationCap,Link2,Orbit,Palette,Save,Sparkles,Timer,TimerOff,Trophy} from 'lucide-react'
-import {hulls,paint,release,spectra,type Companion} from '../../lib/astra'
+import {hulls,paint,edition,spectra,type Companion} from '../../lib/astra'
 import {roomNames} from '../../lib/team'
 import type {CompanionState} from '../../server/team/astra'
 import {ui} from '../i18n/interface'
@@ -69,7 +70,7 @@ function Card({state}:{state:CompanionState}){
   const {pilot,progress}=state
   return <><section className="ax-space ax-portrait">
     <OrbitField/>
-    <div className="ax-spec"><span><Orbit size={16}/>{ui('Мій міньйон')}</span><bdi dir="ltr">{release}</bdi></div>
+    <div className="ax-spec"><span><Orbit size={16}/>{ui('Мій міньйон')}</span><bdi dir="ltr">{edition}</bdi></div>
     <div className="ax-hangar">
       <button className="ax-wave" aria-label={ui('Привітатися з міньйоном')} onClick={()=>{
         window.clearTimeout(timer.current);smile(true);cue('saved');timer.current=window.setTimeout(()=>smile(false),1400)
@@ -136,8 +137,14 @@ function Coach({state}:{state:CompanionState}){
     <p className="ax-note">{ui('Фокус — особистий таймер. Він не змінює статус завдання.')}</p>
   </section>
 }
-export default function Profile({desk}:{desk:Desk}){
+export default function Profile({desk,pane}:{desk:Desk;pane:string|null}){
   const {query}=useAstra()
+  const guide=pane==='tree'||pane==='missions'||pane==='badges'||pane==='events'
+  useEffect(()=>{
+    if(!guide)return
+    const id=requestAnimationFrame(()=>toArea('skills'))
+    return ()=>cancelAnimationFrame(id)
+  },[guide,pane])
   const data=query.data
   const info=useLoad<Career>(team+'portrait',60000)
   const s=info.data
@@ -148,6 +155,16 @@ export default function Profile({desk}:{desk:Desk}){
       {s&&<Growth s={s}/>}
       {data&&<Card state={data}/>}
     </div>
+    <section className="ym-card ym-stack" tabIndex={-1} id="ap-skills">
+      <div className="ym-between">
+        <h2 className="ym-row"><GraduationCap size={19}/>{ui('Гілки розвитку')}</h2>
+        <button type="button" className="ym-btn" data-pilot-tree aria-expanded={guide}
+          onClick={()=>openLink('/crm?view=profile'+(guide?'':'&pane=tree'))}>
+          {guide?ui('Закрити'):copy('tree')}<ArrowUpRight size={16}/>
+        </button>
+      </div>
+      {guide?<JourneyInProfile pane={pane}/>:<p>{copy('experience')}</p>}
+    </section>
     {s&&<HistoryPanel s={s}/>}
     <div className="ax-grid ap-work">
       {s&&<MemoryCenter revision={s.revision}/>}
@@ -167,7 +184,6 @@ export default function Profile({desk}:{desk:Desk}){
       {document.documentElement.dataset.bosServer!=='1'&&<DevicePanel/>}
       <section className="ym-card ax-rules">
         <h2 className="ym-row"><Sparkles size={18}/>{ui('Як зростає міньйон')}</h2>
-        <p>{copy('experience')}</p>
         <p>{ui('Міньйон росте за ваші завдання в планері. Бали гри та нагороди за перевірені роботи рахуються окремо.')}</p>
       </section>
       </div>

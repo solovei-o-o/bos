@@ -1,4 +1,5 @@
 import {check,one,words,uuid,uid,date,Problem,exact,record} from './secure.mjs'
+import {handlesTraffic} from './seats.mjs'
 import {confirm} from './office.mjs'
 import {load,allow,issue,commit,item,roles,ticket,participant,account} from './store.mjs'
 
@@ -107,7 +108,7 @@ export async function mutate(base,d,transport='web'){
     const ctx={...base,s,p:account(s,identity),transport}
     if(!ctx.p&&!['enroll','join'].includes(d.action))throw new Problem('membership',403)
     if(ctx.p&&await db.prepare('SELECT seq FROM bos_change WHERE op=?').bind(op).first())return {seq:s.seq,repeated:true}
-    if(d.action==='launch')check(ctx.p?.role!=='finance','denied',403)
+    if(d.action==='launch')check(handlesTraffic(ctx.p?.role),'denied',403)
     const now=Date.now()
     const change=await plan(ctx,d,now)
     if(d.brief!==undefined){

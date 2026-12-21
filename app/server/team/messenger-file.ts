@@ -1,6 +1,6 @@
+import {sha256Hex} from '../sha256.ts'
 import {requireRoom} from './room-access.ts'
 import {signalChat} from './chat-events.ts'
-import {createHash} from 'node:crypto'
 import {Buffer} from 'node:buffer'
 import {z} from 'zod'
 import {maxFileBytes,types} from '../../lib/messenger.ts'
@@ -77,7 +77,7 @@ export async function chatFile(req:Request,t:Team,env:TeamEnv){
   if(!accessible)throw unavailable()
   const bytes=checked(p)
   const key=folder(t)+crypto.randomUUID()
-  const file:StoredFile={name:p.name,type:p.type,size:bytes.length,hash:createHash('sha256').update(bytes).digest('hex'),key}
+  const file:StoredFile={name:p.name,type:p.type,size:bytes.length,hash:sha256Hex(bytes),key}
   await t.validate()
   await bucket.put(key,bytes,{httpMetadata:{contentType:'application/octet-stream'}})
   let retain=false

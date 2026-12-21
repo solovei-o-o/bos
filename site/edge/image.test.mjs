@@ -1,9 +1,9 @@
 import {test} from 'node:test'
 import {strict as assert} from 'node:assert'
 import {distribution} from './worker.mjs'
-const origin='https://studio.example',version='7.7.7',build=7777
-const mac={file:'Workspace-bOS-7.7.7-7777-macOS-arm64.dmg',build,sha256:'7'.repeat(64),bytes:11,
-  parts:[6,3,2].map((bytes,i)=>({bytes,file:'bos-7777-'+i+'.bin'}))}
+const origin='https://studio.example',version='8.0.0',build=8000
+const mac={file:'Workspace-bOS-8.0.0-8000-macOS-arm64.dmg',build,sha256:'7'.repeat(64),bytes:11,
+  parts:[6,3,2].map((bytes,i)=>({bytes,file:'bos-8000-'+i+'.bin'}))}
 const files=mac.parts.map(part=>'/download/'+part.file),url=origin+'/download/'+mac.file
 const config={origin,files,version,build,mac}
 const worker=distribution(config)

@@ -1,7 +1,7 @@
-import {createHash,createPrivateKey,createPublicKey} from 'node:crypto'
+import {sha256Hex as digest} from '../core.mjs'
+import {createPrivateKey,createPublicKey} from 'node:crypto'
 import {verifyPages,verifyReceipt} from '../../instructions/check-receipt.mjs'
 
-const digest=data=>createHash('sha256').update(data).digest('hex')
 const valid=ok=>{if(!ok)throw Error('Document integrity check failed')}
 
 function verifyFile(db,file){

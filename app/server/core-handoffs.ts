@@ -1,3 +1,4 @@
+import {query, all} from './bindings.ts'
 import { z } from 'zod';
 import { membershipFence, type ResolvedSiteActor } from './accounts.ts';
 import { RequestDenied } from './identity.ts';
@@ -5,7 +6,6 @@ import { launchGoalId } from './core-onboarding.ts';
 import { operatingPlanId } from './core-budget.ts';
 
 type Actor = ResolvedSiteActor;
-type Param = string | number | null;
 const size = 30;
 const key = z.string().trim().min(1).max(160);
 const pageNo = z.coerce.number().int().positive().max(10000).default(1);
@@ -18,8 +18,6 @@ const self = (a:Actor) => a.appRole==='owner' ? '@owner' : a.membershipId || '';
 const bad = () => new RequestDenied(422,'handoff_input','Проверьте данные запроса.');
 const unavailable = () => new RequestDenied(404,'handoff_unavailable','Запись или получатель недоступны.');
 const conflict = () => new RequestDenied(409,'handoff_changed','Обмен изменился. Обновите список.');
-const query = (db:D1Database,sql:string,...params:Param[])=>db.prepare(sql).bind(...params);
-async function all<T>(db:D1Database,sql:string,...params:Param[]) {return (await query(db,sql,...params).all<T>()).results;}
 const parse = <T>(result:z.ZodSafeParseResult<T>):T => {if (!result.success)throw bad();return result.data;};
 
 // Subject IDs in the exchange table are opaque text. A person's membership revision is

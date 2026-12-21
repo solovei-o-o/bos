@@ -1,6 +1,6 @@
-# Security and post-quantum migration • 7.7.7 (7777)
+# Security and post-quantum migration • 8.0.0 (8000)
 
-Engineering review of the local workspace, the packaged runtime and the public training path on 18 December 2026. The checks cover configuration, data flow and representative failure paths on synthetic data. No independent certification, provider audit, cryptographic proof or guarantee against a future computer is implied.
+Engineering review of the local workspace, the packaged runtime and the public training path on 18 December 2026, with a managed release review on 21 December 2026. The checks cover configuration, data flow and representative failure paths on synthetic data. No independent certification, provider audit, cryptographic proof or guarantee against a future computer is implied.
 
 ## What to check before entering real data
 
@@ -30,6 +30,14 @@ The [owner diagnostic](../engine/runtime/protection.mjs) opens **two test connec
 - Treat every model answer and every feed as untrusted. [Review](../engine/runtime/lab/source.mjs) checks the file list, size, unique replacement ranges, syntax and digest. It never runs the proposed code. Saving creates one fresh `codex/` branch against the reviewed HEAD. The live worktree and current branch stay unchanged. Use a trusted local repo and Git configuration. Test and review logic in isolation before merging.
 - On launch of a supported local Mac office and on reopening the development panel, [release checks](../engine/runtime/lab/news.mjs) can retrieve public metadata from the Codex changelog, npm and OpenAI News. The hosts see routine request metadata such as the source IP. Office data is excluded. There is no background scheduler while bOS is closed. Versions must agree across the changelog and npm. A fixed vocabulary adds checks and retains the baseline. The process cannot install a model, shell command, plugin, new permission or feed-supplied rule.
 - The public demo uses disposable synthetic state. External actions are disabled. A scripted response, deterministic calculation and real model reply must be distinguishable. Production identity, privacy and access controls require verification in the target installation.
+
+## Managed release boundaries
+
+The private Sites project and the Worker keep their original, separate responsibilities. An authenticated ChatGPT account still needs an active company seat. The optional Cloud skill is a guide. Its installation has no authority to enroll somebody. The dashboard can display a changed release and defer reloading if an editor is active. Check both versions before modifying the compatibility protocol.
+
+The Telegram manager accepts authenticated management updates only. Keep the primary token, its independent binding secret and its webhook token out of app bundles and browser state. Never log Bot API URLs, credentials or message contents. Replacing the management bot or the binding secret requires a planned migration. Revoking a compromised Bot API token for the same bot requires updating its Worker secret.
+
+The optional FlexCard connector uses four fixed GET routes and a private, per-seat card access list. A provider credential with broader scopes still represents risk if the Worker account or release service is compromised. Use the narrowest supported scopes, restrict the network path and rotate exposed credentials. The optional relay authenticates the link and forwards TLS to the fixed provider. Trust checks and request preparation run inside the Worker. [rustls with ring](https://docs.rs/rustls/latest/rustls/crypto/ring/fn.default_provider.html) does not offer a hybrid post-quantum group. Do not apply a local office handshake guarantee to this connection, managed hosting or other external providers.
 
 ## Reproduce and respond
 

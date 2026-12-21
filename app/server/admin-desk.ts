@@ -1,3 +1,4 @@
+import {prepareFor, type Row} from './bindings.ts'
 import {mediaFilter} from './admin-media-filter.ts';
 import {readConfig,type TelnyxEnvironment} from './telnyx-gateway.ts';
 import { offsetDateTime } from './date-time.ts';
@@ -8,8 +9,6 @@ import {configDto,leadDto} from './leadgen.ts';
 import {RequestDenied,privateHeaders} from './identity.ts';
 import {enrichGarageCallSummaries} from './garage-call-history.ts';
 
-type Value=string|number|null;
-type Row=Record<string,unknown>;
 const filterId=z.string().min(1).max(160);
 const query=z.object({view:z.enum(['dashboard','leads','catalog']).default('dashboard'),projectId:z.string().min(1).max(160).optional(),
   area:z.enum(zipFilters).optional(),zipSort:z.enum(zipOrders).optional(),
@@ -31,7 +30,7 @@ export async function handleAdminDesk(req:Request,db:D1Database,a:ResolvedSiteAc
   const input=query.safeParse(Object.fromEntries(url.searchParams));if(!input.success)throw new RequestDenied(422,'admin_desk_input','Check the filters.');
   await a.validate(db);
   const q=input.data,w=a.workspaceId,fence=membershipFence(a);
-  const stmt=(sql:string,...p:Value[])=>db.prepare(sql).bind(...p);
+  const stmt=prepareFor(db);
   const catalog=await db.batch<Row>([
     ...(['projects','teams','sources','clients'] as const).map(k=>stmt('SELECT * FROM lg_'+k+' WHERE workspace_id=?'+(q.projectId&&(k==='sources'||k==='clients')?' AND project_id=?':'')+' AND '+fence.sql+' ORDER BY name,id',w,...(q.projectId&&(k==='sources'||k==='clients')?[q.projectId]:[]),...fence.values)),
     stmt("SELECT user_id id,name,project_ids_json grants FROM lg_members WHERE workspace_id=? AND status='active' AND app_role IN ('manager','desk_supervisor') AND user_id IS NOT NULL AND "+fence.sql+' ORDER BY name,id',w,...fence.values),

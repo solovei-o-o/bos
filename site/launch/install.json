@@ -1,9 +1,9 @@
 {
-  "start_with_bos_6_5": [
-    "Перший запуск bOS · 7.7.7",
-    "Start with bOS · 7.7.7",
-    "צעדים ראשונים ב‑bOS · 7.7.7",
-    "Первый запуск bOS · 7.7.7"
+  "start_with_bos": [
+    "Перший запуск bOS · 8.0 Infinity",
+    "Start with bOS · 8.0 Infinity",
+    "צעדים ראשונים ב‑bOS · 8.0 Infinity",
+    "Первый запуск bOS · 8.0 Infinity"
   ],
   "create_a_workspace_with_chatgpt": [
     "Створи простір із ChatGPT Pro або вищим планом. Обери домен, підключи Gmail та інші інструменти і продовжуй роботу в одному чаті. З ChatGPT Free доступне демо на вигаданих даних.",
@@ -198,10 +198,10 @@
     "Подключись к команде"
   ],
   "use_your_own_paid_chatgpt": [
-    "Увійди з особистим платним ChatGPT. Для Go чи Plus достатньо адреси bOS і доступу, який видав адміністратор компанії.",
-    "Use your own paid ChatGPT account. On Go or Plus, all you need is your bOS address and access from your company administrator.",
-    "היכנסו עם חשבון ChatGPT אישי בתשלום. עם Go או Plus מספיקים כתובת bOS ואישור ממנהל החברה.",
-    "Войди с личным платным ChatGPT. Для Go или Plus достаточно адреса bOS и доступа от администратора компании."
+    "Відкрий запрошення власника й увійди з акаунтом ChatGPT, якому надали доступ. Перевір назву команди та свою роль.",
+    "Open your owner’s invitation and sign in with the ChatGPT account that has access. Confirm the team name and your role.",
+    "פתחו את ההזמנה מבעלי המרחב והיכנסו עם חשבון ChatGPT שקיבל גישה. בדקו את שם הצוות ואת התפקיד שלכם.",
+    "Открой приглашение владельца и войди с аккаунтом ChatGPT, которому предоставили доступ. Проверь название команды и свою роль."
   ],
   "open_chatgpt_and_bos": [
     "Відкрий ChatGPT і bOS",
@@ -540,9 +540,33 @@
     "Я создаю пространство компании. Помоги выбрать название, домен, плагины и рабочие чаты."
   ],
   "forMember": [
-    "Я приєднуюся до наявної команди. Відкрий крок «Команда». Я сам введу запрошення в bOS. Не створюй нову компанію.",
-    "I am joining an existing team. Guide me to Team. I will enter my invitation in bOS myself. Do not create a company.",
-    "אני מצטרף לצוות קיים. פתח את שלב הצוות. אזין את ההזמנה בעצמי ב־bOS. אל תיצור חברה חדשה.",
-    "Я присоединяюсь к существующей команде. Открой шаг «Команда». Приглашение я введу в bOS самостоятельно. Не создавай новую компанию."
+    "Я приєднуюся до наявної компанії. Спершу перевір, чи доступна її навичка $bos-workspace у Cloud. Якщо компанія працює у Cloud, відкрий її вбудований робочий простір і заверши запуск без локального встановлення. Запрошення я відкрию особисто, не запитуй код. Не створюй іншу компанію. Наступні інструкції виконуй лише якщо для нашого підключення потрібен Mac і я обрав локальне встановлення.",
+    "I am joining an existing company. First check whether its $bos-workspace skill is available in Cloud. For a cloud team, open the embedded workspace and finish without installing anything locally. I will open my invitation myself. Do not ask for its code or create another company. Follow the remaining steps only if this setup needs a Mac and I selected local installation.",
+    "אני מצטרף לחברה קיימת. בדקו תחילה אם ‎$bos-workspace זמין ב־Cloud. לצוות ענן פתחו את מרחב העבודה המובנה וסיימו ללא התקנה מקומית. אפתח בעצמי את ההזמנה. אין לבקש את הקוד או להקים חברה נוספת. המשיכו לפי ההוראות הבאות רק אם צריך Mac ובחרתי בהתקנה מקומית.",
+    "Я присоединяюсь к существующей компании. Сначала проверь доступность её навыка $bos-workspace в Cloud. Если компания работает в Cloud, открой её встроенное пространство и заверши запуск без локальной установки. Я сам открою приглашение. Не запрашивай код и не создавай новую компанию. Следующие инструкции выполняй только если для нашего подключения нужен Mac и я выбрал локальную установку."
+  ],
+  "cloudTeam": [
+    "Робота у Cloud",
+    "Work in Cloud",
+    "עבודה בענן",
+    "Работа в Cloud"
+  ],
+  "cloudTeamNote": [
+    "Якщо в компанії підключено bOS, вибери в Codex середовище Cloud, введи $bos-workspace і попроси показати план на день. Можна працювати просто в браузері.",
+    "If your company has enabled bOS, choose Cloud in Codex, type $bos-workspace and ask for today’s plan. You can work in your browser.",
+    "אם החברה הפעילה את bOS, בחרו Cloud ב־Codex, הקלידו ‎$bos-workspace ובקשו להציג את התוכנית להיום. אפשר לעבוד בדפדפן.",
+    "Если в компании подключён bOS, выбери Cloud в Codex, введи $bos-workspace и попроси показать план на день. Можно работать в браузере."
+  ],
+  "cloudTeamOpen": [
+    "Відкрити ChatGPT",
+    "Open ChatGPT",
+    "פתיחת ChatGPT",
+    "Открыть ChatGPT"
+  ],
+  "teamMac": [
+    "Застосунок для Mac",
+    "Mac app",
+    "יישום ל־Mac",
+    "Приложение для Mac"
   ]
 }

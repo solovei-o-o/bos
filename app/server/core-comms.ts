@@ -1,3 +1,4 @@
+import {receiptDigest} from './fingerprint.ts';
 import {signalChat} from './team/chat-events.ts'
 import {chatSeat,consumeDraft,fileTag,searchable,type StoredFile} from './chat-key.ts'
 import {z} from 'zod';
@@ -170,10 +171,9 @@ export async function sendMessage(db:D1Database,a:Actor,p:z.infer<typeof send>,f
   if(p.kind!=='chat'&&(p.reply!==undefined||p.draftVersion!==undefined||file))throw bad()
   if(p.draftVersion!==undefined&&p.recipientRevision===undefined)throw bad()
   if(newMail!==Boolean(p.subject)||(p.kind==='chat'&&p.draftRevision!==undefined))throw bad();
-  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([
+  const fingerprint=await receiptDigest([
     p.kind,p.recipientId,p.threadId??null,p.subject??null,p.body,p.draftRevision??null,
-    ...(p.reply||file?[p.reply??null,fileTag(file)]:[])])));
-  const fingerprint=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
+    ...(p.reply||file?[p.reply??null,fileTag(file)]:[])]);
   const id=crypto.randomUUID(),at=new Date().toISOString(),grant=scope(a),thread=p.threadId??null;
   const fence=a.mobileGrant?membershipFence(a):{sql:'1=1',values:[]};
   const write=statement(db,a,visible+`, selected AS (

@@ -41,3 +41,20 @@
 .ym .bo[data-outside=aio] .bo-example button:first-child{background:#a5d8ff;color:#133157}
 .ym .bo [data-vault]{padding:9px}
 .ym .bo header>div{overflow-wrap:anywhere}
+.ym .bo .bo-ads{display:grid;gap:12px;min-width:0;align-content:start}
+.ym .bo .bo-ads [data-open-outside]{background:#c1b4ff;color:#1b183a;font-weight:600}
+.ym .bo .bo-ads video{inline-size:100%;max-height:62dvh;background:#10131a;border-radius:12px;object-fit:contain}
+.ym .bo .bo-ads video[hidden]{display:none}
+.ym .bo[data-outside=adspower] .bo-card[data-large]{grid-template-rows:auto minmax(0,1fr)}
+.ym .bo .bo-card[data-large] .bo-ads{grid-template-rows:auto minmax(0,1fr) auto}
+.ym .bo .bo-card[data-large] video{height:100%;max-height:none}
+
+.ym .bo .bo-cloud h3{display:flex;align-items:center;gap:8px;margin-block-end:6px}
+.ym .bo .bo-cloud svg{width:20px;color:var(--accent)}
+.ym .bo .bo-ads .bo-charge{border-inline-start:2px solid #ecae64;padding-inline-start:10px;color:inherit}
+
+.ym .bo .bo-ads iframe[hidden]{display:none}
+.ym .bo .bo-ads iframe{background:#14151e;min-height:0}
+.ym .bo .bo-cloud input{width:100%;margin:12px 0;min-height:48px;padding:12px;font:inherit;border:1px dashed var(--accent);border-radius:11px;background:transparent;color:inherit}
+.ym .bo .bo-cloud input:focus{outline:2px solid var(--accent)}
+.ym .bo .bo-cloud [role=alert]{color:#ffb598;margin-bottom:10px}

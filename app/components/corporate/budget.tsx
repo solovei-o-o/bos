@@ -1,8 +1,8 @@
 'use client';
 import {useLivePanel} from './live-panel';
 
-import { useRef,useState,type FormEvent } from 'react';
-import { api,jsonBody } from '../api';
+import { useState,type FormEvent } from 'react';
+import {useSubmission} from '../requests';
 import { localeFormat,useI18n } from '../i18n';
 import { budgetCopy } from './budget-copy';
 import { targetFields,type BudgetDesk,type BudgetValues,type BudgetVersion,type BudgetTargets } from './budget-types';
@@ -32,7 +32,7 @@ export function BudgetPanel(){
   const [editing,setEditing]=useState<null|'create'|'save'>(null),[form,setForm]=useState<Form>(empty);
   const [note,setNote]=useState(''),[returning,setReturning]=useState(false);
   const [busy,setBusy]=useState(false),[writeError,setWriteError]=useState(''),[success,setSuccess]=useState(false);
-  const pending=useRef(false),receipt=useRef({key:'',id:''});
+  const request=useSubmission()
   const params=new URLSearchParams({page:String(page),historyPage:String(historyPage)})
   if(id)params.set('id',id)
   if(version)params.set('version',String(version))
@@ -45,14 +45,12 @@ export function BudgetPanel(){
     setForm(chosen?draftForm(chosen):empty());setEditing(chosen?'save':'create');
   }
   async function post(command:Record<string,unknown>){
-    if(pending.current)return;
-    pending.current=true;setBusy(true);setWriteError('');setSuccess(false);
-    const key=JSON.stringify(command);
-    if(receipt.current.key!==key)receipt.current={key,id:crypto.randomUUID()};
+    if(request.pending)return;
+    setBusy(true);setWriteError('');setSuccess(false);
     try{
-      const r=await api<{id:string;version:number}>('/api/core/budget',{method:'POST',...jsonBody({...command,requestId:receipt.current.id})});
-      receipt.current={key:'',id:''};select(r.id);setSuccess(true);setRefresh(x=>x+1);
-    }catch(e){setWriteError((e as {code?:string}).code??'failed');}finally{pending.current=false;setBusy(false);}
+      const r=await request.submit<{id:string;version:number}>('/api/core/budget',command);
+      select(r.id);setSuccess(true);setRefresh(x=>x+1);
+    }catch(e){setWriteError((e as {code?:string}).code??'failed');}finally{setBusy(false);}
   }
   function save(e:FormEvent){
     e.preventDefault();if(!editing)return;

@@ -181,7 +181,7 @@ export const core:Assembly=(art,kinds)=>{
       p.light([x,-.208,z],.867,.867,colours[i])
     }
   },art.scene,true)
-  const pet=pilot(art,spots,.526)
+  const pet=pilot(art,spots,.638)
   const key=new T.DirectionalLight(0xfff5e4,2.569),fill=new T.DirectionalLight(0x809fff,2.6)
   key.position.set(-4,7,5);fill.position.set(5,2,-3)
   const sun=new T.PointLight(0xbd8dff,9.6,7)
@@ -190,7 +190,7 @@ export const core:Assembly=(art,kinds)=>{
   const bounds:XYZ[]=[]
   for(let k=0;k<18;k++)bounds.push(polar(k*angle/18,7.759,-.857))
   for(const station of spots)bounds.push(station.tip)
-  return {spots,bounds,at:.017,slope:.578,paint:(t,_dt,index,still,yaw)=>{
+  return {spots,bounds,at:.017,slope:.578,paint:(t,_dt,index,still,yaw,pulse)=>{
     const a=1.763+.107*Math.sin(t*1.559)
     orbits.position.y=crystal.position.y=halo.position.y=a
     crystal.rotation.set(.18+.193*Math.sin(t*.437),t*.309,.127)
@@ -200,6 +200,6 @@ export const core:Assembly=(art,kinds)=>{
     live.scale.setScalar((index===0?1.589:1)+.027*Math.cos(t*2.199))
     const f=.422+((t*.5+.117)%1)*.324
     pulses.scale.set(f,1,f)
-    pet(t,index,still,yaw)
+    pet(t,index,still,yaw,pulse)
   }}
 }

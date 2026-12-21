@@ -17,9 +17,11 @@ const run=(cwd,...args)=>execFileSync('git',['-c','core.hooksPath=/dev/null','-c
   {env:clean,cwd,encoding:'utf8',maxBuffer:1024*1024*16}).trim()
 const head=run(repo,'rev-parse','--verify','HEAD')
 assert.equal(run(repo,'status','--porcelain','--untracked-files=all'),'','Commit the reviewed work first')
-const allowed=/^(?:app\/|docs\/|engine\/|macOS\/|plugins\/|site\/|tools\/|(?:\.gitignore|AGENTS\.md|INSTALL-WITH-CHATGPT\.md|README\.md|LICENSE|NOTICE)$)/
+const allowed=/^(?:\.codex\/hooks\.json$|app\/|docs\/|engine\/|macOS\/|plugins\/|site\/|tools\/|(?:\.gitignore|AGENTS\.md|INSTALL-WITH-CHATGPT\.md|README\.md|LICENSE|NOTICE)$)/
 const blocked=/(?:^|\/)(?:\.env[^/]*|\.git|\.cache|node_modules|data-dir|\.wrangler|\.dev\.vars.*|dist|built|out|build|backup|logs|coverage)(?:\/|$)|\.(?:pem|p8|p12|mobileprovision|dmg|app|tar|zip|gz|sqlite.*|db.*|key|lock|log|map|bin|bundle|age)$/i
 const scan=[
+  /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/,
+  /\bappgprj_[0-9a-f]{24,}\b/,
   /-----BEGIN [^-]{0,30}PRIVATE KEY-----(?:\s|\\[nr])*[a-zA-Z0-9+/=]{12,}/,
   /(?:^|[^a-zA-Z0-9])(?:gh[pousr]_[A-Za-z0-9]{22,}|sk-(?:proj-|ant-)?[A-Za-z0-9_-]{26,}|xox[bpars]-[\w-]{30,}|ya29\.[\w.-]{25,}|AKIA[A-Z0-9]{16}|\d{7,14}:[\w-]{33,45})(?:$|[^a-zA-Z0-9])/,
   /\b(?:postgres(?:ql)?|mongodb|redis|mysql):\/\/[^\s/'"]+:[^\s/'"]+@/i,
@@ -29,7 +31,7 @@ const scan=[
 const files=run(repo,'ls-tree','-r','--full-tree',head).split('\n')
 const tree=files.map(row=>{
   const m=/^100(644|755) blob [a-f0-9]+\t([A-Za-z0-9+_.@/ -]+)$/.exec(row)
-  assert.ok(m&&allowed.test(m[2])&&!blocked.test(m[2])&&!m[2].includes('..'),'Review file '+row.slice(-110))
+  assert.ok(m&&allowed.test(m[2])&&(!blocked.test(m[2])||m[2]==='engine/edge/relay/Cargo.lock')&&!m[2].includes('..'),'Review file '+row.slice(-110))
   return m[2]
 })
 const temp=mkdtempSync(join(dirname(dest),'.bos-clean-'))
@@ -45,6 +47,11 @@ try{
     return s.isFile()
   })
   assert.deepEqual(actual.sort(),tree.sort())
+  // The only permitted project hook is the reviewed, local phase-only display.
+  for(const [name,sha] of Object.entries({
+    '.codex/hooks.json':'0f922388d783a00c7df57687ef1c80188359a112bb38f076ee266b010fe8b518',
+    'tools/codex-phase.py':'af6988060ee85dc3aee8c3284edd07ec24d747b1af6251ee0a96c69d97d0df1c'
+  }))assert.equal(createHash('sha256').update(readFileSync(join(target,name))).digest('hex'),sha,'Review Codex indicator '+name)
   const fonts=new Map([
     ['site/launch/assets/manrope-cyrillic-wght-normal.woff2','447c49583b1b735cc6f566151db1d24354cec41076c55dd98455cfbde9e806c1'],
     ['site/launch/assets/manrope-latin-wght-normal.woff2','8c2def024c1bf31aacf3624ae3c4d701269b4ec3dc765c04830839f0d36b2d9e'],

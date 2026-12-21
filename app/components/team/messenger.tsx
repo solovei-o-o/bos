@@ -1,4 +1,5 @@
 'use client'
+import {draftsAllowNavigation} from '../draft-guard'
 import {serverSeat,showSidecar} from '../../lib/server-seat'
 import {lazy,Suspense,useEffect,useEffectEvent,useId,useRef,useState} from 'react'
 import {Maximize2,MessagesSquare,Minimize2,X} from 'lucide-react'
@@ -79,7 +80,7 @@ export function Messenger({desk,inline,unread,open,offer}:{
     // Keep the exact editing surface mounted under a wide chat. Do not
     // dismiss, save or navigate away from an open form to enlarge a thread.
     const workDialog=document.querySelector('dialog[open]:not(.ym-messenger-window),[aria-modal=true]')
-    const clean=window.dispatchEvent(new Event('beforeunload',{cancelable:true}))
+    const clean=draftsAllowNavigation()
     if(inline||workDialog||!clean||!open(chatLink(target??recall())))expand(true)
   }
   const title=t('floatChat')+' · '+(/Mac|iPhone|iPad/.test(navigator.platform)?'⌘':'Ctrl+')+'J'

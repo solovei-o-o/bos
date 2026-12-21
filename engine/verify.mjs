@@ -7,7 +7,6 @@ import {fileURLToPath} from 'node:url'
 import {strict as assert} from 'node:assert'
 const base=fileURLToPath(new URL('.',import.meta.url))
 const hash=v=>createHash('sha384').update(v).digest('hex')
-export const fingerprint=key=>createHash('sha256').update(key).digest('hex')
 export function inventory(root){
   assert.ok(lstatSync(root).isDirectory())
   const records=[]
@@ -24,7 +23,9 @@ export function inventory(root){
 }
 const ctx=Buffer.from('Workspace bOS / application distribution v1\0')
 export function input(manifest){return Buffer.concat([ctx,Buffer.from(JSON.stringify(manifest))])}
-function binary(value,size){
+// Begin standalone verification helpers
+export const fingerprint=key=>createHash('sha256').update(key).digest('hex')
+export function binary(value,size){
   assert.ok(typeof value==='string'&&value.length===4*Math.ceil(size/3))
   const bytes=Buffer.from(value,'base64')
   assert.ok(bytes.length===size&&bytes.toString('base64')===value)
@@ -35,6 +36,7 @@ export function supported(version){
   const [major,minor,patch]=version.split('.').map(Number)
   return major===24&&minor>=24||major===26&&(minor>15||minor===15&&patch>=1)||major>26
 }
+// End standalone verification helpers
 export function inspect(pin,root=base){
   assert.ok(supported(process.versions.node))
   assert.ok(pin===undefined||typeof pin==='string'&&/^[a-f0-9]{64}$/.test(pin))

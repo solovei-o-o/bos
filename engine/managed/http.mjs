@@ -97,6 +97,12 @@ export function serve(assets,service){
         return json({version,name:identity.name,status:!s.seq&&identity.founder?'enroll':role?'join':'locked',role})
       }
       allow(p)
+      if(path==='/api/signal'){
+        const [q]=(await query(ctx,'brief',{limit:1})).list
+        // Event state only. The thread contents never enter the spatial UI.
+        const recent=q?.author===p.id&&now-(q.answered??q.at)<30*60000
+        return json({phase:recent&&q.status==='open'?'queued':recent&&q.status==='answered'&&!q.applied?'answered':'ready'})
+      }
       if(path==='/api/me'){
         const read=await positions(ctx)
         if(d.seq===s.seq&&d.user===p.id)return json({status:'same',seq:s.seq,version,read})

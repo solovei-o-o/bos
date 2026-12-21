@@ -3,13 +3,14 @@ import { campaignVisitsCTE } from './campaign-visit-sql.ts'
 // Unlike deliveries, the last intake response is a live, source-wide
 // observation. Never use it to infer how many leads arrived on a past date.
 export function sourceQueries(bounds:string) {
-  const intake=`${bounds}, receipts AS (
-    SELECT l.project_id,l.source_id,count(*) FILTER(WHERE l.is_test=0) count,
+  const receiptMetrics=`count(*) FILTER(WHERE l.is_test=0) count,
       count(*) FILTER(WHERE l.is_test=1) tests,max(l.created_at) FILTER(WHERE l.is_test=0) lastAt,
       count(*) FILTER(WHERE l.is_test=0 AND length(trim(l.phone))>0) phones,
       count(*) FILTER(WHERE l.is_test=0 AND coalesce(l.questionnaire_count,0)>0) answers
     FROM b CROSS JOIN lg_leads l WHERE l.workspace_id=b.w AND l.is_test IN (0,1)
-      AND l.created_at>=b.start AND l.created_at<b.end AND (b.desk IS NULL OR l.project_id=b.desk)
+      AND l.created_at>=b.start AND l.created_at<b.end AND (b.desk IS NULL OR l.project_id=b.desk)`
+  const intake=`${bounds}, receipts AS (
+    SELECT l.project_id,l.source_id,${receiptMetrics}
     GROUP BY l.project_id,l.source_id
   ), rows_data AS (
     SELECT s.id,s.project_id projectId,s.name source,
@@ -40,12 +41,7 @@ export function sourceQueries(bounds:string) {
       f.value->>'questionnaire' requiresAnswers FROM json_each(?) f
   ), receipts AS (
     SELECT l.project_id projectId,l.source_id sourceId,l.facebook_form_id formId,
-      count(*) FILTER(WHERE l.is_test=0) count,count(*) FILTER(WHERE l.is_test=1) tests,
-      max(l.created_at) FILTER(WHERE l.is_test=0) lastAt,
-      count(*) FILTER(WHERE l.is_test=0 AND length(trim(l.phone))>0) phones,
-      count(*) FILTER(WHERE l.is_test=0 AND coalesce(l.questionnaire_count,0)>0) answers
-    FROM b CROSS JOIN lg_leads l WHERE l.workspace_id=b.w AND l.is_test IN (0,1)
-      AND l.created_at>=b.start AND l.created_at<b.end AND (b.desk IS NULL OR l.project_id=b.desk)
+      ${receiptMetrics}
       AND length(l.facebook_form_id) BETWEEN 1 AND 30 AND l.facebook_form_id NOT GLOB '*[^0-9]*'
     GROUP BY l.project_id,l.source_id,l.facebook_form_id
   ), observed AS (

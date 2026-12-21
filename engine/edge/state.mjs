@@ -1,3 +1,4 @@
+import {seatRoles,version} from '../managed/seats.mjs'
 import {currentTables} from '../runtime/schema-compat.mjs'
 import {objectResult} from '../runtime/object-result.mjs'
 import {createHmac,randomUUID,randomBytes,createCipheriv,createDecipheriv} from 'node:crypto'
@@ -89,7 +90,8 @@ function updatePeople(db,roster,owner,at){
   }
   for(const p of roster){
     if(p===owner)continue
-    const role=p.role==='buyer'?'affiliate':'finance'
+    const role=seatRoles[p.role]
+    requireState(!!role&&role!=='owner')
     const prev=db.prepare('SELECT status,app_role,user_id FROM lg_members WHERE workspace_id=? AND id=?').get(w,p.id)
     if(prev){requireState(prev.status==='active'&&prev.app_role===role&&prev.user_id===identity(p));continue}
     const projects=role==='affiliate'?db.prepare('SELECT id FROM lg_projects WHERE workspace_id=? AND active=1').all(w).map(r=>r.id):[]
@@ -120,7 +122,7 @@ export function seat(state,bindings,msg){
   const env={
     BOS_STEP_UP:actor=>db.prepare('SELECT version,salt,verifier FROM bos_edge_lock WHERE seat=?').get(actor.userId),
     DB,BUCKET:new Objects(db,Buffer.from(key('object'),'hex')),LEADGEN_SITE_ORIGIN:msg.origin,LEADGEN_PUBLIC_INTAKE_URL:msg.origin+'/v1/leads',
-    LEADGEN_OWNER_EMAIL:alias(owner),ASTRA_TEAM_GATEWAY:'7.7.7',ASTRA_DATA_KEY:key('data'),TEAM_GOOGLE_KEY:key('google'),
+    LEADGEN_OWNER_EMAIL:alias(owner),ASTRA_TEAM_GATEWAY:version,ASTRA_DATA_KEY:key('data'),TEAM_GOOGLE_KEY:key('google'),
     TEAM_ICLOUD_KEY:key('caldav'),CORP_VAULT_KEY_V1:key('vault'),LEADGEN_MAIL_TOKEN_KEY:key('mail','base64url'),
     LEADGEN_EVENTS_SECRET:key('events'),ASTRA_CHAT:signals,BOS_SITES_SEAT:true,
     BOS_SITES_SESSION:key('grant/seat/'+p.id+'/'+p.role+'/'+msg.origin),

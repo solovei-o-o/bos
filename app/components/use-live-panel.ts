@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useMemo,useRef,useState} from 'react';
+import {watchReads} from '../lib/refresh-loop.ts'
 import {api} from './api';
 
 type Options<T>={
@@ -20,30 +21,24 @@ export function useLivePanel<T>(path:string|null,{version=0,poll=30000,read=read
   useEffect(()=>{
     if(!scope.path)return
     const url=scope.path
-    const controller=new AbortController()
-    let loading=false
-    async function load(){
-      if(loading)return
-      loading=true
+    const load=async(signal:AbortSignal)=>{
       const seq=++latest.current
       try{
-        const data=await scope.read(url,controller.signal)
-        if(!controller.signal.aborted&&seq===latest.current){
+        const data=await scope.read(url,signal)
+        if(!signal.aborted&&seq===latest.current){
           setSnapshot({scope,data,code:'',received:performance.now(),readAt:new Date().toISOString()})
         }
       }catch(error){
-        if(!controller.signal.aborted&&seq===latest.current){
+        if(!signal.aborted&&seq===latest.current){
           const {code,status}=(error??{}) as {code?:string;status?:number}
           setSnapshot({scope,data:null,code:code||'failed',status,received:0,readAt:''})
         }
-      }finally{loading=false}
+      }
     }
-    void load()
-    if(!poll)return ()=>controller.abort()
-    const refresh=()=>{if(document.visibilityState==='visible')void load()}
-    const timer=window.setInterval(refresh,poll)
-    document.addEventListener('visibilitychange',refresh)
-    return ()=>{controller.abort();clearInterval(timer);document.removeEventListener('visibilitychange',refresh)}
+    if(poll)return watchReads(load,poll,{initialWhileHidden:true}).stop
+    const controller=new AbortController()
+    void load(controller.signal)
+    return ()=>controller.abort()
   },[scope,rev,poll])
   const current=snapshot?.scope===scope?snapshot:null
   return {

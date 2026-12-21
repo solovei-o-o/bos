@@ -1,5 +1,6 @@
 import {useEffect,useLayoutEffect,useState,useRef,useMemo,type CSSProperties} from 'react'
 import {ArrowUpRight,Bot,CheckCircle2,ChevronRight,MessagesSquare,Sparkles,Users,X} from 'lucide-react'
+import {serverSeat} from '../../../lib/server-seat'
 import {words} from '../../../lib/journey'
 import {useI18n} from '../../i18n'
 import {ui} from '../../i18n/interface'
@@ -92,13 +93,14 @@ const stamps=(w:ReturnType<typeof words>)=>({
   talk:w('Обговорімо','Обсудим','Let’s talk','נדבר'),
   off:w('Без сигналу','Без сигнала','No signal','ללא אות'),
 })
-type Props={state:State;open:(path:string)=>unknown;talk:()=>void;shrink:()=>void}
+type Props={children?:React.ReactNode;state:State;open:(path:string)=>unknown;talk:()=>void;shrink:()=>void}
 export function Presence(props:Props){
   const {state:s,open,talk}=props,{next,floor}=s
   const w=words(useI18n().locale),labels=stamps(w)
   const mine=s.newTask?w('Нове завдання','Новая задача','New task','משימה חדשה'):next?labels[next.status]:''
   const name=w('Команда','Команда','Team','צוות')
   const unread=s.peers.reduce((n,p)=>n+p.unread,0)
+  const assistant=serverSeat?'Dot':'Kumo'
   return <div className="b3-live">
     <button type="button" data-crew="show" {...shortcuts("team",name)} aria-haspopup="dialog" onClick={()=>{s.query.revalidate();s.show(true)}}>
       <Users/><span>{name}</span>{floor&&<b>{s.peers.length}</b>}
@@ -114,7 +116,8 @@ export function Presence(props:Props){
         {next.status==='done'?<CheckCircle2/>:<ChevronRight/>}<b>{mine}</b><span dir="auto">{next.title}</span>
       </button>}
     </div>
-    <button type="button" data-crew="talk" {...shortcuts("copilot","Kumo")} onClick={talk} title={w('Мій помічник','Мой помощник','My assistant','העוזר שלי')}><Sparkles/><span>Kumo</span></button>
+    {props.children}
+    <button type="button" data-crew="talk" {...shortcuts("copilot",assistant)} onClick={talk} title={w('Мій помічник','Мой помощник','My assistant','העוזר שלי')}><Sparkles/><span>{assistant}</span></button>
     {s.roster&&<Roster {...props}/>}
   </div>
 }

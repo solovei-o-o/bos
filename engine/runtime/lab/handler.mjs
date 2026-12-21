@@ -1,9 +1,9 @@
-import {randomUUID,createHash} from 'node:crypto'
+import {randomUUID} from 'node:crypto'
 import {employee} from '../work/events.mjs'
 import {permit,requireThat,validates,paragraph,current,rate} from '../rooms/base.mjs'
 import {local,site} from '../instance.mjs'
 import {logOperation} from '../suite.mjs'
-import {deviceSeat,containsCredential} from '../core.mjs'
+import {deviceSeat,containsCredential,sha256Hex as hash} from '../core.mjs'
 import {catalogue,readFile,ready,review,revision,stage} from './source.mjs'
 import {lastNews,reviewNews} from './news.mjs'
 
@@ -15,7 +15,6 @@ const present=r=>r&&({id:r.id,file:r.file,phase:r.phase,model:r.model,issue:r.is
   ...(r.phase==='review'?{preview:r.change.preview,receipt:r.change.receipt}:{}),result:r.result})
 const control=['admin','devops','founder_assistant','buying_head','sales_head','desk_supervisor','supervisor','shift_lead','project_manager','tech']
 const notDone=j=>j&&['account','writing','checking','preparing','saving'].includes(j.phase)
-const hash=s=>createHash('sha256').update(s).digest('hex')
 function forget(office,j){
   if(session.get(office)!==j)return
   clearTimeout(j.timer)

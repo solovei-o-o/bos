@@ -1,4 +1,6 @@
 'use client'
+import {useLeaveGuard} from '../draft-guard.ts'
+import {watchReads} from '../../lib/refresh-loop.ts'
 import {useFeedback} from '../team/feedback';
 import {createContext,useContext,useCallback,useEffect,useRef,useState,type FormEvent,type ReactNode} from 'react';
 import {ArrowLeft,CheckCheck,Inbox,Mail,PenLine,RefreshCw,Reply,Send} from 'lucide-react';
@@ -49,20 +51,18 @@ function useMailbox(folder:Folder,threadId:string,page:number,messagePage:number
   const key=kind+'|'+folder+'|'+threadId+'|'+page+'|'+messagePage;
   useEffect(()=>{
     if(!enabled)return;
-    const a=new AbortController();let n=0;
     const query=new URLSearchParams({kind,page:String(page),messagePage:String(messagePage),contactPage:String(contactPage)});
     query.set('folder',folder);
     if(threadId)query.set('threadId',threadId);
     if(search)query.set('q',search);
-    const read=async()=>{const turn=++n;try{
-      const value=await api<CommsView>(endpoint+'?'+query,{signal:a.signal});
-      if(!a.signal.aborted&&turn===n)setState({key,data:value,error:false});
-    }catch{if(!a.signal.aborted&&turn===n)setState({key,data:null,error:true});}};
-    void read();
-    const visible=()=>{if(document.visibilityState==='visible')void read();};
-    const timer=window.setInterval(visible,12000);
-    document.addEventListener('visibilitychange',visible);window.addEventListener('focus',visible);
-    return()=>{a.abort();clearInterval(timer);document.removeEventListener('visibilitychange',visible);window.removeEventListener('focus',visible);};
+    return watchReads(async signal=>{
+      try{
+        const data=await api<CommsView>(endpoint+'?'+query,{signal})
+        if(!signal.aborted)setState({key,data,error:false})
+      }catch{
+        if(!signal.aborted)setState({key,data:null,error:true})
+      }
+    },12000,{focus:true,initialWhileHidden:true}).stop
   },[folder,threadId,page,messagePage,contactPage,search,enabled,key,bump]);
   return {data:enabled&&state?.key===key?state.data:null,error:enabled&&state?.key===key&&state.error,refresh};
 }
@@ -128,17 +128,7 @@ function Communications({external}:{external?:ReactNode}){
     update();window.addEventListener('focus',update);window.addEventListener('blur',update);document.addEventListener('visibilitychange',update);
     return()=>{window.removeEventListener('focus',update);window.removeEventListener('blur',update);document.removeEventListener('visibilitychange',update);};
   },[]);
-  useEffect(()=>{
-    if(!dirty)return;
-    const unload=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue='';};
-    const leaving=(e:MouseEvent)=>{const link=e.target instanceof Element?e.target.closest('a[href]'):null;
-      if(link instanceof HTMLAnchorElement&&link.target!=='_blank'&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&!window.confirm(l.leave)){e.preventDefault();e.stopPropagation();}};
-    const navigate=(e:Event)=>{if(uk&&!window.confirm(l.leave))e.preventDefault();};
-    window.addEventListener('beforeunload',unload);document.addEventListener('click',leaving,true);
-    window.addEventListener('office:before-navigate',navigate);
-    return()=>{window.removeEventListener('beforeunload',unload);document.removeEventListener('click',leaving,true);
-      window.removeEventListener('office:before-navigate',navigate);};
-  },[dirty,l.leave,uk]);
+  useLeaveGuard(dirty,l.leave,{office:uk,primaryOnly:true});
   useEffect(()=>{if(showDetail)detailHeading.current?.focus({preventScroll:true});},[thread,compose,showDetail]);
   useEffect(()=>{
     if(!data||!selected||!focused||outside||compose)return;

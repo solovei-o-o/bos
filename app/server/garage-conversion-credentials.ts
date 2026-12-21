@@ -1,3 +1,4 @@
+import {base64, fromBase64 as binary} from '../lib/binary-text.ts'
 import { z } from 'zod';
 import { RequestDenied } from './identity.ts';
 
@@ -27,8 +28,6 @@ export const buyerMetaToken = secret;
 export type KeyEnv = {CORP_VAULT_KEY_V1?:string};
 type CredentialScope = {workspaceId:string;campaignId:string;sourceId:string;provider:string;destination:string};
 const utf8 = (value:string) => new TextEncoder().encode(value);
-const base64 = (value:ArrayBuffer|Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(value as ArrayBuffer)));
-const binary = (str:string) => Uint8Array.from(atob(str),char=>char.charCodeAt(0));
 function additionalData(scope:CredentialScope) {
   return utf8(JSON.stringify([scope.workspaceId,scope.campaignId,scope.sourceId,scope.provider,scope.destination]));
 }

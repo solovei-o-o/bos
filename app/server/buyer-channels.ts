@@ -4,7 +4,7 @@ import { consolidateMetaBuyerAsOwner, metaConsolidationAction, pendingMetaConsol
 import { canOpenAioTracker } from './aio-tracker.ts';
 import { z } from 'zod';
 import { membershipFence, type ResolvedSiteActor } from './accounts.ts';
-import { privateHeaders, RequestDenied } from './identity.ts';
+import { privateHeaders, privateJson as json, RequestDenied } from './identity.ts';
 
 export const buyerChannels = [
   {id:'meta', name:'Meta Ads'},
@@ -17,7 +17,6 @@ export const buyerMembership = "status='active' AND app_role IN ('affiliate','bu
 export const buyingForbidden = () => new RequestDenied(403, 'buying_forbidden', 'This buyer cabinet is outside your access.');
 const channelPath = '/api/leadgen/buying/channels';
 const method = (allowed:string) => new Response(null,{status:405,headers:{...privateHeaders,Allow:allowed}});
-const json = (value:unknown) => Response.json(value,{headers:privateHeaders});
 export function isBuyerChannel(id:string): id is BuyerChannel {
   return buyerChannels.some(channel => channel.id===id);
 }

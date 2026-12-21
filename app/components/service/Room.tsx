@@ -1,3 +1,4 @@
+import {watchReads} from '../../lib/refresh-loop.ts'
 import {record} from '../work-activity'
 import {ServiceFeed,observed} from './Signal'
 import {kyivDay} from '../../lib/team'
@@ -28,43 +29,20 @@ type Link={value?:string;url?:string;expires?:number}
 function useConversationChanges(send:Send,after:number|undefined,refresh:()=>void){
   useEffect(()=>{
     if(inDemo||after===undefined)return
-    let stopped=false,timer=0,pending:AbortController|undefined
-    const watch=async()=>{
-      if(stopped||document.hidden||pending)return
-      const task=new AbortController()
-      pending=task
-      let delay=12000
-      const timeout=window.setTimeout(()=>task.abort(),22000)
+    let delay=12000
+    return watchReads(async signal=>{
+      delay=12000
+      const timeout=AbortSignal.timeout(22000)
       try{
-        const hint=await send<{changed:boolean;retry?:boolean}>('watch',{after},task.signal)
-        if(!stopped&&!task.signal.aborted){
-          if(hint.changed===true)refresh()
-          if(hint.changed===false&&!hint.retry)delay=120
-        }
+        const hint=await send<{changed:boolean;retry?:boolean}>('watch',{after},AbortSignal.any([signal,timeout]))
+        if(signal.aborted||timeout.aborted)return
+        if(hint.changed===true)refresh()
+        if(hint.changed===false&&!hint.retry)delay=120
       }catch(e){
         const status=(e as {status?:number})?.status
-        if(!stopped&&!task.signal.aborted&&[401,403,404,409].includes(status??0))refresh()
-      }finally{
-        window.clearTimeout(timeout)
-        if(pending===task){
-          pending=undefined
-          if(!stopped&&!document.hidden)timer=window.setTimeout(watch,delay)
-        }
+        if(!signal.aborted&&!timeout.aborted&&[401,403,404,409].includes(status??0))refresh()
       }
-    }
-    const stop=()=>{window.clearTimeout(timer);pending?.abort();pending=undefined}
-    const visible=()=>{stop();if(!document.hidden)void watch()}
-    void watch()
-    document.addEventListener('visibilitychange',visible)
-    window.addEventListener('pagehide',stop)
-    window.addEventListener('pageshow',visible)
-    return ()=>{
-      stopped=true
-      stop()
-      document.removeEventListener('visibilitychange',visible)
-      window.removeEventListener('pagehide',stop)
-      window.removeEventListener('pageshow',visible)
-    }
+    },()=>delay).stop
   },[send,after,refresh])
 }
 

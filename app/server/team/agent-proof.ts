@@ -4,6 +4,8 @@
 import {Buffer} from 'node:buffer'
 import {createPublicKey,createHash,verify} from 'node:crypto'
 import {z} from 'zod'
+import {fixedBytes as bytes} from '../../lib/fixed-bytes.ts'
+import type {Client} from '../../lib/frontier.ts'
 
 export const pairCode=/^BOS[12]\.(codex|claude|mcp)\.([A-Za-z0-9_-]{43})$/
 export const agentProof=z.object({
@@ -11,11 +13,14 @@ export const agentProof=z.object({
 }).strict()
 export type Protocol='BOS1'|'BOS2'
 type Signed={key:string;id:string;client:string;at:number;action:string;sig:string;auth?:unknown}
-const bytes=(text:string,n:number)=>{
-  if(typeof text!=='string'||text.length!==Math.ceil(n*4/3))throw Error('Invalid signature')
-  const b=Buffer.from(text,'base64url')
-  if(b.length!==n||b.toString('base64url')!==text)throw Error('Invalid signature')
-  return b
+export function readPairCode(value:unknown){
+  if(typeof value!=='string')return null
+  const match=pairCode.exec(value)
+  if(!match)return null
+  const [,client,publicKey]=match
+  try{bytes(publicKey,32)}catch{return null}
+  const protocol:Protocol=value.startsWith('BOS2.')?'BOS2':'BOS1'
+  return {protocol,client:client as Client,publicKey}
 }
 export function verifyAgent(p:Signed,domain:'brief'|'frontier',scope:string[],fields:string[]):Protocol|null{
   try{

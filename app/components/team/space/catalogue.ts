@@ -55,7 +55,7 @@ export function places({pages,desk,badges,scene,summary,today,failed,w}:Args):Pl
       w('Документи та правила команди','Документы и правила команды','Team documents and policies','מסמכי צוות ונהלים')),
     links:links('resources','docs','mail')}
   const finance:Place={id:'finance',shape:'ledger',icon:Wallet,name:ui('Фінанси'),
-    note:count(pending,review,ui('Фінансові запити')),links:[...(has('finance')&&(desk.owner||desk.role==='finance')?[{page:'finance',action:'finance-ledger',label:'bOS Finance',href:'/crm?view=finance&show=ledger'}]:[]),...links('finance','wallets','core-budget')],count:failed?undefined:badges.finance}
+    note:count(pending,review,ui('Фінансові запити')),links:[...(has('finance')&&(desk.owner||desk.role==='finance')?[{page:'finance',action:'finance-ledger',label:'bOS Finance',href:'/crm?view=finance&show=ledger'}]:[]),...links('finance','flexcard','wallets','core-budget')],count:failed?undefined:badges.finance}
   const sales:Place={id:'service',shape:'sales',icon:ContactRound,name:'CRM',
     note:c?ui('Заявки')+' · '+c.leads+'   /   '+w('Продажі','Продажи','Sales','מכירות')+' · '+c.sold:
       count(has('service')&&!failed?badges.service:undefined,unread,ui('Клієнтські діалоги')),

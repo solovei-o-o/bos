@@ -54,7 +54,7 @@ $('#download').onclick=()=>{
  const text=lines.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')
  const url=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8;'}))
  const link=document.createElement('a')
- link.href=url;link.download='bOS-Finance-7.7.7-columns.csv';document.body.append(link)
+ link.href=url;link.download='bOS-Finance-8.0.0-columns.csv';document.body.append(link)
  link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)
 }
 refresh()
@@ -122,7 +122,7 @@ export function schemaPage(groups,lang,offline){
   const fields=tables.flatMap(t=>t.columns)
   const count=fields.length,refs=fields.reduce((sum,f)=>sum+f.references.length,0)
   const title=text('Схема таблиць','Database schema','Схема таблиц','מבנה הטבלאות')
-  const back=offline?'7.7.7':'<a href="/crm?view=finance&amp;show=ledger">'+text('До фінансів','Finance','К финансам','חזרה לכספים')+' ↗</a>'
+  const back=offline?'8.0.0':'<a href="/crm?view=finance&amp;show=ledger">'+text('До фінансів','Finance','К финансам','חזרה לכספים')+' ↗</a>'
   const label=text('Таблиця або колонка','Find a table or column','Таблица или столбец','חיפוש טבלה או עמודה')
   const ref=target=>{
     const table=target.split('.')[0]
@@ -130,7 +130,7 @@ export function schemaPage(groups,lang,offline){
   }
   return `<!doctype html><html lang="${lang}" dir="${lang==='he'?'rtl':'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>bOS Finance · ${title}</title>
   <style>${style}</style></head>
-  <body data-style="grid"><header><div class="logo"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M2 8h16M8 8v9"/></svg></div><b dir="ltr">bOS</b><span>Finance</span><aside><span>SQLite · ${offline?text('Локальна копія','Local copy','Локальная копия','עותק מקומי'):'7.7.7'}</span>${back}</aside></header>
+  <body data-style="grid"><header><div class="logo"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M2 8h16M8 8v9"/></svg></div><b dir="ltr">bOS</b><span>Finance</span><aside><span>SQLite · ${offline?text('Локальна копія','Local copy','Локальная копия','עותק מקומי'):'8.0.0'}</span>${back}</aside></header>
   <main><nav><span>${text('Розділи','Sections','Разделы','קטגוריות')}</span>${groups.map(g=>`<a href="#${g.id}">${g.labels[lang]}<small>${g.tables.length}</small></a>`).join('')}
   <p>${text('PK — позиція в первинному ключі. Стрілка вказує на пов’язану колонку, якщо зв’язок заданий у SQLite.','PK is the primary key position. Arrows identify declared foreign keys.','PK — позиция в первичном ключе. Стрелки обозначают внешние ключи.','PK הוא המיקום במפתח הראשי. החצים מסמנים מפתחות זרים.')}<br><br>${text('Без фінансових записів і персональних даних.','No financial records or personal data.','Без финансовых записей и персональных данных.','ללא רשומות כספיות או נתונים אישיים.')}</p></nav>
   <div><h1>${title}</h1><p>${tables.length} ${text('таблиць','tables','таблиц','טבלאות')} · ${count} ${text('колонки','columns','столбцов','עמודות')} · ${refs} ${text('зовнішніх ключів','foreign keys','внешних ключей','מפתחות זרים')}</p>

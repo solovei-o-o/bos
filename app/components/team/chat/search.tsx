@@ -1,4 +1,5 @@
 'use client'
+import {watchReads} from '../../../lib/refresh-loop.ts'
 import {useEffect,useState} from 'react'
 import {AtSign,Bookmark,FileText,ImageIcon,LoaderCircle,MessageCircle,Mic,RefreshCw} from 'lucide-react'
 import {chatTarget,iconFor,type ChatTarget,type ChatHit,type Conversation,type Matches} from '../../../lib/messenger'
@@ -22,23 +23,14 @@ export function SearchResults({q,to,rows,jump,initial='all',visible=true}:Search
   const empty=!q&&filter==='all'
   useEffect(()=>{
     if(!visible||empty)return
-    const abort=new AbortController()
-    const load=()=>{
-      if(document.hidden||abort.signal.aborted)return
-      void api<Matches>(chats,{method:'POST',signal:abort.signal,...jsonBody(JSON.parse(query))}).then(result=>{
-        if(!abort.signal.aborted)set({query,result})
-      }).catch(error=>{
-        if(!abort.signal.aborted)set({query,error:readError(error)})
-      })
-    }
-    const timer=setTimeout(load,225),sync=setInterval(load,7000)
-    window.addEventListener('ym:refresh-inbox',load)
-    document.addEventListener('visibilitychange',load)
-    return ()=>{
-      abort.abort();clearTimeout(timer);clearInterval(sync)
-      window.removeEventListener('ym:refresh-inbox',load)
-      document.removeEventListener('visibilitychange',load)
-    }
+    return watchReads(async signal=>{
+      try{
+        const result=await api<Matches>(chats,{method:'POST',signal,...jsonBody(JSON.parse(query))})
+        if(!signal.aborted)set({query,result})
+      }catch(error){
+        if(!signal.aborted)set({query,error:readError(error)})
+      }
+    },7000,{delay:225,refreshEvent:'ym:refresh-inbox'}).stop
   },[query,n,empty,visible])
   const {result,error}=payload?.query===query?payload:{}
   return <div className="im-results">

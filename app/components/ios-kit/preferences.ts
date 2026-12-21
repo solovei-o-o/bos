@@ -1,5 +1,6 @@
 'use client'
 
+import {preferenceUpdates} from '../../lib/browser-events.ts'
 import { useSyncExternalStore } from 'react'
 
 const storageKey = 'workspace.office.gestures'
@@ -15,19 +16,7 @@ function currentPreference() {
   }
 }
 
-function subscribe(notify: () => void) {
-  function sync(event: StorageEvent) {
-    if (event.key !== storageKey && event.key !== null) return
-    sessionValue = undefined
-    notify()
-  }
-  window.addEventListener('storage', sync)
-  window.addEventListener(changeEvent, notify)
-  return () => {
-    window.removeEventListener('storage', sync)
-    window.removeEventListener(changeEvent, notify)
-  }
-}
+const subscribe=preferenceUpdates([storageKey],changeEvent,()=>{sessionValue=undefined})
 
 export function setIosGesturesEnabled(enabled: boolean) {
   try {

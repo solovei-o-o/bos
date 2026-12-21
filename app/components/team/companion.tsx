@@ -19,7 +19,7 @@ type Shared={query:Query;member:string;busy:boolean;linked:boolean;focus:(id:str
 const Astra=createContext<Shared|null>(null)
 export const useAstra=()=>useContext(Astra)!
 export function AstraProvider({member,linked,children}:{member:string;linked:boolean;children:ReactNode}){
-  const query=useLoad<CompanionState>(team+'companion',30000)
+  const query=useLoad<CompanionState>(team+'companion',data=>data?.focus?6500:30000)
   const {data,at,retry}=query
   const {notify,reward}=useFeedback()
   const channel=useRef<BroadcastChannel|null>(null)
@@ -45,14 +45,11 @@ export function AstraProvider({member,linked,children}:{member:string;linked:boo
   const expiry=data?.focus&&at?at+(data.focus.until-data.serverTime):0
   useEffect(()=>{
     if(!expiry)return
-    // The open focus window needs a shorter polling interval on unrelated
-    // devices. Same-browser tabs simply invalidate on a signal without data.
-    const sync=window.setInterval(()=>{if(!document.hidden)retry()},6500)
     const timer=window.setTimeout(()=>{
       if(!document.hidden)notify(ui('Час фокусу завершено'),'done')
       retry()
     },Math.max(0,expiry-Date.now())+100)
-    return ()=>{window.clearTimeout(timer);window.clearInterval(sync)}
+    return ()=>window.clearTimeout(timer)
   },[expiry,notify,retry])
   async function focus(id:string|null,minutes=data?.minutes){
     if(!data||lock.current)return

@@ -1,3 +1,4 @@
+import {base64 as toText, fromBase64 as decode} from '../../lib/binary-text.ts'
 import {api,jsonBody} from '../api'
 
 // No user id, SIP code, customer name, phone or note in a storage key.
@@ -6,12 +7,6 @@ export const prefix='bos.dock.2.'
 type Field='call'|'echo'
 type KeySource=()=>Promise<{key:string}>
 const encoder=new TextEncoder()
-const toText=(bytes:Uint8Array)=>{
-  let s=''
-  for(let i=0;i<bytes.length;i+=0x2000)s+=String.fromCharCode(...bytes.subarray(i,i+0x2000))
-  return btoa(s)
-}
-const decode=(s:string)=>Uint8Array.from(atob(s),v=>v.charCodeAt(0))
 const getKey=()=>api<{key:string}>('/api/team/resume',{method:'POST',...jsonBody({})})
 export class PrivateDock {
   private id?:Promise<string>

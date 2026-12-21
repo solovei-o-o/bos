@@ -163,3 +163,33 @@ test('Replay for a technical colleague has no other employees, ad launcher or de
   assert.equal(await p.locator('[data-story],[data-replay-who]').count(),0)
   assert.match(await shown(p).textContent(),/Alex/)
 })
+
+test('Live replay checks the viewer in the feed, without polling twice, and clears the old team on a change',{timeout:55000},async t=>{
+  const p=await story(t)
+  await cam(p).click()
+  await shown(p).waitFor()
+  let rejectViewer=false,pages=0,checks=0
+  await p.route('**/api/bos/work',async route=>{
+    const request=route.request().postDataJSON()
+    if(request.action==='capabilities')checks++
+    if(request.action==='replay'&&Number.isInteger(request.after)){
+      pages++
+      if(rejectViewer){
+        return route.fulfill({json:{viewer:'TEST-other-session',team:false,events:[]}})
+      }
+    }
+    return route.fallback()
+  })
+  await action(p,'live')
+  await p.locator('[data-history=live][aria-pressed=true]').waitFor()
+  await shown(p).waitFor()
+  // Cross a full passive ACL check and more than three live intervals.
+  await p.waitForTimeout(15700)
+  assert.ok(pages>=2)
+  assert.equal(checks,0)
+  rejectViewer=true
+  await p.evaluate(()=>window.dispatchEvent(new Event('bos:work-update')))
+  await p.locator('.br-empty').waitFor()
+  assert.equal(await shown(p).count(),0)
+  assert.equal(await p.locator('[data-replay-who]').count(),0)
+})

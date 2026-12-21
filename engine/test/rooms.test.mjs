@@ -1,6 +1,19 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {rooms,id} from './rooms.mjs'
+import {mapsByDatabase} from '../dist/runtime/rooms/base.mjs'
+
+test('Transient room entries are private to the feature and the open database',()=>{
+  const first={},second={}
+  const calls=mapsByDatabase(),briefs=mapsByDatabase()
+  calls(first).set('same-room','test call')
+  assert.equal(calls(first).get('same-room'),'test call')
+  assert.equal(calls(second).size,0)
+  assert.equal(briefs(first).size,0)
+  briefs(first).set('same-room','test brief')
+  calls(first).clear()
+  assert.equal(briefs(first).get('same-room'),'test brief')
+})
 
 test('Website opt-in, independent sessions, controlled return and company-only suspension',async t=>{
   const {a,owner,configure,start,visit,guest}=await rooms(t)

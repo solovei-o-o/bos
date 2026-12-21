@@ -2,6 +2,8 @@ import {posix} from 'node:path'
 export const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 export const docs=[
   ['start','docs/START.md','en','First run on a Mac · Перший запуск'],
+  ['infinity','docs/INFINITY.md','uk','8.0 Infinity · Перший день у команді'],
+  ['managed','docs/MANAGED.md','uk','Приватний простір і запуск у Cloud'],
   ['principles','docs/PRINCIPLES.md','uk','Принципи bOS · Principles'],
   ['product','docs/PRODUCT.md','uk','Людина, її помічник і команда'],
   ['finance','engine/instructions/finance.md','uk','bOS Finance × Core'],

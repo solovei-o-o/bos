@@ -1,11 +1,12 @@
 'use client'
+import {useDraftGuard} from '../draft-guard'
 
 import { PrimaryTools } from './primary-tools'
 import { TelegramSold } from './telegram-sold'
 import { ZapApprovals } from './zap-approvals'
 import { SalesRouting } from './sales-routing'
 import { useInitialRead } from '../use-initial-read'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { Clipboard, Eye, EyeOff, KeyRound, Link2, RefreshCw, ShieldCheck, Webhook, X } from 'lucide-react'
 import { useI18n } from '../i18n'
 import { jsonBody } from '../api'
@@ -50,7 +51,7 @@ export function IntegrationsWorkspace({ data, session, apiClient }: { data: Snap
   }, [apiClient, permitted, session.replica, clearSensitive])
   useInitialRead(load)
   function reload() { setLoading(true); return load() }
-  useEffect(() => { if (!dirty) return; const protect = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = '' }; window.addEventListener('beforeunload', protect); return () => window.removeEventListener('beforeunload', protect) }, [dirty])
+  useDraftGuard(dirty)
   const selectedSource = data.sources.find(source => source.id === sourceId), selectedKey = keys?.keys.find(key => key.sourceId === sourceId)
   const sourceReady = Boolean(selectedSource?.active && data.projects.find(project => project.id === selectedSource.projectId)?.active && data.teams.find(team => team.id === selectedSource.teamId)?.active)
   const intakeEndpoint = keys?.endpoint || ''

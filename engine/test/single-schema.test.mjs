@@ -60,3 +60,32 @@ test('One object adapter returns the exact decrypted subview for both storage en
  assert.equal(Buffer.from(await file.arrayBuffer()).toString(),'readable')
  assert.equal(file.size,8)
 })
+
+test('Company modules do not create equivalent indexes and keep the spend inbox ordered',async()=>{
+ const {productSchema}=await import('../dist/runtime/suite.mjs')
+ const db=new DatabaseSync(':memory:')
+ try{
+  db.exec(readFileSync(new URL('../runtime/schema.sql',import.meta.url),'utf8'))
+  currentTables(db)
+  productSchema(db)
+  const list=db.prepare('SELECT i.name,i."unique" AS uniq,i.partial,s.sql FROM pragma_index_list(?) i JOIN sqlite_schema s USING(name)')
+  const keys=db.prepare('SELECT name,desc,coll,cid FROM pragma_index_xinfo(?) WHERE key ORDER BY seqno')
+  for(const table of names(db)){
+    const seen=new Map()
+    for(const i of list.all(table)){
+      const columns=keys.all(i.name)
+      // A cid of -2 represents an expression. Column names alone do not identify it.
+      if(columns.some(c=>c.cid===-2))continue
+      const condition=i.partial?i.sql.split(/\sWHERE\s/i).at(-1):''
+      const key=JSON.stringify([i.uniq,columns,condition])
+      assert.ok(!seen.has(key),table+' '+i.name+' duplicates '+seen.get(key))
+      seen.set(key,i.name)
+    }
+  }
+  // The workspace-only index retains rowid order. The revision constraint cannot replace it.
+  const plan=db.prepare('EXPLAIN QUERY PLAN SELECT id,revision FROM lg_buyer_spend_changes WHERE workspace_id=? AND rowid<? ORDER BY rowid DESC LIMIT ?').all('qa',100,20)
+  assert.ok(!plan.some(r=>r.detail.includes('TEMP B-TREE')))
+  assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check,'ok')
+  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[])
+ }finally{db.close()}
+})

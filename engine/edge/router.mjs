@@ -3,6 +3,7 @@ import {workApi,crmWrite,planEvent,trimWork} from '../runtime/work/events.mjs'
 import {lockerApi} from '../runtime/work/locker.mjs'
 import {customerApi,maintain} from '../runtime/rooms/handler.mjs'
 import {inspect,schemaRoot} from '../runtime/finance/structure.mjs'
+import {flexcard} from './flexcard.mjs'
 import {financeApi} from '../runtime/finance/index.mjs'
 import {productHome,marketingLinks} from '../runtime/suite.mjs'
 import {company} from '../runtime/configuration.mjs'
@@ -37,6 +38,7 @@ export async function office(request,instance){
     if(path==='/api/bos/locker')return lockerApi(request,env)
     if(path==='/api/bos/step-up')return stepUp(request,env)
     if([schemaRoot,schemaRoot+'.js',schemaRoot+'.json'].includes(path))return inspect(request,env)
+    if(path==='/api/bos/flexcard')return flexcard(request,instance)
     if(path==='/api/bos/finance')return financeApi(request,env)
     if(path==='/api/bos/work'){
       if(request.method==='POST'&&(await request.clone().json()).event==='trading.open')return fail(404,'not_available')
@@ -64,7 +66,7 @@ export async function office(request,instance){
   if(plan&&r.status===201)await planEvent(plan,env).catch(()=>{})
   if(path==='/api/leadgen/session'&&r.ok){
     const session=await r.json()
-    return Response.json({...session,chatgptLinked:true,needsDotPairing:false,managed:true})
+    return Response.json({...session,...instance.flex?{flexCard:true}:{},chatgptLinked:true,needsDotPairing:false,managed:true})
   }
   return r
 }

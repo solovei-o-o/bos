@@ -3,7 +3,8 @@ import {local} from './client.mjs'
 const lines=`
 owner|Власник|Owner|Владелец|בעלים
 finance|Фінансист|Finance|Финансист|כספים
-buyer|Баєр|Media buyer|Байер|רכישת מדיה
+buyer|Медіабаєр|Media buyer|Медиабайер|רכישת מדיה
+assistant|Помічник власника|Owner’s assistant|Помощник владельца|עוזר הבעלים
 dot|Dot|Dot|Dot|Dot
 chat|Чати|Chats|Чаты|שיחות
 general|Загальний|General|Общий|כללי

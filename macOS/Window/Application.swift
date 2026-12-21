@@ -2,6 +2,45 @@ import AppKit
 import SwiftUI
 import Combine
 
+// The main window and floating pilot stay mounted so that hiding either
+// does not lose drafts. Only a visible surface needs decorative motion.
+@MainActor final class WindowActivity: ObservableObject {
+    private enum State {case suspended, hidden, unfocused, foreground}
+    @Published private var state:State = .suspended
+    var visible:Bool {state == .unfocused || state == .foreground}
+    var foreground:Bool {state == .foreground}
+    func update(_ window:NSWindow, enabled:Bool) {
+        let drawing = window.isVisible && !window.isMiniaturized && window.occlusionState.contains(.visible)
+        update(visible:drawing,active:NSApp.isActive,enabled:enabled)
+    }
+    func update(visible:Bool,active:Bool,enabled:Bool) {
+        let next:State = !enabled ? .suspended : !visible ? .hidden : active ? .foreground : .unfocused
+        if state != next {state=next}
+    }
+
+    // Hidden readers sleep until AppKit reports a usable window. An existing
+    // turn can finish for the floating pilot, but not during sleep or user switch.
+    func waitForUse(inFlight:Bool=false) async throws {
+        func ready(_ value:State)->Bool {value == .foreground || (inFlight && value != .suspended)}
+        try Task.checkCancellation()
+        if ready(state) {return}
+        for await value in $state.values {
+            try Task.checkCancellation()
+            if ready(value) && ready(state) {return}
+        }
+        throw CancellationError()
+    }
+    func nextRead(after seconds:Int) async throws {
+        try await Task.sleep(for:.seconds(seconds))
+        try await waitForUse()
+    }
+}
+private struct WindowContent<Content:View>: View {
+    @ObservedObject var activity:WindowActivity
+    let content:Content
+    var body:some View {content.environment(\.bosWindowVisible,activity.visible)}
+}
+
 @MainActor
 final class AstraDesktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuItemValidation {
     let shell: WindowBridge
@@ -12,6 +51,9 @@ final class AstraDesktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSM
     private var workFrame: NSRect?
     private var dragOrigin: NSPoint?
     private var observers: Set<AnyCancellable> = []
+    private let pilotActivity = WindowActivity()
+    private var screensAwake = true
+    private var sessionActive = true
     private var pending = false
     private var returning = false
     private let minWork = NSSize(width:760,height:550)
@@ -32,7 +74,8 @@ final class AstraDesktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSM
                          backing:.buffered,defer:false)
         w.isReleasedWhenClosed = false
         w.delegate = self
-        w.title = "Workspace bOS · 6.4"
+        let release = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String
+        w.title = "Workspace bOS" + (release.map {" · "+$0} ?? "")
         w.titleVisibility = .hidden
         w.titlebarAppearsTransparent = true
         w.isMovableByWindowBackground = false
@@ -40,7 +83,7 @@ final class AstraDesktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSM
         w.appearance = NSAppearance(named:.darkAqua)
         w.backgroundColor = NSColor(Color.canvas)
         w.minSize = minWork
-        w.contentView = NSHostingView(rootView:DesktopCanvas(shell:shell,agent:shell.station))
+        w.contentView = NSHostingView(rootView:WindowContent(activity:shell.desk.activity,content:DesktopCanvas(shell:shell,agent:shell.station)))
         w.center()
         _ = w.setFrameUsingName("AstraDesktopWorkspace")
         window = w
@@ -48,7 +91,7 @@ final class AstraDesktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSM
         let panel = NSPanel(contentRect:NSRect(x:0,y:0,width:96,height:96),
                             styleMask:[.borderless,.nonactivatingPanel],backing:.buffered,defer:false)
         panel.title = "Astra"
-        panel.contentView = NSHostingView(rootView:OrbitButton(shell:shell,agent:shell.station,desk:shell.desk,work:shell.desk.work))
+        panel.contentView = NSHostingView(rootView:WindowContent(activity:pilotActivity,content:OrbitButton(shell:shell,agent:shell.station,desk:shell.desk,work:shell.desk.work)))
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.isReleasedWhenClosed = false
@@ -61,6 +104,25 @@ final class AstraDesktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSM
         panel.setFrameOrigin(NSPoint(x:screen.maxX - 110,y:screen.minY+40))
         _ = panel.setFrameUsingName("AstraDetachedAssistant")
         floating = panel
+        for surface in [w,panel] {
+            NotificationCenter.default.publisher(for:NSWindow.didChangeOcclusionStateNotification,object:surface)
+                .sink { [weak self] _ in self?.updateActivity() }.store(in:&observers)
+        }
+        let workspace = NSWorkspace.shared.notificationCenter
+        for name in [NSWorkspace.sessionDidResignActiveNotification,NSWorkspace.sessionDidBecomeActiveNotification,
+                     NSWorkspace.screensDidSleepNotification,NSWorkspace.screensDidWakeNotification] {
+            workspace.publisher(for:name).receive(on:DispatchQueue.main).sink { [weak self] _ in
+                guard let self else {return}
+                switch name {
+                case NSWorkspace.sessionDidResignActiveNotification: sessionActive=false
+                case NSWorkspace.sessionDidBecomeActiveNotification: sessionActive=true
+                case NSWorkspace.screensDidSleepNotification: screensAwake=false
+                default: screensAwake=true
+                }
+                updateActivity()
+            }.store(in:&observers)
+        }
+        updateActivity()
         shell.toFront = { [weak self] in self?.miniChat() }
         shell.restore = { [weak self] in self?.present() }
         shell.pin = { [weak self] in self?.hide() }
@@ -79,6 +141,12 @@ final class AstraDesktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSM
                 if self.shell.offline { self.shell.retry() }
                 else {await self.shell.station.pulse()}
             }}.store(in:&observers)
+    }
+    private func updateActivity() {
+        guard window != nil, floating != nil else {return}
+        let available = sessionActive && screensAwake
+        shell.desk.activity.update(window,enabled:available && tour == nil)
+        pilotActivity.update(floating,enabled:available)
     }
     private func move(_ size:CGSize?) {
         guard let size else {dragOrigin = nil;floating.saveFrame(usingName:"AstraDetachedAssistant");return}
@@ -123,6 +191,7 @@ final class AstraDesktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSM
         if !small {shell.setSmall(false)}
         if window.isMiniaturized {window.deminiaturize(nil)}
         window.makeKeyAndOrderFront(nil)
+        updateActivity()
         if window.attachedSheet == nil {window.makeFirstResponder(tour?.page ?? shell.web)}
         NSApp.activate(ignoringOtherApps:true)
     }
@@ -137,6 +206,7 @@ final class AstraDesktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSM
             if let area = NSScreen.main?.visibleFrame {floating.setFrameOrigin(NSPoint(x:area.maxX - 112,y:area.minY+48))}
         }
         floating.orderFrontRegardless()
+        updateActivity()
     }
     func windowDidExitFullScreen(_ notification:Notification) {if pending {pending = false;hide()}}
     func windowShouldClose(_ sender:NSWindow) -> Bool {hide();return false}
@@ -146,6 +216,8 @@ final class AstraDesktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSM
         present()
     }
     func applicationShouldHandleReopen(_ sender:NSApplication,hasVisibleWindows flag:Bool) -> Bool {present();return true}
+    func applicationDidBecomeActive(_ notification:Notification) {updateActivity()}
+    func applicationDidResignActive(_ notification:Notification) {updateActivity()}
     func applicationWillTerminate(_ notification:Notification) {
         tour?.stop()
         if !shell.compact {window?.saveFrame(usingName:"AstraDesktopWorkspace")}
@@ -224,6 +296,7 @@ final class AstraDesktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSM
             tour=nil
             window.contentView=savedWorkspace
             self.savedWorkspace=nil
+            updateActivity()
             window.makeFirstResponder(shell.web)
             return
         }
@@ -235,6 +308,7 @@ final class AstraDesktop: NSObject, NSApplicationDelegate, NSWindowDelegate, NSM
         shell.setSmall(false)
         savedWorkspace=window.contentView
         tour=entry
+        updateActivity()
         window.contentView=NSHostingView(rootView:DemoCanvas(tour:entry))
         if NSApp.activationPolicy() == .regular {present()}
     }

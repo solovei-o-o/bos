@@ -2,7 +2,7 @@ import { createHmac, randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import { crmWorkspaceId, hasDeskSupervision, membershipFence, type ResolvedSiteActor } from './accounts.ts';
 import { browserIceServers, readBrowserGateway } from './browser-gateway.ts';
-import { privateHeaders, RequestDenied } from './identity.ts';
+import { privateJson as result, RequestDenied } from './identity.ts';
 import { matchContacts } from './voicemom-recordings.ts';
 
 export const liveListenPath = '/api/leadgen/phone/live';
@@ -16,7 +16,6 @@ const forbidden = () => new RequestDenied(403, 'live_phone_forbidden', 'Live cal
 const gone = () => new RequestDenied(409, 'live_call_ended', 'This call is no longer available.');
 const sign = (gateway:Gateway, payload:string) => createHmac('sha256',gateway.secret).update(payload).digest('hex');
 const nonce = () => randomBytes(8).toString('hex');
-const result = (data:unknown) => Response.json(data,{headers:privateHeaders});
 
 async function activeCalls(gateway:Gateway) {
   const stamp = Math.floor(Date.now()/1000) + '.' + nonce();

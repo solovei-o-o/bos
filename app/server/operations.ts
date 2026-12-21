@@ -1,3 +1,5 @@
+import {statement as stmt, first as one, rows as all, type Param, type Row} from './bindings.ts'
+import {receiptDigest as hash} from './fingerprint.ts';
 import { storedJson as parseJson } from './stored-json.ts';
 import { singleLine as label } from './plain-line.ts';
 import { buyingLead } from '../lib/team-roles.ts';
@@ -15,8 +17,6 @@ import { ApiError, applyOperationalLeadChange, operationsLeadDto, receiveAffilia
 import {aduPartnerDesk} from '../lib/adu-partner.ts';
 import {aduWorkerOrderSql} from './adu-partner-handoff.ts';
 
-type Row = Record<string, unknown>;
-type Param = string | number | null;
 type Guard = { sql: string; values: Param[] };
 type Actor = ResolvedSiteActor;
 
@@ -45,9 +45,6 @@ const uid = () => crypto.randomUUID();
 const salesLead = (actor: Actor) => executive(actor) || actor.appRole === 'sales_head';
 const salesStaff = (actor: Actor) => salesLead(actor) || actor.appRole === 'manager';
 const partnerRole = (actor: Actor) => actor.appRole === 'affiliate_manager' || actor.appRole === 'affiliate';
-const stmt = (db: D1Database, sql: string, values: Param[] = []) => db.prepare(sql).bind(...values);
-const one = (db: D1Database, sql: string, values: Param[] = []) => stmt(db, sql, values).first<Row>();
-const all = async (db: D1Database, sql: string, values: Param[] = []) => (await stmt(db, sql, values).all<Row>()).results || [];
 
 function deny(status: number, code: string, message: string): never {
   throw new RequestDenied(status, code, message);
@@ -354,10 +351,6 @@ async function snapshot(db: D1Database, actor: Actor, url: URL) {
   };
 }
 
-async function hash(input: unknown) {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(input)));
-  return Array.from(new Uint8Array(digest), value => value.toString(16).padStart(2, '0')).join('');
-}
 
 async function operationReceipt(db: D1Database, actor: Actor, requestId: string, action: string, fingerprint: string) {
   const receipt = await one(db, 'SELECT id,target_id,action,payload_hash FROM lg_ops_requests WHERE workspace_id=? AND created_by=? AND request_id=?',

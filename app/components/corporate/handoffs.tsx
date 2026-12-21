@@ -5,7 +5,7 @@ import {t} from '../team/astra-text'
 import {openLink,useLoad} from '../team/tools'
 import {registerLanguages} from '../i18n/uk.ts'
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { api, jsonBody } from '../api';
+import {useSubmission} from '../requests';
 import { useI18n, localeFormat } from '../i18n';
 import type { readCoreHandoffs } from '../../server/core-handoffs';
 
@@ -49,18 +49,17 @@ export function HandoffsPanel({needsPairing=false}:{needsPairing?:boolean}){
     return args.get('tab')==='handoffs'&&Number.isInteger(n)&&n>0&&n<=1000?n:1
   }),[subjectPage,setSubjectPage]=useState(1),[recipientPage,setRecipientPage]=useState(1);
   const [tick,reload]=useState(0),[writeFailed,setFailed]=useState(false),[saving,setSaving]=useState(false),[saved,setSaved]=useState(false);
-  const lock=useRef(false),pending=useRef({key:'',id:''});
+  const request=useSubmission()
   const params=new URLSearchParams({page:String(page),subjectPage:String(subjectPage),recipientPage:String(recipientPage)})
   if(subject)params.set('subjectId',subject)
   const {data,error:readFailed}=useLivePanel<View>(endpoint+'?'+params,{version:tick})
   const failed=readFailed||writeFailed
   async function send(e:FormEvent<HTMLFormElement>,base:Record<string,string>){
-    e.preventDefault();if(lock.current)return;
-    const body={...base,...Object.fromEntries(new FormData(e.currentTarget))},key=JSON.stringify(body);
-    if(key!==pending.current.key)pending.current={key,id:crypto.randomUUID()};
-    lock.current=true;setSaving(true);setFailed(false);setSaved(false);
-    try{await api(endpoint,{method:'POST',...jsonBody({...body,requestId:pending.current.id})});pending.current={key:'',id:''};setSaved(true);setPage(1);reload(n=>n+1);}
-    catch{setFailed(true);}finally{lock.current=false;setSaving(false);}
+    e.preventDefault();if(request.pending)return;
+    const body={...base,...Object.fromEntries(new FormData(e.currentTarget))};
+    setSaving(true);setFailed(false);setSaved(false);
+    try{await request.submit(endpoint,body);setSaved(true);setPage(1);reload(n=>n+1);}
+    catch{setFailed(true);}finally{setSaving(false);}
   }
   const label=(person:string)=>person==='@owner'?l.owner:person;
   return <section className="desk-panel"><div className="desk-head"><h2>{l.title}</h2>{!needsPairing && <button type="button" data-orbit="exchanges" onClick={()=>openLink(talkPath+'&focus=handoffs')}>{t('orDiscuss')}</button>}</div>

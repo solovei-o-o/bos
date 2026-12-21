@@ -1,3 +1,4 @@
+import {prepareFor} from './bindings.ts'
 import { utcDateTime } from './date-time.ts';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
@@ -61,7 +62,7 @@ export async function applySalesLaunch(db:D1Database, raw:string, ownerEmail?:st
     )`);
     binds.push(ws, head.memberId, head.sourceId, existing.id, plan.teamId);
   }
-  const q=(sql:string,...args:(string|number|null)[])=>db.prepare(sql).bind(...args);
+  const q=prepareFor(db);
   const hasReceipt='EXISTS(SELECT 1 FROM lg_ops_requests WHERE id=? AND workspace_id=? AND created_by=? AND request_id=?)';
   const inserted=(table:string,cols:string,values:(string|number|null)[])=>q(
     'INSERT INTO '+table+'('+cols+') SELECT '+values.map(()=>'?').join(',')+' WHERE '+hasReceipt,...values,receipt,ws,service,plan.releaseId);

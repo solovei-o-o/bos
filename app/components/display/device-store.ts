@@ -1,3 +1,5 @@
+import {listen} from '../../lib/browser-events.ts'
+import {base64 as to64, fromBase64 as from64} from '../../lib/binary-text.ts'
 import {createContext,useContext} from 'react'
 
 // Keys are scoped by the authenticated server. No clear identity, login,
@@ -7,8 +9,6 @@ type Field=keyof typeof previous
 const fields=Object.keys(previous) as Field[]
 const prefix='bos.look.1.'
 const text=new TextEncoder()
-const to64=(a:Uint8Array)=>btoa(String.fromCharCode(...a))
-const from64=(s:string)=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
 const fallback=()=>null
 type Token={name:string;version:number;value:string|null}
 export class DeviceStore{
@@ -98,14 +98,8 @@ export class DeviceStore{
       }catch{/* The user may lock storage while a tab is open. */}
     }
     const lock=()=>this.lock()
-    window.addEventListener('storage',sync)
-    window.addEventListener('ym:logout',lock)
-    window.addEventListener('pagehide',lock)
-    return ()=>{
-      window.removeEventListener('storage',sync)
-      window.removeEventListener('ym:logout',lock)
-      window.removeEventListener('pagehide',lock)
-    }
+    const unsub=[listen('storage',sync),listen('ym:logout',lock),listen('pagehide',lock)]
+    return ()=>{for(const off of unsub)off()}
   }
 }
 type Access=Pick<DeviceStore,'get'|'watch'|'save'>

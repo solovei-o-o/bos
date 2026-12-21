@@ -59,7 +59,7 @@ async function boot(lang){
   productSchema(db)
   startSales(db,workspace,account.company,created)
   const env={LEADGEN_OWNER_EMAIL:account.email,LEADGEN_SITE_ORIGIN:origin,LEADGEN_PUBLIC_INTAKE_URL:origin+'/v1/leads',
-    ASTRA_TEAM_GATEWAY:'7.7.7',TEAM_GOOGLE_DOMAIN:'company.example',TEAM_GOOGLE_OWNER_EMAIL:account.email,
+    ASTRA_TEAM_GATEWAY:'8.0.0',TEAM_GOOGLE_DOMAIN:'company.example',TEAM_GOOGLE_OWNER_EMAIL:account.email,
     BOS_LOCAL_REHEARSAL:true,ASTRA_DATA_KEY:random(),TEAM_GOOGLE_KEY:random(),TEAM_ICLOUD_KEY:random(),
     DB,BUCKET:{get:async()=>null,put:offline,delete:offline},ASTRA_CHAT:{fetch:async()=>stop()}}
   const issue=(id,email)=>{

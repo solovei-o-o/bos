@@ -1,4 +1,5 @@
 'use client';
+import {utcDay as day,validDate} from '../../lib/utc-day.ts'
 import {useLivePanel} from './live-panel';
 
 import {registerLanguages} from '../i18n/uk.ts'
@@ -14,12 +15,10 @@ import { MoneyOverview } from './money-overview';
 import { amountMinor, financeCurrencies, type FinanceEntry, type FinanceKind, type FinanceFunnel, type FinanceMoney, type FinanceReport } from './finance-types';
 import './finance.css';
 
-const day = () => new Date().toISOString().slice(0,10);
 const initialFilters = () => {
-  const defaults={from:new Date(Date.now()-29*86_400_000).toISOString().slice(0,10),to:day(),nodeId:'',projectId:'',sourceId:''};
+  const defaults={from:day(-29),to:day(),nodeId:'',projectId:'',sourceId:''};
   if(typeof window==='undefined')return defaults;
   const params=new URLSearchParams(window.location.search);
-  const validDate=(value:string)=>/^\d{4}-\d{2}-\d{2}$/.test(value)&&!Number.isNaN(Date.parse(value))&&new Date(value).toISOString().startsWith(value+'T');
   const from=params.get('from')??defaults.from,to=params.get('to')??defaults.to;
   if(!validDate(from)||!validDate(to)||from>to||to>day())return defaults;
   return {from,to,nodeId:params.get('nodeId')??'',projectId:params.get('projectId')??'',sourceId:params.get('sourceId')??''};

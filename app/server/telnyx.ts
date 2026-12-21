@@ -15,7 +15,7 @@ import { crmWorkspaceId, hasDeskSupervision, membershipFence, type ResolvedSiteA
 import { browserIceServers, readBrowserGateway } from './browser-gateway';
 import {dailyAttempts,deskAttempts,garagePrimaryAttempts,ordinaryReview,retryBudget,type PendingAttempt,type RetryEvidence} from './contact-limits.ts';
 import { civilCalendar } from '../lib/civil-calendar.ts';
-import { boundMutationBody, privateHeaders, RequestDenied } from './identity';
+import { boundMutationBody, privateJson as json, RequestDenied } from './identity';
 import { manualContactSql,noContactWithdrawal } from './manual-contact';
 import { callFields } from './garage-call-history';
 import { lineReviewGatewaySnapshot,saveLineReviewGatewaySnapshot } from './lineReview-call-audit';
@@ -29,7 +29,6 @@ type Actor = ResolvedSiteActor;
 const unavailable = () => new RequestDenied(409,'telnyx_unavailable','Telnyx is unavailable for this line.');
 const forbidden = () => new RequestDenied(403,'telnyx_forbidden','This phone line or call is outside your access.');
 const inputError = (message:string) => new RequestDenied(422,'telnyx_input',message);
-const json = (body:unknown) => Response.json(body,{headers:privateHeaders});
 const bytesEqual = (a:string,b:string) => a.length===b.length && timingSafeEqual(Buffer.from(a),Buffer.from(b));
 const laCalendar = civilCalendar(clientZone);
 const hourlyLimit=12;

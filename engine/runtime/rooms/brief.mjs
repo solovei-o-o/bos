@@ -1,21 +1,15 @@
 // One private request. A paired process gets the author's explicit text, never
 // a conversation, another participant's memory, instructions or tool authority.
 // A new user action is required for every question. No background agent loop.
-import {verifyAgent,pairCode,containsCredential,teamDigest,teamSessionByDigest,passwordSessionDigest,passwordSessionByDigest,resolveLinkedCredential} from '../core.mjs'
+import {verifyAgent,readPairCode,containsCredential,teamDigest,teamSessionByDigest,passwordSessionDigest,passwordSessionByDigest,resolveLinkedCredential} from '../core.mjs'
 import {asStaff,staffCase} from './reception.mjs'
 import {isFree} from './collaboration.mjs'
-import {isId,isToken,validates,one,permit,current,paragraph,requireThat,stamp,rate,available} from './base.mjs'
+import {isId,isToken,validates,one,permit,current,paragraph,requireThat,stamp,rate,available,mapsByDatabase} from './base.mjs'
 
-const tenants=new WeakMap(),duration=10*60000,clients=['codex','claude','mcp']
+const tenants=mapsByDatabase(),duration=10*60000,clients=['codex','claude','mcp']
 const safe=s=>!containsCredential(s)&&!/(?:[a-z][\w.+-]*:\/\/[^\s]*#join=|(?:^|[^\w-])[a-zA-Z0-9_-]{43,}(?:$|[^\w-]))/i.test(s)
-const decode=(s,n)=>{
-  const raw=Buffer.from(s,'base64url')
-  requireThat(raw.length===n&&raw.toString('base64url')===s)
-  return raw
-}
 function keys(db){
-  let cache=tenants.get(db)
-  if(!cache){cache=new Map();tenants.set(db,cache)}
+  const cache=tenants(db)
   const at=Date.now()
   for(const [key,r] of cache)if(r.expires<=at)cache.delete(key)
   return cache
@@ -34,11 +28,10 @@ export function updateBrief(ctx,b,req){
     return {ok:false}
   }
   requireThat(isId(b.requestId)&&b.confirm===true&&paragraph(b.prompt,900)&&safe(b.prompt))
-  const match=typeof b.code==='string'&&pairCode.exec(b.code)
-  requireThat(match)
-  const [,client,value]=match
-  decode(value,32)
-  const key=b.code.slice(0,5)+value
+  const pair=readPairCode(b.code)
+  requireThat(pair)
+  const {client,publicKey,protocol}=pair
+  const key=protocol+'.'+publicKey
   const old=cache.get(key)
   if(old&&mine(ctx,old)&&old.id===b.requestId&&old.prompt===b.prompt&&old.client===client)return summary(old)
   current(!old&&!myBrief(ctx))

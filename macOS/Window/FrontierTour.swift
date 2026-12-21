@@ -4,7 +4,7 @@ import SwiftUI
 
 // Two nonpersistent stores, two server-issued identities. The ordinary office,
 // local login, browser, permissions and command bridge are never attached.
-@MainActor final class FrontierTour: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate {
+@MainActor final class FrontierTour: NSObject, ObservableObject, WKNavigationDelegate {
     struct Entry:Decodable {
         let origin, pin, room, employee, customer:String
     }
@@ -91,7 +91,7 @@ import SwiftUI
         pin=item.pin;port=number
         for guest in [false,true] {
             let web=guest ? other:page
-            web.navigationDelegate=self;web.uiDelegate=self
+            web.navigationDelegate=self;web.uiDelegate=PreviewUI.shared
             let cookies=HTTPCookie.cookies(withResponseHeaderFields:["Set-Cookie":guest ? item.customer:item.employee],for:base)
             guard cookies.count==1,let cookie=cookies.first,cookie.isSecure,cookie.isHTTPOnly,
                   cookie.path=="/",cookie.domain=="localhost",
@@ -137,10 +137,6 @@ import SwiftUI
     func webView(_ web:WKWebView,didFailProvisionalNavigation nav:WKNavigation!,withError error:Error){fail()}
     func webView(_ web:WKWebView,didFail nav:WKNavigation!,withError error:Error){fail()}
     func webViewWebContentProcessDidTerminate(_ web:WKWebView){fail()}
-    func webView(_ web:WKWebView,requestMediaCapturePermissionFor site:WKSecurityOrigin,initiatedByFrame frame:WKFrameInfo,
-                 type:WKMediaCaptureType,decisionHandler:@escaping (WKPermissionDecision)->Void){decisionHandler(.deny)}
-    func webView(_ web:WKWebView,runOpenPanelWith p:WKOpenPanelParameters,initiatedByFrame frame:WKFrameInfo,
-                 completionHandler:@escaping ([URL]?)->Void){completionHandler(nil)}
 }
 
 

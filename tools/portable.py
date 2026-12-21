@@ -77,14 +77,15 @@ with tempfile.TemporaryDirectory(prefix='bos-roundtrip-',dir=releases) as work:
     with checksum.open('x') as out:out.write(sha+'  '+archive.name+'\n')
     signed=work/attestation.name
     tool=work/verifier.name
-    # Keep the delivered verifier a standalone file. Inline only the reviewed
-    # runtime floor, never load any source from the archive during verification.
+    # Inline the reviewed helpers, so the verifier never needs files from the archive.
     template=(repo/'tools/verify-kit.mjs').read_text()
     check_runtime=(repo/'engine/verify.mjs').read_text()
-    marker="import {supported} from '../engine/verify.mjs'\nexport {supported}"
-    version_fn=re.search(r"^export function supported\(version\)\{[^{}]*\n\}",check_runtime,re.M)
-    assert template.count(marker)==1 and version_fn and 'import(' not in version_fn.group()
-    tool.write_text(template.replace(marker,version_fn.group()))
+    marker="import {binary,fingerprint,supported} from '../engine/verify.mjs'\nexport {fingerprint,supported}"
+    start,end='// Begin standalone verification helpers\n','// End standalone verification helpers\n'
+    assert template.count(marker)==1 and check_runtime.count(start)==check_runtime.count(end)==1
+    shared=check_runtime.split(start)[1].split(end)[0]
+    assert 'import' not in shared and shared.count('export ')==3
+    tool.write_text(template.replace(marker,shared))
     pin=subprocess.check_output(['node',str(repo/'tools/attest.mjs'),str(copy),str(part),str(signed),sys.argv[2]],cwd=work).decode().strip()
     assert re.fullmatch('[a-f0-9]{64}',pin)
     check=['node',str(tool),'--pin',pin,'--proof',str(signed)]

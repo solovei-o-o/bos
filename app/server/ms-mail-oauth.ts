@@ -1,3 +1,4 @@
+import {base64url as b64, fromBase64url as bytes} from '../lib/binary-text.ts'
 import type {ResolvedSiteActor} from './accounts.ts';
 import {RequestDenied} from './identity.ts';
 
@@ -11,8 +12,6 @@ export const folderUrl='/core?tab=mail&folder=shared';
 const scopes=['https://graph.microsoft.com/User.Read','https://graph.microsoft.com/Mail.ReadWrite.Shared','https://graph.microsoft.com/Mail.Send.Shared','offline_access'];
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const enc=new TextEncoder(),dec=new TextDecoder();
-const b64=(bytes:Uint8Array)=>btoa(Array.from(bytes,c=>String.fromCharCode(c)).join('')).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');
-const bytes=(s:string)=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 const random=(n:number)=>b64(crypto.getRandomValues(new Uint8Array(n)));
 const hash=async(s:string)=>b64(new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(s))));
 const bad=(status:number,code:string)=>new RequestDenied(status,code,'Shared mail connection could not be verified.');

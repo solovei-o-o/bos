@@ -4,7 +4,7 @@ import {strict as assert} from 'node:assert'
 import {resolve,join,isAbsolute,dirname,basename} from 'node:path'
 import {readFileSync,writeFileSync,realpathSync,existsSync,mkdirSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
-import {createHash} from 'node:crypto'
+import {fileSha256 as sum} from './file-digest.mjs'
 process.umask(0o077)
 const repo=realpathSync(resolve(import.meta.dirname,'..'))
 const [dest,origin,slug,name,flag,...extra]=process.argv.slice(2)
@@ -33,14 +33,16 @@ process.env.BOS_PUBLIC_REPOSITORY=slug
 process.env.TMPDIR=run('/usr/bin/getconf',['DARWIN_USER_TEMP_DIR'],true)
 assert(process.env.TMPDIR&&isAbsolute(process.env.TMPDIR))
 const file=(...args)=>join(dest,...args)
-const sum=p=>createHash('sha256').update(readFileSync(p)).digest('hex')
 const write=(f,v)=>writeFileSync(file(f),v,{flag:'wx',mode:0o600})
-const output=file('bOS-7.7.7'),web=file('web'),worker=file('worker'),template=file('template'),bundle=file('public.bundle')
+const output=file('bOS-8.0.0'),web=file('web'),worker=file('worker'),template=file('template'),bundle=file('public.bundle')
 mkdirSync(dest,{mode:0o700})
 node('tools/public.mjs',template)
 git('-C',template,'bundle','create',bundle,'refs/heads/main')
 git('-C',template,'bundle','verify',bundle)
 run('/bin/bash',['tools/start-mac.sh','check'])
+// Reject unreviewed scene dependencies before building the disk image.
+const {sceneBytes}=await import('../site/prepare.mjs')
+await sceneBytes()
 check()
 node('tools/release.mjs',output)
 node('site/rehearsal/build.mjs','--distribution')
@@ -76,5 +78,10 @@ const notes=[
   ''
 ].join('\n')
 write('public-release.md',notes)
-write('private-checksums.txt',approved+'  bOS-7.7.7/SHA256SUMS\n'+sum(bundle)+'  public.bundle\n'+sum(file('worker/verify.mjs'))+'  worker/verify.mjs\n')
+write('private-checksums.txt',approved+'  bOS-8.0.0/SHA256SUMS\n'+sum(bundle)+'  public.bundle\n'+sum(file('worker/verify.mjs'))+'  worker/verify.mjs\n')
+if(process.env.BOS_COMPANY_MANIFEST){
+  assert(process.env.BOS_COMPANY_CHECKOUT,'Select the existing private Sites checkout')
+  node('tools/company-release.mjs',process.env.BOS_COMPANY_MANIFEST,process.env.BOS_COMPANY_CHECKOUT,file('private-company'))
+  check()
+}
 console.log('Local files verified. No DNS, account or hosting changes.',JSON.stringify({worker,tag,origin,slug}))

@@ -4,7 +4,7 @@ import { maxZips,zipDiff,type AreaEdit,type Coverage } from '../lib/adu-territor
 import { membershipFence,type ResolvedSiteActor as Actor } from './accounts.ts'
 import { aduPartnerAreas } from './adu-partner-areas.ts'
 import { aduMemberScope,readAreas,territoryRevisionSql } from './adu-territory-map.ts'
-import { privateHeaders,RequestDenied } from './identity.ts'
+import { privateJson as reply,RequestDenied } from './identity.ts'
 
 const version=z.number().int().nonnegative().safe()
 const change=z.object({
@@ -14,7 +14,6 @@ const change=z.object({
 const denied=()=>new RequestDenied(403,'adu_territory_denied','Administrator access required.')
 const invalid=()=>new RequestDenied(422,'adu_territory_input','Check the partner and ZIP list.')
 const conflict=()=>new RequestDenied(409,'adu_territory_conflict','Coverage changed. Refresh and compare the lists again.')
-const reply=(value:unknown)=>Response.json(value,{headers:privateHeaders})
 
 async function directory(db:D1Database,actor:Actor,revision?:number){
   const w=actor.workspaceId

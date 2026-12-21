@@ -2,8 +2,8 @@ import {z} from 'zod'
 import {normalCeiling} from '../lib/telnyx-holds.ts'
 import type {LineBudget,LineProgress,LimitEvent} from '../lib/telnyx-holds.ts'
 import {membershipFence,type ResolvedSiteActor} from './accounts.ts'
-import {privateHeaders,RequestDenied} from './identity.ts'
-import {e164,extension} from './telnyx-gateway.ts'
+import {RequestDenied} from './identity.ts'
+import {e164,extension,lineReceipt} from './telnyx-gateway.ts'
 import {canUseHeldLine} from './telnyx-usage.ts'
 import {recentFaultSql} from './telnyx-recent-faults.ts'
 
@@ -16,7 +16,6 @@ type Assignment={userId:string;projectId:string;extension:string;number:string}
 type Usage={used:number;hourlyUsed:number;report:LineProgress;ceiling:number;limit:number;reviewAt?:string}
 type Log=LimitEvent & {number:string}
 const conflict=()=>new RequestDenied(409,'telnyx_limit_changed','The number or limit has changed. Refresh the list.')
-const reply=(revision:number,replayed:boolean)=>Response.json({revision,replayed},{headers:privateHeaders})
 
 // A ceiling can slow a number down. It cannot grant unused warm-up steps.
 export async function lineBudgets(db:D1Database,w:string,assigned:Assignment[],usage:Map<string,Usage>,hourlyLimit:number,recent?:{from:string;to:string}) {
@@ -62,7 +61,7 @@ export async function changeLineBudget(data:unknown,db:D1Database,actor:Resolved
     const same=await db.prepare(`SELECT 1 FROM lg_telnyx_line_limits WHERE workspace_id=? AND changed_by=? AND request_id=?
       AND number=? AND extension=? AND manager_id=? AND project_id=? AND revision=? AND daily_limit=?`)
       .bind(w,actor.userId,requestId,number,ext,agentId,projectId,revision+1,limit).first()
-    if(same)return reply(revision+1,true)
+    if(same)return lineReceipt(revision+1,true)
     throw conflict()
   }
   if(revision!==budget.revision)return repeated()
@@ -78,5 +77,5 @@ export async function changeLineBudget(data:unknown,db:D1Database,actor:Resolved
       at,budget.ceiling,limit,requestId,...fence.values,w,providerId,ext,agentId,projectId,w,number,revision,
       Number(limit<budget.ceiling),w,number,at).run()
   await actor.validate(db)
-  return changed.meta.changes?reply(revision+1,false):repeated()
+  return changed.meta.changes?lineReceipt(revision+1,false):repeated()
 }

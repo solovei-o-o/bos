@@ -1,3 +1,4 @@
+import {dayOffset as dateOffset} from '../../lib/utc-day.ts'
 import './admin-review.css'
 import './admin-features.css'
 import {ui} from '../i18n/interface'
@@ -48,7 +49,6 @@ const number = (value: unknown) => typeof value === 'number' ? new Intl.NumberFo
 const money = (value: unknown, currency: unknown = 'USD') => typeof value === 'number' && Number.isFinite(value) && typeof currency === 'string' && /^[A-Z]{3}$/.test(currency) ? new Intl.NumberFormat(localeFormat(), { style: 'currency', currency, maximumFractionDigits: 1 }).format(value) : tr("Нет данных")
 const stat = (row: Record<string, unknown>, ...keys: string[]) => keys.map(k => row[k]).find(v => typeof v === 'number')
 
-const dateOffset = (day: string, offset: number) => new Date(Date.parse(day+'T00:00:00Z')+offset*86400000).toISOString().slice(0,10)
 const periods = [
   {id:'today', offset:0, name:{uk:ukText('Сегодня'), en:'Today',ru:'Сегодня',he:'היום'}},
   {id:'week', offset:-6, name:{uk:ukText('7 дней'), en:'Last 7 days',ru:'7 дней',he:'7 ימים'}},

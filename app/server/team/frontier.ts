@@ -1,6 +1,5 @@
-import {Buffer} from 'node:buffer'
 import {z} from 'zod'
-import {verifyAgent,agentProof,pairCode,type Protocol} from './agent-proof.ts'
+import {verifyAgent,agentProof,readPairCode,type Protocol} from './agent-proof.ts'
 import {areas,choices,clients,type Activity,type Area,type Client,type Control,type Grant} from '../../lib/frontier.ts'
 import {kyivDay} from '../../lib/team.ts'
 import {resolveLinkedCredential,type AccountEnvironment} from '../accounts.ts'
@@ -15,7 +14,12 @@ import {requestSummary} from './requests.ts'
 
 const key=z.string().regex(/^[A-Za-z0-9_-]{43}$/)
 const digest=z.string().regex(/^[a-f0-9]{64}$/)
-const code=z.string().regex(pairCode)
+const code=z.string().transform((value,ctx)=>{
+  const parsed=readPairCode(value)
+  if(parsed)return parsed
+  ctx.addIssue({code:'custom',message:'Invalid pairing code'})
+  return z.NEVER
+})
 const command=z.discriminatedUnion('action',[
   z.object({action:z.literal('allow'),code,areas:z.array(z.enum(areas)).min(1).max(3),
     minutes:z.union([z.literal(5),z.literal(15),z.literal(30)]),allowReview:z.boolean()}).strict(),
@@ -35,7 +39,7 @@ const address=(env:TeamEnv,row:Pick<Row,'id'|'seat'|'created'|'expires'>)=>
 const seatOf=(t:Team)=>sha(JSON.stringify(['frontier/1',t.workspace,t.key,t.actor.userId]))
 const subject=(key:string,protocol:Protocol)=>sha((protocol==='BOS2'?'bos.frontier/2:':'bos.frontier/1:')+key)
 const boundTo=(env:TeamEnv,row:Row)=>JSON.parse(unpack(env,address(env,row),row.bound)) as Bound
-const configured=(env:TeamEnv)=>env.ASTRA_TEAM_GATEWAY==='7.7.7'&&!!env.BOS_AGENT_STAMP&&hasKey(env)
+const configured=(env:TeamEnv)=>env.ASTRA_TEAM_GATEWAY==='8.0.0'&&!!env.BOS_AGENT_STAMP&&hasKey(env)
 export const isRoot=(t:Team,env:TeamEnv)=>t.owner&&t.actor.authMethod==='chatgpt'&&
   !!env.BOS_OWNER_PIN?.(t.actor.userId,t.actor.email?.toLowerCase()??'')
 async function permitted(t:Team,area:Area){return allowedReport(t,area)}
@@ -50,11 +54,6 @@ async function identify(t:Team,env:TeamEnv){
   if(!stamp)throw forbidden()
   return stamp
 }
-const canonical=(s:string,n:number)=>{
-  const raw=Buffer.from(s,'base64url')
-  if(raw.length!==n||raw.toString('base64url')!==s)throw invalid()
-  return new Uint8Array(raw)
-}
 async function store(req:Request,t:Team,env:TeamEnv,seat:string){
   const p=await input(req,command)
   const {db,fence}=t,now=Date.now()
@@ -64,11 +63,9 @@ async function store(req:Request,t:Team,env:TeamEnv,seat:string){
     if(!session)throw forbidden()
     if(new Set(p.areas).size!==p.areas.length)throw invalid()
     for(const name of p.areas)if(!await permitted(t,name))throw forbidden()
-    const [,client,publicKey]=p.code.split('.')
-    const protocol=p.code.startsWith('BOS2.')?'BOS2':'BOS1'
-    canonical(publicKey,32)
+    const {client,publicKey,protocol}=p.code
     const row={id:subject(publicKey,protocol),seat,created:now,expires:now+p.minutes*60000}
-    const bound:Bound={protocol,issuer:new URL(req.url).origin,session,sso:!!sso,profile:t.revision,client:client as Client,stamp:await identify(t,env),
+    const bound:Bound={protocol,issuer:new URL(req.url).origin,session,sso:!!sso,profile:t.revision,client,stamp:await identify(t,env),
       areas:p.areas,allowReview:p.allowReview}
     const box=seal(env,address(env,row),JSON.stringify(bound))
     await t.validate()

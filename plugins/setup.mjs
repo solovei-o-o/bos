@@ -8,7 +8,7 @@ import {homedir} from 'node:os'
 import {pathToFileURL} from 'node:url'
 import {openServer} from './app-server.mjs'
 
-const release='7.7.7'
+const release='8.0.0'
 const catalogs=new Map([
   ['6.4.2','724c3d29a01524dbc69f57025f7ee482d4167a6ec8a0791571ae0898cbbc4287'],
   ['6.5.0','715ced53170031cc3d526d7f52043b79d4c43d5961d60e9b180bdf0dd3cda327']
@@ -286,6 +286,11 @@ export async function bootstrap(binary,op,expected,home=homedir(),open=openServe
   const catalogRoot=join(base,'Suite')
   const initial=directory(catalogRoot)
   let client=await open(binary,initial)
+  const releaseClient=async()=>{
+    const current=client
+    client=undefined
+    await current?.close()
+  }
   try{
     const account=async()=>identity(await client.call('account/read',{refreshToken:false}))
     const start=await account()
@@ -321,7 +326,7 @@ export async function bootstrap(binary,op,expected,home=homedir(),open=openServe
     if(!existsSync(file))writeFileSync(file,guide,{flag:'wx',mode:0o600})
     check(lstatSync(file).isFile()&&lstatSync(file).nlink===1&&canonical(file),'permission')
     if(op==='welcome'){
-      await client.close()
+      await releaseClient()
       const relay=existsSync(join(script,'..','work-chat.mjs'))?'../work-chat.mjs':'../macOS/work-chat.mjs'
       const {options,safe}=await import(relay)
       const result=await startIntro({binary,open,folder,owner:expected,thread:intro.thread,lang:intro.lang,team:intro.team===true,options,safe})
@@ -342,14 +347,14 @@ export async function bootstrap(binary,op,expected,home=homedir(),open=openServe
     await guard()
     let ids
     try{ids=await workThreads(client.call,folder,true,guard)}catch(e){throw phaseError(e,'thread')}
-    await client.close()
+    await releaseClient()
     client=await open(binary,initial)
     await guard()
     const confirmed=await workThreads(client.call,folder,false)
     await guard()
     check(ids.every((id,n)=>id===confirmed[n]),'verify')
     return {signedIn:true,owner:expected,installed,section,thread:ids[0],count:ids.length}
-  }finally{await client.close()}
+  }finally{await releaseClient()}
 }
 
 async function run(){

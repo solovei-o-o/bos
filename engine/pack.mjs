@@ -1,4 +1,5 @@
-import {createHash,generateKeyPairSync,sign} from 'node:crypto'
+import {fileSha256 as integrity} from '../tools/file-digest.mjs'
+import {generateKeyPairSync,sign} from 'node:crypto'
 import {readFileSync,readdirSync,existsSync,mkdirSync,rmSync,cpSync,writeFileSync,chmodSync,statSync,mkdtempSync} from 'node:fs'
 import {resolve,join} from 'node:path'
 import {execFileSync} from 'node:child_process'
@@ -12,7 +13,6 @@ const build=resolve('dist')
 const config=JSON.parse(read('package.json'))
 const id='Workspace-bOS-'+config.version
 const root=join(base,id)
-const integrity=p=>createHash('sha256').update(readFileSync(p)).digest('hex')
 const rebuild=!process.argv.includes('--built')
 function exec(name,args,where=import.meta.dirname){
   execFileSync(name,args,{cwd:where,env:{...process.env,COPYFILE_DISABLE:'1'},stdio:'inherit'})

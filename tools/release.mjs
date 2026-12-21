@@ -1,5 +1,5 @@
 // Local-only delivery. Never publish the target directory as a website.
-import {createHash} from 'node:crypto'
+import {fileSha256 as digest} from './file-digest.mjs'
 import {cpSync,copyFileSync,readFileSync,writeFileSync,existsSync,mkdirSync,readdirSync,realpathSync,
   lstatSync,mkdtempSync,rmSync,renameSync,symlinkSync,readlinkSync} from 'node:fs'
 import {isAbsolute,dirname,resolve,join,basename} from 'node:path'
@@ -14,7 +14,6 @@ process.umask(0o077)
 const repo=realpathSync(resolve(import.meta.dirname,'..'))
 const engine=join(repo,'engine'), server=join(engine,'node_modules/release')
 const read=path=>readFileSync(path,'utf8')
-const digest=path=>createHash('sha256').update(readFileSync(path)).digest('hex')
 const exec=(name,args,cwd=repo,show=false)=>execFileSync(name,args,{cwd,encoding:'utf8',
   env:{...process.env,COPYFILE_DISABLE:'1'},stdio:show?'inherit':['ignore','pipe','inherit']})?.trim()
 const call=(name,...args)=>exec(name,args,repo,true)
@@ -164,6 +163,10 @@ try{
   sums(company)
   copyFileSync(join(extracted,'README.md'),join(delivery,'README.md'))
   copyFileSync(join(repo,'INSTALL-WITH-CHATGPT.md'),join(delivery,'INSTALL-WITH-CHATGPT.md'))
+  const guides=folder(join(delivery,'docs'))
+  const included=['INFINITY.md','MANAGED.md','DEVELOPMENT.md']
+  for(const name of included)copyFileSync(join(repo,'docs',name),join(guides,name))
+  for(const name of included)guideLinks(delivery,'docs/'+name)
   guideLinks(delivery,'README.md')
   guideLinks(delivery,'INSTALL-WITH-CHATGPT.md')
   const bundle=join(developer,'bOS.bundle')

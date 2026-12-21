@@ -1,14 +1,12 @@
+import {prepareFor} from './bindings.ts'
+import {isoDate as day} from '../lib/utc-day.ts';
+import {calendarDate as date} from './calendar-date.ts';
 import { validBooking } from './payment-calendar.ts';
 import {z} from 'zod';
 import {type ResolvedSiteActor,membershipFence} from './accounts.ts';
 import {financeSpendCte} from './core-finance.ts';
 import {RequestDenied} from './identity.ts';
 
-const day=(time:number)=>new Date(time).toISOString().slice(0,10);
-const date=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(s=>{
-  const t=Date.parse(s+'T00:00:00Z');
-  return Number.isFinite(t)&&day(t)===s;
-});
 const id=z.string().trim().min(1).max(160).regex(/^[^\u0000-\u001F\u007F]+$/);
 const filters=z.object({from:date.default(()=>day(Date.now()-29*86400000)),to:date.default(()=>day(Date.now())),
   projectId:id.optional(),sourceId:id.optional(),page:z.coerce.number().int().positive().max(1000000).default(1)})
@@ -21,8 +19,7 @@ type BudgetRow={id:string;version:number;title:string;currency:string;revenue:nu
 const emptyStages=():GrowthFunnel=>({leads:0,valid:0,qualified:0,appointments:0,sales:0,cms:0,missingCost:0});
 const stages=['leads','valid','qualified','appointments','sales','cms','missingCost'] as const;
 const key=(column:string,id:string|undefined)=>id?' AND '+column+'=?':'';
-type Param=string|number|null;
-function requireRead(a:ResolvedSiteActor){
+export function requireGrowthRead(a:ResolvedSiteActor){
   if(!['owner','admin','finance'].includes(a.appRole))throw new RequestDenied(403,'growth_forbidden','Financial reporting access required.');
 }
 function exact(value:number){
@@ -31,12 +28,12 @@ function exact(value:number){
 }
 
 export async function readGrowth(db:D1Database,a:ResolvedSiteActor,input:unknown={}){
-  requireRead(a);await a.validate(db);
+  requireGrowthRead(a);await a.validate(db);
   const f=filters.parse(input),w=a.workspaceId;
   const lower=f.from+'T00:00:00.000Z',upper=day(Date.parse(f.to+'T00:00:00Z')+86400000)+'T00:00:00.000Z';
   const where=(alias:string)=>key(alias+'.project_id',f.projectId)+key(alias+'.source_id',f.sourceId);
   const scope=[...(f.projectId?[f.projectId]:[]),...(f.sourceId?[f.sourceId]:[])];
-  const prepare=(sql:string,...params:Param[])=>db.prepare(sql).bind(...params);
+  const prepare=prepareFor(db);
   const member=membershipFence(a);
   // Feedback is an event stream; a lead can have repeated events and several historical deliveries.
   const cohort=prepare(`WITH spend_days AS MATERIALIZED (
@@ -130,12 +127,4 @@ export async function readGrowth(db:D1Database,a:ResolvedSiteActor,input:unknown
       return {...r,spend:amounts,pooled,unitCost:cost};
     }),page:f.page,more:ordered.length>start+perPage,
     plans:plans.results.slice(0,10) as BudgetRow[],morePlans:plans.results.length>10};
-}
-
-export async function handleGrowth(request:Request,db:D1Database,a:ResolvedSiteActor){
-  const url=new URL(request.url);if(url.pathname!=='/api/core/growth')return null;
-  requireRead(a);
-  if(request.method!=='GET')throw new RequestDenied(405,'growth_method','Use GET.');
-  try{return Response.json(await readGrowth(db,a,Object.fromEntries(url.searchParams)));}
-  catch(e){if(e instanceof z.ZodError)throw new RequestDenied(422,'growth_invalid','Check the dates and filters.');throw e;}
 }

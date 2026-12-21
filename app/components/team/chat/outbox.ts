@@ -1,4 +1,5 @@
 'use client'
+import {guardDraft} from '../../draft-guard.ts'
 import {api,jsonBody} from '../../api'
 import {mentionsIn,type Mention} from '../../../lib/mentions'
 import {chatTarget,type SyncedDraft,type ChatTarget,type Quote} from '../../../lib/messenger'
@@ -185,7 +186,7 @@ export class Outbox {
   pending=()=>[...this.rows.values()].some(({note})=>!!note.file||note.state!=='synced')
   attach(){
     this.controller=new AbortController()
-    const unload=(e:BeforeUnloadEvent)=>{if(this.pending()&&e.isTrusted){e.preventDefault();e.returnValue=''}}
+    const release=guardDraft(true,this.pending)
     const hidden=()=>{
       if(!document.hidden)return
       for(const item of this.rows.values()){
@@ -199,14 +200,13 @@ export class Outbox {
       }
     }
     window.addEventListener('online',connected)
-    window.addEventListener('beforeunload',unload)
     document.addEventListener('visibilitychange',hidden)
     return ()=>{
       this.controller.abort()
       for(const item of this.rows.values()){window.clearTimeout(item.timer);window.clearTimeout(item.idle)}
       this.rows.clear()
       window.removeEventListener('online',connected)
-      window.removeEventListener('beforeunload',unload)
+      release()
       document.removeEventListener('visibilitychange',hidden)
     }
   }

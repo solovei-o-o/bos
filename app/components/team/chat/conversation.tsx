@@ -1,4 +1,5 @@
 'use client'
+import {draftsAllowNavigation} from '../../draft-guard'
 import {Fragment,useContext,useEffect,useEffectEvent,useLayoutEffect,useRef,useState} from 'react'
 import {Link2,Archive,ArchiveRestore,ArrowDown,AtSign,Bell,BellOff,Bookmark,Info,LockKeyhole,Pin,PinOff,Search,Trash2,X,ChartNoAxesColumn,CalendarClock} from 'lucide-react'
 import {kyivDay,type Room} from '../../../lib/team'
@@ -196,7 +197,7 @@ export function ConversationView({sources,link,external,source,start,rows,onCont
   const navigate=(path:string)=>{
     if(!editor)return false
     if(document.querySelector('dialog[open]:not(.ym-messenger-window),[aria-modal=true]')||
-      !window.dispatchEvent(new Event('beforeunload',{cancelable:true}))){notify(t('imDeskHold'),'error');return}
+      !draftsAllowNavigation()){notify(t('imDeskHold'),'error');return}
     return openLink(path)
   }
   const go=(m:ChatLine)=>{

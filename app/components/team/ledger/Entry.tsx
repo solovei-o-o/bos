@@ -1,6 +1,7 @@
-import {useRef,useState,type FormEvent} from 'react'
+import {useState,type FormEvent} from 'react'
 import {ArrowRight,Check,ShieldCheck} from 'lucide-react'
-import {Modal,send,uid} from '../tools'
+import {useSubmission} from '../../requests'
+import {Modal} from '../tools'
 import {type Props,type Draft,type ImportRow,type Label,decimal,kinds,endpoint,parseMoney,name} from './model'
 
 function message(e:unknown,w:Label){
@@ -36,7 +37,7 @@ function parseSheet(raw:string,c:string){
 export function Entry({d,t,f,date,draft,close,done}:Props&{draft:Draft;close:()=>void;done:()=>void}){
   const {kind:k,document:r,budget,movement:m,bank}=draft,c=d.currency
   const [busy,lock]=useState(false),[issue,error]=useState(''),[confirm,review]=useState<Record<string,unknown>>()
-  const previous=useRef<{hash:string;id:string}|null>(null)
+  const request=useSubmission()
   const [node,setNode]=useState(budget?.node??d.nodes[0]?.id??'core'),[source,setSource]=useState('')
   const [gross,give]=useState(k==='receipt'||k==='settle'?decimal(r!.remaining,c):budget?.limit!=null?decimal(budget.limit,c):''),[rate,setRate]=useState('10')
   const [rows,load]=useState<ImportRow[]>([])
@@ -84,14 +85,12 @@ export function Entry({d,t,f,date,draft,close,done}:Props&{draft:Draft;close:()=
   }
   const run=async(event:FormEvent<HTMLFormElement>)=>{
     event.preventDefault()
-    if(busy)return
+    if(busy||request.pending)return
     error('')
     try{
       if(!confirm){review(fields(new FormData(event.currentTarget)));return}
       lock(true)
-      const hash=JSON.stringify(confirm)
-      if(previous.current?.hash!==hash)previous.current={hash,id:uid()}
-      await send(endpoint,{...confirm,requestId:previous.current.id})
+      await request.submit(endpoint,confirm)
       done()
     }catch(e){error(message(e,t));review(undefined)}
     finally{lock(false)}

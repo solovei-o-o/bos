@@ -1,4 +1,5 @@
 'use client'
+import {guardDraft} from '../draft-guard.ts'
 import {PrimaryTools} from '../integrations/primary-tools'
 import {WorkMenuButton} from '../work-menu/context'
 import {openLink} from '../team/tools'
@@ -245,9 +246,9 @@ export function ManagerWorkspace({ session, apiClient }: { session: Session; api
       setSearch(next.list?.search||'');setQuerySearch(next.list?.search.trim()||'');setPage(next.list?.page||1);setFiltersOpen(next.list?.filtersOpen||false)
       setSelected(next.selected);setSelectedTab(next.section);setOrderedIds(next.order)
     }
-    function beforeUnload(event:BeforeUnloadEvent){if(rowDirty.current){event.preventDefault();event.returnValue=''}}
-    window.addEventListener('popstate',pop);window.addEventListener('beforeunload',beforeUnload)
-    return ()=>{window.removeEventListener('popstate',pop);window.removeEventListener('beforeunload',beforeUnload)}
+    const release=guardDraft(false,()=>rowDirty.current)
+    window.addEventListener('popstate',pop)
+    return ()=>{window.removeEventListener('popstate',pop);release()}
   },[account,canSeeAll,canSupervise,defaultScope,mayLeave])
   useEffect(()=>{
     const position=restoring.current

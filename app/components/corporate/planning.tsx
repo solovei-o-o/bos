@@ -2,9 +2,9 @@
 import {useLivePanel} from './live-panel'
 import {assistantUrl} from '../../lib/assistant-adapters'
 import {registerLanguages} from '../i18n/uk.ts'
-import { useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { WorkMenuButton } from '../work-menu/context'
-import { api, jsonBody } from '../api'
+import {useSubmission} from '../requests'
 import { useI18n, localeMetadata } from '../i18n'
 import { symText } from './symbiotic-copy'
 import { goalCopy,goalTitle } from './goals-copy'
@@ -173,7 +173,7 @@ export function PlanningPanel() {
   const [period,setPeriod]=useState(start.range),[draft,setDraft]=useState(start.range),[node,setNode]=useState(start.node),[page,setPage]=useState(1)
   const [serial,setSerial]=useState(0),[busy,setBusy]=useState(false)
   const [writeError,setError]=useState<keyof PlanLabels|null>(null),[saved,setSaved]=useState(false)
-  const key=useRef<{payload:string;id:string}|null>(null),lock=useRef(false)
+  const request=useSubmission()
   const q=new URLSearchParams({...period,page:String(page),...(assignee?{assigneeId:assignee}:{}),...(node?{nodeId:node}:{}),...(entryId?{entryId}:{})})
   const {data,error:readFailed}=useLivePanel<Plan>(path+'?'+q,{version:serial,poll:0})
   const loading=!data&&!readFailed
@@ -187,13 +187,11 @@ export function PlanningPanel() {
     }
     setPage(1);setDraft(next);setPeriod(next);setSaved(false)}
   async function write(p:Record<string,unknown>) {
-    if(lock.current)return false
-    lock.current=true;setBusy(true);setSaved(false);setError(null)
-    const payload=JSON.stringify(p)
-    if(key.current?.payload!==payload)key.current={payload,id:crypto.randomUUID()}
-    try{await api(path,{method:'POST',...jsonBody({...p,requestId:key.current.id})});key.current=null;setSaved(true);setSerial(v=>v+1);return true}
+    if(request.pending)return false
+    setBusy(true);setSaved(false);setError(null)
+    try{await request.submit(path,p);setSaved(true);setSerial(v=>v+1);return true}
     catch(e){const s=(e as {status?:number}).status;setError(s===409?'stale':s===422?'invalid':'error');return false}
-    finally{lock.current=false;setBusy(false)}
+    finally{setBusy(false)}
   }
   const fmt=new Intl.DateTimeFormat(localeMetadata[locale].format,{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})
   const paths=nodePaths(data?.nodes??[],l)

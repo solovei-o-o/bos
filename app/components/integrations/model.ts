@@ -1,3 +1,4 @@
+import {requestError} from '../../lib/request-error.ts'
 export type IntakeKey = { sourceId: string; projectId: string; sourceName: string; active: boolean; sourceActive: boolean; keySuffix: string; revision: number; createdAt: string; updatedAt: string }
 export type IntakeKeys = { keys: IntakeKey[]; endpoint: string | null }
 export type EventDestination = { id: string; name: string; scopeType: 'project' | 'source' | 'client'; projectId: string; sourceId?: string; clientId?: string; endpoint: string; active: boolean; revision: number; events: string[]; retrySafe: boolean; hasSecret: boolean; createdAt: string; updatedAt: string }
@@ -20,9 +21,7 @@ export function buildUtmLink(destination: string, values: Record<string, string>
 }
 
 export function integrationError(cause: unknown): string {
-  if (cause instanceof Error && 'code' in cause && typeof cause.code === 'string' && /^[a-z][a-z0-9_]{2,100}$/.test(cause.code)
-    && cause.message.length > 0 && cause.message.length <= 1000 && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(cause.message)) return cause.message
-  return 'Не удалось выполнить действие интеграции. Проверьте соединение и повторите.'
+  return requestError(cause,/^[a-z][a-z0-9_]{2,100}$/)??'Не удалось выполнить действие интеграции. Проверьте соединение и повторите.'
 }
 
 export function queueLabel(state: string): string {

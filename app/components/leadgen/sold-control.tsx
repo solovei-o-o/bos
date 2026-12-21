@@ -1,7 +1,7 @@
 'use client'
 import {useEffect,useState} from 'react'
 import {CheckCircle2} from 'lucide-react'
-import {ukText} from '../i18n/uk'
+import {labelsFor} from '../i18n/uk'
 import {useI18n} from '../i18n'
 import {jsonBody} from '../api'
 import {amountToMinor} from '../../lib/sales-amounts'
@@ -25,7 +25,7 @@ export function SoldControl(props:Props){
   return <Sale key={JSON.stringify([props.url,props.admin,props.resultRevision,props.leadRevision,retry])} {...props} reload={()=>refresh(n=>n+1)}/>
 }
 function Sale({apiClient,url,admin,locked,onBusy,onSaved,reload}:Props&{reload:()=>void}){
-  const {locale}=useI18n(),t=(en:string,ru:string,he:string)=>locale==='uk'?ukText(ru):locale==='en'?en:locale==='ru'?ru:he
+  const {locale}=useI18n(),t=labelsFor(locale)
   const [record,set]=useState<View>(),[busy,setBusy]=useState(false)
   const [managerId,choose]=useState(''),[amount,write]=useState(''),[complete,check]=useState(false)
   const [error,warn]=useState('')

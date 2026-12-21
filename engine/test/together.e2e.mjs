@@ -110,3 +110,35 @@ test('A real work sprint, the team room and the next meeting share one spatial v
     assert.deepEqual(issues,[])
   }catch(err){await snap(p,'co-op-error');throw err}
 })
+
+test('Planner opens a single task or sprint editor, including overlapping link parameters',{timeout:45000},async t=>{
+  const {a,staff:p,owner,issues}=await fixture(t,{config:false})
+  const day=new Date().toISOString().slice(0,10)
+  async function add(kind,title){
+    const created=await a.query('/api/core/planning',{headers:{cookie:owner.cookie},body:{
+      action:'create_entry',requestId:crypto.randomUUID(),nodeId:'core',kind,title,startDate:day,endDate:day}})
+    assert.equal(created.status,201,created.data?.code)
+    return created.data.id
+  }
+  const title='TEST · Plan a call',sprint='TEST · Service week'
+  const id=await add('task',title)
+  await add('sprint',sprint)
+  const forms=p.locator('.yw-planner dialog[open] form.ym-form')
+  async function check(label){
+    const field=forms.locator('input[name=title]')
+    await field.first().waitFor()
+    assert.equal(await forms.count(),1)
+    assert.equal(await field.inputValue(),label)
+    await p.keyboard.press('Escape')
+    await forms.waitFor({state:'hidden'})
+  }
+  await p.goto(a.origin+'/crm?view=plan&entry='+id+'&day='+day+'&create=task')
+  await check(title)
+  assert.equal(new URL(p.url()).searchParams.has('entry'),false)
+  const tab=p.locator('.yw-planner button').filter({hasText:sprint})
+  await tab.click()
+  await p.locator('.yw-sprint-info .ym-link').click()
+  await check(sprint)
+  assert.equal(await tab.getAttribute('aria-pressed'),'true')
+  assert.deepEqual(issues,[])
+})

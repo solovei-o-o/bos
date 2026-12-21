@@ -6,6 +6,20 @@ import {newPasswordVerifier,resolveSiteActor} from '../runtime/core.mjs'
 import {rate,requireThat,permit} from '../runtime/rooms/base.mjs'
 import {logOperation} from '../runtime/suite.mjs'
 
+// Both connector credentials and per-seat visibility policies live in
+// bos_edge_keys. Each caller binds its own key, purpose and row revision.
+export function readBinding(key,context,box){
+  const data=Buffer.from(box,'base64')
+  const cipher=createDecipheriv('aes-256-gcm',key,data.subarray(0,12))
+  cipher.setAAD(Buffer.from(context))
+  cipher.setAuthTag(data.subarray(-16))
+  return JSON.parse(Buffer.concat([cipher.update(data.subarray(12,-16)),cipher.final()]).toString())
+}
+export function writeBinding(key,context,data){
+  const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',key,iv)
+  cipher.setAAD(Buffer.from(context))
+  return Buffer.concat([iv,cipher.update(Buffer.from(JSON.stringify(data))),cipher.final(),cipher.getAuthTag()]).toString('base64')
+}
 export function configured(context){
   const {env,key}=context
   const material=Buffer.from(key('connectors'),'hex'),db=env.DB.handle
@@ -13,10 +27,7 @@ export function configured(context){
   const rev=stored?.rev||0
   let values={}
   if(stored){
-    const data=Buffer.from(stored.box,'base64')
-    const cipher=createDecipheriv('aes-256-gcm',material,data.subarray(0,12))
-    cipher.setAAD(Buffer.from('links/1/'+rev));cipher.setAuthTag(data.subarray(-16))
-    values=connections(JSON.parse(Buffer.concat([cipher.update(data.subarray(12,-16)),cipher.final()]).toString()))
+    values=connections(readBinding(material,'links/1/'+rev,stored.box))
     Object.assign(env,values)
   }
   const current=()=>db.prepare("SELECT rev FROM bos_edge_keys WHERE purpose='links'").get()?.rev||0
@@ -25,9 +36,7 @@ export function configured(context){
     const next={...values}
     for(const name of clear)delete next[name]
     connections(Object.assign(next,patch))
-    const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',material,iv)
-    cipher.setAAD(Buffer.from('links/1/'+(rev+1)))
-    const box=Buffer.concat([iv,cipher.update(Buffer.from(JSON.stringify(next))),cipher.final(),cipher.getAuthTag()]).toString('base64')
+    const box=writeBinding(material,'links/1/'+(rev+1),next)
     return ()=>{
       requireThat(current()===rev,409,'stale_settings')
       db.prepare("INSERT OR REPLACE INTO bos_edge_keys VALUES('links',?,?)").run(rev+1,box)

@@ -1,4 +1,5 @@
 import type {ConversationDrafts} from './conversation-drafts'
+import {watchReads} from '../../lib/refresh-loop.ts'
 import {words} from '../../lib/journey'
 import type {Inquiry,DeskFilter} from './types'
 import {createContext,useCallback,useContext,useEffect,useRef,useState} from 'react'
@@ -19,32 +20,18 @@ export function useService(allowed:boolean){
   const [data,set]=useState<Counts>()
   useEffect(()=>{
     if(!allowed){set(undefined);return}
-    let watching=true,busy=false,timer=0,again=false,errors=0
-    const stop=new AbortController()
-    const refresh=async()=>{
-      clearTimeout(timer)
-      if(!watching||document.hidden)return
-      if(busy){again=true;return}
-      busy=true
+    let errors=0
+    return watchReads(async request=>{
       try{
-        const value=await api<Counts>('/api/bos/clients',{method:'POST',...jsonBody({action:'signals'}),signal:stop.signal})
-        if(!watching)return
+        const value=await api<Counts>('/api/bos/clients',{method:'POST',...jsonBody({action:'signals'}),signal:request})
+        if(request.aborted)return
         set(previous=>JSON.stringify(previous)===JSON.stringify(value)?previous:value)
         errors=0
       }catch{
-        if(watching){set(undefined);errors++}
-      }finally{
-        busy=false
-        if(watching)timer=window.setTimeout(refresh,again?100:errors?Math.min(errors*7000,60000):document.hasFocus()?4200:9500)
-        again=false
+        if(!request.aborted){set(undefined);errors++}
       }
-    }
-    window.addEventListener(signal,refresh)
-    document.addEventListener('visibilitychange',refresh)
-    window.addEventListener('focus',refresh)
-    void refresh()
-    return ()=>{watching=false;clearTimeout(timer);stop.abort();window.removeEventListener(signal,refresh)
-      document.removeEventListener('visibilitychange',refresh);window.removeEventListener('focus',refresh)}
+    },()=>errors?Math.min(errors*7000,60000):document.hasFocus()?4200:9500,
+    {focus:true,refreshEvent:signal,trailingDelay:100}).stop
   },[allowed])
   return allowed?data:undefined
 }

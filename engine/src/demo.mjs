@@ -1,17 +1,11 @@
 // Only bundled by the native app. Disposable, encrypted tenant. No command
 // line secrets, disk key, network integrations or routes into an existing site.
-import {randomBytes,randomInt,randomUUID} from 'node:crypto'
-import {tmpdir} from 'node:os'
-import {mkdtempSync,rmSync} from 'node:fs'
-import {join} from 'node:path'
-import {createInterface} from 'node:readline'
-import {pathToFileURL} from 'node:url'
-const root=new URL(import.meta.dirname.endsWith('/mac')?'../runtime/':'../dist/runtime/',import.meta.url)
-const load=name=>import(new URL(name+'.mjs',root))
-const {init,open,check,workspace}=await load('instance')
-const {resources,listen}=await load('http')
+import {randomUUID} from 'node:crypto'
+import {load,openPreview,runPreview} from './preview-runtime.mjs'
+const {check,workspace}=await load('instance')
+const {resources}=await load('http')
 const {handleSiteApi}=await load('core')
-const {customerApi,trimCalls}=await load('rooms/handler')
+const {customerApi}=await load('rooms/handler')
 
 const scenario={
   uk:['Марта','Привіт! Хочу обговорити проєкт. Коли можемо зустрітися в п’ятницю?'],
@@ -41,25 +35,9 @@ async function seed(store,account,locale){
 }
 export async function demo(locale){
   check(Object.hasOwn(scenario,locale))
-  const base=mkdtempSync(join(tmpdir(),'bos-scene-')),dir=join(base,'studio')
-  const master=randomBytes(32)
-  let run,store,timer,closing
-  async function dispose(){
-    clearInterval(timer)
-    try{await run?.stop()}finally{
-      try{store?.close()}finally{rmSync(base,{recursive:true,force:true})}
-    }
-  }
-  const close=()=>closing??=dispose()
-  try{
-    const account={company:'Forma Studio · DEMO',email:'studio@demo.example',password:randomUUID(),
-      origin:'https://localhost:'+randomInt(15000,45100)}
-    if(process.env.BOS_LOOPBACK_HYBRID==='required')account.strictHybrid=true
-    await init(dir,master,account,randomUUID())
-    store=open(dir,master)
-    master.fill(0)
+  return openPreview({prefix:'bos-scene-',folder:'studio',company:'Forma Studio · DEMO',
+    email:'studio@demo.example',ports:[15000,45100]},async(store,account)=>{
     const identity=await seed(store,account,locale)
-    account.password=''
     const asset=resources()
     // This is the whole HTTP surface. No company login, connector, clock,
     // visitor creation, upload, invite, attachment or remote assistant route.
@@ -78,28 +56,7 @@ export async function demo(locale){
       }
       return Response.json({code:'demo_scope'},{status:404})
     }
-    run=await listen(store,{bind:'127.0.0.1',disableJobs:true,route})
-    timer=setInterval(()=>trimCalls(store.env),5000).unref()
-    return {status:{ready:true,origin:run.u.origin,pin:run.cert.fingerprint256,...identity},close}
-  }catch(e){await close();throw e}
-  finally{master.fill(0)}
+    return {identity,route}
+  })
 }
-async function main(){
-  check(!process.stdin.isTTY&&!process.stdout.isTTY&&process.argv.length===2)
-  process.umask(0o077)
-  const input=createInterface({input:process.stdin,terminal:false,historySize:0})
-  const stop=()=>input.close()
-  process.once('SIGTERM',stop);process.once('SIGINT',stop);process.stdout.on('error',stop)
-  let current
-  try{
-    for await(const line of input){
-      if(current)break
-      current=await demo(line)
-      process.stdout.write(JSON.stringify(current.status)+'\n')
-    }
-  }finally{input.close();await current?.close();process.stdin.destroy()}
-}
-if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url)main().catch(()=>{
-  process.exitCode=1
-  if(!process.stdout.isTTY)process.stdout.write('{"ready":false}\n')
-})
+runPreview(import.meta.url,demo)

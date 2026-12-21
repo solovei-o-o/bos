@@ -9,6 +9,7 @@ export type Action='left'|'right'|'up'|'down'|'in'|'out'|'home'|'focus'|'guide'|
 export type Stage={
   control:(action:Action)=>void
   select:(id:number)=>void
+  mission:(m:import('./pilot').Mission)=>void
   motion:(enabled:boolean)=>void
   crew:(list:Orbit[])=>void
   progress:(fraction:number)=>void
@@ -141,6 +142,7 @@ export function mount(options:Start):Stage{
     const world=(officeMode?office:core)(art,shapes)
     const fleet=satellites(art,world,officeMode)
     const markers=pins(host,world,officeMode)
+    const surface=host.closest<HTMLElement>('.b3')
     const caption=host.querySelector<HTMLElement>('[data-track-cursor]')
     const spot=new T.Vector3()
     const pointers=new Map<number,{x:number;y:number}>()
@@ -200,7 +202,7 @@ export function mount(options:Start):Stage{
       if(animating)t+=dt
       try{
         if(change||dirty||!started)orient()
-        world.paint(t,dt,focus,still(),yaw)
+        world.paint(t,dt,focus,still(),yaw,surface?.dataset.pulse)
         fleet.paint(t,still(),yaw)
         const active=fleet.current()
         if(caption&&active){
@@ -268,7 +270,10 @@ export function mount(options:Start):Stage{
       const rect=canvas.getBoundingClientRect()
       cursor.set(2*(x-rect.left)/rect.width-1,1-2*(y-rect.top)/rect.height)
       ray.setFromCamera(cursor,camera)
-      if(art.copilot&&ray.intersectObject(art.copilot,true).length)return -2
+      if(art.copilot&&ray.intersectObject(art.copilot,true).some(hit=>{
+        for(let node:T.Object3D|null=hit.object;node;node=node.parent)if(!node.visible)return false
+        return true
+      }))return -2
       const peer=fleet.hit(ray)
       if(peer>=0)return -3-peer
       const found=ray.intersectObjects(art.targets,false)
@@ -365,6 +370,9 @@ export function mount(options:Start):Stage{
     })
     inView.observe(host)
     resize()
-    return {control,progress:f=>{fleet.progress(f);wake()},crew:list=>{fleet.update(list);wake()},select:id=>{focus=id;wake()},motion:allowed=>{moving=allowed;wake()},release}
+    const pulseObserver=new MutationObserver(()=>wake())
+    if(surface)pulseObserver.observe(surface,{attributes:true,attributeFilter:['data-pulse']})
+    art.onFree(()=>pulseObserver.disconnect())
+    return {control,mission:m=>{art.mission=m;wake()},progress:f=>{fleet.progress(f);wake()},crew:list=>{fleet.update(list);wake()},select:id=>{focus=id;wake()},motion:allowed=>{moving=allowed;wake()},release}
   }catch(e){release(true);throw e}
 }

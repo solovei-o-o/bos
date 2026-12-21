@@ -1,14 +1,10 @@
 import {recordPresence} from './signal-cache.mjs'
 import {createHmac} from 'node:crypto'
-import {validates,uid,isId,digest,permit,available,requireThat,current,emit,rate,one,destinations} from './base.mjs'
+import {validates,uid,isId,digest,permit,available,requireThat,current,emit,rate,one,destinations,mapsByDatabase} from './base.mjs'
 
 // Signaling and the current aid target live only in this process. No media,
 // ICE credentials, SDP or navigation trace belongs in history or a backup.
-const offices=new WeakMap()
-const rooms=db=>{
-  if(!offices.has(db))offices.set(db,new Map())
-  return offices.get(db)
-}
+const rooms=mapsByDatabase()
 const other=side=>side==='staff'?'client':'staff'
 const binder=(ctx,b)=>digest(JSON.stringify([ctx.session,ctx.person,b.tab]))
 const local=env=>['localhost','127.0.0.1'].includes(new URL(env.LEADGEN_SITE_ORIGIN).hostname)

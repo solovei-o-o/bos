@@ -142,7 +142,7 @@ export function open(dir,root){
     db.handle.transaction(()=>{currentTables(db.handle);productSchema(db.handle)}).immediate()
     store=new Store(join(dir,'objects'),objectKey,c.id)
     const env={
-      LEADGEN_OWNER_EMAIL:c.email,LEADGEN_SITE_ORIGIN:c.origin,LEADGEN_PUBLIC_INTAKE_URL:c.origin+'/v1/leads',ASTRA_TEAM_GATEWAY:'7.7.7',
+      LEADGEN_OWNER_EMAIL:c.email,LEADGEN_SITE_ORIGIN:c.origin,LEADGEN_PUBLIC_INTAKE_URL:c.origin+'/v1/leads',ASTRA_TEAM_GATEWAY:'8.0.0',
       TEAM_GOOGLE_DOMAIN:c.email.split('@')[1],TEAM_GOOGLE_OWNER_EMAIL:c.email,DB:db,BUCKET:store,
       ...c.service,...c.connectors,...serviceKeys(c),ASTRA_CHAT:teamSignals(),BOS_WEBHOOK_FETCH:webhookTransport(c.connectors),
       BOS_AGENT_STAMP:(role,id)=>createHmac('sha256',Buffer.from(c.service.ASTRA_DATA_KEY,'hex')).update(JSON.stringify(['bos/grant/1',c.id,role,id])).digest('hex'),

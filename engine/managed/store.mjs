@@ -1,6 +1,7 @@
 import {check,uid,uuid,constant,Problem,one} from './secure.mjs'
 
-export const roles=['buyer','finance']
+import {roles} from './seats.mjs'
+export {roles}
 export const visible=p=>({id:p.id,role:p.role,name:p.name,since:p.since})
 export const member=(s,id)=>s.people.find(p=>p.id===id)
 export function participant(s,id){

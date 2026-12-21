@@ -1,15 +1,15 @@
 'use client';
+import {utcDay as day} from '../../lib/utc-day.ts'
 import {useLivePanel} from './live-panel';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { api, jsonBody } from '../api';
+import {useSubmission} from '../requests';
 import { localeFormat, useI18n } from '../i18n';
 import { financeCurrencies, type FinanceReport } from './finance-types';
 import { paymentCopy } from './payment-copy';
 import { WorkMenuButton } from '../work-menu/context';
 import { paymentCategories, type PaymentCalendar as Calendar, type PlannedPayment, type PaymentCategory } from './payment-types';
 
-const day=(offset=0)=>new Date(Date.now()+offset*86400_000).toISOString().slice(0,10);
 const getRange=(month:string)=>{
   if(!month)return {from:day(),to:day(34)};
   const [year,number]=month.split('-').map(Number);
@@ -31,7 +31,8 @@ export function PaymentCalendarPanel({context,onBooking,onManual}:{
   const date=(d:string)=>new Intl.DateTimeFormat(format,{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'));
   const [month,setMonth]=useState(''),[selectedDate,setSelectedDate]=useState(''),[page,setPage]=useState(1),[tick,setTick]=useState(0);
   const [editor,setEditor]=useState<Editor|null>(null),[form,setForm]=useState(()=>fields()),[error,setError]=useState(''),[saved,setSaved]=useState(false),[busy,setBusy]=useState(false);
-  const dialog=useRef<HTMLDialogElement>(null),lastRequest=useRef({body:'',id:''}),pending=useRef(false);
+  const dialog=useRef<HTMLDialogElement>(null);
+  const request=useSubmission()
   const params=new URLSearchParams({...(selectedDate?{from:selectedDate,to:selectedDate}:getRange(month)),page:String(page)})
   const {data,error:loadError}=useLivePanel<Calendar>('/api/core/finance/calendar?'+params,{version:tick,poll:0})
   useEffect(()=>{if(editor&&!dialog.current?.open)dialog.current?.showModal();},[editor]);
@@ -40,9 +41,9 @@ export function PaymentCalendarPanel({context,onBooking,onManual}:{
     if(mode==='record'&&project?.length===1){values.projectId=project[0].id;const sources=context?.sources.filter(s=>s.projectId===values.projectId);if(sources?.length===1)values.sourceId=sources[0].id;}
     setForm(values);setError('');setSaved(false);setEditor({mode,item});
   };
-  function close(){if(pending.current)return; dialog.current?.close();setEditor(null);}
+  function close(){if(request.pending)return; dialog.current?.close();setEditor(null);}
   async function submit(e:FormEvent){
-    e.preventDefault();if(!editor||pending.current)return;
+    e.preventDefault();if(!editor||request.pending)return;
     const {mode,item}=editor;setError('');
     const command:Record<string,unknown>={action:mode};
     if(item){command.id=item.id;command.version=item.version;}
@@ -54,15 +55,14 @@ export function PaymentCalendarPanel({context,onBooking,onManual}:{
     }else if(mode==='record'){
       const media=item?.category==='media';Object.assign(command,{bookedOn:form.actualDate,reference:form.reference,projectId:media?form.projectId:null,sourceId:media?form.sourceId:null});
     }else if(mode==='void'||mode==='cancel')command.reason=form.reason;
-    const body=JSON.stringify(command);if(lastRequest.current.body!==body)lastRequest.current={body,id:crypto.randomUUID()};
-    pending.current=true;setBusy(true);
+    setBusy(true);
     try{
-      await api('/api/core/finance/calendar',{method:'POST',...jsonBody({...command,requestId:lastRequest.current.id})});
-      lastRequest.current={body:'',id:''};dialog.current?.close();setEditor(null);setSaved(true);setTick(x=>x+1);
+      await request.submit('/api/core/finance/calendar',command);
+      dialog.current?.close();setEditor(null);setSaved(true);setTick(x=>x+1);
       if(mode==='record'||mode==='void')onBooking();
     }catch(err){const code=(err as {code?:string}).code??'';
       setError(['payment_changed','payment_retry_conflict','finance_post_unavailable'].includes(code)?t.conflict:['finance_source_required','payment_invalid'].includes(code)?t.invalid:t.error);
-    }finally{pending.current=false;setBusy(false);}
+    }finally{setBusy(false);}
   }
   const pickMonth=(value:string)=>{setPage(1);setMonth(value);setSelectedDate('');setSaved(false);};
   const monthDays=month?Number(getRange(month).to.slice(-2)):0;
@@ -102,7 +102,7 @@ export function PaymentCalendarPanel({context,onBooking,onManual}:{
       </details><WorkMenuButton record/></article>)}</div>}
       {(page>1||data.more)&&<nav className="fin-pager"><button disabled={page<=1} onClick={()=>setPage(n=>n-1)}>{t.prev}</button><span>{t.page} {page}</span><button disabled={!data.more} onClick={()=>setPage(n=>n+1)}>{t.next}</button></nav>}
     </>}
-    {editor&&<dialog ref={dialog} className="fin-dialog" aria-labelledby="payment-action-title" onCancel={e=>{e.preventDefault();close();}} onClose={()=>{if(!pending.current)setEditor(null);}}>
+    {editor&&<dialog ref={dialog} className="fin-dialog" aria-labelledby="payment-action-title" onCancel={e=>{e.preventDefault();close();}} onClose={()=>{if(!request.pending)setEditor(null);}}>
       <form onSubmit={submit}><header className="fin-heading"><h3 id="payment-action-title">{modeNames[editor.mode]}</h3><button type="button" disabled={busy} onClick={close}>{t.close}</button></header>
       {editor.item&&<p>{editor.item.title} · {money(editor.item.amountMinor,editor.item.currency)}</p>}
       <fieldset disabled={busy}>

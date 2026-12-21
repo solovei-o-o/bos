@@ -1,3 +1,4 @@
+import {useDraftGuard} from '../draft-guard'
 import {usePrepared} from '../team/messenger-state'
 import { tr } from '../i18n/core'
 import { useI18n } from '../i18n'
@@ -36,7 +37,7 @@ export function ManualLeadDialog({data,apiClient,projectId,inbound,onClose,onSav
  const discardRef=useRef<HTMLDivElement>(null)
  useEffect(()=>{if(discard){discardRef.current?.scrollIntoView({block:'nearest'});discardRef.current?.focus({preventScroll:true})}},[discard])
  const close=()=>{if(busy)return;if(dirty)setDiscard(true);else onClose()}
- useEffect(()=>{if(!dirty)return;const prevent=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue=''};window.addEventListener('beforeunload',prevent);return()=>window.removeEventListener('beforeunload',prevent)},[dirty])
+ useDraftGuard(dirty)
  const draft=useRef(createLeadgenFormDraft())
  const sources=data.sources.filter(source=>source.active&&(!projectId||source.projectId===projectId))
  const desks=data.projects.filter(project=>project.active)

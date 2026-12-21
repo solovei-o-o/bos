@@ -4,6 +4,18 @@ import SwiftUI
 // exports a State macro whose plugin only ships in the full IDE.
 typealias ViewState<Value> = SwiftUI.State<Value>
 
+// Previews and icon generation are independent of AppKit. An installed
+// desktop window supplies its own visibility, including the detached pilot.
+private enum BOSWindowVisible: EnvironmentKey {
+    static let defaultValue = true
+}
+extension EnvironmentValues {
+    var bosWindowVisible: Bool {
+        get {self[BOSWindowVisible.self]}
+        set {self[BOSWindowVisible.self]=newValue}
+    }
+}
+
 extension Color {
     init(rgb: Int) {
         self.init(.sRGB, red: Double(rgb >> 16 & 255) / 255, green: Double(rgb >> 8 & 255) / 255,
@@ -95,12 +107,13 @@ struct Pilot: View {
     var animate = true
     var bright = false
     var sad = false
+    @Environment(\.bosWindowVisible) private var windowVisible
     @Environment(\.accessibilityReduceMotion) private var reduced
     @AppStorage("motion") private var motion = true
     @ViewState private var up = false
     var body: some View {
         let colors = Color.hull(pilot.color)
-        let live = animate && motion && !reduced
+        let live = windowVisible && animate && motion && !reduced
         ZStack(alignment: .bottomTrailing) {
             Canvas { c, box in
                 c.scaleBy(x: box.width / 120, y: box.height / 120)

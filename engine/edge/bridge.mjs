@@ -12,6 +12,7 @@ const secret=(value,use)=>{
   if(!/^[a-zA-Z0-9+\/]{43}=$/.test(value))throw Error('Link not provisioned')
   return crypto.subtle.importKey('raw',raw(value),{name:'HMAC',hash:'SHA-256'},false,[use])
 }
+import {seatRoles,version,officeProtocol} from '../managed/seats.mjs'
 const maxFile=7*1024*1024
 const staff=/^\/(?:crm|admin|buyer|owner|manager|tech|operations|core|access|supervisor|visit|client|work-order|tour)\/?$/
 const asset=/^\/(?:assets\/[\w@./-]+|(?:app|service|signin)\.css|(?:ym-notify|ym-auth|ym-studio|licenses)\/[\w.-]+|(?:branding|marks|icons|assets3d|images|fonts)\/[\w@./-]+)$/
@@ -104,7 +105,7 @@ export async function toOffice(req,env,ctx,request=fetch){
     const session=await readVisit(req,ctx,u.origin)
     if(session)headers.cookie=session
   }
-  const msg={v:1,host:env.BOS_EDGE_HOST,origin:u.origin,target:path+u.search,method,headers,
+  const msg={v:Number(officeProtocol),version,host:env.BOS_EDGE_HOST,origin:u.origin,target:path+u.search,method,headers,
     until:Date.now()+30000,id:crypto.randomUUID(),tenant:await ctx.key.tag('office','tenant'),company:env.BOS_COMPANY,
     roster,actor:actor.id,seq:ctx.s.seq,hash:await hash(bytes)}
   const payload=base(enc.encode(JSON.stringify(msg)))
@@ -115,7 +116,7 @@ export async function toOffice(req,env,ctx,request=fetch){
   if(callback(path))return finishGrant(r,u)
   if(r.status>=300&&r.status<400&&r.status!==304)return deny(502)
   const out=new Headers()
-  for(const k of ['content-type','content-security-policy','content-range','accept-ranges','content-disposition','permissions-policy','x-frame-options','cross-origin-resource-policy','x-content-type-options','referrer-policy','etag','retry-after','cache-control','x-bos-version','x-bos-verified','x-bos-revision','x-bos-if-current']){
+  for(const k of ['content-type','content-security-policy','content-range','accept-ranges','content-disposition','permissions-policy','x-frame-options','cross-origin-resource-policy','x-content-type-options','referrer-policy','etag','retry-after','cache-control','x-bos-version','x-bos-release','x-bos-protocol','x-bos-verified','x-bos-revision','x-bos-if-current']){
     if(r.headers.has(k))out.set(k,r.headers.get(k))
   }
   if(r.ok&&guestRoute(path))await writeVisit(r,ctx,u.origin,out)
@@ -132,12 +133,12 @@ export async function openEnvelope(req,env){
   const [,payload,mac]=/^bOS ([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]{43})$/.exec(auth)||[]
   if(!payload||!await crypto.subtle.verify('HMAC',await secret(env.BOS_EDGE_LINK,'verify'),raw(mac),enc.encode('office/1/'+payload)))return
   const msg=JSON.parse(dec.decode(raw(payload)))
-  if(msg.host!==u.origin||msg.v!==1||!validID(msg.id)||!validID(msg.actor)||!Number.isSafeInteger(msg.seq)||msg.seq<1||
+  if(msg.host!==u.origin||msg.v!==Number(officeProtocol)||!validID(msg.id)||!validID(msg.actor)||!Number.isSafeInteger(msg.seq)||msg.seq<1||
      msg.until<Date.now()||msg.until>Date.now()+35000||!/^[a-zA-Z0-9_-]{43}$/.test(msg.tenant)||
-     ![env.BOS_PUBLIC_URL,env.BOS_SITES_URL].includes(msg.origin)||!Array.isArray(msg.roster)||msg.roster.length>3||
+     ![env.BOS_PUBLIC_URL,env.BOS_SITES_URL].includes(msg.origin)||!Array.isArray(msg.roster)||msg.roster.length>Object.keys(seatRoles).length||
      msg.roster.filter(p=>p.role==='owner').length!==1||!msg.roster.some(p=>p.id===msg.actor)||
      new Set(msg.roster.map(p=>p.id)).size!==msg.roster.length||new Set(msg.roster.map(p=>p.role)).size!==msg.roster.length||
-     msg.roster.some(p=>!validID(p.id)||!['owner','buyer','finance'].includes(p.role)||typeof p.name!=='string'||p.name.length>64))return
+     msg.roster.some(p=>!validID(p.id)||!Object.hasOwn(seatRoles,p.role)||typeof p.name!=='string'||p.name.length>64))return
   const url=new URL(msg.target,msg.origin)
   if(url.origin!==msg.origin||!officeRequest(msg.method,url))return
   const bytes=await boundedBody(req,cap(url.pathname))

@@ -129,3 +129,9 @@
   .ym .br-screen .br-head .br-date{min-width:118px}
   .ym .br-screen .br-who select{max-width:min(39vw,150px);padding-inline:22px;font-size:14px}
 }
+.ym .br-card [data-history=ask]{margin-inline-start:auto;flex:none;min-height:44px;padding-inline:14px;gap:7px;background:#282947;color:#e5e0ff;border:1px solid #8782bd;border-radius:14px}
+.ym .br-card [data-history=ask]:is(:focus-visible,:hover){background:#414176;outline:2px solid #d3cbff}
+@container b3 (max-width:530px){
+  .ym .br-card [data-history=ask]{padding-inline:10px}
+  .ym .br-card [data-history=ask] span{display:none}
+}

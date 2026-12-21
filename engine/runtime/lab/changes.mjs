@@ -1,13 +1,12 @@
 // Shared by the native repository reviewer and the server. Proposed code is
 // always parsed as text and never executed or imported.
-import {createHash} from 'node:crypto'
 import {Buffer} from 'node:buffer'
-import {containsCredential} from '../core.mjs'
+import {containsCredential,sha256Hex as hash} from '../core.mjs'
 import {readSyntax,cssSyntax} from './syntax.mjs'
 import {advance} from './news.mjs'
 
 export const ensure=(v,why='source')=>{if(!v)throw Error(why)}
-export const hash=value=>createHash('sha256').update(value).digest('hex')
+export {hash}
 export const safeId=s=>/^[0-9a-f]{40}(?:[a-f0-9]{24})?$/.test(s)
 export const safeText=text=>typeof text==='string'&&!/[\x00-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069\ufeff\ud800-\udfff]/u.test(text)&&!containsCredential(text)
 const shape=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k))

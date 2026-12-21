@@ -1,3 +1,7 @@
+import {parser} from './parse-input.ts'
+import {query, all, type Param} from './bindings.ts'
+import {calendarDate as day} from './calendar-date.ts';
+import {receiptDigest as digest} from './fingerprint.ts';
 import {buyingLead} from '../lib/team-roles.ts';
 import {cardPatch,cardMutation} from './work-cards.ts';
 import { z } from 'zod';
@@ -11,16 +15,11 @@ import { configuredLists, clickUpPlanningId, clickUpPlanningTitle, readClickUpDe
 
 type Actor = ResolvedSiteActor;
 type PlanningReader = Pick<Actor,'workspaceId'|'membershipId'|'projectIds'|'appRole'> & Partial<Pick<Actor,'membershipRole'|'capabilities'>>;
-type Param = string | number | null;
 type Node = { id: string; parentId: string | null; title: string };
 type Project = { id: string; name: string; nodeId: string | null };
 type Recipient = { id: string; name: string; projectIds: string[]; appRole: string };
 type Entry = Score & { id: string; nodeId: string; kind: 'task'|'sprint'|'report'; title: string; body: string; startDate: string; endDate: string;
   launchFollowup:boolean|number; goalId:string|null; goalTitle:string|null; goalStage:string|null; sprintId: string | null; assigneeId: string; assignee: string; status: string; progress: string; revision: number };
-const query = (db: D1Database, sql: string, ...values: Param[]) => db.prepare(sql).bind(...values);
-async function all<T>(db: D1Database, sql: string, ...values: Param[]) {
-  return (await query(db, sql, ...values).all<T>()).results;
-}
 const execRole = (a: Pick<Actor,'appRole'>) => a.appRole === 'owner' || a.appRole === 'admin';
 const self = (a: Pick<Actor,'appRole'|'membershipId'>) => a.appRole === 'owner' ? '@owner' : a.membershipId ?? '';
 const scopedProjects = new Set(['manager','worker','sales_head','affiliate_manager','affiliate','buying_head']);
@@ -31,10 +30,6 @@ const conflict = () => new RequestDenied(409, 'plan_conflict', 'Данные и�
 const key = z.string().trim().min(1).max(160);
 const small = z.string().trim().min(1).max(160).regex(/^[^\u0000-\u001f\u007f]+$/);
 const body = z.string().trim().max(3000).regex(/^[^\u0000-\u0008\u000b-\u001f\u007f]*$/);
-const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(v => {
-  const parsed = Date.parse(v + 'T00:00:00Z');
-  return Number.isFinite(parsed) && new Date(parsed).toISOString().slice(0,10) === v;
-});
 const actions = z.discriminatedUnion('action', [
   z.object({action:z.literal('create_node'),requestId:key,parentId:key,title:small}).strict(),
   z.object({action:z.literal('link_project'),requestId:key,nodeId:key,projectId:key,previousNodeId:key.nullable()}).strict(),
@@ -50,11 +45,7 @@ const optionSchema = z.object({assigneeId:key.optional(),entryId:key.optional(),
   focus:z.enum(['tasks','upcoming','deadlines']).optional(),sprintId:key.optional(),
   taskStatus:z.enum(['planned','active','done','blocked','overdue']).optional(),page:z.coerce.number().int().min(1).max(10000).default(1)}).strict();
 type Options = z.input<typeof optionSchema>;
-function safe<T>(schema: z.ZodType<T>, value: unknown) {
-  const parsed = schema.safeParse(value);
-  if (!parsed.success) throw invalid();
-  return parsed.data;
-}
+const safe=parser(invalid);
 function range(input: Options) {
   const opts = safe(optionSchema, input);
   const today = new Date();
@@ -174,8 +165,6 @@ export async function readCorePlanning(db:D1Database, a:Actor, options:Options={
     canManage:execRole(a),clickUpConfigured:!!sources.length,clickUpLists,clickUpState,selfId:self(a),report:{tasks:summary?.tasks??0,done:summary?.done??0,overdue:summary?.overdue??0,
       reports:summary?.reports??0,leads:crm?.leads??null,confirmed:crm?.confirmed??null}};
 }
-const digest = async (v:unknown) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',
-  new TextEncoder().encode(JSON.stringify(v))))).map(x=>x.toString(16).padStart(2,'0')).join('');
 
 export function taskTarget(a:Actor,nodeId:string,assignee:string,sprintId:string|null,startDate:string,endDate:string) {
     // A project-bound assignment can only target an employee with the corresponding grant.

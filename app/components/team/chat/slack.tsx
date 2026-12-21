@@ -1,4 +1,5 @@
 'use client'
+import {watchReads} from '../../../lib/refresh-loop.ts'
 import {useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {ArrowLeft,ArrowUp,Check,CornerDownRight,Globe2,Hash,LockKeyhole,MessageCircle,MoreHorizontal,
   Paperclip,PenLine,RefreshCw,Search,Trash2,Unplug,UsersRound,X} from 'lucide-react'
@@ -49,15 +50,9 @@ function usePage<T extends {next?:string}>(active:boolean,args:object,interval:n
   },[active,key,merge])
   useEffect(()=>{
     if(!active)return
-    const update=()=>void call()
-    const handle=window.setInterval(update,interval)
-    update()
-    document.addEventListener('visibilitychange',update)
-    return ()=>{
-      clearInterval(handle)
-      document.removeEventListener('visibilitychange',update)
-      ref.current?.abort();ref.current=null
-    }
+    const pause=()=>{ref.current?.abort();ref.current=null}
+    const loop=watchReads(()=>call(),interval,{paused:pause})
+    return ()=>{loop.stop();pause()}
   },[active,call,interval])
   const result=active&&state?.key===key?state:undefined
   const retry=useCallback(()=>void call(undefined,true),[call])

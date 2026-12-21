@@ -12,7 +12,7 @@ echo '[3/5] Checking types and building the office and synthetic demo'
 node engine/build.mjs
 node site/rehearsal/build.mjs --self-hosted
 echo '[4/5] Testing access, isolation, finance and the ChatGPT connection flow'
-node --test --test-concurrency=1 tools/uniqueness.test.mjs engine/test/{single-schema,protection,lab,model-profile,finance,lead-brief,paired-day}.test.mjs engine/managed/test/ledger-migration.test.mjs
+node --test --test-concurrency=1 tools/uniqueness.test.mjs tools/workflows.test.mjs engine/test/{single-schema,protection,lab,model-profile,finance,lead-brief,paired-day}.test.mjs engine/managed/test/ledger-migration.test.mjs
 node --test plugins/test/*.test.mjs
 if [[ "$1" == check ]];then echo '[5/5] Checks complete. No installation requested.';exit 0;fi
 echo '[5/5] Compiling and checking the Mac application'

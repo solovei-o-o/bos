@@ -1,3 +1,4 @@
+import {watchReads} from '../../lib/refresh-loop.ts'
 import {createContext,useCallback,useContext,useEffect,useMemo,useRef,useState,type ReactNode} from 'react'
 import {Check,ChevronLeft,Copy as CopyIcon,LoaderCircle,X} from 'lucide-react'
 import type {Brand,Endpoint,Input,Language,Route,Run,Send,Words} from './types'
@@ -118,27 +119,19 @@ export function usePolling<T>(read:(signal:AbortSignal)=>Promise<T>,period:numbe
   const refresh=useCallback(()=>ping(i=>i+1),[])
   useEffect(()=>{
     if(!active)return
-    const abort=new AbortController()
-    let timer=0,running=false
-    const poll=async()=>{
-      if(running||abort.signal.aborted)return
-      clearTimeout(timer)
-      running=true
+    const poll=async(signal:AbortSignal)=>{
       try{
-        const data=await read(abort.signal)
-        if(!abort.signal.aborted)set({fn:read,data})
+        const data=await read(signal)
+        if(!signal.aborted)set({fn:read,data})
       }catch(error){
         const status=(error as {status?:number})?.status??0
-        if(!abort.signal.aborted)set(old=>({fn:read,error,data:old?.fn===read&&![401,403,404,409].includes(status)?old.data:undefined}))
-      }finally{
-        running=false
-        if(!abort.signal.aborted&&period>0)timer=window.setTimeout(()=>{if(!document.hidden)void poll()},period)
+        if(!signal.aborted)set(old=>({fn:read,error,data:old?.fn===read&&![401,403,404,409].includes(status)?old.data:undefined}))
       }
     }
-    const visible=()=>{if(!document.hidden)void poll()}
-    if(period)document.addEventListener('visibilitychange',visible)
-    void poll()
-    return ()=>{abort.abort();clearTimeout(timer);document.removeEventListener('visibilitychange',visible)}
+    if(period)return watchReads(poll,period,{initialWhileHidden:true}).stop
+    const controller=new AbortController()
+    void poll(controller.signal)
+    return ()=>controller.abort()
   },[read,period,active,tick])
   return {...(snapshot?.fn===read&&active?snapshot:{}),refresh}
 }

@@ -1,4 +1,5 @@
 'use client'
+import {utcDay} from '../../lib/utc-day.ts'
 import {lazy} from 'react'
 import {caseLink,type Phase} from '../../lib/payables'
 import {title as documents,stageNames} from './payables/copy'
@@ -28,7 +29,6 @@ const flows={internal:'Внутрішній',incoming:'Надходження',o
 type Movement=WalletData['rows'][number]
 const compact=(s:string)=>s.slice(0,7)+'…'+s.slice(-6)
 const iso=(time:number)=>new Date(time).toISOString()
-const utcDay=()=>iso(Date.now()).slice(0,10)
 const addressUrl='https://tronscan.org/#/transaction/'
 const assetMoney=(asset:WalletData['asset'],amount:string)=>asset.decimals===null?'—':formatAsset(amount,asset.decimals,asset.symbol)
 

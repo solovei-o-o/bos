@@ -5,7 +5,7 @@ import { buyingCalendar } from './buying.ts';
 import { trafficAgents } from './traffic-balances.ts';
 import type { BuyerFinance, DailySpend, FinanceSource, FundingTopup, TrafficReportRow } from '../lib/buyer-finance.ts';
 import type { ResolvedSiteActor } from './accounts.ts';
-import { privateHeaders, RequestDenied } from './identity.ts';
+import { privateHeaders, privateJson as response, RequestDenied } from './identity.ts';
 
 const pageSize = 30;
 const financeQuery = z.object({
@@ -26,7 +26,6 @@ const writeInput = z.discriminatedUnion('action', [
     amountMinor: amount, revision: z.number().int().min(0).max(1_000_000) }).strict(),
 ]);
 const reject = (status: number, code: string, message: string) => new RequestDenied(status, 'buyer_finance_' + code, message);
-const response = (data: unknown, status = 200) => Response.json(data, { status, headers: privateHeaders });
 const entryFields = `s.id,s.source_id AS sourceId,s.buyer_funding_id AS fundingId,s.buyer_report_day AS day,
   s.buyer_report_label AS label,s.amount_minor AS amountMinor,s.buyer_revision AS revision`;
 

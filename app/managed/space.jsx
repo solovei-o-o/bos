@@ -1,9 +1,10 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
+import {levelFor} from '../lib/astra'
 import {Boxes,ChevronRight,History,Maximize2,Plus,CheckCircle2} from 'lucide-react'
 import {Face,Row,Avatar,useDesk,sum,Timeline,day,today,IconButton,external,useMedia} from './shared'
 const places=['dot','tasks','costs','chat','team','aio','adspower']
 const shapes=['agent','tasks','ledger','notes','team','traffic','links']
-const tone={owner:'#c2adff',buyer:'#91d8ff',finance:'#83f1c8'}
+const tone={owner:'#c2adff',buyer:'#91d8ff',finance:'#83f1c8',assistant:'#ffbb8d'}
 function locationFor(e){
  if(!e)return 0
  if(e.action==='launch')return e.detail==='aio'?5:6
@@ -45,6 +46,7 @@ function Scene(){
    if(!stage.current||broken)return
    const gpu=stage.current
    gpu.motion(motion)
+   gpu.mission({skin:s.look?.skin??s.prefs.skin,color:s.look?.color??s.prefs.color,level:levelFor(s.xp).level,xp:s.xp,signals:[],focus:false})
    gpu.select(current)
    gpu.crew(crew.map(m=>{
      const history=events.filter(e=>e.actor===m.id)
@@ -52,7 +54,7 @@ function Scene(){
        highlight:m.id===s.me.id,send:[]}
    }))
    gpu.progress(1)
- },[on,broken,motion,s.seq,current])
+ },[on,broken,motion,s.seq,current,s.xp,s.look?.skin,s.look?.color,s.prefs.skin,s.prefs.color])
  return <div className={'scene mini'+(broken?' alternative':'')}>
     <div className="floor" ref={host} aria-hidden="true">
       {(!on||broken)&&<div className="scene-rest"><Face size={68} lit/></div>}

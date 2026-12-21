@@ -4,7 +4,20 @@ import {generateKeyPairSync,sign} from 'node:crypto'
 import {rooms,id} from './rooms.mjs'
 import {connector} from '../../macOS/frontier-mcp.mjs'
 import {assistant} from './mcp-test-client.mjs'
-import {containsCredential} from '../dist/runtime/core.mjs'
+import {containsCredential,readPairCode} from '../dist/runtime/core.mjs'
+
+test('Briefs and workspace grants read the same complete pairing code',()=>{
+  const publicKey=Buffer.alloc(32,1).toString('base64url')
+  for(const protocol of ['BOS1','BOS2'])for(const client of ['codex','claude','mcp']){
+    const code=[protocol,client,publicKey].join('.')
+    assert.deepEqual(readPairCode(code),{protocol,client,publicKey})
+    assert.equal(readPairCode(code+'='),null)
+    assert.equal(readPairCode(code.slice(0,-1)),null)
+  }
+  for(const value of [null,{},'BOS2.codex.'+'B'.repeat(43),'BOS2.invalid.'+publicKey]){
+    assert.equal(readPairCode(value),null)
+  }
+})
 
 const offline={query:async()=>({status:404,data:{code:'pair_first'}})}
 const summary='/api/team/frontier-tool?account=crm'

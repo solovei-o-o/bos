@@ -80,6 +80,10 @@ export async function shiftReport(db:D1Database,a:ResolvedSiteActor,path:string,
  const projectArgs=[a.workspaceId,...(allDesks?[]:[JSON.stringify(a.projectIds)]),...f.values]
  const visible=`WITH visible AS (${projectSql}${q.projectId?' AND p.id=?':''})`,args=[...projectArgs,...(q.projectId?[q.projectId]:[])]
  const user=q.userId?' AND s.user_id=?':'',userArgs=q.userId?[q.userId]:[]
+ const shiftWindow=`FROM lg_agent_shifts s JOIN visible v ON v.id=s.project_id
+    LEFT JOIN lg_shift_deadlines d ON d.workspace_id=s.workspace_id AND d.shift_id=s.id
+    LEFT JOIN lg_members m ON m.workspace_id=s.workspace_id AND m.user_id=s.user_id
+    WHERE s.workspace_id=? AND s.started_at<? AND (s.ended_at IS NULL OR s.ended_at>?)${user}`
  const board=path==='wallboard',start=board?defaults.dayStart:from,end=board?defaults.dayEnd:to
  const source=reportCalls(a.workspaceId,start,end,q.userId,config)
  const ledger=visible+source.sql,bindings=[...args,...source.values]
@@ -105,10 +109,7 @@ export async function shiftReport(db:D1Database,a:ResolvedSiteActor,path:string,
     coalesce(d.auto_closed,0) AS autoClosed,coalesce(d.pending,0) AS pending,
     (d.plan_revision IS NOT NULL AND d.planned_end IS NULL) AS unscheduled,
     (SELECT count(*) FROM lg_shift_edits e WHERE e.workspace_id=s.workspace_id AND e.shift_id=s.id) AS changes
-    FROM lg_agent_shifts s JOIN visible v ON v.id=s.project_id
-    LEFT JOIN lg_shift_deadlines d ON d.workspace_id=s.workspace_id AND d.shift_id=s.id
-    LEFT JOIN lg_members m ON m.workspace_id=s.workspace_id AND m.user_id=s.user_id
-    WHERE s.workspace_id=? AND s.started_at<? AND (s.ended_at IS NULL OR s.ended_at>?)${user}
+    ${shiftWindow}
     ORDER BY s.started_at DESC,s.id DESC LIMIT ? OFFSET ?`,
     [...args,a.workspaceId,to,from,...userArgs,size+1,(page-1)*size]).all()
   return Response.json({...common,rows:records.results.slice(0,size),page,hasMore:records.results.length>size},{headers:privateHeaders})
@@ -156,10 +157,7 @@ export async function shiftReport(db:D1Database,a:ResolvedSiteActor,path:string,
  const intervals=statement(db,visible+`, clocks AS (
    SELECT s.id,s.user_id AS userId,${nameExpr} AS name,max(s.started_at,?) AS startAt,
      min(coalesce(s.ended_at,min(?,coalesce(d.planned_end,?))),?) AS finishAt
-   FROM lg_agent_shifts s JOIN visible v ON v.id=s.project_id
-   LEFT JOIN lg_shift_deadlines d ON d.workspace_id=s.workspace_id AND d.shift_id=s.id
-   LEFT JOIN lg_members m ON m.workspace_id=s.workspace_id AND m.user_id=s.user_id
-   WHERE s.workspace_id=? AND s.started_at<? AND (s.ended_at IS NULL OR s.ended_at>?)${user}
+   ${shiftWindow}
   ), spans AS (
    SELECT c.id,c.startAt,c.finishAt,e.state,e.at AS beginAt,
      lead(e.at,1,c.finishAt) OVER (PARTITION BY c.id ORDER BY e.at,e.rowid) AS endAt

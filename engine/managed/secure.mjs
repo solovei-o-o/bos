@@ -1,6 +1,7 @@
+import {base64url as encode, fromBase64url as decode} from '../../app/lib/binary-text.ts'
 // Input identities come only from the authenticated Sites dispatch layer.
 // Do not deploy this entry point as a naked Worker accepting public headers.
-export const version='7.7.7'
+export {version} from './seats.mjs'
 export class Problem extends Error {
   constructor(code,status=422){super(code);this.status=status}
 }
@@ -25,13 +26,6 @@ export function date(v,optional=true){
   return v
 }
 const utf=new TextEncoder(), dec=new TextDecoder('utf-8',{fatal:true})
-function encode(value){
-  const bytes=new Uint8Array(value)
-  let s=''
-  for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192))
-  return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
-}
-function decode(s){return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),v=>v.charCodeAt(0))}
 export async function vault(env){
   check(env.DB&&env.BOS_TENANT&&/^[A-Za-z0-9+/]{43}=$/.test(env.BOS_MASTER),'setup',503)
   const root=await crypto.subtle.importKey('raw',decode(env.BOS_MASTER),'HKDF',false,['deriveKey'])

@@ -5,6 +5,7 @@ import {assistantPath,assistantChat} from '../../lib/assistant'
 import type {Journey,JourneyAction} from '../../server/team/journey'
 import {currentLocale} from '../i18n/core'
 import {t} from './astra-text'
+import {openMessenger} from './messenger-state'
 import {useFeedback} from './feedback'
 import {Pilot} from './pilot'
 import {clockText,dateText,openLink,send,State,uid,useAction,useLoad} from './tools'
@@ -44,14 +45,20 @@ function Events({s}:PilotUI){
     })}
   </section>
 }
-export function Workspace({snapshot,pane,home}:{snapshot:Journey;pane:string|null;home?:(ctx:PilotUI)=>ReactNode}){
+export function Workspace({snapshot,pane,home,profile}:{snapshot:Journey;pane:string|null;profile?:boolean;home?:(ctx:PilotUI)=>ReactNode}){
   const action=useAction()
   const [last,store]=useState<Journey>()
   const s=last&&last.revision>snapshot.revision?last:snapshot
   const {cue}=useFeedback()
   const [local,select]=useState<{url:string|null;selected:Pane}>()
   const active:Pane=local?.url===pane?local.selected:pane&&Object.hasOwn(panes,pane)?pane as Pane:'talk'
-  const visit=(key:Pane)=>{if(home){openLink(assistantChat+'&pane='+key);return}select({url:pane,selected:key});cue('tap')}
+  const visit=(key:Pane)=>{
+    if(profile){
+      if(key==='talk')openMessenger({assistant:true})
+      else openLink('/crm?view=profile&pane='+key)
+      return
+    }
+    if(home){openLink(assistantChat+'&pane='+key);return}select({url:pane,selected:key});cue('tap')}
   const run:PilotUI['run']=async(command,revision=s.revision,nonce=uid())=>{
     let updated:Journey|undefined
     await action.run(async()=>{
@@ -81,15 +88,18 @@ export function Workspace({snapshot,pane,home}:{snapshot:Journey;pane:string|nul
     </nav>}
     {action.feedback}
     {s.needsSync&&!action.busy&&action.error&&<button className="ym-btn" onClick={()=>void run({action:'sync'})}>{t('retry')}</button>}
-    <div hidden={active!=='talk'}><Dialogue {...ctx} visible={active==='talk'} key={pane==='autopilot'?'autopilot':'talk'} pilotOnly={pane==='autopilot'}/></div>
+    {!profile&&<div hidden={active!=='talk'}><Dialogue {...ctx} visible={active==='talk'} key={pane==='autopilot'?'autopilot':'talk'} pilotOnly={pane==='autopilot'}/></div>}
     {active==='tree'&&<Tree {...ctx}/>}
     {active==='missions'&&<Discoveries {...ctx}/>}
     {active==='badges'&&<Badges {...ctx}/>}
     {active==='events'&&<Events {...ctx}/>}
   </div>
 }
-export default function JourneyView({pane}:{pane:string|null}){
+export function JourneyInProfile({pane}:{pane:string}){
+  return <JourneyView pane={pane} profile/>
+}
+export default function JourneyView({pane,profile}:{pane:string|null;profile?:boolean}){
   const query=useLoad<Journey>({path:assistantPath,language:currentLocale()},15000)
   return <><State query={query}/>
-    {query.data&&<Workspace snapshot={query.data} pane={pane} key={query.data.member}/>}</>
+    {query.data&&<Workspace snapshot={query.data} pane={pane} key={query.data.member} profile={profile}/>}</>
 }

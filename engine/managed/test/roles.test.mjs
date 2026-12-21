@@ -28,7 +28,7 @@ test('Blank tenant has only authenticated owner eligibility and no password, gue
   assert.equal(m.people.length,1)
   assert.equal(m.briefs.length,0)
   for(const name of ['messages','tasks','costs'])assert.ok(!Object.hasOwn(m,name))
-  assert.deepEqual(Object.keys(m.invites).sort(),['buyer','finance'])
+  assert.deepEqual(Object.keys(m.invites).sort(),['assistant','buyer','finance'])
   checkHidden(m,'@example.test')
 })
 test('One invitation cannot cross roles, be reused or survive revocation',async()=>{
@@ -153,6 +153,9 @@ test('Personal assistant has an isolated inbox, exact write allowlist, private r
   await all()
   const call=async(u,name,args={})=>(await rpc(u,'/mcp',{id:7,jsonrpc:'2.0',method:'tools/call',params:{name,arguments:args}})).result
   const q=await act('buyer','ask',{text:'QA check results'})
+  assert.deepEqual(await api('owner','signal',{}),{phase:'ready'})
+  assert.deepEqual(await api('buyer','signal',{}),{phase:'queued'})
+  await api('visitor','signal',{},403)
   await act('buyer','task',{title:'Unshared work'})
   checkHidden(await call('owner','bos_dot_inbox'),'QA check')
   checkHidden(await call('buyer','bos_dot_inbox'),'Unshared work')
@@ -164,6 +167,7 @@ test('Personal assistant has an isolated inbox, exact write allowlist, private r
   const sent=await call('buyer','bos_dot_reply',draft)
   assert.equal(JSON.parse(sent.content[0].text).delivered,true)
   assert.equal((await me('buyer')).briefs[0].via,'mcp')
+  assert.deepEqual(await api('buyer','signal',{}),{phase:'answered'})
   assert.equal((await api('buyer','tool',{name:'bos_my_work',input:{}})).tasks.length,1)
   checkHidden(await me('owner'),'Review this account')
   await act('buyer','forget',{id:q.id})

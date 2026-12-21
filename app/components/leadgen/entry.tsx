@@ -10,6 +10,8 @@ import { I18nProvider, useI18n } from '../i18n'
 import { readSession } from './api'
 import type { Session } from './types'
 import type { WorkspaceMode } from './staff-workspace'
+import {serverSeat} from '../../lib/server-seat'
+import {ServerStart} from '../team/server-start'
 import { Busy } from '../form-controls'
 import '../corporate/office.css'
 
@@ -55,6 +57,7 @@ function AuthenticatedWorkspace(){
      }
     }
    }
+   if(serverSeat&&session.appRole&&session.role!=='supervisor')void import('../team/workspace').catch(()=>{})
    try{await officeStyles(true)}
    catch{
     if(!controller.signal.aborted)setResult({attempt,session:null,status:503,styleError:true})
@@ -69,11 +72,11 @@ function AuthenticatedWorkspace(){
   })
   return ()=>controller.abort()
  },[attempt])
- if(!result||result.attempt!==attempt)return <SignInPending label={t('Проверяем доступ…')}/>
+ if(!result||result.attempt!==attempt)return serverSeat?<ServerStart/>:<SignInPending label={t('Проверяем доступ…')}/>
  if(result.styleError)return <OfficeRetry onRetry={()=>setAttempt(value=>value+1)}/>
  const {session,status}=result
  if (session?.appRole&&result.device) {
-  return <SettingsContext.Provider value={result.device}><Suspense fallback={<div className="lr-workspace lg-login"><Busy label={t('Открываем рабочее пространство…')}/></div>}>
+  return <SettingsContext.Provider value={result.device}><Suspense fallback={serverSeat?<ServerStart/>:<div className="lr-workspace lg-login"><Busy label={t('Открываем рабочее пространство…')}/></div>}>
    {session.role === 'supervisor'
     ? <DisplayProvider><SupervisorWorkspace session={session}/></DisplayProvider>
     : <DisplayProvider session={session}><TeamWorkspace session={session}/></DisplayProvider>}

@@ -1,5 +1,6 @@
 'use client'
 
+import {preferenceUpdates} from '../../lib/browser-events.ts'
 import {useSyncExternalStore} from 'react'
 
 export const buyerAppearanceKey = 'buyer-appearance-v1'
@@ -28,19 +29,7 @@ function readAccent(): Accent {
   }
 }
 
-function subscribe(notify: () => void) {
-  const sync = (event: StorageEvent) => {
-    if (event.key!==null && event.key!==accentKey && event.key!==buyerAppearanceKey) return
-    localAccent = undefined
-    notify()
-  }
-  window.addEventListener('storage',sync)
-  window.addEventListener(changeEvent,notify)
-  return () => {
-    window.removeEventListener('storage',sync)
-    window.removeEventListener(changeEvent,notify)
-  }
-}
+const subscribe=preferenceUpdates([accentKey,buyerAppearanceKey],changeEvent,()=>{localAccent=undefined})
 
 function changeAccent(accent: Accent) {
   localAccent = accent

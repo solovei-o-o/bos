@@ -1,5 +1,7 @@
 'use client'
-import {useEffect,useLayoutEffect,useId,useRef,useState,type ReactNode} from 'react'
+import {useDraftGuard,draftsAllowNavigation} from '../draft-guard'
+export {useDraftGuard}
+import {useEffect,useId,useRef,useState,type ReactNode} from 'react'
 import {t} from './astra-text'
 import {helpInForm,type GuidedForm} from './orbit-actions'
 import {openMessenger} from './messenger-state'
@@ -17,17 +19,8 @@ export const openLink=(href:string)=>!window.dispatchEvent(new CustomEvent('ym:o
 export type Go=(view:View,day?:string)=>void
 // Reuse the same draft guards that protect these panels on a normal page exit.
 export function canNavigate(){
-  const safe=window.dispatchEvent(new Event('beforeunload',{cancelable:true}))
+  const safe=draftsAllowNavigation()
   return safe||window.confirm(ui('Залишилися незбережені зміни. Вийти без збереження?'))
-}
-export function useDraftGuard(edited:boolean){
-  // Register before the following click, even on a heavily loaded phone.
-  useLayoutEffect(()=>{
-    if(!edited)return
-    const guard=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue=''}
-    window.addEventListener('beforeunload',guard)
-    return ()=>window.removeEventListener('beforeunload',guard)
-  },[edited])
 }
 export const refresh=()=>window.dispatchEvent(new Event('bos-refresh'))
 export function useAction(updated:()=>void=refresh){

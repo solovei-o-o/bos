@@ -4,8 +4,15 @@ import SwiftUI
 @MainActor final class NativeDesk:ObservableObject {
     enum Page {case day, work, chat}
     enum Pace {case ready, rested, quiet}
-    let work=WorkChannel()
-    let inbox=NativeMessenger()
+    let activity:WindowActivity
+    let work:WorkChannel
+    let inbox:NativeMessenger
+    init() {
+        let state=WindowActivity()
+        activity=state
+        work=WorkChannel(activity:state)
+        inbox=NativeMessenger(activity:state)
+    }
     @Published var page:Page?
     @Published var docked=false
     @Published var pace:Pace?
@@ -63,13 +70,13 @@ import SwiftUI
         // Local interactive events only. The key, coordinates, content and
         // the active document are deliberately never inspected or logged.
         keyMonitor=NSEvent.addLocalMonitorForEvents(matching:[.leftMouseDown,.keyDown,.scrollWheel]) { [weak self] event in
-            if NSApp.isActive {self?.engaged()}
+            if self?.activity.foreground == true {self?.engaged()}
             return event
         }
-        watch=Task { [weak self] in
+        watch=Task { [weak self,activity] in
             while !Task.isCancelled {
-                do {try await Task.sleep(for:.seconds(25))}catch{return}
-                guard let self,NSApp.isActive,self.page != nil,self.account != nil else {continue}
+                do {try await activity.nextRead(after:25)}catch{return}
+                guard let self,self.page != nil,self.account != nil else {continue}
                 if Date().timeIntervalSince(self.lastInput)<1800 {self.refresh()}
             }
         }
@@ -236,10 +243,8 @@ import SwiftUI
     private var sent:(target:NativeTarget,text:String,reply:String?,nonce:String)?
     private var arrived:String?
     private var active=false
-    private let foreground:@MainActor () -> Bool
-    init(foreground:@escaping @MainActor () -> Bool = {NSApp.isActive}) {
-        self.foreground=foreground
-    }
+    private let activity:WindowActivity
+    init(activity:WindowActivity) {self.activity=activity}
     func hide(){
         sources.suspend()
         active=false;watch?.cancel();load?.cancel();loading=false
@@ -255,19 +260,16 @@ import SwiftUI
     func start(_ account:Seat) {
         if seat !== account {reset();seat=account}
         active=true
-        sources.start(account)
+        sources.start(account,activity:activity)
         watch?.cancel()
         refresh()
         // The cursor is a change signal only. The list and history are
         // always loaded through the current, freshly validated seat.
-        watch=Task { [weak self,weak account] in
+        watch=Task { [weak self,weak account,activity] in
             let client=UUID()
             var cursor=""
             while !Task.isCancelled,let account,self?.active==true {
-                if self?.foreground() != true {
-                    do {try await Task.sleep(for:.seconds(1))}catch{return}
-                    continue
-                }
+                do {try await activity.waitForUse()}catch{return}
                 do {
                     let hint:NativeChange=try await account.native(.changes(client,cursor))
                     try Task.checkCancellation()
@@ -287,9 +289,13 @@ import SwiftUI
                 }
                 // If a signal arrives while the current page is loading,
                 // queue one fresh read instead of dropping the signal.
-                while self?.active==true && (self?.loading==true || self?.writing==true || self?.foreground() != true) {
-                    do {try await Task.sleep(for:.milliseconds(300))}catch{return}
-                }
+                do {
+                    try await activity.waitForUse()
+                    while self?.active==true && (self?.loading==true || self?.writing==true) {
+                        try await Task.sleep(for:.milliseconds(300))
+                        try await activity.waitForUse()
+                    }
+                }catch{return}
                 guard !Task.isCancelled,self?.active==true else{return}
                 self?.refresh()
             }

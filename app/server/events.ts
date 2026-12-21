@@ -1,15 +1,12 @@
+import {base64url as base64, fromBase64url as unbase64} from '../lib/binary-text.ts'
+import {statement as stmt, first, rows as all, type Param, type Row} from './bindings.ts'
 import { storedRecord as parseJson, storedStrings as list } from './stored-json.ts';
 import { z } from 'zod';
 import { isCrmExecutive, membershipFence, type ResolvedSiteActor } from './accounts.ts';
 import { RequestDenied } from './identity.ts';
 
 export type EventEnvironment = { BOS_WEBHOOK_FETCH?: typeof fetch; LEADGEN_EVENTS_SECRET?: string; LEADGEN_WEBHOOK_HOSTS?: string };
-type Row = Record<string, unknown>;
-type Param = string | number | null;
 export const availableEvents = ['lead.received', 'lead.qualify', 'lead.assign', 'lead.routed', 'job.assigned', 'job.updated', 'client.feedback'] as const;
-const stmt = (db: D1Database, sql: string, values: Param[] = []) => db.prepare(sql).bind(...values);
-const first = (db: D1Database, sql: string, values: Param[] = []) => stmt(db, sql, values).first<Row>();
-const all = async (db: D1Database, sql: string, values: Param[] = []) => (await stmt(db, sql, values).all<Row>()).results || [];
 const iso = (time: number) => new Date(time).toISOString();
 const deny = (status: number, code: string) => new RequestDenied(status, code, 'Проверьте настройки интеграции или обратитесь к владельцу.');
 const signing = { algorithm: 'HMAC-SHA256', timestampHeader: 'X-Leadgen-Timestamp', eventIdHeader: 'X-Leadgen-Event-Id', idempotencyHeader: 'Idempotency-Key', signatureHeader: 'X-Leadgen-Signature', signedContent: 'timestamp.rawBody' };
@@ -42,8 +39,6 @@ function masterKey(env: EventEnvironment): Uint8Array<ArrayBuffer> {
   return Uint8Array.from((env.LEADGEN_EVENTS_SECRET!).match(/.{2}/g)!, value => parseInt(value, 16));
 }
 const utf8 = (value: string) => new TextEncoder().encode(value);
-const base64 = (value: Uint8Array) => btoa(String.fromCharCode(...value)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-function unbase64(value: string): Uint8Array<ArrayBuffer> { return Uint8Array.from(atob(value.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)); }
 async function encrypt(secret: string, env: EventEnvironment, workspaceId: string, id: string) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const key = await crypto.subtle.importKey('raw', masterKey(env), 'AES-GCM', false, ['encrypt']);

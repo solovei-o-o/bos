@@ -1,4 +1,5 @@
 'use client';
+import {useLeaveGuard} from '../draft-guard.ts'
 
 import {useCallback,useEffect,useRef,useState,type RefObject} from 'react';
 import {BookLock,Check,CloudOff,FileDown,LockKeyhole,MessagesSquare,Plus,RefreshCw,UsersRound} from 'lucide-react';
@@ -21,20 +22,6 @@ const endpoint='/api/core/node-work';
 const fresh=():DraftFields=>({id:crypto.randomUUID(),revision:0,privateNote:'',teamUpdate:''});
 function fields(r:DraftFields):DraftFields {return {id:r.id,revision:r.revision,privateNote:r.privateNote,teamUpdate:r.teamUpdate};}
 function failureStatus(e:unknown){return (e as {status?:number}|null)?.status;}
-function useLeaveGuard(dirty:boolean,l:Labels){
-  useEffect(()=>{
-    if(!dirty)return;
-    const unload=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue='';};
-    const navigate=(e:MouseEvent)=>{
-      const a=e.target instanceof Element?e.target.closest('a[href]'):null;
-      if(!(a instanceof HTMLAnchorElement)||a.target==='_blank'||e.button!==0||e.metaKey||e.altKey||e.shiftKey||e.ctrlKey)return;
-      if(!window.confirm(l('leave'))){e.preventDefault();e.stopPropagation();}
-    };
-    window.addEventListener('beforeunload',unload);
-    document.addEventListener('click',navigate,true);
-    return ()=>{window.removeEventListener('beforeunload',unload);document.removeEventListener('click',navigate,true);};
-  },[dirty,l]);
-}
 function OfflineFile({scope,draft,onRestore,l}:{scope:DraftScope;draft:DraftFields;onRestore:(draft:DraftFields)=>void;l:Labels}){
   const {locale}=useI18n();
   const [expanded,setExpanded]=useState(false),[restore,setRestore]=useState(false);
@@ -149,7 +136,7 @@ function DraftDesk({view,scope,online,reload,revoke,page,dirtyRef,pendingRef}:De
   const stale=conflict||!!source&&source.revision>draft.revision&&!pending;
   const latestPost=post;
   const editable=!latestPost&&!busy&&!review;
-  useLeaveGuard(dirty||busy||!!pending,l);
+  useLeaveGuard(dirty||busy||!!pending,l('leave'),{primaryOnly:true});
   useEffect(()=>{dirtyRef.current=dirty||!!pending;pendingRef.current=busy;
     return()=>{dirtyRef.current=false;pendingRef.current=false;};},[dirty,busy,pending,dirtyRef,pendingRef]);
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);

@@ -1,7 +1,8 @@
 'use client'
 import {useContext,useEffect,useRef,useState,type CSSProperties,type KeyboardEvent} from 'react'
-import {ArrowLeft,ArrowRight,History,Ellipsis,Box,Boxes,Grid2X2,PanelTopClose,ChevronLeft,ChevronRight,Focus,Layers3,List,Maximize2,Minimize2,
+import {ArrowLeft,ArrowRight,History,Radio,Ellipsis,Box,Boxes,Grid2X2,PanelTopClose,ChevronLeft,ChevronRight,Focus,Layers3,List,Maximize2,Minimize2,
   Minus,Move3D,Pause,Play,Plus,View,Rotate3D,RotateCcw,RotateCw,Sparkles,X} from 'lucide-react'
+import {serverSeat} from '../../../lib/server-seat'
 import {words} from '../../../lib/journey'
 import type {Page} from '../../../lib/team-navigation'
 import type {Daily} from '../../../lib/daily'
@@ -16,18 +17,21 @@ import {colours,type SceneName,type Shape} from './layout'
 import type {Stage,Action} from './stage'
 import {Launchpad} from '../private/Launchpad'
 import {Playback} from './Playback'
+import {Mission,destinations} from './Mission'
+import type {AlertSignal} from '../alerts'
 import {Presence,useFloor} from './Presence'
 import {Shortcuts,shortcuts} from './Shortcuts'
 import {WorkMenuContext} from '../../work-menu/context'
 import {Directory,seatFor} from './Directory'
 import './space.css'
 import {Console} from './Console'
+import {Signal,useSignal} from './Signal'
 import './dock.css'
 import './playback.css'
 
-type Props={watch:boolean;screen:(value:boolean)=>void;exitScene:()=>void;panel?:Page;scene:SceneName;pages:Page[];go:(id:string)=>void;open:(path:string)=>unknown;desk:Desk;badges:Record<string,number>;motion:boolean;failed:boolean}
+type Props={alerts:AlertSignal[];readAlert:(id?:string)=>void;codex?:boolean;watch:boolean;screen:(value:boolean)=>void;exitScene:()=>void;panel?:Page;scene:SceneName;pages:Page[];go:(id:string)=>void;open:(path:string)=>unknown;desk:Desk;badges:Record<string,number>;motion:boolean;failed:boolean}
 const colour=(n:number)=>({'--place':colours[n]}) as CSSProperties
-export default function Space(props:Props){
+export default function Space(props:Props&{live?:string}){
   const {scene,panel,exitScene,pages,desk,badges,motion,failed,open,go}=props
   const {locale,dir}=useI18n(),w=words(locale)
   const map=useLoad<MapInfo>(scene==='core'?'/api/bos/core?space':null,30000)
@@ -38,6 +42,10 @@ export default function Space(props:Props){
   const endWatch=()=>{screen(false);requestAnimationFrame(()=>button.current?.focus({preventScroll:true}))}
   const [current,select]=useState(0)
   const [responding,working]=useState(false)
+  const track=useSignal(!!props.codex&&!failed,props.live,!watch&&!failed)
+  const thinking=track.phase==='thinking'||responding
+  const acting=track.action||track.phase==='acting'
+  const pulse=thinking?'thinking':acting?'acting':track.dot!=='ready'?track.dot:track.phase
   const [target,assign]=useState<string>()
   const [guide,setRoute]=useState<string[]>()
   const [expanded,expand]=useState(false),[pocket,together]=useState(false)
@@ -47,7 +55,7 @@ export default function Space(props:Props){
   const api=useRef<Stage|undefined>(undefined)
   const records=scene==='core'?map:day
   const disabled=failed||!!records.error
-  const crew=useFloor(!disabled)
+  const crew=useFloor(!disabled&&!watch)
   const stops=places({pages,desk,badges,scene,failed:disabled,
     summary:disabled?undefined:map.data,today:disabled?undefined:day.data,w})
   // Use the desk already in the scene for a module without a permanent
@@ -62,6 +70,8 @@ export default function Space(props:Props){
         links:[{page:temporary.id,label:name,href:ledger?'/crm?view=finance&show=ledger':undefined}]}
     }
   }
+  const signals=disabled?[]:props.alerts??[]
+  const {seats}=destinations(signals,pages,stops)
   const shapeKey=stops.map(p=>p.shape).join(' ')
   const moving=!stopped&&motion&&!pocket
   const here=stops[current]??stops[0]
@@ -202,12 +212,12 @@ export default function Space(props:Props){
     'Стрелки поворачивают камеру. Плюс и минус меняют масштаб. Квадратные скобки меняют зону. Enter открывает раздел. 0 сбрасывает вид.',
     'Arrow keys rotate. Plus and minus zoom. Square brackets change the selected station. Enter opens it. Zero resets the camera.',
     'חיצים לסיבוב, פלוס ומינוס לזום, סוגריים מרובעים להחלפת תחנה, אנטר לפתיחה ואפס לאיפוס.')
-  const playTitle=w('Повтор','Повтор','Playback','הפעלה חוזרת')
+  const playTitle=serverSeat?w('Наживо й повтор','Сейчас и повтор','Live & replay','שידור וחזרה'):w('Повтор','Повтор','Playback','הפעלה חוזרת')
   if(watch&&!disabled)return <section ref={sceneRef} className="b3" data-scene={scene} data-expanded data-theatre tabIndex={-1} aria-label={playTitle}>
     <Playback close={endWatch} scene={scene} motion={motion&&!stopped}/>
   </section>
   return <section ref={sceneRef} className="b3" aria-label="bOS 3D" tabIndex={-1} data-scene={scene}
-    data-working={responding||undefined} data-view={useList?'list':status} data-expanded={expanded||undefined} style={colour(current)}>
+    data-server={serverSeat||undefined} data-working={thinking||acting||undefined} data-pulse={pulse} data-view={useList?'list':status} data-expanded={expanded||undefined} style={colour(current)}>
     <Shortcuts stops={stops} crew={crew} ask={ask} talk={talk} open={open} all={()=>browse(true)}
       close={()=>expand(false)} choose={(i,d)=>{pick(i);run(d)}} focus={useList?undefined:i=>{
         pick(i);api.current?.select(i);control('focus')
@@ -221,7 +231,7 @@ export default function Space(props:Props){
       </div>
       <div className="b3-tools">
         {panel&&<button type="button" data-cam="return" title={w('Повернутися в простір','Вернуться в пространство','Return to space','חזרה למרחב')} aria-label={w('Повернутися в простір','Вернуться в пространство','Return to space','חזרה למרחב')} onClick={()=>switchScene(scene)}><PanelTopClose/></button>}
-        {!disabled&&<button ref={button} type="button" data-cam="playback" title={playTitle} aria-label={playTitle} onClick={()=>{cue('menu');screen(true)}}><History/><span>{playTitle}</span></button>}
+        {!disabled&&<button ref={button} type="button" data-cam="playback" title={playTitle} aria-label={playTitle} onClick={()=>{cue('menu');screen(true)}}>{serverSeat?<Radio/>:<History/>}<span>{playTitle}</span></button>}
         <button type="button" data-cam="sections" title={ui('Усі розділи')} aria-label={ui('Усі розділи')} onClick={()=>browse(true)}><Grid2X2/><span>{ui('Усі розділи')}</span></button>
         <button type="button" title={change} aria-label={change} data-cam="list" onClick={()=>{
           if(useList){state('opening');toggle(false)}else toggle(true)
@@ -230,7 +240,12 @@ export default function Space(props:Props){
         <button type="button" title={close} aria-label={close} data-cam="close" onClick={exitScene}><X/></button>
       </div>
     </header>
-    <Presence state={crew} open={open} talk={talk} shrink={()=>expand(false)}/>
+    {props.codex&&<Signal source={track} area={panel?ui(panel.name):here.name} task={crew.next?.status} showTasks={()=>go('plan')} busy={responding}/>}
+    <Presence state={crew} open={open} talk={talk} shrink={()=>expand(false)}>
+      <Mission pages={pages} stops={stops} alerts={signals} read={props.readAlert} api={api} ready={status} busy={thinking||acting}
+        levelUp={()=>open('/crm?view=profile&pane=tree')} selected={current} collapse={()=>expand(false)}
+        route={i=>{pick(i);api.current?.select(i);control('guide')}}/>
+    </Presence>
     {!disabled&&(!panel||expanded||['insights','traffic','campaigns','aio','adspower'].includes(panel.id))&&<Launchpad active={panel?.id} pages={pages} launch={url=>{expand(false);return open(url)}}/>}
     {disabled&&<div role="status" className="b3-warning">{ui('Не вдалося оновити дані. Перевірте з’єднання.')}</div>}
     {useList?<div className="b3-list">
@@ -246,7 +261,7 @@ export default function Space(props:Props){
           aria-describedby="b3-keys" onKeyDown={keyboard}>
           <span id="b3-keys" className="b3-sr">{keys}</span>
           {status==='opening'&&<div className="b3-loader" role="status"><Rotate3D/>{ui('Завантаження…')}</div>}
-          {stops.map((s,i)=><button type="button" key={i} data-seat={i} data-dest={s.id} {...shortcuts('place-'+s.id,s.name)} style={colour(i)}
+          {stops.map((s,i)=><button type="button" key={i} data-seat={i} data-beacon={seats[i]||undefined} data-dest={s.id} {...shortcuts('place-'+s.id,s.name)} style={colour(i)}
             onClick={()=>activate(i)} title={s.name} aria-label={s.name} aria-pressed={i===current}>
             <s.icon/><span>{s.name}</span>{!!s.count&&<b>{s.count>99?'99+':s.count}</b>}
           </button>)}
@@ -282,7 +297,7 @@ export default function Space(props:Props){
         }}><Sparkles/></button>}
       </div>
     </div>
-    {panel?.id!=='chat'&&<Console pages={pages} desk={desk} disabled={disabled} talk={talk} working={working}
+    {(!props.codex||expanded)&&panel?.id!=='chat'&&<Console pages={pages} desk={desk} disabled={disabled} talk={talk} working={working}
       explore={()=>browse(true)} open={path=>{expand(false);return open(path)}} move={page=>{
         const present=stops.findIndex(s=>s.id===page.id||s.links.some(l=>l.page===page.id))
         const desk=stops.findIndex(s=>s.shape===(scene==='workspace'?'focus':'office'))

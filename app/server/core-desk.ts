@@ -3,7 +3,6 @@ import {manualContactSql} from './manual-contact.ts';
 import {aduWorkerOrderSql} from './adu-partner-handoff.ts';
 import { z } from 'zod';
 import { membershipFence, type ResolvedSiteActor } from './accounts.ts';
-import { RequestDenied } from './identity.ts';
 
 type Actor = ResolvedSiteActor;
 export const hasExecutiveChat = (actor: Actor) => ['owner','admin','buying_head'].includes(actor.appRole);
@@ -88,7 +87,7 @@ export async function readCoreFeed(db: D1Database, actor: Actor, query: unknown 
   const last = events.at(-1);
   return {events, next: ordered.length>40 && last ? {before:last.at,beforeKey:last.eventKey} : null, observedAt:new Date().toISOString()};
 }
-async function markRead(db: D1Database, actor: Actor, body: unknown) {
+export async function markFeedRead(db: D1Database, actor: Actor, body: unknown) {
   const {keys} = z.object({keys:z.array(key).min(1).max(40)}).strict().parse(body);
   const fence = membershipFence(actor), at=new Date().toISOString();
   await actor.validate(db);
@@ -98,13 +97,4 @@ async function markRead(db: D1Database, actor: Actor, body: unknown) {
     .bind(...src.args,actor.workspaceId,actor.userId,at,JSON.stringify(keys),...fence.values)));
   await actor.validate(db);
   return {ok:true};
-}
-export async function handleCoreDesk(request:Request,db:D1Database,actor:Actor) {
-  const url=new URL(request.url);
-  if (url.pathname!=='/api/core/feed') return null;
-  try {
-    if (request.method==='GET') return Response.json(await readCoreFeed(db,actor,Object.fromEntries(url.searchParams)));
-    if (request.method==='POST') return Response.json(await markRead(db,actor,await request.json()));
-    throw new RequestDenied(405,'core_method','Unsupported method.');
-  } catch(error) { if (error instanceof z.ZodError || error instanceof SyntaxError) throw new RequestDenied(422,'core_input','Invalid request.'); throw error; }
 }

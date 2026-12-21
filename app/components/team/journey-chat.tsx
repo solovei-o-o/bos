@@ -1,4 +1,5 @@
 'use client'
+import {draftsAllowNavigation} from '../draft-guard'
 import {lazy,Suspense,useCallback,useContext,useEffect,useRef,useState} from 'react'
 import {ClipboardCheck,ArrowDown,ArrowUp,ArrowUpRight,Check,CheckCircle2,ChevronDown,ChevronRight,Circle,Clock,FilePen,Link2Off,ListChecks,
   LayoutDashboard,LoaderCircle,Pause,Play,Plus,Route,Send,ShieldCheck,Sparkles,Sun,Target,Trash2,X} from 'lucide-react'
@@ -244,7 +245,7 @@ export function Dialogue(ctx:PilotUI&{visible:boolean;home?:boolean;pilotOnly?:b
       // Keep an unfinished editor and its values in place. The same
       // direction remains available in the conversation for later.
       if(document.querySelector('dialog[open]:not(.ym-messenger-window),[aria-modal=true]')||
-        !window.dispatchEvent(new Event('beforeunload',{cancelable:true})))return
+        !draftsAllowNavigation())return
       if(launch.create||launch.studio||launch.direct)openPrepared(launch.href)
       else showMe('tools',{section:launch.id,fromChat:true})
     })

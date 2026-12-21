@@ -1,3 +1,4 @@
+export {dayOffset} from './utc-day.ts'
 export const departments = ['buying','finance','operations','tech','calls','garage','adu','management'] as const;
 export type Department = typeof departments[number];
 export const roomNames = {
@@ -32,6 +33,5 @@ export function formatAsset(value:string,n:number,symbol:string) {
 export function kyivDay(d=new Date()) {
   return new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
 }
-export const dayOffset=(day:string,days:number)=>new Date(Date.parse(day+'T00:00:00Z')+days*86400000).toISOString().slice(0,10);
 export const planStatus={planned:'У плані',active:'У роботі',blocked:'Заблоковано',done:'Готово'} as const;
 export const decisionLabels={pending:'На погодженні',approved:'Погоджено',declined:'Відхилено',cancelled:'Скасовано'} as const;

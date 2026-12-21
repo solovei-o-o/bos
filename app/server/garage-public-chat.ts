@@ -1,6 +1,7 @@
+import {textDigest as digest} from './fingerprint.ts';
 import {campaignDimension,markCampaignCoverage} from './campaign-performance.ts';
 import type {ResolvedSiteActor} from './accounts.ts';
-import {RequestDenied, boundMutationBody, privateHeaders} from './identity.ts';
+import {RequestDenied, boundMutationBody, privateHeaders, privateJson as json} from './identity.ts';
 import {garageChatMeasurement, garageChatRoute, garageChatStaffFence, syncGarageChatHandoff, type GarageChatRoute} from './garage-chat-access.ts';
 import {garageServiceSlug} from './garage-campaigns.ts';
 import {addMessage, bad, checkIce, controlCall, deny, detail, expire, newThread, serviceContact, signal, summary, tags, type ChatState, type Input, type Role} from './garage-public-chat-state.ts';
@@ -10,7 +11,6 @@ export type GaragePublicChatScope={role:Role,workspaceId:string,projectIds?:stri
 type Scope=GaragePublicChatScope;
 type Row={id:string,state:string,revision:number};
 type Fence={sql:string,values:(string|number|null)[]};
-const json=(value:unknown,status=200)=>Response.json(value,{status,headers:privateHeaders});
 const missing=()=>deny(404,'not_found','Conversation or resource not found.');
 const conflict=()=>deny(409,'conversation_changed','The conversation changed. Please try again.');
 const encoder=new TextEncoder();
@@ -19,7 +19,6 @@ const uuid=/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
 const reviewProject='garage-private-review';
 const tokenPattern=/^[\w-]{43}$/;
 const token=()=>btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-async function digest(value:string){const bytes=await crypto.subtle.digest('SHA-256',encoder.encode(value));return Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('');}
 async function input(req:Request,mayAttach=false):Promise<Input>{
   if(req.headers.get('content-type')?.split(';')[0].trim().toLowerCase()!=='application/json')return deny(415,'json_required','Send a JSON request.');
   const max=mayAttach?Math.ceil(photoLimit/3)*4+16384:80000;

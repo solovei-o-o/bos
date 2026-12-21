@@ -10,6 +10,7 @@ import {kinds,type Pulse} from './ledger/model'
 import {Connections,links} from './connections'
 import {useEffect,useRef,useState} from 'react'
 import {Box,Activity,ChartCandlestick,ArrowUpRight,Check,ChevronRight,ClipboardList,Contact,FileText,Globe2,KeyRound,Layers3,LockKeyhole,Network,Palette,Plug,ShieldCheck,SlidersHorizontal,UsersRound,Workflow} from 'lucide-react'
+import {edition,release} from '../../lib/astra'
 import {requestFrontier} from '../../lib/frontier'
 import {chatLink} from './messenger-state'
 import {words} from '../../lib/journey'
@@ -113,7 +114,7 @@ function Core({role,pages,open,go,data,refresh,showConnections,clearConnections}
       <i data-tone={value.tone} className="bc-mark">{value.mark||[...data.company][0]?.toUpperCase()}</i>
       <div><h2 dir="auto">{data.company}</h2><span><LockKeyhole size={14}/>{data.demo?tr('Тестові дані','Тестовые данные','Sample data','נתוני דוגמה'):!serverSeat&&['localhost','127.0.0.1'].includes(location.hostname)?
         tr('Зашифровано на цьому пристрої','Зашифровано на этом устройстве','Encrypted on this device','מוצפן במכשיר זה'):
-        tr('Сервер компанії','Сервер компании','Company server','שרת החברה')} · v{data.release}</span></div>
+        tr('Сервер компанії','Сервер компании','Company server','שרת החברה')} · {data.release===release?edition:`v${data.release}`}</span></div>
       {can('space')&&<button type="button" className="ym-btn bc-orbit" onClick={()=>open('/crm?view=space&scene=core')} data-bos="core-3d" aria-label="bOS Core 3D"><Box size={16}/>3D</button>}
       {role&&role!=='chat'&&(!serverSeat||owner)&&<button type="button" className="ym-btn" data-bos="development" onClick={()=>open('/crm?view=suite&pane=development')}><Code2 size={16}/>{tr('Розробка','Разработка','Development','פיתוח')}</button>}
       {owner&&(serverSeat?<SeatLink team/>:<Crew update={refresh}/>)}

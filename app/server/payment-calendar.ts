@@ -1,4 +1,7 @@
-import { createHash } from 'node:crypto';
+import {query as q, type Param as P} from './bindings.ts'
+import {utcDay as onDay} from '../lib/utc-day.ts';
+import {calendarDate as day} from './calendar-date.ts';
+import {receiptDigest} from './fingerprint.ts';
 import { z } from 'zod';
 import { membershipFence, type ResolvedSiteActor } from './accounts.ts';
 import { RequestDenied } from './identity.ts';
@@ -6,11 +9,6 @@ import { financeCurrencies } from '../components/corporate/finance-types.ts';
 import { paymentCategories, type PaymentCalendar, type PlannedPayment } from '../components/corporate/payment-types.ts';
 
 const text = (max: number) => z.string().trim().min(1).max(max).regex(/^[^\u0000-\u001f\u007f]+$/);
-const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
-  const date = Date.parse(value + 'T00:00:00Z');
-  return Number.isFinite(date) && new Date(date).toISOString().slice(0,10) === value;
-});
-const onDay = (offset: number) => new Date(Date.now() + offset * 86400_000).toISOString().slice(0,10);
 export const paymentRange = z.object({
   from: day.default(() => onDay(0)), to: day.default(() => onDay(34)),
   page: z.coerce.number().int().min(1).max(100000).default(1),
@@ -33,8 +31,6 @@ export const paymentCommand = z.discriminatedUnion('action', [
   recordPayment, voidPayment,
 ]);
 
-type P = string | number | null;
-const q = (db: D1Database, sql: string, ...params:P[]) => db.prepare(sql).bind(...params);
 function deny(status:number,code:string):never{throw new RequestDenied(status,code,'Payment calendar action could not be completed.');}
 function access(a:ResolvedSiteActor){if(!['owner','admin','finance'].includes(a.appRole))deny(403,'finance_forbidden');}
 const latest = 'NOT EXISTS (SELECT 1 FROM lg_core_payment_versions next WHERE next.workspace_id=p.workspace_id AND next.plan_id=p.plan_id AND next.revision>p.revision)';
@@ -66,7 +62,7 @@ export async function readPaymentCalendar(db:D1Database,a:ResolvedSiteActor,raw:
 export async function mutatePaymentCalendar(db:D1Database,a:ResolvedSiteActor,raw:unknown) {
   access(a); await a.validate(db);
   const c=paymentCommand.parse(raw), fence=membershipFence(a),w=a.workspaceId;
-  const hash=createHash('sha256').update(JSON.stringify(c)).digest('hex');
+  const hash=await receiptDigest(c);
   async function receipt() {
     const saved=await q(db,`SELECT plan_id id,revision version,state,entry_id entryId,request_hash hash FROM lg_core_payment_versions
       WHERE workspace_id=? AND created_by=? AND request_id=? AND ${fence.sql}`,w,a.userId,c.requestId,...fence.values)

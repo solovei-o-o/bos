@@ -49,11 +49,16 @@ for(const engine of ['chromium','webkit'])test(engine+' • from the website to 
         await across(lang,role)
         if(role==='server')continue
         const link=new URL(await panel.locator('.setup-chat').getAttribute('href'))
+        if(await panel.getAttribute('id')==='team'){
+          assert.equal(await panel.locator('.cloud-start a').getAttribute('href'),'https://chatgpt.com/')
+          assert((await panel.locator('.cloud-start').textContent()).includes('$bos-workspace'))
+          assert(link.searchParams.get('prompt').indexOf('$bos-workspace')<link.searchParams.get('prompt').indexOf('~/Developer/bOS'))
+        }
         assert.equal(link.protocol,'codex:')
         assert.equal(link.hostname,'new')
         const request=link.searchParams.get('prompt')
-        assert(request.includes(host+'/download/bOS-7.7.7-source.bundle')&&request.includes('start-mac.sh office')&&request.includes('~/Developer/bOS')&&request.match(/[a-f0-9]{64}/))
-        assert.match(request,/https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/releases\/tag\/v7\.7\.7-build\.\d+/)
+        assert(request.includes(host+'/download/bOS-8.0.0-source.bundle')&&request.includes('start-mac.sh office')&&request.includes('~/Developer/bOS')&&request.match(/[a-f0-9]{64}/))
+        assert.match(request,/https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/releases\/tag\/v8\.0\.0-build\.\d+/)
         assert.equal(await panel.locator('.handoff pre').textContent(),request)
         assert(!drafts.has(request))
         drafts.add(request)
@@ -88,7 +93,7 @@ for(const engine of ['chromium','webkit'])test(engine+' • from the website to 
     const panel=p.locator('#view-new')
     const [download]=await Promise.all([p.waitForEvent('download',{timeout:35000}),panel.locator('a.mac').click()])
     const target=join(work,'preview.dmg')
-    assert.match(download.suggestedFilename(),/^Workspace-bOS-7\.7\.7-\d+-macOS-arm64\.dmg$/)
+    assert.match(download.suggestedFilename(),/^Workspace-bOS-8\.0\.0-\d+-macOS-arm64\.dmg$/)
     await download.saveAs(target)
     const buf=await readFile(target)
     await panel.locator('.verify summary').click()

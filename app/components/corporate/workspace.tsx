@@ -1,6 +1,7 @@
 'use client';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
+import {useLivePanel} from '../use-live-panel'
 import { api, jsonBody } from '../api';
 import { localeFormat, useI18n } from '../i18n';
 import type { AppRole, Session } from '../leadgen/types';
@@ -64,35 +65,11 @@ export function CorporatePanel({session,area}:{session:Session;area:Area}) {
 type News={eventKey:string;area:string;kind:string;label:string;at:string;readAt:string|null};
 type Cursor={before:string;beforeKey:string};
 type Feed={events:News[];observedAt:string;next:Cursor|null};
-function useSnapshot<T>(path:string) {
-  const [tick,setTick]=useState(0);
-  const [snapshot,setSnapshot]=useState<{path:string;data:T|null;error:boolean}|null>(null);
-  useEffect(()=>{
-    const controller=new AbortController();
-    let sequence=0;
-    async function read(){
-      const request=++sequence;
-      try{
-        const data=await api<T>(path,{signal:controller.signal});
-        if(!controller.signal.aborted&&request===sequence)setSnapshot({path,data,error:false});
-      }catch{
-        if(!controller.signal.aborted&&request===sequence)setSnapshot({path,data:null,error:true});
-      }
-    }
-    void read();
-    const visible=()=>{if(document.visibilityState==='visible')void read();};
-    const timer=window.setInterval(visible,30000);
-    document.addEventListener('visibilitychange',visible);
-    return()=>{controller.abort();clearInterval(timer);document.removeEventListener('visibilitychange',visible);};
-  },[path,tick]);
-  const current=snapshot?.path===path?snapshot:null;
-  return {data:current?.data??null,error:current?.error??false,refresh:()=>setTick(v=>v+1)};
-}
 function FeedPanel({role}:{role:AppRole}) {
   const {locale}=useI18n(), t=(k:DeskWord)=>deskText(locale,k);
   const [unread,setUnread]=useState(false),[cursor,setCursor]=useState<Cursor|null>(null),[busy,setBusy]=useState(false),[failed,setFailed]=useState(false);
   const params=new URLSearchParams({...cursor,...(unread?{unread:'1'}:{})});
-  const {data,error,refresh}=useSnapshot<Feed>('/api/core/feed?'+params);
+  const {data,error,reload:refresh}=useLivePanel<Feed>('/api/core/feed?'+params);
   const unreadKeys=data?.events.filter(e=>!e.readAt).map(e=>e.eventKey)??[];
   async function mark(){setBusy(true);setFailed(false);try{await api('/api/core/feed',{method:'POST',...jsonBody({keys:unreadKeys})});refresh();}catch{setFailed(true);}finally{setBusy(false);}}
   return <section className="desk-panel"><div className="desk-head"><h2>{t(['owner','admin'].includes(role)?'latest':'personal')}</h2><button onClick={refresh}><RefreshCw size={16}/>{t('refresh')}</button></div>

@@ -1,4 +1,4 @@
-import { applyPlatinum, canonicalPlatinumRequest, initialPlatinumState, platinumCommands } from './lib/platinum-domain.mjs';
+import { fail, applyPlatinum, canonicalPlatinumRequest, initialPlatinumState, platinumCommands } from './lib/platinum-domain.mjs';
 
 const reads = ['platinum.board','platinum.wallet'];
 const roles = {
@@ -19,7 +19,6 @@ const labels = {
 const idPattern = /^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,119}$/;
 const own = (obj,k) => Object.hasOwn(obj,k);
 const readSql = (db,sql,...args) => db.prepare(sql).bind(...args);
-const fail = (code,message) => { throw Object.assign(new Error(message),{code}); };
 const requireId = id => {if(typeof id!=='string'||!idPattern.test(id)) fail('invalid_input','Перевірте ідентифікатор.');return id;};
 const summary = (ticket,request,expiresAt) => ({ticket,command:request.command,args:request.args,projectId:request.projectId,expiresAt});
 export const json = (value,status=200) => new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});

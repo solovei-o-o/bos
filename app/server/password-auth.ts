@@ -1,5 +1,7 @@
+import {sha256Hex as hash} from './sha256.ts'
+import {prepareFor} from './bindings.ts'
 import { teamDigest } from './team/session.ts';
-import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
+import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import type { AccountEnvironment, ResolvedSiteActor } from './accounts.ts';
 import { authorizeMutation, boundMutationBody, normalizedEmail, privateHeaders, RequestDenied } from './identity.ts';
@@ -15,7 +17,6 @@ const executiveRoles = ['owner', 'admin', 'buying_head','founder_assistant','dev
 const failedLogin = () => new RequestDenied(401, 'password_login_invalid', 'Неверный логин или пароль.');
 const unavailable = () => new RequestDenied(503, 'site_database_unavailable', 'Хранилище CRM ещё не подключено.');
 const forbidden = () => new RequestDenied(403, 'password_management_forbidden', 'Недостаточно прав для управления этим доступом.');
-const hash = (value: string) => createHash('sha256').update(value).digest('hex');
 const usernameBudget = 10;
 const usernameBucket = (login: string) => 'login/' + hash(login);
 
@@ -144,7 +145,7 @@ async function signIn(request: Request, db: D1Database, ownerEmail: string | und
 
   const at = new Date(now).toISOString(), mutation = crypto.randomUUID();
   const secret = randomBytes(32).toString('hex');
-  const s = (sql: string, ...values: (string | number)[]) => db.prepare(sql).bind(...values);
+  const s=prepareFor<string|number>(db);
   const actions: D1PreparedStatement[] = [];
   if (c.member_id !== 'owner') {
     actions.push(

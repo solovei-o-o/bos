@@ -1,5 +1,5 @@
 'use client'
-import {release} from '../../lib/astra'
+import {edition} from '../../lib/astra'
 import {Languages} from 'lucide-react'
 import {ui} from '../i18n/interface'
 import {localeMetadata,type Locale} from '../i18n'
@@ -12,9 +12,9 @@ export function Brand({home,info}:{home:()=>void;info?:BrandInfo}){
   const demo=info?.demo&&info.company.endsWith(' · DEMO')
   if(info)return <button type="button" className="ym-brand bos-brand" data-bos="company" onClick={home} title={info.company+' · bOS Core'} aria-label={info.company+' · bOS Core'}>
     <i aria-hidden>{info.brand.mark||[...info.company][0]?.toLocaleUpperCase()}</i>
-    <bdi><strong dir="auto">{demo?info.company.slice(0,-7):info.company}</strong><small className="ax-release" dir="ltr">bOS · {release}{demo?' · DEMO':''}</small></bdi>
+    <bdi><strong dir="auto">{demo?info.company.slice(0,-7):info.company}</strong><small className="ax-release" dir="ltr">bOS · {edition}{demo?' · DEMO':''}</small></bdi>
   </button>
-  return <button type="button" className="ym-brand" onClick={home} title={`Workspace bOS · ${release}`} aria-label="Workspace bOS"><Wordmark/></button>
+  return <button type="button" className="ym-brand" onClick={home} title={`Workspace bOS · ${edition}`} aria-label="Workspace bOS"><Wordmark/></button>
 }
 
 export function Language({locale,disabled=false,onChange}:{locale:Locale;disabled?:boolean;onChange:(value:Locale)=>void}){

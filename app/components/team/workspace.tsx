@@ -4,6 +4,7 @@ import {lazy,Suspense,useEffect,useEffectEvent,useMemo,useRef,useState,type Mous
 import {Bell,BellOff,ChevronDown,Ellipsis,LogOut,PanelLeftClose,PanelLeftOpen,Pin,PinOff,Plus,
   RefreshCw,Search,Settings2,SlidersHorizontal,X} from 'lucide-react'
 import {useConversationViewport} from './visual-viewport'
+import {Upgrade} from '../upgrade'
 import {release} from '../../lib/astra'
 import {Box,LayoutGrid} from 'lucide-react'
 import type {BrandInfo} from './identity'
@@ -12,6 +13,7 @@ import {Sections} from './sections'
 import {Control} from './control'
 import {closeMessenger,Messenger} from './messenger'
 import {serverSeat,showSidecar} from '../../lib/server-seat'
+import {ServerStart} from './server-start'
 import {Sidecar,SeatLink} from './server-panel'
 import {MessengerState,openMessenger,useMessenger,useThreadDraft} from './messenger-state'
 import {messageRequest} from '../../lib/message-request'
@@ -20,7 +22,7 @@ import {readDraft} from '../../lib/native-drafts'
 import {localEditor} from '../../lib/private-route'
 import {layoutRequest} from '../../lib/workspace-agent'
 import {prepare} from '../../lib/prepared'
-import {positionLabel} from '../../lib/team-roles'
+import {jobLabel} from '../../lib/server-seat'
 import {t} from './astra-text'
 import {PrivateDraft} from './private-draft'
 import {GuideProvider} from './guide-context'
@@ -38,7 +40,7 @@ import {SignOut} from '../auth/sign-out'
 import {useI18n,localeFormat,type Locale} from '../i18n'
 import {ui} from '../i18n/interface'
 import {DeviceFeedback,Notices,quiet,useFeedback} from './feedback'
-import {AlertBell,type AlertControls} from './alerts'
+import {AlertBell,type AlertControls,type AlertSignal} from './alerts'
 import {GarageInbox,inboxWords} from '../manager/garage-inbox'
 import {CallDesk} from '../leadgen/call-window'
 import {WorkMenu} from '../work-menu/menu'
@@ -73,6 +75,7 @@ const Profile=lazy(()=>import('./profile'))
 const Arena=lazy(()=>import('./arena'))
 const StaffPanel=lazy(()=>import('../leadgen/staff-workspace'))
 const Chat=lazy(()=>import('./chat'))
+const FlexCard=lazy(()=>import('./flexcard'))
 const Finance=lazy(()=>import('./finance'))
 const GoogleDocs=lazy(()=>import('./google-docs'))
 const Calendar=lazy(()=>import('./calendar'))
@@ -118,7 +121,7 @@ export default function TeamWorkspace({session}:{session:Session}){
   useEffect(()=>{
     if(d&&d.role!==role)window.location.replace('/crm')
   },[d,role])
-  if(!d||d.role!==role)return <main className="ym ym-loading-page"><State query={desk}/><SignOut/></main>
+  if(!d||d.role!==role)return serverSeat&&!desk.error?<ServerStart/>:<main className="ym ym-loading-page"><State query={desk}/><SignOut/></main>
   return <CallDesk sharedNotes={role==='manager'} scope={session.tenantId+'/'+session.userId+(session.replica?'/'+(documentSource()??session.replica):'')}
     telnyxEnabled={['owner','admin','manager'].includes(role)}
     telnyxDial={role==='manager'&&!session.capabilities?.includes('shift.read')}>
@@ -178,6 +181,7 @@ function EmployeeDesk({session,desk:d,at,failed}:{session:Session;desk:Desk;at:n
     [session,buyer,wallets,owner,tracker,channels,review,garageInbox])
   const canonical=useMemo(()=>(url:URL)=>canonicalWorkspaceUrl(url,pages),[pages])
   const [url,setUrl]=useState(()=>canonical(readUrl()))
+  const live=serverSeat&&url.searchParams.get('companion')==='codex'?/^#bos-live=([a-f0-9]{32})$/.exec(url.hash)?.[1]:undefined
   const records=useLoad<OtherRecords>(session.replica?team+'records':null,120000)
   const source=session.replica&&(documentSource()??session.replica)
   const away=!!source&&source!==session.replica
@@ -189,6 +193,7 @@ function EmployeeDesk({session,desk:d,at,failed}:{session:Session;desk:Desk;at:n
   const [menu,setMenu]=useState(false),[flatCompact,flatCollapse]=useState(false),[spaceCompact,spaceCollapse]=useState(true)
   const [banners,mountBanners]=useState<HTMLDivElement|null>(null)
   const alerts=useRef<AlertControls>(null)
+  const [signals,signal]=useState<AlertSignal[]>([])
   const [commands,show]=useState<CommandMode>()
   const [localPref,updatePref]=useState<Prefs>()
   const prefs=localPref&&(localPref.revision>(d.preferences?.revision??0))?localPref:d.preferences
@@ -202,7 +207,7 @@ function EmployeeDesk({session,desk:d,at,failed}:{session:Session;desk:Desk;at:n
   // router, preserving account checks, draft guards, back and native deep links.
   type Scene='core'|'workspace'
   const [dock,setDock]=useState<Scene|undefined>(()=>{
-    const key=history.state?.bosScene
+    const key=history.state?.bosScene??(serverSeat&&url.searchParams.get('companion')==='codex'?'workspace':undefined)
     return key==='workspace'||key==='core'?key:undefined
   })
   const scene=pages.some(p=>p.id==='space')?(view==='space'?(url.searchParams.get('scene')==='core'?'core':'workspace'):dock):undefined
@@ -217,7 +222,11 @@ function EmployeeDesk({session,desk:d,at,failed}:{session:Session;desk:Desk;at:n
       if(view==='space'&&!open(pages.find(p=>p.id===(scene==='core'?'suite':'overview'))?.href??pages[0].href))return
       setDock(undefined)
       const {bosScene:_,...rest}=history.state??{}
-      history.replaceState(rest,'',location.href)
+      const flat=readUrl()
+      flat.searchParams.delete('companion')
+      if(live)flat.hash=''
+      history.replaceState(rest,'',flat.href)
+      setUrl(flat)
     }finally{leaving3D.current=false}
   }
   const product=view==='space'&&url.searchParams.get('scene')==='core'?'Core':view==='trading'?'Trading':view==='suite'?'Core':page.group==='sales'?'CRM':page.group==='ads'?'Tracker':'Workspace'
@@ -239,7 +248,11 @@ function EmployeeDesk({session,desk:d,at,failed}:{session:Session;desk:Desk;at:n
   const parent=page.parent??view
   const active=pane||view
   const heading=view==='chat'?t('messengerTitle'):parent==='finance'&&reports?ui('Фінанси'):ui(page.name)
-  const pins=availablePins(pages,prefs?.pins)
+  // The server provides these launchers for every allowed seat. Never
+  // consume a personal pin or repeat them in a second navigation group.
+  const permanent=serverSeat?pages.filter(p=>['aio','adspower','space','suite'].includes(p.id)):[]
+  const configurable=pages.filter(p=>!permanent.includes(p))
+  const pins=availablePins(configurable,prefs?.pins)
   const shortcuts=favorites(session,pages,pins)
   const actions=createActions(pages,d.google.connected.includes('mail'))
   const [slot]=useState(()=>crypto.randomUUID())
@@ -248,8 +261,9 @@ function EmployeeDesk({session,desk:d,at,failed}:{session:Session;desk:Desk;at:n
     ...(pages.some(p=>p.id==='studio')&&!studioBrief.text?['studio']:[])
   ]:[]
   const role=session.appRole!
-  const mobile=[shortcuts[0],...shortcuts.filter(p=>p.id!=='chat').slice(1,3),pages.find(p=>p.id==='chat')!]
-  const allowedGroups=groups.map(group=>({group,items:menuPages(pages).filter(p=>p.group===group&&!shortcuts.includes(p))})).filter(g=>g.items.length)
+  const rail=[...new Set([...permanent,...shortcuts])]
+  const mobile=[...shortcuts.filter(p=>p.id!=='chat').slice(0,3),pages.find(p=>p.id==='chat')!]
+  const allowedGroups=groups.map(group=>({group,items:menuPages(pages).filter(p=>p.group===group&&!rail.includes(p))})).filter(g=>g.items.length)
   const pinned=pins.includes(view)
   // The affiliate entry list is a tracker view, not a sales-desk visit.
   const activityView=page.panel==='operations'&&view==='leads'?(role==='affiliate'?'traffic':'space'):view
@@ -279,7 +293,7 @@ function EmployeeDesk({session,desk:d,at,failed}:{session:Session;desk:Desk;at:n
     }else if(url.href!==location.href&&canonical(readUrl()).href===url.href){
       history.replaceState(history.state,'',url)
     }
-    document.title=ui(page.name)+' · '+companyTitle+' · bOS '+release
+    document.title=ui(page.name)+' · '+companyTitle+' · bOS '+release+' Infinity'
   },[current,pages,page.name,url,locale,canonical,companyTitle])
   useEffect(()=>{
     if(!menu)return
@@ -314,6 +328,10 @@ function EmployeeDesk({session,desk:d,at,failed}:{session:Session;desk:Desk;at:n
     if(target.origin!==location.origin||!resolvePage(pages,target))return
     if(source&&documentSource()&&recordPage(resolvePage(pages,target)!)){
       target.search=recordUrl(target.href,source).search
+    }
+    if(serverSeat&&scene&&!leaving3D.current&&url.searchParams.get('companion')==='codex'){
+      target.searchParams.set('companion','codex')
+      if(live&&!target.hash)target.hash=url.hash
     }
     const unchanged=target.href===location.href
     if(unchanged&&!target.searchParams.has('create')&&!target.searchParams.has('createCampaign')&&!target.searchParams.has('clickup')){
@@ -489,7 +507,7 @@ function EmployeeDesk({session,desk:d,at,failed}:{session:Session;desk:Desk;at:n
       event.stopImmediatePropagation()
       if(!canNavigate()){history.pushState(scene?{bosScene:scene}:{},'',url);return}
     }
-    const selected=event.state?.bosScene
+    const selected=event.state?.bosScene??(serverSeat&&target.searchParams.get('companion')==='codex'?'workspace':undefined)
     setDock(selected==='workspace'||selected==='core'?selected:undefined)
     restore(target,remount)
   })
@@ -535,9 +553,10 @@ function EmployeeDesk({session,desk:d,at,failed}:{session:Session;desk:Desk;at:n
   }
   function nav(p:Page,small=false){
     const Icon=icon(p.id)
+    const label=ui(p.id==='finance'&&reports?'Фінанси':p.name)
     return <button type="button" key={p.id} data-work-jump={p.id} data-destination={p.id} onClick={()=>go(p.id)}
-      title={ui(p.name)} aria-label={ui(p.name)} aria-current={(shortcuts.some(s=>s.id===view)?view:parent)===p.id?'page':undefined}>
-      <Icon size={small?20:17}/><span>{ui(p.name)}</span>{!!badges[p.id]&&<span className="ym-count">{badges[p.id]}</span>}
+      title={label} aria-label={label} aria-current={(shortcuts.some(s=>s.id===view)?view:parent)===p.id?'page':undefined}>
+      <Icon size={small?20:17}/><span>{label}</span>{!!badges[p.id]&&<span className="ym-count">{badges[p.id]}</span>}
     </button>
   }
   const layout=prefs?.layout??'list'
@@ -550,9 +569,9 @@ function EmployeeDesk({session,desk:d,at,failed}:{session:Session;desk:Desk;at:n
       <StaffPanel personal={scoped&&linkedRecords?linkedRecords.scope.personal:d.personal} session={dataSession} page={page}/>}
   </div>
   const name=d.owner?'Founder':d.name
-  const position=d.position==='staff'?ui(roomNames[d.department]):positionLabel[d.position]
+  const position=d.position==='staff'?ui(roomNames[d.department]):jobLabel(d.position)
   const identity=name.replace(/\s+·\s+.*$/u,'')
-  const linked=prefs?.pins?.length
+  const linked=pins.length
   function customize(){
     setMenu(false);collapse(false);show('pins')
   }
@@ -573,7 +592,7 @@ function EmployeeDesk({session,desk:d,at,failed}:{session:Session;desk:Desk;at:n
       id==='chat'&&{label:ui('Місії дня'),icon:icon('journey'),run:()=>open(talkPath+'&pane=missions')},
 
       create&&{label:ui(create.name),icon:Plus,run:()=>open(create.href)},
-      !action.busy&&id!=='overview'&&{label:ui(fixed?'Відкріпити':'Закріпити'),icon:fixed?PinOff:Pin,
+      !action.busy&&id!=='overview'&&!permanent.includes(target)&&{label:ui(fixed?'Відкріпити':'Закріпити'),icon:fixed?PinOff:Pin,
         run:()=>!fixed&&pins.length>=6?customize():void save({pins:fixed?pins.filter(p=>p!==id):[id,...pins]})},
       {label:ui('Налаштувати швидкий доступ'),icon:SlidersHorizontal,run:customize},
     ]
@@ -593,7 +612,7 @@ function EmployeeDesk({session,desk:d,at,failed}:{session:Session;desk:Desk;at:n
       return true
     },
   }
-  return <ServiceFeed.Provider value={canServe?{filters:customerFilters,drafts:caseDrafts,counts:service,open,pilot:companion?.pilot}:null}><PrivateDraft.Provider value={draft}><WorkspacePages.Provider value={pages}><WorkMenu quick={quick}><div ref={viewportRoot} className="ym ya" data-space={scene} data-docked={scene&&view!=='space'||undefined} data-brand={brand?.brand.tone} data-product={product} data-unread={unread} data-agent-reviews={d.frontierStatus?.count??0} data-pilot-color={companion?.pilot.color} data-pilot-skin={companion?.pilot.skin} data-chat-panel={embeddedChat||undefined} data-motion={device.motion} dir={dir} lang={locale} data-page={view} data-draft-slot={slot} data-draft-kinds={draftKinds.join(" ")} data-active={active} data-compact={compact} onClick={follow}>
+  return <ServiceFeed.Provider value={canServe?{filters:customerFilters,drafts:caseDrafts,counts:service,open,pilot:companion?.pilot}:null}><PrivateDraft.Provider value={draft}><WorkspacePages.Provider value={pages}><WorkMenu quick={quick}><div ref={viewportRoot} className="ym ya" data-space={scene} data-companion-mode={serverSeat&&scene&&url.searchParams.get('companion')==='codex'||undefined} data-docked={scene&&view!=='space'||undefined} data-brand={brand?.brand.tone} data-product={product} data-unread={unread} data-agent-reviews={d.frontierStatus?.count??0} data-pilot-color={companion?.pilot.color} data-pilot-skin={companion?.pilot.skin} data-chat-panel={embeddedChat||undefined} data-motion={device.motion} dir={dir} lang={locale} data-page={view} data-draft-slot={slot} data-draft-kinds={draftKinds.join(" ")} data-active={active} data-compact={compact} onClick={follow}>
     <aside className="ym-sidebar" data-open={menu} ref={side} aria-label={ui('Головне меню')}>
       <div className="ym-between">
         <Brand home={()=>go('suite')} info={brand}/>
@@ -607,8 +626,10 @@ function EmployeeDesk({session,desk:d,at,failed}:{session:Session;desk:Desk;at:n
           <button onClick={customize} aria-label={ui('Налаштувати швидкий доступ')}><SlidersHorizontal size={14}/></button>
         </div>
         {serverSeat&&<SeatLink/>}
-        {serverSeat&&pages.filter(p=>['aio','adspower','space','suite'].includes(p.id)).map(p=>nav(p))}
-        {shortcuts.filter(p=>!serverSeat||!['aio','adspower','space','suite'].includes(p.id)).map(p=>nav(p))}
+        {serverSeat&&pages.some(p=>p.id==='plan')&&pages.some(p=>p.id==='space')&&<button type="button" className="ym-btn bos-seat-link" title="Codex · 3D" aria-label="Codex · 3D" data-bos="codex" onClick={()=>{
+          if(open('/crm?view=plan&companion=codex'))setDock(scene??'workspace')
+        }}><Box size={16}/><span>Codex · 3D</span></button>}
+        {rail.map(p=>nav(p))}
         <div className="ym-nav-title ya-secondary">{ui('Усі розділи')}</div>
         {grouped}
         <button type="button" className="ya-expand" onClick={()=>collapse(false)} aria-label={ui('Усі розділи')} title={ui('Усі розділи')}><Ellipsis size={20}/></button>
@@ -645,15 +666,16 @@ function EmployeeDesk({session,desk:d,at,failed}:{session:Session;desk:Desk;at:n
           <Search size={17}/><span>{ui('Пошук і дії')}</span><kbd dir="ltr">{/Mac|iPhone|iPad/.test(navigator.platform)?'⌘ K':'Ctrl K'}</kbd>
         </button>
         {d.frontierStatus&&<FrontierLauncher desk={d} home={session.replica??'crm'} linked={linkedRecords?.session.replica} view={view} open={open}/>}
+        {serverSeat&&<Upgrade lang={locale}/>}
         <button className="ym-sync" type="button" onClick={()=>{refresh();window.dispatchEvent(new Event('ym:refresh-panel'))}} aria-label={ui('Оновити дані')} title={ui('Оновити дані')}>
           <i data-error={failed}/><span>{failed?ui('Без зв’язку'):clockText(at)}</span><RefreshCw size={14}/></button>
-        <AlertBell controls={alerts} host={banners} key={[d.key,d.department,role,d.approver,channels].join('/')} desk={d} pages={pages} view={view} open={open}/>
+        <AlertBell controls={alerts} shield={companion?.focus?.shield} signal={scene?signal:undefined} host={banners} key={[d.key,d.department,role,d.approver,channels].join('/')} desk={d} pages={pages} view={view} open={open}/>
         <Messenger desk={d} inline={view==='chat'} unread={unread} open={open} offer={prompt=>offer(old=>old??prompt)}/>
         <Language locale={locale} disabled={action.busy} onChange={language=>void save({language})}/>
         <button type="button" className="ym-btn ym-primary ya-create" onClick={()=>show('add')} aria-label={ui('Створити')}><Plus size={17}/><span>{ui('Створити')}</span></button>
       </header>
-      {scene&&<Suspense fallback={<p className="ym-loading">{ui('Завантаження…')}</p>}>
-        <Space key={scene} watch={watch} screen={screen} pages={pages} open={open} desk={d} badges={badges} failed={failed||away} motion={device.motion}
+      {scene&&<Suspense fallback={<div className="bos-lens-wait" aria-busy="true"/>}>
+        <Space key={scene} live={live} alerts={failed||away?[]:signals} readAlert={id=>id?alerts.current?.openItem(id):alerts.current?.reveal('list')} codex={serverSeat&&url.searchParams.get('companion')==='codex'} watch={watch} screen={screen} pages={pages} open={open} desk={d} badges={badges} failed={failed||away} motion={device.motion}
           scene={scene} go={go} exitScene={exitScene} panel={view==='space'?undefined:page}/>
       </Suspense>}
       <div ref={activePanel} className="ym-inner" data-dot-context={page.panel==='team'&&taskContext[view]?'/core?tab='+taskContext[view]:undefined}>
@@ -665,7 +687,7 @@ function EmployeeDesk({session,desk:d,at,failed}:{session:Session;desk:Desk;at:n
           </div>
           {source&&remotePage&&recordPage(page)&&<RecordsMenu source={source} page={page}/>}
           {view==='overview'&&<button type="button" className="ym-btn bc-orbit" data-bos="workspace-3d" aria-label="bOS Workspace 3D" onClick={()=>go('space')}><Box size={16}/>3D</button>}
-          {view==='overview'?<div className="ya-identity"><span>{identity}</span>{identity!==position&&<bdi>{position}</bdi>}</div>:page.contextual?null:
+          {view==='overview'?<div className="ya-identity"><span>{identity}</span>{identity!==position&&<bdi>{position}</bdi>}</div>:page.contextual||permanent.includes(page)?null:
           <button type="button" className="ym-icon" aria-label={ui(pinned?'Відкріпити':'Закріпити')} title={ui(pinned?'Відкріпити':'Закріпити')}
             disabled={action.busy} aria-pressed={pinned} onClick={()=>pinned?void save({pins:pins.filter(id=>id!==view)}):pins.length>=6?customize():void save({pins:[view,...pins]})}>
             {pinned?<PinOff size={17}/>:<Pin size={17}/>}
@@ -684,9 +706,10 @@ function EmployeeDesk({session,desk:d,at,failed}:{session:Session;desk:Desk;at:n
         {!visitors&&view!=='aio'&&view!=='adspower'&&<Suspense key={visit+':'+(page.panel==='buyer'||view==='overview'?channels+':'+d.personal:'')} fallback={<p className="ym-loading">{ui('Завантаження…')}</p>}>
           {owner&&view==='assistant'?<OwnerDesk/>:modulePanel?modulePanel:
           <main>{view==='overview'?<Overview key={kyivDay()} desk={d} go={go}/>:
-            view==='consultations'&&garageInbox?<Consultations/>:view==='studio'?<Studio key={channels+':'+d.personal+':'+owner} channels={d.buying} personal={d.personal} owner={owner} company={companyTitle} mark={brand?.brand.mark}/>:view==='profile'?<Profile desk={d}/>:pane==='standings'?<Arena full={d.full}/>:pane==='control'?<Control desk={d}/>:
+            view==='consultations'&&garageInbox?<Consultations/>:view==='studio'?<Studio key={channels+':'+d.personal+':'+owner} channels={d.buying} personal={d.personal} owner={owner} company={companyTitle} mark={brand?.brand.mark}/>:view==='profile'?<Profile desk={d} pane={url.searchParams.get('pane')}/>:pane==='standings'?<Arena full={d.full}/>:pane==='control'?<Control desk={d}/>:
             view==='plan'?<Planner assignments={session.chatgptLinked&&['owner','admin','sales_head','manager','worker','affiliate_manager','affiliate'].includes(role)&&d.position!=='project_manager'} layout={layout} changeLayout={layout=>void save({layout})}/>:
             view==='docs'?<GoogleDocs desk={d}/>:view==='chat'?<Chat key={d.department} desk={d}/>:view==='calendar'?<Calendar desk={d}/>:
+            view==='flexcard'?<FlexCard/>:
             view==='finance'||view==='wallets'?<Finance ledger={pane==='ledger'} view={view} desk={d} reports={pane==='reports'} payables={pane==='payables'}/>:
             view==='review'?<Acceptance key={d.reviewScope}/>:
             (view==='service'||view==='trading')?<Collaboration leadPath={pages.find(p=>p.id==='leads')?.href??'/crm?view=service'} trading={view==='trading'} mode={url.searchParams.get('case')} lang={locale} open={open}/>:
@@ -708,7 +731,7 @@ function EmployeeDesk({session,desk:d,at,failed}:{session:Session;desk:Desk;at:n
     <ServiceRing current={view==='service'?url.searchParams.get('case'):null}/>
     <RoamingPilot url={url} open={open} rtl={dir==='rtl'} hidden={!!commands||menu||!!scene}/>
     <Notices/>
-    {commands&&<Commands key={[role,channels,d.personal,...pages.map(p=>p.id)].join(':')} mode={commands} pages={pages} clickUpLists={d.clickUpLists} shortcuts={shortcuts} actions={actions} pins={pins}
+    {commands&&<Commands key={[role,channels,d.personal,...pages.map(p=>p.id)].join(':')} mode={commands} pages={commands==='pins'?configurable:pages} clickUpLists={d.clickUpLists} shortcuts={shortcuts} actions={actions} pins={pins}
       onAlerts={mode=>{close();requestAnimationFrame(()=>alerts.current?.reveal(mode))}} onOpen={open} onClose={close} onSave={pins=>{close();void save({pins})}}/>}
     {serverSeat&&<Sidecar open={open}/>}
   </div></WorkMenu></WorkspacePages.Provider></PrivateDraft.Provider></ServiceFeed.Provider>

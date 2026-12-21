@@ -2,7 +2,7 @@
 import {useEffect,useEffectEvent,useRef,useState} from 'react'
 import {ClipboardCheck,ShieldCheck} from 'lucide-react'
 import {jsonBody} from '../api'
-import {ukText} from '../i18n/uk'
+import {labelsFor} from '../i18n/uk'
 import {useI18n} from '../i18n'
 import type {Api} from '../leadgen/types'
 import './telegram-sold.css'
@@ -14,7 +14,7 @@ type Action='verify'|'connect'|'disable'|'invite'|'test'
 
 export function TelegramSold({apiClient}:{apiClient:Api}){
   const {locale}=useI18n()
-  const t=(en:string,ru:string,he:string)=>locale==='uk'?ukText(ru):locale==='en'?en:locale==='ru'?ru:he
+  const t=labelsFor(locale)
   const [cfg,set]=useState<Config>(),[busy,setBusy]=useState(false),[error,setError]=useState('')
   const [copied,mark]=useState(false)
   const controller=useRef<AbortController|null>(null)

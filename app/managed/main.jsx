@@ -1,14 +1,19 @@
+import {watchReads} from '../lib/refresh-loop.ts'
+import {serialRead} from '../lib/serial-read.ts'
 import {useState,useRef,useEffect,useCallback,Component} from 'react'
 import {createRoot} from 'react-dom/client'
-import {Boxes,CheckCheck,Ellipsis,Search,PanelLeft,Plus,Focus,Lock,WifiOff,Minimize2,Settings,SquareArrowOutUpRight} from 'lucide-react'
-import {levelFor} from '../lib/astra'
+import {Boxes,CheckCheck,Ellipsis,Search,PanelLeft,Plus,Focus,Lock,WifiOff,Minimize2,Settings} from 'lucide-react'
+import {handlesTraffic} from '../../engine/managed/seats.mjs'
+import {newer} from '../lib/release-window'
+import {Upgrade} from '../components/upgrade'
+import {edition,levelFor} from '../lib/astra'
 import {Desk,Face,Avatar,useMedia,IconButton,logos,external,tasksFor,dueFor} from './shared'
 import {Team,Preferences,QuickMenu,Utility} from './team'
 import {Form} from './work'
 import {Conversation,EditText,Handoff} from './conversation'
 import {Today} from './space'
 import {expose,chime,viewport} from './browser-tools.mjs'
-import {api,action,me,command,local,lang,language,rolePath,company} from './client.mjs'
+import {api,me,managedSubmission,local,lang,language,rolePath,company} from './client.mjs'
 import {labels} from './labels.mjs'
 const params=new URLSearchParams(location.search)
 const embedded=window.parent!==window&&params.get('overlay')==='1'
@@ -29,42 +34,37 @@ function Overlay({modal}){
 }
 function Workspace({data}){
  const [state,set]=useState(data)
+ // A hidden iframe inherits its parent tab's visibility. Pause the reads
+ // explicitly while keeping this editor and its draft mounted.
+ const [visible,activate]=useState(!embedded)
+ const panel=useRef({active:!embedded,started:false})
+ const priorities=useRef(null)
  const [work,syncWork]=useState(null),[workError,failWork]=useState(false)
  const initial=findRoute()||data.prefs.start||'dot'
- const [route,move]=useState(Object.hasOwn(office,initial)?'dot':initial)
- const s=!work?{...state,tasks:[],costs:[],wins:0,xp:0}:{...state,xp:work.progress.xp,wins:work.progress.done,
+ const [route,move]=useState(initial)
+ useEffect(()=>{
+   if(embedded&&route==='dot')window.parent.postMessage({type:'bos:signal'},location.origin)
+ },[route,state.briefs[0]?.seq,state.briefs[0]?.status])
+ const s=!work?{...state,tasks:[],costs:[],wins:0,xp:0}:{...state,xp:work.progress.xp,wins:work.progress.done,look:work.progress.look,
    tasks:work.tasks.map(x=>({...x,assignee:x.assignedToMe?state.me.id:'',status:({planned:'todo',active:'doing'})[x.status]||x.status})),
    costs:work.expenses.map(x=>({...x,creator:x.requestedByMe?state.me.id:'',status:x.status==='pending'?(x.needsReview?'reviewed':'submitted'):x.status}))}
  useEffect(()=>{
-   if(embedded||!Object.hasOwn(office,initial))return
-   location.replace(office[initial])
- },[])
- useEffect(()=>{
-   if(!state.suite){failWork(true);return}
-   const c=new AbortController(),signal=c.signal
-   let timer,loading=false
-   const update=async()=>{
-     clearTimeout(timer)
-     if(signal.aborted||loading)return
-     if(!document.hidden){
-       loading=true
-       try{
-         const r=await fetch('/api/bos/priorities',{credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(13000)])})
-         if(!r.ok)throw Error('unavailable')
-         const payload=await r.json()
-         if(!signal.aborted){syncWork(payload);failWork(false)}
-       }catch{if(!signal.aborted)failWork(true)}
-       finally{loading=false}
-     }
-     if(!signal.aborted)timer=setTimeout(update,30000)
-   }
-   void update()
-   document.addEventListener('visibilitychange',update,{signal})
-   window.addEventListener('bos:refresh',update,{signal})
-   return ()=>{c.abort();clearTimeout(timer)}
- },[state.suite,state.me.id,state.seq])
+   if(!state.suite){syncWork(null);failWork(true);return}
+   if(!visible)return
+   const loop=watchReads(async signal=>{
+     try{
+       const r=await fetch('/api/bos/priorities',{credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(13000)])})
+       if(!r.ok)throw Error('unavailable')
+       const payload=await r.json()
+       if(!signal.aborted){syncWork(payload);failWork(false)}
+     }catch{if(!signal.aborted){syncWork(null);failWork(true)}}
+   },30000,{online:true})
+   priorities.current=loop
+   return ()=>{priorities.current=null;loop.stop()}
+ },[visible,state.suite,state.me.id])
  const [drafts,write]=useState({}),[context,toggleContext]=useState(false)
  const [modal,setModal]=useState(null),[problem,setProblem]=useState(''),[busy,setBusy]=useState(false)
+ const [available,offer]=useState('')
  const [status,connection]=useState('ready'),[toast,flash]=useState(''),[joy,shine]=useState(false)
  const [focusMode,focus]=useState(false),[mini,collapse]=useState(false)
  const [read,seen]=useState(data.read||{}),session=useRef(data.read?.session||0)
@@ -76,11 +76,12 @@ function Workspace({data}){
     return next
  }),[])
  const mark=useCallback((room,seq)=>{
-   if(!seq)return
+   if(!seq||!panel.current.active||document.hidden)return
    void api('read',{room,seq}).then(()=>remember({[room]:seq})).catch(()=>{})
  },[remember])
  const media=useMedia('(max-width: 760px)'),extra=useMedia('(min-width: 1120px)')
- const current=useRef({}),composer=useRef(null),timers=useRef({}),pending=useRef(false),retry=useRef(null)
+ const current=useRef({}),composer=useRef(null),timers=useRef({}),pending=useRef(false)
+ const [submission]=useState(managedSubmission)
  const requested=embedded&&['uk','ru','he','en'].includes(params.get('lang'))?params.get('lang'):''
  const l=requested||s.prefs.language||language(),t=local(l),w=labels(l)
  const dot=route==='dot',draftId='dot'
@@ -95,9 +96,10 @@ function Workspace({data}){
    try{await navigator.clipboard.writeText(str);notice(message);return true}
    catch{return false}
  }
- const refresh=useCallback(async(force=false)=>{
+ const [refresh]=useState(()=>serialRead(async(force,signal)=>{
    const old=current.current.s
-   const fresh=await me(force?{}:{seq:old.seq,user:old.me.id})
+   const fresh=await me(force?{}:{seq:old.seq,user:old.me.id},signal)
+   if(signal?.aborted||!panel.current.active)return
    if(fresh.status!=='same'&&(fresh.status!=='ready'||fresh.me.id!==old.me.id)){
      document.getElementById('root')?.replaceChildren()
      location.replace('/')
@@ -105,10 +107,11 @@ function Workspace({data}){
    }
    connection('ready')
    remember(fresh.read)
+   offer(newer(fresh.version)?fresh.version:'')
    if(fresh.status==='same')return
    if(fresh.seq<current.current.s.seq)return
-   if(fresh.version!==old.version){location.reload();return}
    set(prev=>fresh.seq<prev.seq?prev:fresh)
+   if(fresh.seq>old.seq&&!force)priorities.current?.refresh()
    if(fresh.seq>old.seq&&!fresh.prefs.quiet&&!pending.current){
      const relevant=fresh.briefs.find(q=>(q.answeredSeq||q.seq)>old.seq&&q.status==='answered')
      if(relevant){
@@ -117,19 +120,15 @@ function Workspace({data}){
        notice(current.current.t('Є оновлення','New update','Есть обновление','יש עדכון'))
      }
    }
- },[])
+ }))
  async function save(kind,fields={},ack){
    if(pending.current)return false
    pending.current=true;setBusy(true);setProblem('')
-   const fingerprint=JSON.stringify([kind,fields])
-   const cmd=retry.current?.fingerprint===fingerprint?retry.current.cmd:command(kind,fields)
    let applied=false
    try{
-     retry.current={fingerprint,cmd}
-     await action(cmd)
+     await submission.submit(kind,fields)
      applied=true
-     retry.current=null
-     await refresh()
+     await refresh(false,true)
      if(ack)notice(ack)
      if(['task','message','cost'].includes(kind)){
        shine(true);clearTimeout(timers.current.joy);timers.current.joy=setTimeout(()=>shine(false),1650)
@@ -139,7 +138,7 @@ function Workspace({data}){
    }catch(e){
      if(applied){connection('trying');notice(w('trying'));return true}
      if(['signin','membership'].includes(e?.message)){location.replace('/');return false}
-     if(['stale','denied','missing','expired','occupied'].includes(e?.message))await refresh(true).catch(()=>connection('trying'))
+     if(['stale','denied','missing','expired','occupied'].includes(e?.message))await refresh(true,true).catch(()=>connection('trying'))
      notifyError(e)
      return false
    }finally{pending.current=false;setBusy(false)}
@@ -167,7 +166,7 @@ function Workspace({data}){
  const close=()=>{setProblem('');setModal(null)}
  function full(key,record){
    if(!Object.hasOwn(office,key))return
-   if(s.me.role==='finance'&&['aio','adspower','tracker','studio'].includes(key))return
+   if(!handlesTraffic(s.me.role)&&['aio','adspower','tracker','studio'].includes(key))return
    close()
    const detail=record&&['tasks','costs'].includes(key)?{id:record.id,due:record.due}:undefined
    if(embedded)window.parent.postMessage({type:'bos:office',route:key,detail},location.origin)
@@ -195,9 +194,15 @@ function Workspace({data}){
  useEffect(()=>{
    if(!embedded)return
    function handle(e){
-     if(e.source!==window.parent||e.origin!==location.origin||e.data?.type!=='bos:prepare')return
-     window.dispatchEvent(new Event('bos:refresh'))
-     void current.current.refresh(true).catch(()=>connection('trying'))
+     if(e.source!==window.parent||e.origin!==location.origin)return
+     if(e.data?.type==='bos:suspend'){
+       panel.current.active=false
+       activate(false)
+       return
+     }
+     if(e.data?.type!=='bos:prepare')return
+     panel.current.active=true
+     activate(true)
      if(typeof e.data.draft==='string'&&e.data.draft.length<=3000)current.current.prepare(e.data.draft)
      else if(current.current.route==='dot')composer.current?.focus({preventScroll:true})
      window.parent.postMessage({type:'bos:prepared'},location.origin)
@@ -208,10 +213,10 @@ function Workspace({data}){
  },[])
  useEffect(()=>{lang(l)},[l])
  useEffect(()=>{
-   if(!s.events.length||!s.events.some(e=>e.action!=='enroll')||s.seq<=(read.session||0))return
+   if(!visible||!s.events.length||!s.events.some(e=>e.action!=='enroll')||s.seq<=(read.session||0))return
    const timer=setTimeout(()=>{if(!document.hidden)mark('session',s.seq)},4000)
    return ()=>clearTimeout(timer)
- },[s.seq,read.session,mark])
+ },[visible,s.seq,read.session,mark])
  useEffect(()=>{
    const c=new AbortController(),stop=viewport()
    const opt={signal:c.signal}
@@ -228,26 +233,27 @@ function Workspace({data}){
    }
    window.addEventListener('popstate',pop,opt)
    window.addEventListener('keydown',key,opt)
-   let timer,loading=false,backoff=0
-   const sync=async()=>{
-     clearTimeout(timer)
-     if(loading||c.signal.aborted)return
-     if(!document.hidden&&!pending.current){
-       loading=true
-       try{await refresh();backoff=0}catch{connection('trying');backoff=Math.min(5,backoff+1)}
-       finally{loading=false}
-     }
-     if(!c.signal.aborted&&!document.hidden)timer=setTimeout(sync,backoff?Math.min(30000,1500*2**backoff):['dot','chat'].includes(current.current.route)?6500:14500)
-   }
-   timer=setTimeout(sync,6000)
-   window.addEventListener('online',sync,opt)
    window.addEventListener('offline',()=>connection('trying'),opt)
-   document.addEventListener('visibilitychange',sync,opt)
    expose(current,c.signal)
    if(location.pathname==='/settings')current.current.show('settings')
    if(!embedded)history.replaceState({route:current.current.route},'',rolePath[current.current.route]||'/')
-   return ()=>{c.abort();clearTimeout(timer);Object.values(timers.current).forEach(clearTimeout);stop()}
+   return ()=>{c.abort();Object.values(timers.current).forEach(clearTimeout);stop()}
  },[refresh])
+ useEffect(()=>{
+   if(!visible)return
+   let backoff=0,reopening=embedded&&panel.current.started
+   panel.current.started=true
+   return watchReads(async signal=>{
+     if(pending.current)return
+     try{
+       await refresh(reopening,false,signal)
+       if(!signal.aborted){backoff=0;reopening=false}
+     }catch{
+       if(!signal.aborted){connection('trying');backoff=Math.min(5,backoff+1)}
+     }
+   },()=>backoff?Math.min(30000,1500*2**backoff):['dot','chat'].includes(current.current.route)?6500:14500,
+     {delay:reopening?undefined:6000,online:true}).stop
+ },[visible,refresh])
  const counts={tasks:tasksFor(s).length,costs:s.costs.filter(c=>dueFor(s,c)).length,
    dot:s.briefs.filter(q=>q.status==='answered'&&(q.answeredSeq||q.seq)>(read.dot||0)).length}
  const label=w(route)
@@ -259,20 +265,19 @@ function Workspace({data}){
      {k==='dot'?<Face size={mobile?30:31} joy={joy} lit/>:<span className="nav-symbol"><Icon size={mobile?22:19}/></span>}
      <span className="nav-label">{title}</span>
      {!!counts[k]&&<span className="nav-count">{counts[k]}</span>}
-     {k==='adspower'&&<SquareArrowOutUpRight className="outside" size={14}/>}
    </button>
  }
- const ui={s,t,w,l,go,full,workError,workLoading:!work&&!workError,embedded,show,close,mark,read,since:session.current,busy,status,focusMode,focus,copy,save,notifyError,notice,problem,testSound:chime,changeRoom,composer,context,toggleContext,text,setText,prepare,loadMore,launch,joy,refresh}
+ const ui={s,t,w,l,go,full,visible,workError,workLoading:!work&&!workError,embedded,show,close,mark,read,since:session.current,busy,status,focusMode,focus,copy,save,notifyError,notice,problem,testSound:chime,changeRoom,composer,context,toggleContext,text,setText,prepare,loadMore,launch,joy,refresh}
  return <Desk.Provider value={ui}>
-  <div className="desk" data-embedded={embedded} data-route={route} data-compact={!!s.prefs.compact} data-motion={s.prefs.motion!==false} data-focus={focusMode} data-contrast={!!s.prefs.contrast} data-slim={mini}>
+  <div className="desk" data-embedded={embedded} data-paused={!visible} data-route={route} data-compact={!!s.prefs.compact} data-motion={s.prefs.motion!==false} data-focus={focusMode} data-contrast={!!s.prefs.contrast} data-slim={mini}>
    <aside className="side">
-    <div className="brand"><img src={document.querySelector('link[rel=icon]').href} width="37" height="37" alt=""/><div className="grow"><b>{company}</b><small>bOS · {s.version}</small></div>
+    <div className="brand"><img src={document.querySelector('link[rel=icon]').href} width="37" height="37" alt=""/><div className="grow"><b>{company}</b><small>bOS · {edition}</small></div>
      <IconButton label={w('hide')} onClick={()=>collapse(true)}><PanelLeft size={17}/></IconButton></div>
     <nav>
      {nav('dot')}<button className="nav-item" type="button" data-office="suite" onClick={()=>full('suite')}><Boxes size={19}/><span className="nav-label">bOS Core</span></button>
        {['chat','tasks','costs','space'].map(k=>{const Icon=logos[k];return <button key={k} type="button" className="nav-item" data-office={k} title={w(k)} onClick={()=>full(k)}><Icon size={19}/><span className="nav-label">{w(k)}</span></button>})}
        {nav('team')}
-     {(s.me.role!=='finance')&&<><h4>{w('apps')}</h4>{Object.keys(external).map(k=>nav(k))}</>}
+     {(handlesTraffic(s.me.role))&&<><h4>{w('apps')}</h4>{Object.keys(external).map(k=>nav(k))}</>}
     </nav>
     <button className="my-account" onClick={()=>show('settings')} title={w('settings')} aria-label={w('profile')}><Avatar m={s.me} size={36}/><span className="grow"><b dir="auto">{s.me.name}</b><small>{w(s.me.role)}{work&&!workError&&<> · {w('level')} {levelFor(s.xp).level}</>}</small></span><Settings size={18}/></button>
    </aside>
@@ -283,16 +288,17 @@ function Workspace({data}){
      <div className="top-name"><h1>{label}</h1>{dot&&<span><Lock size={13}/>{w('private')}</span>}</div>
      <div className="spacer"/>
      {media&&<button type="button" className="icon" data-office="suite" aria-label="bOS Core" onClick={()=>full('suite')}><Boxes size={19}/></button>}
-     {media&&(s.me.role!=='finance')&&<div className="app-pair">{Object.keys(external).map(k=>nav(k,true))}</div>}
+     {media&&(handlesTraffic(s.me.role))&&<div className="app-pair">{Object.keys(external).map(k=>nav(k,true))}</div>}
      <button className="search" aria-label={w('search')} onClick={()=>show('search')}><Search size={17}/><span>{w('search')}</span><kbd>⌘ K</kbd></button>
-     <IconButton label={w(status)} className={'sync '+status} onClick={async()=>{try{await refresh(true);notice(w('ready'))}catch{notice(w('trying'))}}}>{status==='ready'?<CheckCheck size={18}/>:<WifiOff size={19}/>}</IconButton>
+     <Upgrade lang={l} available={available} blocked={!!modal||busy||Object.values(drafts).some(Boolean)} embedded={embedded}/>
+     <IconButton label={w(status)} className={'sync '+status} onClick={async()=>{try{await refresh(true);priorities.current?.refresh();notice(w('ready'))}catch{notice(w('trying'))}}}>{status==='ready'?<CheckCheck size={18}/>:<WifiOff size={19}/>}</IconButton>
      {dot&&<IconButton label={w(focusMode?'endFocus':'startFocus')} className="focus" onClick={()=>focus(x=>!x)}>{focusMode?<Minimize2/>:<Focus size={18}/>}</IconButton>}
      <IconButton label={w('new')} className="create" onClick={()=>show('commands')}><Plus size={20}/></IconButton>
     </header>
     {status==='trying'&&<div className="offline" role="status">{w('trying')}</div>}
     <div className="view">
      {dot?<Conversation/>:<Team/>}
-     {extra&&dot&&!focusMode&&<Today/>}
+     {visible&&extra&&dot&&!focusMode&&<Today/>}
     </div>
     {!dot&&!media&&<button className="floating" aria-label="Dot" title="Dot · ⌘ J" onClick={()=>go('dot')}><Face size={55} joy={joy} lit/></button>}
    </main>

@@ -17,3 +17,6 @@ export function registerLanguages<T extends {ru:unknown}>(source:T):T&{uk:T['ru'
 export function localized(text:readonly string[],locale:'en'|'ru'|'he'|'uk'){
   return locale==='uk'?ukText(text[1]):text[locale==='he'?2:locale==='ru'?1:0]
 }
+
+export const labelsFor=(locale:Parameters<typeof localized>[1])=>
+  (en:string,ru:string,he:string)=>localized([en,ru,he],locale)
