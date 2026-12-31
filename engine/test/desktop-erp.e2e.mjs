@@ -135,23 +135,26 @@ test('Enterprise panels · the product, pilot and tabs stay separate in a split 
     await panel.waitFor({timeout:11000})
     await p.locator('.ym-top .or-ledger-seat').waitFor({timeout:5200})
     await p.evaluate(()=>document.fonts.ready.then(()=>{}))
-    for(const width of [1280,1080,795,393,320]){
+    for(const width of [1366,1280,1200,1080,961,795,393,320]){
       await p.setViewportSize({width,height:890})
       await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))))
       const dimensions=await panel.evaluate(el=>{
         const top=document.querySelector('.ym-top')
         const nodes=[...top.querySelectorAll(':scope>span>*, :scope>:not(span)')]
+        const text=document.createRange()
+        text.selectNodeContents(top.querySelector('.ya-create span'))
+        const lines=new Set([...text.getClientRects()].filter(r=>r.width>0).map(r=>Math.round(r.top)))
         const placed=nodes.filter(n=>n.getBoundingClientRect().width>0)
         const rect=placed.map(n=>n.getBoundingClientRect()).sort((a,b)=>a.left-b.left)
         return {
-          direction:el.dir,
+          direction:el.dir,wrappedCreate:lines.size>1,
           labelOverflow:placed.some(n=>n.matches('[data-bos=suite], [data-bos=phone-suite]')&&n.scrollWidth-n.clientWidth>2),
           overlap:rect.some((r,i)=>r.left< -2||r.right>innerWidth+2||!!i&&rect[i-1].right>r.left+2),
           panelOverflow:el.scrollWidth-el.clientWidth>2||document.documentElement.scrollWidth>innerWidth+2,
           hiddenTabs:[...el.querySelectorAll('.ah-head .ep-tabs, .ia-header .ia-tabs, .ep-nav nav')].some(n=>n.scrollWidth-n.clientWidth>2)
         }
       })
-      assert.deepEqual(dimensions,{direction:language==='he'?'rtl':'ltr',labelOverflow:false,overlap:false,panelOverflow:false,hiddenTabs:false},
+      assert.deepEqual(dimensions,{direction:language==='he'?'rtl':'ltr',wrappedCreate:false,labelOverflow:false,overlap:false,panelOverflow:false,hiddenTabs:false},
         view+' '+width+' '+JSON.stringify(dimensions))
     }
   }

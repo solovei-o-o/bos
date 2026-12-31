@@ -158,8 +158,10 @@ html[data-office-theme=light] .ym.ya[data-office] .ym-sidebar nav [data-destinat
   .ym.ya[data-office] .ym-top:has(.or-ledger-seat) .ya-phone-logo{display:block;white-space:nowrap}
 }
 
-.ym.ya[data-office] .ym-top .ya-create{flex:none;white-space:nowrap;overflow-wrap:normal}
-.ym.ya[data-office] .ym-top .ya-create svg{flex:none}
+/* Reserve the full button before shrinking the desktop search field. */
+:is(html[data-bos-local] .ym.ya,.ym.ya[data-office]) .ym-top .ya-create{flex:none;white-space:nowrap;overflow-wrap:normal}
+:is(html[data-bos-local] .ym.ya,.ym.ya[data-office]) .ym-top .ya-create span{white-space:nowrap;overflow-wrap:normal}
+:is(html[data-bos-local] .ym.ya,.ym.ya[data-office]) .ym-top .ya-create svg{flex:none}
 .ym.ya[data-office] .ym-sections{overflow:visible;min-width:0;align-items:center;position:relative}
 .ym.ya[data-office] .ym-sections .section-ruler{
   display:flex;position:absolute;inset:0 auto auto 0;inline-size:0;block-size:0;
