@@ -75,7 +75,7 @@ async function inspect(browser,kind,company,file){
   const targets={
     'workspace/12':'З’єднати власного агента','workspace/flow':'Від команди в треді до виконаного завдання',
     'orbit/flow':'Процеси в кімнаті','review/changes-10-2':'Робочі процеси у 10.2.0',
-    'review/changes-10-3':'Окреме встановлення у 10.3.1','packages/4':'Підключення сервісів',
+    'review/changes-10-3':'Окреме встановлення у 10.4.0','packages/4':'Підключення сервісів',
     'agents/packages':'Installing optional applications and service connectors',
     'agents/flow':'Work through a checklist','companion/flow':'Показати процес',
     'agents/7':'Where to make changes','x/2':'BitLaunch з окремим GPU','x/5':'Автопауза GPU'

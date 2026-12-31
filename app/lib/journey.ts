@@ -4,10 +4,11 @@ import {dayOffset} from './team.ts'
 
 export const languages=['uk','ru','en','he'] as const
 export type Language=typeof languages[number]
-const stamps=new Map<Language,Intl.DateTimeFormat>()
-export function timelineStamp(locale:Language){
-  if(!stamps.has(locale))stamps.set(locale,new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeStyle:'short'}))
-  return stamps.get(locale)!.format
+const stamps=new Map<string,Intl.DateTimeFormat>()
+export function timelineStamp(locale:Language,timeZone?:string){
+  const key=locale+'/'+(timeZone??'')
+  if(!stamps.has(key))stamps.set(key,new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeStyle:'short',timeZone}))
+  return stamps.get(key)!.format
 }
 export function words(lang:Language){
   return (uk:string,ru:string,en:string,he:string)=>({uk,ru,en,he})[lang]

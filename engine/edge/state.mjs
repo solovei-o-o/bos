@@ -143,6 +143,7 @@ export function seat(state,bindings,msg){
     TEAM_ICLOUD_KEY:key('caldav'),CORP_VAULT_KEY_V1:key('vault'),LEADGEN_MAIL_TOKEN_KEY:key('mail','base64url'),
     LEADGEN_EVENTS_SECRET:key('events'),ASTRA_CHAT:signals,BOS_SITES_SEAT:true,
     BOS_SITES_SESSION:key('grant/seat/'+p.id+'/'+p.role+'/'+msg.origin),
+    BOS_AIO_PARTITION:id=>hmac(root,'bOS stamp',msg.tenant,'external-storage/aio/v1',id).toString('hex'),
     BOS_AGENT_STAMP:(role,id)=>hmac(root,'bOS stamp',msg.tenant,role,id).toString('hex'),
   }
   const headers=new Headers(msg.headers)

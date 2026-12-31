@@ -1,5 +1,5 @@
 import {useDraftField} from '../../../useDraftField'
-import {useEffect,useLayoutEffect,useRef,useState,type FormEvent,type ReactNode,type RefObject} from 'react'
+import {lazy,Suspense,useEffect,useLayoutEffect,useRef,useState,type FormEvent,type ReactNode,type RefObject} from 'react'
 import {Box,MailCheck,Search,ArrowRight,ArrowUp,ArrowUpRight,CornerUpLeft,Grid2X2,Plug,ListTodo,ChartNoAxesColumn,ChevronDown,ChevronUp,LoaderCircle,LockKeyhole,MessagesSquare,Pin,PinOff,Sparkles,Reply,ListPlus,X} from 'lucide-react'
 import type {NativeLink} from './Orientation'
 import {nativeRoom,type NativeRoom} from '../../../../lib/orbit-rooms'
@@ -35,7 +35,9 @@ import type {Sound} from './acoustics'
 import './conversation.css'
 
 export type Creation={title:string;task?:Task;step?:Step}
+const CoreConversation=lazy(()=>import('../../agents/Conversation'))
 export type ThreadProps={
+  agentHub?:()=>void
   span?:TextRange
   replies?:readonly AnswerTarget[]
   loadingApps?:boolean
@@ -216,11 +218,12 @@ function Bookmark({s,native,seat,title,working,busy,signal}:{s:Snapshot;native:N
   </section>
 }
 
-function Conversation({s,start,loadingApps,rewards,source,projection,reportHint,flatReport,created:initialReceipt,search,openTask,jump,branch,anchor,span,command,channel,busy,working,room,drafts,completed,drafting,reload,sound,editor,edit}:Props&
+function Conversation({s,start,loadingApps,agentHub,rewards,source,projection,reportHint,flatReport,created:initialReceipt,search,openTask,jump,branch,anchor,span,command,channel,busy,working,room,drafts,completed,drafting,reload,sound,editor,edit}:Props&
   {room:Subject;editor:string;edit:(id:string)=>void}){
   const {locale}=useI18n(),w=words(locale)
   const compute=useCompute(s)
   const key=draftKey(s.user,room,branch)
+  const [core,showCore]=useState(false)
   const [text,change]=useState(drafts.get(key)??'')
   const history=usePrevious(s,room,branch,anchor,span)
   const local=!!s.host
@@ -251,6 +254,7 @@ function Conversation({s,start,loadingApps,rewards,source,projection,reportHint,
       w('Показати звіт','Показать отчёт','Show a report','הצגת דוח')]]:[]),
     ['/flow',w('Робочі процеси','Рабочие процессы','Workflows','תהליכי עבודה')],
     ['/apps',w('Застосунки','Приложения','Apps','יישומים')],
+    ...(agentHub?[['/core',w('Агенти Core','Агенты Core','Core agents','סוכני Core')]]:[]),
     ['/connectors',w('Конектори','Коннекторы','Connectors','מחברים')],['/mcp','MCP'],
     ['/search',w('Пошук','Поиск','Search','חיפוש')],['/new',w('Новий тред','Новый тред','New thread','שיחה חדשה')]]
     .filter(([id])=>id.startsWith(text)&&(tasks||!['/task','/flow'].includes(id))):[]
@@ -336,6 +340,12 @@ function Conversation({s,start,loadingApps,rewards,source,projection,reportHint,
     if(command?.(text.trim()))update('')
   },[loadingApps,awaitingApp,locked,preview,command,text])
   function shortcut(value:string){
+    // Reserved even when the package was removed. Never fall through to Dot
+    // or the usual model with someone's Core prompt.
+    if(/^\/core(?:\s|$)/i.test(value)){
+      if(value==='/core'&&text.startsWith('/'))update('')
+      showCore(true);return true
+    }
     if(!command)return false
     if(loadingApps&&/^\/apps\s+/i.test(value)){waitForApp(true);return true}
     const task=taskIntent(value,kyivDay())
@@ -388,6 +398,30 @@ function Conversation({s,start,loadingApps,rewards,source,projection,reportHint,
     }catch{
       if(!ac.signal.aborted){warn(true);completed('queue',false)}
     }finally{if(!ac.signal.aborted){working(false);pending.current=null}}
+  }
+  if(core){
+    const leave=()=>{showCore(false);resumeTyping.current=true}
+    return <>
+      <div className="orb-origin">
+        <button type="button" className="orb-action" data-core-back onClick={leave}>
+          <CornerUpLeft/>{w('До треду','К треду','Back to thread','חזרה לשיחה')}</button>
+        <LockKeyhole/>Core<bdi dir="ltr">{subject(room)}</bdi>
+      </div>
+      <div className="orb-discussion" onKeyDown={e=>{
+        if(e.key==='Escape'&&!e.nativeEvent.isComposing&&!e.defaultPrevented&&!(e.target instanceof HTMLSelectElement)){
+          e.stopPropagation();leave()
+        }
+      }}>
+        {agentHub?<Suspense fallback={<LoaderCircle className="cw-spin"/>}>
+          <CoreConversation locale={locale} room={room} branch={branch??''} hub={agentHub}
+            task={tasks?title=>{update('');showCore(false);reviewTask({title,keep:true})}:undefined}
+            text={text.trimStart().replace(/^\/core\s*/i,'')}
+            edit={s=>update(s?'/core '+s:'')}/>
+        </Suspense>:loadingApps?<LoaderCircle className="cw-spin"/>:<p role="status">{
+          w('Агенти Core недоступні. Запит залишився у вас.','Агенты Core недоступны. Запрос остался у вас.',
+            'Core agents unavailable. Your draft was not sent.','סוכני Core אינם זמינים. הטיוטה נשארה אצלך.')}</p>}
+      </div>
+    </>
   }
   return <>
     {compute.dialog}
@@ -528,6 +562,8 @@ function Conversation({s,start,loadingApps,rewards,source,projection,reportHint,
         {channel.result?.assist&&<label><input type="checkbox" checked={assist} disabled={locked} onChange={e=>forward(e.target.checked)}/>{w('Відповідь Dot','Ответ Dot','Dot reply','תשובת Dot')}</label>}
         {(!local||s.host?.model)&&<label><input type="checkbox" checked={context} disabled={locked} onChange={e=>share(e.target.checked)}/>
           {local?w('Додати мої показники','Добавить мои показатели','Include my counts','צירוף נתונים שלי'):w('Додати мої пріоритети','Добавить мои приоритеты','Share my priorities','שיתוף העדיפויות שלי')}</label>}
+        {agentHub&&<button type="button" className="wd-command" disabled={locked} data-core-open
+          title={w('Агенти Core','Агенты Core','Core agents','סוכני Core')} onClick={()=>showCore(true)}>Core</button>}
         {command&&<button type="button" className="wd-command" disabled={locked} onClick={()=>{if(!text||text==='/'){update(text?'':'/');input.current?.focus()}else command('/search')}}>{text&&text!=='/'?w('Пошук','Поиск','Search','חיפוש'):'/ '+w('Команди','Команды','Commands','פקודות')}</button>}
       </aside>
       {probe.hint??(probe.check&&<span>{probe.label}</span>)}

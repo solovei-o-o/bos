@@ -11,6 +11,7 @@ import { membershipFence, type ResolvedSiteActor } from '../accounts.ts';
 import { RequestDenied, type IdentityEnvironment } from '../identity.ts';
 
 export type TeamEnv = IdentityEnvironment & {
+  BOS_UNBOUNDED?:(member:string)=>boolean;
   BOS_INSTALLED?:()=>readonly string[];
   workspaceAssistantSeat?:string;
   AIO_BUYER_PILOT_PRINCIPAL?:string; DB?:D1Database; BUCKET?:R2Bucket; TEAM_GOOGLE_CLIENT_ID?:string; TEAM_GOOGLE_CLIENT_SECRET?:string;

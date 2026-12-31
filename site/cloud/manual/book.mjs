@@ -23,7 +23,7 @@ export const offlineLabel=lang=>strings[lang][0]
 export function forGuide(id,raw){
   if(id!=='care')return raw
   const titleEnd=raw.indexOf('\n')
-  return raw.slice(0,titleEnd)+'\n\n**Офіси 10.1.0 з майстра Ubuntu 24.04.** Перед переходом на 10.3.1 один раз [оновіть утиліту на сервері](https://b10s.click/install/x/#update/uk). Цей крок зберігає копію утиліти й залишає офіс доступним. Якщо файл змінений вручну, перевірте зміни з адміністратором. Перемикайте версію офісу окремо після перевірки резервної копії.'+raw.slice(titleEnd)
+  return raw.slice(0,titleEnd)+'\n\n**Офіси 10.1.0 з майстра Ubuntu 24.04.** Перед переходом на 10.4.0 один раз [оновіть утиліту на сервері](https://b10s.click/install/x/#update/uk). Цей крок зберігає копію утиліти й залишає офіс доступним. Якщо файл змінений вручну, перевірте зміни з адміністратором. Перемикайте версію офісу окремо після перевірки резервної копії.'+raw.slice(titleEnd)
 }
 
 export function forDownload(source,raw,catalog,base){

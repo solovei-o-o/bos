@@ -18,7 +18,7 @@ const placement:Record<string,Area>={
   'core-handoffs':'plan','core-audit':'standards','core-node-work':'standards','core-community':'team',
   'core-onboarding':'standards','core-client-handoffs':'leads','core-goals':'plan',
   'core-planning':'plan','core-inbox':'plan','core-updates':'plan','core-telephony':'leads',
-  campaigns:'traffic',projects:'plan',development:'dot',numbers:'leads',partners:'team',
+  accessMap:'team',agentHub:'dot',erp:'plan',processStudio:'dot',campaigns:'traffic',projects:'plan',development:'dot',numbers:'leads',partners:'team',
   teams:'team',control:'dot',tools:'dot',team:'team',staff:'team'
 }
 const homes:Record<Page['group'],Area>={

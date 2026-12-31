@@ -10,6 +10,7 @@ export function tint(id:string){
   const accents:Record<string,string>={
     overview:'#ffc16a',plan:'#8be6bf',calendar:'#fe91a5','core-inbox':'#8cbcff','core-updates':'#c7a6ff',
     chat:'#79e4fa',mail:'#ffb67c',aio:'#d7f573',adspower:'#ffa668',cash:'#7ee6d4',wallets:'#ffc171',
+    agentHub:'#aa99ff',accessMap:'#64f0d7',erp:'#78c3ff',processStudio:'#ffbd67',
     leads:'#968cff',docs:'#83baff',profile:'#80e4db','core-onboarding':'#ffb885'
   }
   return accents[id]||palette[Array.from(id).reduce((a,c)=>a+c.charCodeAt(0),0)%palette.length]!
@@ -303,8 +304,75 @@ function split(p:Parts,c:string){
   p.dot([0,.274,.197],.087,porcelain,'lamp')
 }
 
+// Small silhouettes also work on the 3D shelf. The beads on these
+// ornaments are decorative, never counters for staff, tasks or balances.
+function fleet(p:Parts,c:string){
+  p.disk([0,-.394,-.025],.42,.09,midnight,'metal')
+  p.ring([0,-.338,-.025],.36,.018,c,'lamp')
+  p.rod([0,.27,0],[.072,.452,0],.024,steel,'metal')
+  p.dot([.072,.46,0],.058,brass,'lamp')
+  p.part('ceramic',[0,.11,0],[.761,.472,.52],porcelain)
+  p.part('ceramic',[0,.092,.116],[.635,.366,.39],ink,'metal')
+  p.ball([0,-.215,-.04],[.237,.119,.182],c)
+  for(const sign of [-1,1]){
+    p.ball([.384*sign,.093,-.012],[.074,.133,.16],c,'metal')
+    p.ball([sign*.11,.107,.301],[.036,.068,.025],'#87fbff','lamp')
+    p.ball([.282*sign,-.195,.044],[.049,.101,.078],porcelain,'matte',[0,0,.61*sign])
+  }
+  p.ring([0,-.054,-.032],.565,.014,c,'lamp',[.36,0,-.42])
+  p.dot([-.468,.195,.122],.047,c,'lamp')
+}
+function directoryKey(p:Parts,c:string){
+  const center:XYZ=[-.12,.093,0]
+  for(const sign of [-1,1]){
+    const node:XYZ=[.279,sign*.275,0]
+    p.rod(center,node,.045,steel,'metal')
+    p.disk(node,.162,.13,midnight,'metal',face)
+    p.disk([node[0],node[1],.083],.132,.062,porcelain,'matte',face)
+    p.dot([node[0],node[1]+.045,.111],.043,c)
+    p.ball([node[0],node[1]-.053,.116],[.079,.042,.032],c)
+  }
+  p.ring([-.263,.184,.128],.198,.066,c,'metal')
+  p.rod([-.272,.009,.128],[-.272,-.451,.128],.067,c,'metal')
+  p.soft([-.214,-.421,.128],[.226,.095,.13],brass,'metal')
+  p.soft([-.222,-.265,.128],[.18,.088,.131],c,'metal')
+  p.dot([-.263,.184,.114],.053,porcelain,'lamp')
+}
+function processBoard(p:Parts,c:string){
+  p.soft([0,0,-.036],[1.046,.874,.172],midnight,'metal')
+  p.soft([0,.365,.044],[1.012,.108,.056],c)
+  for(let i=0;i<3;i++)p.dot([-.402+i*.082,.365,.082],.028,i===1?ink:porcelain)
+  const left:XYZ=[-.301,0,.101],high:XYZ=[.228,.161,.101],low:XYZ=[.228,-.212,.101]
+  for(const tip of [high,low]){
+    p.rod([-.068,0,.101],[-.068,tip[1],.101],.018,c,'lamp')
+    p.rod([-.068,tip[1],.101],tip,.018,c,'lamp')
+    p.soft(tip,[.301,.21,.124],tip===high?porcelain:'#7eeac9')
+    p.soft([.22,tip[1],.178],[.15,.048,.04],steel)
+  }
+  p.rod(left,[-.068,0,.101],.019,c,'lamp')
+  p.soft(left,[.219,.219,.144],c,'metal',[0,0,Math.PI/4])
+  p.dot([-.301,0,.174],.039,porcelain,'lamp')
+}
+function ledgerStack(p:Parts,c:string){
+  for(let i=0;i<3;i++){
+    const q=p.at([0,-.32+.25*i,0],.16-i*.16)
+    q.soft([0,0,0],[.888,.2,.619],i===2?c:midnight,'metal')
+    q.soft([0,0,.032],[.819,.115,.611],porcelain)
+    q.soft([-.405,0,0],[.084,.2,.611],i===0?c:steel)
+    q.soft([.178,-.014,.348],[.144,.107,.026],brass)
+  }
+  for(let i=0;i<3;i++){
+    const h=.116+.069*i
+    p.soft([-.193+i*.181,.273+h/2,0],[.121,h,.153],i===1?porcelain:c,'metal')
+    p.soft([-.193+i*.181,.278+h,0],[.119,.022,.15],i===1?brass:porcelain,'lamp')
+  }
+}
 export function miniature(p:Parts,id:string,c:string){
   switch(id){
+    case 'accessMap':return directoryKey(p,c)
+    case 'agentHub':return fleet(p,c)
+    case 'processStudio':return processBoard(p,c)
+    case 'erp':return ledgerStack(p,c)
     case 'access':case 'accounts':case 'rights':return pass(p,c)
     case 'trading':return exchange(p,c)
     case 'shift':case 'consultations':case 'signed':return scroll(p,c)

@@ -36,6 +36,20 @@ const oldTour={
   'scene-ce83e6df762f.css':'ce83e6df762fe00163d00cbfd7783b748868fadbaa29a827e7ac616770a81b0e'
 }
 const previousChecks={
+  'bOS-10.3.1-SHA256SUMS.txt':'1ace1eefeef52f7b234ae9631be2878807db2c7b710de0113731bb22b875c128',
+  'Workspace-bOS-10.3.1-server.tar.gz':'3c2f1ade93184e376ad4d604d556bf61f4d2d25d1dfecfed8912493e7f2bd1e3',
+  'bOS-10.3.1-agents.json':'047eee1c6fbc696bb0920b8e0f4cd6692ad5964978dc0955c40332c1b886df3f',
+  'bOS-10.3.1-agents.sha256':'9ee5ded405935c8db4f8e62595f42fc89953eca51ed99a0d26b36656b874c44a',
+  'bOS-10.3.1-codex.tar.gz':'a9d85bc67738051c8b3794f585241984f81394e062791da8bc4e0fb3b8c2889a',
+  'bOS-10.3.1-guide.html':'85692283d34b25e5d8871050017a8f95f10d21ac7073bd811f64ef154e97204e',
+  'bOS-10.3.1-hermes.tar.gz':'3645e73a0e515f22a079e69febc7b2348d36d3069f5e4c7db6c6e76d485d1c59',
+  'bOS-10.3.1-openclaw.tar.gz':'f25d1bb8e18d83108df1ca7d386589f7c3944e35d069391e56e53ca7af649cf7',
+  'bOS-10.3.1-packages.zip':'e121ad6ff03d0ea425b25a8917832a35b3fe17e9573afab50ea3d788a8b2690b',
+  'bOS-10.3.1-qwencode.tar.gz':'4e0c3f8b4ab9e8b80162ec55e1b32a636e19912b8cee4de78d135c8ec65467e7',
+  'bOS-10.3.1.bundle':'73ec8b1dd2794f9db6ab054ac61e283fe60b5759798d3c7edce7e5c6a16d5d9f',
+  'bOS-10.3.1.tar.gz':'9e2f8b9e4bff02cecfe213b0eaafe242f5d2a90ab8d2d5933cd1a24a1937067d',
+  'bOS-10.3.1-release-key.sha256':'8986a4d191596e2ec629ddfef4275a8644edd6941e73195ef2aea8c337fe5bfd',
+  'bOS-10.3.1-server.sha256':'2618b86890fb58f1441a0962c6fb10ccddd97b8255084ba1a61078949ed77dfa',
   'bOS-10.3.0-SHA256SUMS.txt':'fcb851a289ca2b23269d49fb37d8dbb0a0e92397b3d5488166957cc1b048479c',
   'Workspace-bOS-10.3.0-server.tar.gz':'8d2deeaa744113ac6226a543157984c1f6d764588c356ddaa120462820a690ad',
   'bOS-10.3.0-agents.json':'2fe275c7a8a42267480caf89c9050ee40a54700dd15cad261a9bf2b13f43aafd',
@@ -124,7 +138,7 @@ const previousChecks={
 // The new archives contain this source file. Bind them to an independently
 // reviewed release manifest rather than embedding a circular hash.
 const {checks,previewHash,inventory,kits:kitPins}=JSON.parse(readFileSync(pins,'utf8'))
-assert.deepEqual(Object.keys(checks).sort(),['bOS-10.3.1.bundle','bOS-10.3.1.tar.gz'])
+assert.deepEqual(Object.keys(checks).sort(),['bOS-10.4.0.bundle','bOS-10.4.0.tar.gz'])
 for(const digest of [inventory,previewHash,...Object.values(checks)])
  assert.match(digest,/^[0-9a-f]{64}$/)
 const js=readFileSync(new URL('./launch.js',import.meta.url),'utf8').replace(/\n$/,'')
@@ -143,11 +157,11 @@ function display(lang,downloads){
  const {cmd,value}=setupPrompt(lang,downloads[1])
  const href='codex://new?prompt='+encodeURIComponent(value)
  return '<!doctype html>\n<html lang="'+lang+'" dir="'+(rtl?'rtl':'ltr')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0e1018">'+
- '<title>bOS Cloud 10.3.1 · '+t[1]+' '+t[2]+'</title><meta name="description" content="'+escape(t[3])+'"><link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="canonical" href="https://b10s.click'+path+'">'+
+ '<title>bOS Cloud 10.4.0 · '+t[1]+' '+t[2]+'</title><meta name="description" content="'+escape(t[3])+'"><link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="canonical" href="https://b10s.click'+path+'">'+
  languages.map(l=>'<link rel="alternate" hreflang="'+l+'" href="https://b10s.click'+link(l)+'">').join('')+
  '<link rel="stylesheet" href="/cloud/launch.css"><script defer src="/cloud/launch.js"></script></head><body>'+
  '<header><a class="brand" href="'+root+'" aria-label="bOS · '+t[27]+'"><img src="/logo.svg" alt="" width="34" height="34"><bdi>bOS</bdi><span>Cloud</span></a><nav dir="ltr" aria-label="Language">'+change+'</nav></header>'+
- '<main><div class="hero"><section class="intro"><strong class="stamp" dir="ltr"><i></i> bOS CLOUD &nbsp; / &nbsp; 10.3.1</strong>'+
+ '<main><div class="hero"><section class="intro"><strong class="stamp" dir="ltr"><i></i> bOS CLOUD &nbsp; / &nbsp; 10.4.0</strong>'+
  '<h1>'+t[1]+' <em>'+t[2]+'</em></h1><p>'+t[3]+'</p><div class="actions"><a class="btn x-install" href="'+setupLink(lang)+'">'+escape(portalLabels[lang].local)+' ↗</a><a class="secondary enter" href="'+path+'orbit/">'+cube+t[32]+'</a></div>'+
  '<small class="cloud-more"><a class="code-link" href="#local">'+escape(local.tab)+' ↓</a> <a class="code-link" href="#start">'+t[4]+' ↓</a> <a class="code-link" href="#files">'+t[5]+' ↓</a></small><small>'+escape(local.employee)+' <a class="code-link" href="'+practice(lang).path+'">'+escape(practice(lang).name)+' ↗</a></small></section>'+
  viewer(lang,t)+'</div>'+localSection(lang,kits,portalLabels[lang])+
@@ -157,7 +171,7 @@ function display(lang,downloads){
  '<button type="button" class="btn" aria-controls="prompt" id="copy" data-success="'+escape(t[19])+'" data-fallback="'+escape(t[20])+'" hidden>'+t[18]+'</button><a class="secondary" href="'+href+'">'+t[21]+' ↗</a><output role="status"></output></div></section></section>'+
  '<section id="files"><div class="heading"><h2>'+t[22]+'</h2><p>'+t[23]+'</p></div><div class="downloads">'+downloads.slice().reverse().map(({file,hash,size},j)=>'<article><small>'+t[25-j]+' · <bdi>'+size+' MB</bdi></small><a class="file" href="/cloud/files/'+file+'" download><bdi>'+file+'</bdi> <span>↓</span></a><code dir="ltr">SHA-256 &nbsp;'+hash+'</code></article>').join('')+'</div>'+
  '<div class="note"><p>'+t[29]+'</p><a dir="ltr" href="/cloud/files/SHA256SUMS.txt">SHA256SUMS.txt ↗</a></div><code class="clone" dir="ltr">'+cmd+'</code><p class="policy">'+t[28]+'</p></section>'+
- '</main><footer><a class="brand" href="'+root+'"><bdi>bOS</bdi></a><span dir="ltr">Cloud 10.3.1 · Apache-2.0</span><a href="'+root+'install/">'+t[26]+' ↗</a></footer></body></html>\n'
+ '</main><footer><a class="brand" href="'+root+'"><bdi>bOS</bdi></a><span dir="ltr">Cloud 10.4.0 · Apache-2.0</span><a href="'+root+'install/">'+t[26]+' ↗</a></footer></body></html>\n'
 }
 // The original release is an input, never a deployment target. Pin the
 // verifier and verify the distribution before it becomes part of a new tree.
@@ -192,7 +206,7 @@ for(const [file,digest] of Object.entries(oldTour)){
 }
 const kits=readKits(join(archives,'kits'),kitPins,(file,data)=>write(join(pub,'cloud/files',file),data))
 const manifest=[]
-for(const file of ['bOS-10.3.1.tar.gz','bOS-10.3.1.bundle']){
+for(const file of ['bOS-10.4.0.tar.gz','bOS-10.4.0.bundle']){
  const p=join(archives,file),expected=checks[file]
  assert.equal(sha(p),expected);assert(lstatSync(p).isFile())
  if(file.endsWith('.bundle')){

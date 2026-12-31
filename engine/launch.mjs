@@ -23,11 +23,20 @@ async function run(){
       '\nnode launch.mjs packages FILE.bos.json ... | setup|init|up --packages FILE.bos.json ... (new offices only)'+
       '\nnode launch.mjs ai list | ai prepare|verify|check 4b|9b|35b [darwin-arm64|linux-arm64|linux-x64|cuda]'+
       '\nnode launch.mjs care status | care backup | care verify | update check | update stage NEW_FOLDER'+
+      '\nnode launch.mjs cluster setup|init|plan PROFILE | cluster apply|check|update|renew PROFILE CONTEXT'+
+      '\nnode launch.mjs cluster snapshot|verify|restore PROFILE FOLDER ... (see instructions/kubernetes.md)'+
       '\nnode launch.mjs portable NODE_ARCHIVE NEW_FOLDER'+
       '\nnode agents/run.mjs --help\nSee DEPLOY-WITH-AGENT.md for installation, TLS, recovery and handover.')
     return
   }
   if(!supported(process.versions.node))fail('Use Node.js 24.24+ (24.x) or 26.15.1+')
+  if(command==='cluster'){
+    const script=['snapshot','verify','restore'].includes(args[0])?'recovery':'install'
+    const result=spawnSync(process.execPath,[join(root,'runtime/cluster/'+script+'.mjs'),...args],{stdio:'inherit'})
+    if(result.error||result.signal)fail('Cluster command did not finish. Check the context and profile before resuming.')
+    process.exitCode=result.status
+    return
+  }
   const packageRoot=process.execPath===resolve(root,'../runtime/node')?resolve(root,'..'):root
   const home=resolve(settings.BOS_HOME||join(homedir(),'.bos-office'))
   const state=resolve(settings.BOS_DATA_DIR||join(home,'office'))

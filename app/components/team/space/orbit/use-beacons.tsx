@@ -13,6 +13,7 @@ const freshness=6500
 // Resolve by the event itself, not the actor's current seat. Never attribute a
 // hidden room to the Team desk or report a hand-written note as a commit.
 function roomOf(e:WorkEvent):Area|undefined{
+  if(e.event==='agent.observe.people'||e.event==='agent.delegated'||e.event.startsWith('agent.assignment.'))return 'team'
   if(e.event==='team.open')return 'team'
   if(e.event==='standards.open')return 'standards'
   const room=placeOf(e)

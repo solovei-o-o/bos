@@ -2,6 +2,9 @@ import edition from '../package.json' with {type:'json'}
 import {canUse} from './market/policy.mjs'
 import {leadBrief} from './lead-brief.mjs'
 import {crewSchema} from './crew.mjs'
+import {agentSchema} from './agents/schema.mjs'
+import {accessSchema} from './identity/schema.mjs'
+import {enterpriseSchema} from './erp/schema.mjs'
 import {financeSchema} from './finance/schema.mjs'
 import {pulse} from './finance/read.mjs'
 import {funnelSchema} from './funnels.mjs'
@@ -22,6 +25,9 @@ const now=()=>new Date().toISOString()
 export function productSchema(db){
   roomSchema(db)
   financeSchema(db)
+  enterpriseSchema(db)
+  accessSchema(db)
+  agentSchema(db)
   crewSchema(db)
   workSchema(db)
   lockerSchema(db)

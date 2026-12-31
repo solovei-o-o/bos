@@ -36,7 +36,7 @@ For an installer-only revision, keep the reviewed server, its signed manifest an
 
 For end-to-end testing, run `node site/install/test/entry.e2e.mjs PORTAL INSTALLER chromium` and repeat with `webkit`. Both arguments are assembled directories with a public folder. This checks all 15 selections in four languages, public handoff to the matching worker, a synthetic quote where applicable and the return to the same selection. All network calls are intercepted. On the signed clean-office test, `BOS_TEST_PREVIOUS_DISTRIBUTION` and `BOS_TEST_PREVIOUS_PIN` enable a previous-version write, upgrade and restore drill. Keep synthetic data separate.
 
-For an existing stock 10.1.0 Ubuntu host, open [Update your server](https://b10s.click/install/x/#update/en) before applying the first 10.3.1 update. Verify the backup and review the command. The digest-checked launcher accepts `refresh-updater` as a separate maintenance operation. It locks installation and maintenance, recognizes only the exact root-owned 10.1.0 utility, preserves a private copy, then replaces it atomically. It leaves service, certificate, office data, permissions and installed release unchanged. Repeat runs on the same utility are harmless. Custom builds require review. The subsequent `sudo bos-x-update check` is read-only. Schedule `sudo bos-x-update apply` separately. After switching, the bundled Node runtime verifies the configured server identity, TLS, readiness result and served browser entry over loopback. This works behind static NAT without relying on the host curl TLS feature set.
+For an existing stock 10.1.0 Ubuntu host, open [Update your server](https://b10s.click/install/x/#update/en) before applying the first 10.4.0 update. Verify the backup and review the command. The digest-checked launcher accepts `refresh-updater` as a separate maintenance operation. It locks installation and maintenance, recognizes only the exact root-owned 10.1.0 utility, preserves a private copy, then replaces it atomically. It leaves service, certificate, office data, permissions and installed release unchanged. Repeat runs on the same utility are harmless. Custom builds require review. The subsequent `sudo bos-x-update check` is read-only. Schedule `sudo bos-x-update apply` separately. After switching, the bundled Node runtime verifies the configured server identity, TLS, readiness result and served browser entry over loopback. This works behind static NAT without relying on the host curl TLS feature set.
 
 Use the [owner maintenance guide](../../engine/instructions/care.md) for private backup storage, operator alerts and rollback. The updater runs as a local operator command. Only the server process handles the office contents. A release check never sends a database, user identifier or profile.
 
@@ -68,7 +68,7 @@ For a release, verify `release-key.sha256` through a trusted channel independent
 
 ```bash
 signed=engine/node_modules/release
-server="$signed/Workspace-bOS-10.3.1"
+server="$signed/Workspace-bOS-10.4.0"
 work=$(mktemp -d)
 export BOS_RELEASE_PIN="$(cat "$signed/release-key.sha256")"
 node tools/owner-kit/web.mjs "$server" "$NODE_ARCHIVES" "$work/starters"
@@ -88,7 +88,7 @@ An operator may include the source via `BOS_PUBLIC_TEMPLATE=1` on the installer 
 
 In the public installer open **Guide → Models and source code → Download code**, verify the downloaded bundle against the listed digest, then run `git clone -b main bOS-X.bundle bOS-X`. Start with [development](../../docs/DEVELOPMENT.md). No tenant configuration, billing accounts or data are required for an isolated local build.
 
-For the portable offline edition, collect the pinned 4B model and three CPU runtime archives in `$AI_CACHE` using the [model guide](../../engine/instructions/x.md). Use the same server and Node archives. Include the model, runtime and third-party license notices with the handoff. Sign and verify the complete handoff separately. Run `python3 tools/owner-kit/check_tar.py /path/to/bOS-10.3.1-local.tar.gz` to verify the extracted metadata before distribution. Keep the starter and any installed office out of one another's directories.
+For the portable offline edition, collect the pinned 4B model and three CPU runtime archives in `$AI_CACHE` using the [model guide](../../engine/instructions/x.md). Use the same server and Node archives. Include the model, runtime and third-party license notices with the handoff. Sign and verify the complete handoff separately. Run `python3 tools/owner-kit/check_tar.py /path/to/bOS-10.4.0-local.tar.gz` to verify the extracted metadata before distribution. Keep the starter and any installed office out of one another's directories.
 
 ```bash
 node tools/owner-kit/assemble.mjs "$server" "$NODE_ARCHIVES" "$AI_CACHE" "$work/Company"
@@ -119,7 +119,7 @@ The default Git bundle contains a single clean snapshot with `main` and `release
 Give the recipient the whole delivery directory and send the printed `deliveryPin` and `hashes` separately. Check the digest of `SHA256SUMS` first, then verify all entries with a trusted SHA-256 tool. On a trusted Node release set `BOS_DELIVERY_PIN` to the independently confirmed pin. From the delivery directory verify before extracting or launching anything.
 
 ```bash
-node tools/verify-kit.mjs --pin "$BOS_DELIVERY_PIN" --proof OFFLINE-PROOF.json --archive bOS-10.3.1-local.tar.gz
+node tools/verify-kit.mjs --pin "$BOS_DELIVERY_PIN" --proof OFFLINE-PROOF.json --archive bOS-10.4.0-local.tar.gz
 node tools/verify-kit.mjs --pin "$BOS_DELIVERY_PIN" --proof OFFLINE-PROOF.json --folder bOS-X
 ```
 

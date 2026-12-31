@@ -1,0 +1,68 @@
+import test from 'node:test'
+import {assert,office,id} from './fixture.mjs'
+
+const date=new Date().toISOString().slice(0,10),m=date.slice(0,7)
+const gl='?view=ledger&month='+m+'&currency=USD'
+const lines=[{code:'depreciation',debit:2050,credit:0},{code:'contra',debit:0,credit:2050}]
+const params=(center)=>({center,project:null,currency:'USD',day:date,ref:id(),note:'Depreciation · TEST',lines,reverses:null})
+import {transition} from './period.mjs'
+test('ERP · journals must balance in minor units, have independent approval and share AP lock',async t=>{
+  const {seed,finance,get,post,owner,member,a}=await office(t)
+  const {cost}=await seed(),editor=await member('finance','Olivia')
+  const buyer=await member('affiliate','Kai')
+  await finance(owner,{action:'account',node:'core',peer:'Demo bank',amount:12000})
+  const request=params(cost)
+  await post('draftJournal',{...request,lines:[lines[0],{...lines[1],credit:50}]},editor,422)
+  await post('draftJournal',{...request,lines:[{...lines[0],code:'cash'},lines[1]]},editor,422)
+  await post('draftJournal',{...request,currency:'BTC'},editor,422)
+  await get(gl,buyer,403)
+  const d=await post('draftJournal',request,editor)
+  const decision={id:d.id,decision:'approve',reason:'OK · TEST'}
+  const pending=await get(gl)
+  assert.equal(pending.period.holds[0].reason,'draft')
+  assert.equal((await transition(a,owner,m)).pending,1)
+  await transition(a,owner,m,'lock',409)
+  await post('reviewJournal',decision,editor,403)
+  assert.equal((await post('reviewJournal',decision)).state,'posted')
+  await post('reviewJournal',decision,undefined,409)
+  const after=await get(gl)
+  assert.deepEqual(after.statement.totals,{debit:14050,credit:14050,opening:0,closing:0})
+  assert.equal(after.statement.balanced,true)
+  assert.equal(after.statement.profit,-2050)
+  assert.equal((await get(gl+'&center='+cost)).statement.totals.credit,2050)
+  assert.equal((await get(gl.replace('USD','EUR'))).statement.count,0)
+  const target=after.journals[0].event
+  await transition(a,editor,m,'lock')
+  await transition(a,editor,m,'endorse',403)
+  await transition(a,owner,m,'endorse')
+  assert.equal((await get(gl)).period.status,'closed')
+  await post('draftJournal',params(cost),editor,409)
+  await finance(owner,{action:'invoice',node:'core',amount:300,peer:'TEST',due:date},409)
+  await transition(a,owner,m,'reopen')
+  await transition(a,editor,m,'endorse')
+  const reversal=await post('draftJournal',{...params(cost),lines:null,reverses:target},editor)
+  await post('draftJournal',{...params(cost),lines:null,reverses:target},editor,409)
+  await post('reviewJournal',{...decision,id:reversal.id})
+  assert.equal((await get(gl)).statement.profit,0)
+  assert.equal((await get(gl+'&scope=ap')).statement.count,0)
+  assert.throws(()=>a.db.prepare("UPDATE bos_fin_legs SET delta=1").run(),/append_only/)
+})
+test('ERP · author cannot approve own entry even as owner. Rejection releases the close hold',async t=>{
+  const {seed,member,get,post}=await office(t)
+  const {profit}=await seed(),staff=await member('finance','Dmytro')
+  const d=await post('draftJournal',params(profit))
+  await post('reviewJournal',{id:d.id,decision:'approve',reason:'TEST'},undefined,403)
+  // Default Finance seat can prepare and execute but cannot audit itself.
+  await post('reviewJournal',{id:d.id,decision:'approve',reason:'TEST'},staff,403)
+  const row=await get(gl)
+  assert.equal(row.journals[0].canReview,false)
+  assert.equal(row.journals[0].canWithdraw,true)
+  const redraft={id:d.id,reason:'TEST fix'}
+  await post('withdrawJournal',redraft,staff,403)
+  await post('withdrawJournal',redraft)
+  await post('withdrawJournal',redraft,undefined,409)
+  assert.equal((await get(gl)).period.holds.length,0)
+  const other=await post('draftJournal',params(profit),staff)
+  await post('reviewJournal',{id:other.id,decision:'reject',reason:'TEST correction'})
+  assert.equal((await get(gl)).period.holds.length,0)
+})

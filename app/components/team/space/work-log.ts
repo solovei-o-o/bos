@@ -49,9 +49,15 @@ export function workSignal(pulse:PulseData|undefined,user:string){
 }
 export function activityVisit(e:WorkEvent,available:Area[]){
   const area=e.event==='standards.open'&&available.includes('standards')?'standards':station(placeOf(e),available)
+  const queued=e.event==='agent.received'||e.event==='agent.queued'
   const object:Artifact=area==='standards'?'book':area==='plan'?(e.event==='calendar.open'?'calendar':'task'):area==='leads'?'lead':
-    area==='finance'||area==='expenses'?'cost':area==='traffic'?'chart':area==='dot'?(e.event==='agent.received'?'queue':'reply'):'message'
-  const mode:Interaction=e.event==='agent.received'?'fetch':e.event==='agent.check'?'verified':
+    area==='finance'||area==='expenses'?'cost':area==='traffic'?'chart':area==='dot'?(queued?'queue':'reply'):'message'
+  const mode:Interaction=e.event==='agent.queued'?'queued':e.event==='agent.failed'?'error':
+    e.event.startsWith('agent.observe.')||e.event==='agent.collect'||queued?'fetch':
+    e.event==='agent.assignment.review'||e.event==='agent.delegated'||e.event==='erp.studio.submit'?'review':
+    e.event==='agent.model'||e.event==='agent.synthesize'?'compose':
+    e.event==='erp.run.stopped'||e.event==='erp.run.paused'||e.event==='erp.studio.test'?'inspect':
+    e.event==='agent.check'?'verified':
     e.event.startsWith('agent.')?'arrived':e.source==='server'?'confirmed':'inspect'
   return {area,object,mode,pulse:'replay'}
 }

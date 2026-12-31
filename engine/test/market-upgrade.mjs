@@ -14,7 +14,7 @@ const status=inspect(pin,resolve(base))
 assert.ok(status.verifiedPin&&status.release==='10.3.0')
 const read=path=>import(pathToFileURL(resolve(base,'runtime',path)).href)
 const previous={...await read('instance.mjs'),...await read('http.mjs')}
-test('10.3.0 to 10.3.1 · same installation retains choices, consent, other receipts. Only the old list total must be rechecked.',async t=>{
+test('10.3.0 to 10.4.0 · same installation retains choices, consent, other receipts. Only the old list total must be rechecked.',async t=>{
   const {a,owner}=await rooms(t,{previous})
   const request=async(path,body)=>{
     const r=await a.query('/api/bos/'+path,{headers:{cookie:owner.cookie},body})

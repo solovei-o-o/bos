@@ -14,7 +14,7 @@ import './suite.css'
 import {Sections} from './sections'
 import {Control} from './control'
 import {closeMessenger,Messenger} from './messenger'
-import {serverSeat,showSidecar,officeMail} from '../../lib/server-seat'
+import {serverSeat,localSeat,showSidecar,officeMail} from '../../lib/server-seat'
 import {ServerStart} from './server-start'
 import {Sidecar} from './server-panel'
 import {MessengerState,openMessenger,useMessenger,useThreadDraft} from './messenger-state'
@@ -76,6 +76,9 @@ const OutsidePanel=lazy(()=>import('./private/Outside'))
 const Locker=lazy(()=>import('./private/Locker'))
 const Consultations=lazy(()=>import('../manager/consultations'))
 const OwnerDesk=lazy(()=>import('./owner'))
+const AgentHub=lazy(()=>import('./agents/AgentHub'))
+const AccessMap=lazy(()=>import('./identity/AccessMap'))
+const Enterprise=lazy(()=>import('./enterprise/Enterprise'))
 const Studio=lazy(()=>import('./funnels/Studio'))
 const Profile=lazy(()=>import('./profile'))
 const Arena=lazy(()=>import('./arena'))
@@ -118,7 +121,7 @@ function scopeLink(href:string,remembered?:URL){
   }
   return url
 }
-type Terminal={sharedRewards?:boolean;alerts?:'list'|'settings';close:(target:'thread'|'room')=>void;label:(name:string,page:Page)=>void}
+type Terminal={sharedRewards?:boolean;alerts?:'list'|'settings';close:(target:'thread'|'room'|'mcp')=>void;label:(name:string,page:Page)=>void}
 export default function TeamWorkspace({session,terminal}:{session:Session;terminal?:Terminal}){
   const role=session.appRole!
   const desk=useLoad<Desk>(team+'desk',10000)
@@ -193,6 +196,9 @@ function EmployeeDesk({session,desk:d,at,failed,terminal}:{terminal?:Terminal;se
     [session,d.installed,buyer,wallets,owner,tracker,channels,review,garageInbox])
   const canonical=useMemo(()=>(url:URL)=>canonicalWorkspaceUrl(url,pages),[pages])
   const [url,setUrl]=useState(()=>canonical(readUrl()))
+  // Pass the intended audience directly to the installer for this navigation.
+  // Never store membership IDs in URLs, local storage or browser history.
+  const [audience,prepareAgents]=useState<import('../../lib/agents/catalog').AgentAudience>()
   const live=serverSeat&&url.searchParams.get('companion')==='codex'?/^#bos-live=([a-f0-9]{32})$/.exec(url.hash)?.[1]:undefined
   const records=useLoad<OtherRecords>(session.replica?team+'records':null,120000)
   const source=session.replica&&(documentSource()??session.replica)
@@ -351,7 +357,7 @@ function EmployeeDesk({session,desk:d,at,failed,terminal}:{terminal?:Terminal;se
     if(remount&&target.pathname==='/crm'&&['overview','profile','plan','chat'].includes(target.searchParams.get('view')||'overview'))refreshCompanion()
     if(remount)cue('tap')
     if(remount)screen(false)
-    clearPrepared(undefined);setUrl(target);close()
+    clearPrepared(undefined);prepareAgents(undefined);setUrl(target);close()
     if(remount)advance(n=>n+1)
     if(remount)window.scrollTo(0,0)
   }
@@ -715,7 +721,7 @@ function EmployeeDesk({session,desk:d,at,failed,terminal}:{terminal?:Terminal;se
           </button>
           <button type="button" dir="ltr" data-work-jump="suite" data-bos="phone-suite" aria-label="bOS Core" className="ya-phone-logo" onClick={()=>go('suite')}>{brand?.brand.mark||<>b<em>OS</em></>}</button>
           {openCloud&&!menu&&<CompactSpace locale={locale} cloud={openCloud}/>}</>}
-          {view==='finance'&&companion?.pilot&&<span aria-hidden className="or-ledger-seat"/>}
+          {['finance','accessMap','processStudio','erp','agentHub'].includes(view)&&companion?.pilot&&<span aria-hidden className="or-ledger-seat"/>}
           {view!=='profile'&&view!=='overview'&&<FocusChip/>}
         </span>
         <button type="button" className="ya-search" aria-label={ui('Пошук і дії')} onClick={()=>show('search')}>
@@ -766,6 +772,12 @@ function EmployeeDesk({session,desk:d,at,failed,terminal}:{terminal?:Terminal;se
           {owner&&view==='assistant'?<OwnerDesk/>:modulePanel?modulePanel:
           <main>{session.workspaceAssistant&&['crm','traffic','team','projects','cash'].includes(view)?<WorkspaceOverview key={view} view={view}/>:
             session.workspaceAssistant&&view==='development'?<div className="bc-suite"><ServerLab workspace exit={()=>open('/crm')}/></div>:
+            view==='agentHub'?<AgentHub key={session.userId} locale={locale} open={open} audience={audience}
+              clients={localSeat&&pages.some(p=>p.id==='space')&&!failed?()=>{if(terminal)terminal.close('mcp')
+                else if(canNavigate())location.assign('/crm?view=space&mode=cloud&scene=orbit&desk=mcp')}:undefined}/>:
+            view==='accessMap'?<AccessMap key={session.userId} locale={locale} open={open} pages={pages}
+              install={pages.some(p=>p.id==='agentHub')?target=>{if(open('/crm?view=agentHub'))prepareAgents(target)}:undefined}/>:
+            view==='erp'||view==='processStudio'?<Enterprise key={view+':'+session.userId} studio={view==='processStudio'} url={url} locale={locale} open={open} pages={pages}/>:
             view==='overview'?<Overview key={kyivDay()} desk={d} go={go}/>:
             view==='consultations'&&garageInbox?<Consultations/>:view==='studio'?<Studio key={channels+':'+d.personal+':'+owner} channels={d.buying} personal={d.personal} owner={owner} company={companyTitle} mark={brand?.brand.mark}/>:view==='profile'?<Profile desk={d} pane={url.searchParams.get('pane')}/>:pane==='standings'?<Arena full={d.full}/>:pane==='control'?<Control desk={d}/>:
             view==='plan'?<Planner assignments={session.chatgptLinked&&['owner','admin','sales_head','manager','worker','affiliate_manager','affiliate'].includes(role)&&d.position!=='project_manager'} layout={layout} changeLayout={layout=>void save({layout})}/>:

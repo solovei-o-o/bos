@@ -209,3 +209,23 @@ html[data-office-theme=light] .ym.ya[data-office] .ym-sidebar nav [data-destinat
   .ym.ya[data-office] .ym-top .ya-search{min-width:80px}
   .ym.ya[data-office] .ym-main :is(button,input,summary,select){scroll-margin-block:82px}
 }
+
+/* Self-hosted offices also dock the assistant beside the product switch.
+   The search label can shrink. The product, avatar and actions cannot. */
+@media(min-width:761px){
+  html[data-bos-local] .ym.ya .ym-top>span{min-width:max-content}
+  html[data-bos-local] .ym.ya .ym-top .bos-top-product{flex:none}
+  html[data-bos-local] .ym.ya .ym-top .ya-search{min-width:42px;flex-shrink:1}
+  html[data-bos-local] .ym.ya .ym-top .ya-search :is(svg,kbd){flex:none}
+  html[data-bos-local] .ym.ya .ym-top .ya-search span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media(min-width:961px) and (max-width:1228px){
+  html[data-bos-local] .ym.ya .ym-top .ya-search kbd{display:none}
+}
+@media(min-width:961px) and (max-width:1170px){
+  html[data-bos-local] .ym.ya .ym-top:has(.or-ledger-seat) .bos-top-product{display:none}
+  html[data-bos-local] .ym.ya .ym-top:has(.or-ledger-seat) .ya-phone-logo{display:block;white-space:nowrap}
+}
+@media(max-width:335px){
+  html[data-bos-local] .ym.ya .ym-top:has(.or-ledger-seat){gap:1px;padding-inline:5px}
+}

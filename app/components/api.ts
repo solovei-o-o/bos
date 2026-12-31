@@ -25,6 +25,7 @@ export const api: Api = async <T,>(path: string, options: RequestInit = {}) => {
    if (init.body) headers.set('Content-Type', 'application/json')
    const response = await readResource(recordResource(assistantUrl(path)), { ...init, headers, credentials: 'same-origin', cache: 'no-store' })
    const result = await response.json().catch(() => null) as {message?:string;code?:string}|null
+   if(typeof window!=='undefined'&&response.status===403&&result?.code?.startsWith('access_'))window.dispatchEvent(new Event('bos:access-changed'))
    if (!response.ok) { const error = new Error(result?.message || (response.status === 401 ? 'Войдите в CRM.' : 'Запрос не выполнен. Повторите попытку.')) as Error & { code?: string; status?: number }; error.code = result?.code; error.status = response.status; throw error }
    finish?.(result!==null||response.status===204)
    return result as T

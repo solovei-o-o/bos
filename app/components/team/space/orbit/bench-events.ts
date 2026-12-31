@@ -1,3 +1,4 @@
+import {operations} from '../../../../lib/activity-tool.mjs'
 import type {AgentCue} from '../../../../lib/agent-cues'
 import type {Gesture,Prop,Motion} from '../../../../lib/scene-actions'
 import type {WorkEvent} from '../../../work-activity'
@@ -40,6 +41,11 @@ const props:Partial<Record<WorkEvent['event'],string>>={
 // No cross-account, synthetic, claimed, financial or passive navigation
 // event can turn into a completion effect. Keep only the public verb.
 export function receiptBeat(item:WorkEvent):Note|undefined{
+  if(Object.hasOwn(operations,item.event)){
+    const {object,cue}=operations[item.event as keyof typeof operations]
+    if(!item.mine||item.source!=='server'||!object||!cue)return
+    return {cue,object,event:item.event,source:'journal',time:item.at,kind:'receipt'}
+  }
   const object=props[item.event]
   if(!item.mine||!object||item.source!=='server'&&item.source!=='app')return
   const agent=item.event.startsWith('agent.')

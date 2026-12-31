@@ -8,6 +8,7 @@ import {protectionView} from './protection.mjs'
 import {officePackages} from './market/inventory.mjs'
 import {ownerLinks} from './owner-links.mjs'
 import {applicationPolicy,policy} from './browser-policy.mjs'
+import {officeAccess} from './identity/gateway.mjs'
 import {inactive} from './market/policy.mjs'
 export {applicationPolicy}
 import {lockerApi} from './work/locker.mjs'
@@ -143,7 +144,7 @@ export function router(instance){
     if(path==='/api/core/client-portal')return serveClientPortal(req,env.DB)
     if(path==='/api/bos/visit'||path==='/api/bos/client'||path==='/api/bos/client/upload')return customerApi(req,env,workspace)
     if(!allowed.test(path)||blocked.test(path))return fail(404)
-    return withTabSession(req,async request=>{
+    return withTabSession(req,request=>officeAccess(request,instance,async()=>{
       // This service also supports a neutral signal poll from an older tab.
       // Its handler applies per-action installation and role checks together.
       if(path==='/api/bos/clients')return customerApi(request,env,workspace)
@@ -175,6 +176,7 @@ export function router(instance){
       if(path==='/api/bos/protection')return protectionView(request,instance)
       if(path==='/api/bos/packages')return officePackages(request,instance)
       if(path==='/api/bos/connectors')return ownerLinks(request,instance)
+      if(path==='/api/bos/enterprise')return (await import('./erp/api.mjs')).enterprise(request,instance)
       if(path==='/api/bos/studio')return studio(request,env)
       if(path==='/api/bos/core')return productHome(request,env)
       if(path==='/api/leadgen/buying/campaigns')return marketingLinks(request,env)
@@ -203,7 +205,7 @@ export function router(instance){
       }
       if(isMeasuredWrite(request))await observeWorkflow(request,env,response.status).catch(()=>{})
       return response
-    })
+    }))
   }
 }
 const limitFor=path=>path==='/api/bos/packages'?8192:path==='/api/bos/care'?128:path==='/api/bos/desk/follow'?256:path==='/api/bos/development'?8192:path.startsWith('/api/bos/crew')?2048:path==='/api/bos/locker'?8192:path==='/api/bos/brief'?24576:path==='/api/team/frontier-tool'?8192:['/api/team/chat-file','/api/team/ap-document','/api/bos/client/upload','/api/bos/clients/upload'].includes(path)?7*1024*1024:131072
@@ -293,7 +295,7 @@ async function run(req,origin,route,reserve,res){
     }
   }
   if(req.headers['transfer-encoding']||Number(req.headers['content-length'])>0)return fail(400)
-  if(u.pathname==='/api/team/chat-watch')return cancellable(route,u,{method,headers},res)
+  if(u.pathname==='/api/team/chat-watch'||u.pathname==='/api/bos/agents'&&u.searchParams.get('view')==='updates')return cancellable(route,u,{method,headers},res)
   return route(new Request(u,{method,headers}))
 }
 export function makeServer(instance,route=router(instance)){
@@ -374,12 +376,65 @@ export function clocks(env){
   start('telegram',60000,()=>syncTelegram(env,workspace))
   return async()=>{for(const job of jobs)clearInterval(job);await Promise.allSettled(busy)}
 }
-export async function listen(instance,settings={}){
-  const {host,port}=endpoint(site(instance.c.origin),settings)
-  instance.agent=localWorker(settings.model)
+// All listening sockets of an office share one clock, queue, model and
+// cluster connection. A second listener must never replay startup recovery
+// over in-flight work. The original owner waits for every request on close.
+const offices=new WeakMap()
+async function attach(group,instance,address,route){
+  if(group.closing)throw new Error('Office is closing')
+  const {server,cert,u,stop}=makeServer(instance,route)
+  const ready=new Promise((ok,fail)=>{
+    server.once('error',fail)
+    server.listen({host:address.host,port:address.port},()=>{server.off('error',fail);ok()})
+  })
+  let closing
+  function detach(){
+    return closing??=ready.then(()=>stop(),()=>{}).finally(()=>group.sockets.delete(detach))
+  }
+  group.sockets.add(detach)
+  try{
+    await ready
+    if(group.closing)throw new Error('Office is closing')
+    return {server,cert,u,stop:detach}
+  }catch(error){await detach();throw error}
+}
+async function initialize(group,instance,address,settings){
+  if(process.env.BOS_CLUSTER_DIR){
+    const {connectCluster}=await import('./cluster/index.mjs')
+    instance.cluster=group.cluster=await connectCluster(instance)
+  }
+  instance.agent=group.model=localWorker(settings.model)
+  const {createRunner}=await import('./agents/jobs.mjs')
+  instance.coreAgents=group.runner=createRunner(instance)
   instance.relay=settings.relay
-  const {server,cert,u,stop}=makeServer(instance,settings.route)
-  await new Promise((ok,fail)=>{server.once('error',fail);server.listen({host,port},()=>{server.off('error',fail);ok()})})
-  const end=settings.disableJobs?async()=>{}:clocks(instance.env)
-  return {server,cert,u,stop:()=>{instance.agent.stop();return stop(end)}}
+  const socket=await attach(group,instance,address,settings.route)
+  if(!settings.disableJobs)group.end=clocks(instance.env)
+  return socket
+}
+async function shutdown(group,instance){
+  try{
+    const cleanup=[...group.sockets,group.end,()=>group.runner?.stop(),()=>group.model?.stop()]
+    const done=await Promise.allSettled(cleanup.map(async close=>close?.()))
+    const error=done.find(row=>row.status==='rejected')
+    if(error)throw error.reason
+  }finally{
+    try{await group.cluster?.close()}finally{
+      if(instance.cluster===group.cluster)delete instance.cluster
+      offices.delete(instance)
+    }
+  }
+}
+export async function listen(instance,settings={}){
+  const address=endpoint(site(instance.c.origin),settings)
+  const active=offices.get(instance)
+  if(active){
+    await active.ready
+    if(settings.model||settings.relay)throw new Error('Extra listeners cannot replace the office model')
+    return attach(active,instance,address,settings.route)
+  }
+  const group={sockets:new Set()}
+  offices.set(instance,group)
+  function stop(){return group.closing??=shutdown(group,instance)}
+  group.ready=initialize(group,instance,address,settings)
+  try{return {...await group.ready,stop}}catch(error){await stop();throw error}
 }

@@ -7,12 +7,12 @@ export function totals(db,w,c,from,to){
   const group=db.prepare(`SELECT code,SUM(delta) net FROM bos_fin_lines WHERE workspace=? AND currency=?
     AND day BETWEEN ? AND ? GROUP BY code`).all(w,c,from,to)
   const a=Object.fromEntries(group.map(r=>[r.code,safe(r.net)]))
-  const income=-(a.revenue||0),media=a.media||0,expense=a.expense||0,payroll=a.payroll||0,fees=a.fees||0
+  const income=-safe((a.revenue||0)+(a.otherincome||0)),media=a.media||0,expense=safe((a.expense||0)+(a.adjustment||0)+(a.depreciation||0)),payroll=a.payroll||0,fees=a.fees||0
   const costs=safe(media+expense+payroll+fees)
-  const assets=safe((a.cash||0)+(a.prepaid||0)+(a.transit||0)+(a.receivable||0))
-  const result=safe(income-costs),liabilities=-(a.payable||0),capital=-(a.capital||0)
+  const assets=safe((a.cash||0)+(a.prepaid||0)+(a.transit||0)+(a.receivable||0)+(a.inventory||0)+(a.fixed||0)+(a.contra||0))
+  const result=safe(income-costs),liabilities=-safe((a.payable||0)+(a.provisions||0)+(a.deferred||0)),capital=-safe((a.capital||0)+(a.retained||0))
   return {income,media,expense,payroll,fees,costs,result,cash:a.cash||0,prepaid:a.prepaid||0,transit:a.transit||0,
-    receivable:a.receivable||0,payable:liabilities,capital,assets,balanced:assets===safe(liabilities+capital+result)}
+    receivable:a.receivable||0,payable:-(a.payable||0),liabilities,nonCash:safe((a.inventory||0)+(a.fixed||0)+(a.contra||0)),capital,assets,balanced:assets===safe(liabilities+capital+result)}
 }
 export function flow(db,w,c,from,to){
   const entries=db.prepare(`SELECT day,SUM(CASE WHEN delta>0 THEN delta ELSE 0 END) incoming,

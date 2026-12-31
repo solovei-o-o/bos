@@ -244,7 +244,7 @@ export default function WebDesk(props:Props){
               })}
         </>}
         {(screen==='connectors'||screen==='mcp')&&<Suspense fallback={<Waiting/>}>
-          <Connectors fleet={props.scene?()=>props.scene?.('agents'):undefined} key={screen+'/'+(active.service??'')} initialService={active.service} mcp={screen==='mcp'} thread={thread} profile={()=>{
+          <Connectors openCore={!locked&&apps?.some(a=>a.page.id==='agentHub')?()=>focusApp('agentHub'):undefined} fleet={props.scene?()=>props.scene?.('agents'):undefined} key={screen+'/'+(active.service??'')} initialService={active.service} mcp={screen==='mcp'} thread={thread} profile={()=>{
             if(!s.host&&s.user.role==='owner')location.assign('/crm?view=workspace-team')
             else focusApp('profile')
           }} review={item=>{

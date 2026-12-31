@@ -1,4 +1,5 @@
 import {publicIPv4} from './x/address.mjs'
+import {unbounded} from './identity/store.mjs'
 import {currentTables} from './schema-compat.mjs'
 import {check,connections,supported,documentInput} from './configuration.mjs'
 import {workspace,seedCompany} from './seed-company.mjs'
@@ -176,11 +177,17 @@ export function open(dir,root){
     }else check(current.length===2,'Incomplete native workspace schema')
     db.handle.transaction(()=>{currentTables(db.handle);productSchema(db.handle);installDesk(db.handle)}).immediate()
     store=new Store(join(dir,'objects'),objectKey,c.id)
+    // Keep the existing browser profile partition on upgrade. It identifies
+    // storage, never a membership allowed to use an unattended connector.
+    const stamp=(purpose,id)=>createHmac('sha256',Buffer.from(c.service.ASTRA_DATA_KEY,'hex'))
+      .update(JSON.stringify(['bos/grant/1',c.id,purpose,id])).digest('hex')
     const env={
       LEADGEN_OWNER_EMAIL:c.email,LEADGEN_SITE_ORIGIN:c.origin,LEADGEN_PUBLIC_INTAKE_URL:c.origin+'/v1/leads',ASTRA_TEAM_GATEWAY:'8.0.0',
       TEAM_GOOGLE_DOMAIN:c.email.split('@')[1],TEAM_GOOGLE_OWNER_EMAIL:c.email,DB:db,BUCKET:store,
       ...c.service,...c.connectors,...serviceKeys(c),ASTRA_CHAT:teamSignals(),BOS_WEBHOOK_FETCH:webhookTransport(c.connectors),
-      BOS_AGENT_STAMP:(role,id)=>createHmac('sha256',Buffer.from(c.service.ASTRA_DATA_KEY,'hex')).update(JSON.stringify(['bos/grant/1',c.id,role,id])).digest('hex'),
+      BOS_UNBOUNDED:key=>unbounded(env,workspace,key),
+      BOS_AIO_PARTITION:id=>stamp('external-storage/aio/v1',id),
+      BOS_AGENT_STAMP:(member,id)=>unbounded(env,workspace,member)?stamp(member,id):null,
     }
     const inventory=makeInventory(c)
     env.BOS_INSTALLED=inventory.apps

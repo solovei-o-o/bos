@@ -1,5 +1,4 @@
-import {createInterface} from 'node:readline/promises'
-import {Writable} from 'node:stream'
+import {localInput} from './owner-prompt.mjs'
 import {randomUUID} from 'node:crypto'
 import {resolve,dirname,join} from 'node:path'
 import {existsSync,readFileSync} from 'node:fs'
@@ -31,24 +30,6 @@ async function json(){
   }
   try{return JSON.parse(Buffer.concat(chunks).toString('utf8'))}
   catch{check(false,'Expected valid JSON on standard input')}
-}
-async function localInput(){
-  check(process.stdin.isTTY&&process.stdout.isTTY,'Run setup in a private interactive terminal')
-  let hidden=false
-  const stream=new Writable({write(str,encoding,done){if(!hidden)process.stdout.write(str,encoding);done()}})
-  const rl=createInterface({input:process.stdin,output:stream,terminal:true,historySize:0})
-  const ask=async(label,secret=false)=>{
-    process.stdout.write(label+'  ')
-    try{hidden=secret;return await rl.question('')}finally{hidden=false;if(secret)out()}
-  }
-  try{
-    out('Workspace bOS  ·  Локальне встановлення')
-    const company=await ask('Назва компанії')
-    const email=await ask('Робоча пошта власника')
-    const password=await ask('Пароль від 16 символів, введення приховано',true)
-    check(password===await ask('Повторіть пароль',true),'Паролі відрізняються')
-    return {company,email,password}
-  }finally{rl.close()}
 }
 const listener={bind:env.BOS_BIND,port:env.BOS_PORT}
 function hostIdentity(c){

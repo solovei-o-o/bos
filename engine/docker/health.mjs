@@ -6,7 +6,7 @@ import {rootCertificates} from 'node:tls'
 const host=new URL(process.env.BOS_ORIGIN||'')
 const expected=new X509Certificate(readFileSync(process.env.BOS_TLS_CERT_FILE))
 const r=get({host:'127.0.0.1',port:Number(process.env.BOS_PORT||8443),path:'/_health',headers:{Host:host.host},
-  ca:[...rootCertificates,expected.toString()],servername:host.hostname,minVersion:'TLSv1.3',ecdhCurve:'X25519MLKEM768',
+  ca:[...rootCertificates,expected.toString()],allowPartialTrustChain:true,servername:host.hostname,minVersion:'TLSv1.3',ecdhCurve:'X25519MLKEM768',
   agent:false,timeout:5500
 },res=>{
   if(res.statusCode!==200||res.socket.getPeerCertificate().fingerprint256!==expected.fingerprint256)process.exit(1)

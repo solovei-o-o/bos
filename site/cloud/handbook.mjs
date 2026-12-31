@@ -19,7 +19,7 @@ const first=[
   ['offline','engine/instructions/portable.md','uk','Переносний комплект без інтернету'],
   ['orbit','docs/ORBIT.md','uk','Orbit · Кімнати, треди й дашборди'],
   ['agents','docs/AGENT-DEVELOPMENT.md','en','Codex, OpenClaw, Hermes Agent & Qwen Code'],
-  ['review','docs/PRODUCT-REVIEW-X.md','uk','Що нового у bOS X · 10.3.1'],
+  ['review','docs/PRODUCT-REVIEW-X.md','uk','Що нового у bOS X · 10.4.0'],
   ['review-84','docs/PRODUCT-REVIEW-8.4.md','uk','Архів · Перевірки 8.4.1'],
   ['companion','docs/codex-companion.md','uk','Бічна панель Codex'],
   ['chatgpt','docs/chatgpt-workspace.md','uk','ChatGPT Workspace']

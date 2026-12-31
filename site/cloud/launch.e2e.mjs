@@ -37,7 +37,7 @@ async function checkKits(page,lang,prefix,browserName){
   }
   const pin=(await readFile(join(dest,'public/cloud/files/release-key.sha256'),'utf8')).trim()
   for(const name of files){
-    const file=name==='server'?'Workspace-bOS-10.3.1-server.tar.gz':'bOS-10.3.1-'+name+'.tar.gz'
+    const file=name==='server'?'Workspace-bOS-10.4.0-server.tar.gz':'bOS-10.4.0-'+name+'.tar.gz'
     const tab=page.locator('#tab-'+name),pane=page.locator('#kit-'+name)
     await tab.click()
     assert.equal(await page.locator('.kit-item:visible').count(),1)
@@ -127,7 +127,7 @@ async function check(browserName){
      assert.deepEqual(await mac.evaluateAll(links=>links.map(a=>a.pathname)),Array(2).fill('/download/Workspace-bOS-8.0.0-8000-macOS-arm64.dmg'))
      assert.equal(await page.locator('a.setup-chat').count(),2)
      assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),'https://b10s.click'+prefix+'cloud/mac/')
-     assert.equal(await page.locator('.docs a[href$=".bundle"]').getAttribute('href'),'/cloud/files/bOS-10.3.1.bundle')
+     assert.equal(await page.locator('.docs a[href$=".bundle"]').getAttribute('href'),'/cloud/files/bOS-10.4.0.bundle')
    }else{
      assert.equal(await nav.getAttribute('href'),prefix+'cloud/#files')
      assert.equal(await page.locator('footer a[href$="guide/care/"]').getAttribute('href'),prefix+'guide/care/')
@@ -183,9 +183,9 @@ async function check(browserName){
   await page.locator('a[href="#start"]').click()
   const msg=await page.locator('#prompt').inputValue()
   assert.equal(new URL(await page.getAttribute('a[href^="codex:"]','href')).searchParams.get('prompt'),msg)
-  assert(msg.includes('SHA-256 '+await hash('public/cloud/files/bOS-10.3.1.bundle')))
+  assert(msg.includes('SHA-256 '+await hash('public/cloud/files/bOS-10.4.0.bundle')))
   assert(msg.endsWith(await page.locator('code.clone').textContent()))
-  assert.equal(await page.locator('.file').first().getAttribute('href'),'/cloud/files/bOS-10.3.1.bundle')
+  assert.equal(await page.locator('.file').first().getAttribute('href'),'/cloud/files/bOS-10.4.0.bundle')
   await page.click('#copy')
   assert.equal(await page.evaluate(()=>window.__text),msg)
   await page.evaluate(()=>{navigator.clipboard.writeText=async()=>{throw Error()}})
@@ -345,9 +345,9 @@ async function check(browserName){
   await page.locator('button[data-role="3"]:enabled').waitFor()
   assert.equal(await page.locator('html').getAttribute('dir'),lang==='uk'?'rtl':'ltr')
   await page.goto(base+prefix+'guide/')
-  assert.equal(await page.locator('#bundle').getAttribute('href'),'/cloud/files/bOS-10.3.1.bundle')
-  assert((await page.locator('#request').textContent()).includes('SHA-256 '+await hash('public/cloud/files/bOS-10.3.1.bundle')))
-  const manual='/cloud/files/bOS-10.3.1-guide.html'
+  assert.equal(await page.locator('#bundle').getAttribute('href'),'/cloud/files/bOS-10.4.0.bundle')
+  assert((await page.locator('#request').textContent()).includes('SHA-256 '+await hash('public/cloud/files/bOS-10.4.0.bundle')))
+  const manual='/cloud/files/bOS-10.4.0-guide.html'
   assert.equal(await page.locator('[data-handbook][download]').getAttribute('href'),manual)
   const offices=await page.locator('ul.library a').evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href')))
   for(const [slug,file] of [['offline','engine/instructions/portable.md'],['local','engine/instructions/local-company.md'],['workspace','engine/instructions/desktop.md'],['agents','docs/AGENT-DEVELOPMENT.md'],['orbit','docs/ORBIT.md'],['review','docs/PRODUCT-REVIEW-X.md'],['review-84','docs/PRODUCT-REVIEW-8.4.md'],['x','engine/instructions/x.md'],['companion','docs/codex-companion.md'],['chatgpt','docs/chatgpt-workspace.md'],['server','engine/DEPLOY-WITH-AGENT.md']]){
@@ -400,7 +400,7 @@ try{
  const result=once(verifier,'exit')
  for(const browser of ['chromium','webkit'])await check(browser)
  assert.equal((await result)[0],0)
- for(const path of ['8.1.1','8.2.0','8.3.0','8.4.0','8.4.1','10.0.0','10.1.0','10.2.0','10.3.1'].flatMap(v=>['.tar.gz','.bundle'].map(ext=>'/cloud/files/bOS-'+v+ext))){
+ for(const path of ['8.1.1','8.2.0','8.3.0','8.4.0','8.4.1','10.0.0','10.1.0','10.2.0','10.3.0','10.3.1','10.4.0'].flatMap(v=>['.tar.gz','.bundle'].map(ext=>'/cloud/files/bOS-'+v+ext))){
    const r=await fetch(base+path)
    assert.equal(r.status,200)
    assert.match(r.headers.get('Content-Disposition'),/^attachment;/)
@@ -409,9 +409,9 @@ try{
  // Clone the exact file served by the local portal with no branch hint.
  const kitRoot='/cloud/files/'
  const manifest=await fetch(base+kitRoot+'agents.json').then(r=>r.json())
- assert.equal(manifest.version,'10.3.1')
+ assert.equal(manifest.version,'10.4.0')
  assert.equal(manifest.files.length,4)
- for(const name of [...manifest.files.map(a=>a.file),'release-key.sha256','server.sha256','agents.sha256','Workspace-bOS-10.3.1-server.tar.gz','manual/engine/instructions/local-company.md','manual/engine/instructions/desktop.md','manual/engine/DEPLOY-WITH-AGENT.md','manual/docs/PRODUCT-REVIEW-8.4.md','manual/docs/PRODUCT-REVIEW-X.md','manual/engine/instructions/x.md','manual/docs/codex-companion.md','manual/docs/chatgpt-workspace.md','bOS-10.3.1-guide.html']){
+ for(const name of [...manifest.files.map(a=>a.file),'release-key.sha256','server.sha256','agents.sha256','Workspace-bOS-10.4.0-server.tar.gz','manual/engine/instructions/local-company.md','manual/engine/instructions/desktop.md','manual/engine/DEPLOY-WITH-AGENT.md','manual/docs/PRODUCT-REVIEW-8.4.md','manual/docs/PRODUCT-REVIEW-X.md','manual/engine/instructions/x.md','manual/docs/codex-companion.md','manual/docs/chatgpt-workspace.md','bOS-10.4.0-guide.html']){
    const res=await fetch(base+kitRoot+name)
    assert.equal(res.status,200)
    assert.match(res.headers.get('Content-Disposition')||'',/attachment/)
@@ -421,10 +421,10 @@ try{
  const dir=await mkdtemp(join(tmpdir(),'bos-web-bootstrap-'))
  try{
    const file=join(dir,'bOS.bundle')
-   const r=await fetch(base+'/cloud/files/bOS-10.3.1.bundle')
+   const r=await fetch(base+'/cloud/files/bOS-10.4.0.bundle')
    assert.equal(r.status,200)
    await writeFile(file,new Uint8Array(await r.arrayBuffer()),{flag:'wx'})
-   assert.equal(createHash('sha256').update(await readFile(file)).digest('hex'),await hash('public/cloud/files/bOS-10.3.1.bundle'))
+   assert.equal(createHash('sha256').update(await readFile(file)).digest('hex'),await hash('public/cloud/files/bOS-10.4.0.bundle'))
    const git=(...args)=>execFileSync('git',['-c','core.hooksPath=/dev/null','-c','init.defaultBranch=master',...args],{
      cwd:dir,encoding:'utf8',env:{HOME:dir,PATH:process.env.PATH,GIT_CONFIG_NOSYSTEM:'1',GIT_TERMINAL_PROMPT:'0',GIT_ALLOW_PROTOCOL:'file'}
    }).trim()

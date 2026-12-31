@@ -44,8 +44,15 @@ function textOf(payload){
 }
 // Direct loopback HTTP. No proxy lookup, browser-provided endpoints, forwards,
 // external tools, remote files or shell. Replies are display-only strings.
-async function complete(config,prompt,counts,signal,turn=[],limit=980){
-  const instruction='Answer in the language of the question. You are a private drafting assistant. You have no tools. Never say you executed an action. Do not invent workspace data.'
+async function complete(config,prompt,counts,signal,turn=[],limit=980,observe,coreInstruction){
+  const readResult=packet=>{
+    const text=textOf(packet)
+    observe?.(packet.usage)
+    return text
+  }
+  // Only the internal Core adapter can supply instructions. Values from
+  // a web form, a prior chat or the provider stay in user messages.
+  const instruction=coreInstruction??'Answer in the language of the question. You are a private drafting assistant. You have no tools. Never say you executed an action. Do not invent workspace data.'
   const body=JSON.stringify({model:config.model,stream:false,max_tokens:limit,messages:[
     {role:'system',content:instruction+(counts?' Current visible counts: '+JSON.stringify(counts):'')},
     ...turn,{role:'user',content:prompt}]})
@@ -54,7 +61,7 @@ async function complete(config,prompt,counts,signal,turn=[],limit=980){
     const hint=languageHint(prompt)
     if(hint)packet.messages[0].content+='\n'+hint+'\nHonor requests for another language.'
     for(const message of packet.messages)message.content=message.content.replaceAll('<|','< |').replaceAll('|>','| >')
-    return textOf(await config.exchange(packet,signal))
+    return readResult(await config.exchange(packet,signal))
   }
   const reply=await new Promise((ok,fail)=>{
     const call=request({hostname:'127.0.0.1',port:config.port,path:'/v1/chat/completions',
@@ -73,7 +80,7 @@ async function complete(config,prompt,counts,signal,turn=[],limit=980){
     if((size+=packet.length)>131072)throw Error('Long local response')
     bytes.push(packet)
   }
-  return textOf(JSON.parse(Buffer.concat(bytes).toString('utf8')))
+  return readResult(JSON.parse(Buffer.concat(bytes).toString('utf8')))
 }
 export function localWorker(config){
   const jobs=new Map(),queue=[]
@@ -129,11 +136,46 @@ export function localWorker(config){
     ready(seat){
       if(config)requireThat(!stopped&&!power?.editing&&jobs.size<32&&[...jobs.keys()].filter(k=>k.startsWith(seat+'/')).length<4,429,'model_busy')
     },
+    // Core, personal and module agents share the server's real queue and
+    // Vast wake/sleep lease. No parallel runtime or path to a browser URL.
+    analyse(seat,id,input,guard,outer){
+      requireThat(!!config&&!stopped,409,'model_unavailable')
+      this.ready(seat)
+      outer.throwIfAborted()
+      probe?.abort()
+      const key=seat+'/'+id,controller=new AbortController()
+      requireThat(!jobs.has(key),409,'model_busy')
+      return new Promise((ok,fail)=>{
+        const abort=()=>{controller.abort();fail(Error('cancelled'))}
+        outer.addEventListener('abort',abort,{once:true})
+        const job={key,controller,seat,id,phase:'queued',reject:fail,async run(){
+          const signal=AbortSignal.any([controller.signal,AbortSignal.timeout((power?.minutes?startupLimit+60_000:0)+90_000)])
+          let release,usage
+          try{
+            signal.throwIfAborted()
+            await guard()
+            signal.throwIfAborted()
+            if(power)release=await power.acquire(signal)
+            await guard()
+            signal.throwIfAborted()
+            job.phase='processing'
+            const message=await complete(config,input.prompt,undefined,signal,[],980,u=>{usage=u},input.instruction)
+            signal.throwIfAborted()
+            ok({message,usage})
+          }catch{fail(Error('model_unavailable'))}
+          finally{release?.();outer.removeEventListener('abort',abort)}
+        }}
+        jobs.set(key,job)
+        queue.push(job)
+        pump()
+      })
+    },
     cancel(seat,id){
       const key=seat+'/'+id
       const job=jobs.get(key)
       if(!job)return
       job.controller.abort()
+      job.reject?.(Error('cancelled'))
       jobs.delete(key)
       // Do not keep a forgotten prompt or a session closure behind a slow job.
       const place=queue.indexOf(job)
@@ -142,7 +184,7 @@ export function localWorker(config){
     stop(){
       stopped=true
       probe?.abort()
-      for(const row of jobs.values())row.controller.abort()
+      for(const row of jobs.values()){row.controller.abort();row.reject?.(Error('stopped'))}
       jobs.clear()
       queue.length=0
     },

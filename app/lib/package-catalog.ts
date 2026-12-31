@@ -51,11 +51,15 @@ export const appPackages:ReadonlyArray<readonly [string,Product,...Caption]>=[
   ["access","Team","Способи входу","Sign-in methods","Способы входа","שיטות כניסה"],
   ["shift","Team","Зміна","Shift","Смена","משמרת"],
   ["teams","Team","Партнерські команди","Partner teams","Команды партнёров","צוותי שותפים"],
+  ["accessMap","Team","Карта доступу","Access map","Карта доступа","מפת גישה"],
+  ["agentHub","Core","Агенти Core","Core agents","Агенты Core","סוכני Core"],
   ["staff","Team","Команда","Team directory","Команда","צוות"],
   ["directory","Team","Google Admin","Google Admin","Google Admin","Google Admin"],
   ["rights","Team","Ролі та доступи","Roles and access","Роли и доступ","תפקידים והרשאות"],
   ["core-community","Team","Спільнота","Community","Сообщество","קהילה"],
   ["core-onboarding","Team","Навчання","Training","Обучение","הדרכה"],
+  ["erp","Operations","ERP · Операції","ERP · Operations","ERP · Операции","ERP · תפעול"],
+  ["processStudio","Operations","Studio · Конструктор","Studio · Builder","Studio · Конструктор","Studio · עורך תהליכים"],
   ["desks","Operations","Робочі групи","Desks","Рабочие группы","קבוצות עבודה"],
   ["jobs","Operations","Виїзні роботи","Field work","Выездные работы","עבודות שטח"],
   ["partners","Operations","Партнери","Partners","Партнёры","שותפים"],
@@ -76,7 +80,7 @@ export const appPackages:ReadonlyArray<readonly [string,Product,...Caption]>=[
   ["intake","CRM","Передати заявку","Submit lead","Передать заявку","מסירת ליד"],
   ["zapier","Tracker","Форми Zapier","Zapier forms","Формы Zapier","טפסי Zapier"],
 ]
-export const foundations=['suite','overview','profile']
+export const foundations=['suite','overview','profile','accessMap']
 export const appModule=new Map(appPackages.map(([key,group])=>[key,group]))
 export const selectable=appPackages.map(row=>row[0]).filter(id=>!foundations.includes(id))
 
@@ -128,7 +132,7 @@ export const dependencies=new Map<string,string>([
   ['callbacks','calls'],['salesPlan','calls'],['deskLeads','calls'],['shift','calls'],
   ['shiftReview','leads'],['performance','leads'],['core-client-handoffs','leads'],
   ['core-inbox','plan'],['core-planning','plan'],['core-handoffs','plan'],['review','plan'],
-  ['studio','campaigns'],['adTasks','campaigns'],['core-growth','core-finance'],['core-budget','core-finance'],
+  ['processStudio','erp'],['studio','campaigns'],['adTasks','campaigns'],['core-growth','core-finance'],['core-budget','core-finance'],
   ['assignments','staff'],['directory','staff'],
 ])
 export function addHosts(ids:string[]){

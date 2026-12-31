@@ -59,7 +59,7 @@ const loaderFor=id=>extname(id).slice(1)
 const include=id=>id.startsWith(source+'/')&&!id.includes('/node_modules/')&&['ts','tsx','js','json','mjs'].includes(loaderFor(id))
 // The web build assembles notices for the entire installation. Bootstrap
 // the server inputs on a fresh checkout, even for "build.mjs web".
-const serverReady=['runtime/core.mjs','runtime/core.mjs.LEGAL.txt','runtime/desk-views.mjs','runtime/lab/syntax.mjs']
+const serverReady=['runtime/core.mjs','runtime/core.mjs.LEGAL.txt','runtime/desk-views.mjs','runtime/lab/syntax.mjs','runtime/cluster/drivers.mjs']
   .every(item=>existsSync(join(out,item)))&&existsSync(join(base,'node_modules/.server-sources'))
 if(!options.size||options.has('server')||!serverReady){
   const result=await build({stdin:{contents:read(file('server.ts')),loader:'ts',resolveDir:source,sourcefile:'entry.ts'},bundle:true,
@@ -71,11 +71,17 @@ if(!options.size||options.has('server')||!serverReady){
     external:['../runtime/*'],metafile:true,outfile:join(out,'runtime/desk-views.mjs')})
   // Node-only reviewer. Keep compiler runtime out of the browser demo and
   // load it only while reviewing a proposed source change in the local office.
+  // Optional Kubernetes clients are a separate server-only chunk. Nothing
+  // in the browser or a local company imports either network client.
+  const cluster=await build({stdin:{contents:"export {Pool} from 'pg';export {createClient} from '@redis/client'",resolveDir:source,sourcefile:'cluster.js'},
+    bundle:true,platform:'node',target:'node24',format:'esm',external:['pg-native'],legalComments:'inline',metafile:true,minify:true,
+    outfile:join(out,'runtime/cluster/drivers.mjs'),define:{'process.env.NODE_ENV':'"production"'},
+    banner:{js:"import {createRequire as mkRequire} from 'node:module';const require=mkRequire(import.meta.url);"}})
   const parser=await build({stdin:{contents:"export {parse as readSyntax} from '@babel/parser';export {default as cssSyntax} from 'postcss/lib/parse'",resolveDir:source,sourcefile:'syntax.js'},
     bundle:true,platform:'node',target:'node24',format:'esm',legalComments:'external',metafile:true,minify:true,
     outfile:join(out,'runtime/lab/syntax.mjs'),define:{'process.env.NODE_ENV':'"production"'},
     banner:{js:"import {createRequire as mkRequire} from 'node:module';const require=mkRequire(import.meta.url);"}})
-  writeFileSync(join(base,'node_modules/.server-sources'),Object.keys({...result.metafile.inputs,...parser.metafile.inputs,...desk.metafile.inputs}).join('\n'))
+  writeFileSync(join(base,'node_modules/.server-sources'),Object.keys({...cluster.metafile.inputs,...result.metafile.inputs,...parser.metafile.inputs,...desk.metafile.inputs}).join('\n'))
   console.log('Server',statSync(join(out,'runtime/core.mjs')).size)
 }
 if(!options.size||options.has('web')){

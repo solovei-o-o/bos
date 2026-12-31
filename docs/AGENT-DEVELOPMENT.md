@@ -1,4 +1,4 @@
-# bOS 10.3.1 · Extend the web office
+# bOS 10.4.0 · Extend the web office
 
 Для розробки створіть власний форк вихідного коду. Працюйте з порожнім тестовим офісом. Готовий підписаний каталог встановлення залишайте без змін. Доступ до вебофісу для персоналу та середовище розробника налаштовують окремо.
 
@@ -24,7 +24,7 @@ Take this directory and the matching verified bOS source bundle into your compan
 ```bash
 set -eu
 umask 077
-git clone bOS-10.3.1.bundle bOS-dev
+git clone bOS-10.4.0.bundle bOS-dev
 cd bOS-dev
 git switch -c company/first-change
 node tools/develop.mjs check ../bOS-deps
@@ -154,3 +154,35 @@ OpenClaw uses the embedded runtime with a local provider, direct MCP tools and a
 Verify that the model sees just `bos_pair` and `bos_my_day` in the small profile. A person confirms a short task grant in the web office. Keep that process open. Compare the time under **This session** in **MCP** with the private thread. The 30-day history includes earlier grants from the same client. A restarted adapter needs a fresh grant. Revoke and check that another read is denied. A model reply alone cannot prove a call. The regular profile still exposes the full set of eight MCP tools under independent, human-approved scopes.
 
 See [Qwen model settings](https://qwenlm.github.io/qwen-code-docs/en/users/configuration/model-providers/), [tool settings](https://qwenlm.github.io/qwen-code-docs/en/users/configuration/settings/) and [privacy options](https://qwenlm.github.io/qwen-code-docs/en/users/support/tos-privacy/). Revalidate all three against the installed CLI after upgrades. The company supplies the inference service, models and native clients separately.
+
+## Enterprise profile and the Core team
+
+- Work in a synthetic office. The browser and the server import the same pure rules from `app/lib/identity`, `app/lib/enterprise` and `app/lib/agents`. Runtime entry points are `engine/runtime/identity/gateway.mjs`, `engine/runtime/erp/api.mjs` and `engine/runtime/agents/api.mjs`. Rebuild before testing server-side policy. Tests import the built files.
+- Keep provider endpoints and credentials server-side. Do not copy prompts into receipts or telemetry. Keep observations scoped to the authenticated person and the current policy. Verify permissions both before a model call and again before committing its result. For fixtures use a synthetic transport. Do not invoke a real billable API from tests.
+- Run `node engine/build.mjs`, then `node --test engine/test/enterprise/*.test.mjs`. The two-browser suite in `node tools/develop.mjs test both` includes the access matrix, agents, the 3D desk, ERP and cross-session handoff.
+- For a cluster rehearsal, use only a disposable Linux K3s VM that can reach its own ClusterIPs. Begin in a separately verified server directory, with a matching Node.js, OpenSSL, kubectl, a scratch kubeconfig, a local StorageClass and the images loaded. Set `BOS_RELEASE_PIN`, `BOS_LAB_CONTEXT`, `BOS_LAB_IMAGE` (registry digest) and `BOS_LAB_DISPOSABLE=yes`. Then run `bash /path/to/source/engine/test/enterprise/cluster-lab.sh`. The lab creates two new randomly named namespaces, simulates duplicate requests and outages, rotates certificates, scales workers and verifies an encrypted restore. It deliberately pauses and restarts its own pods. It uses no real account or model key. It leaves the lab namespaces and encrypted artifacts in the VM so you can inspect them. Discard that VM when finished.
+- In an isolated air-gapped CI lab, `BOS_LAB_INTERRUPT=yes` additionally expects a lab-only kubectl wrapper that rejects exactly one office workload apply and removes the marker `$QA_FOLDER/qa-once`. The operator must resume from the sealed pending profile. Leave this flag unset with stock kubectl.
+
+## Перевірка Core на локальному обчислювачі
+
+Після збірки вкажіть каталог із перевіреними файлами моделі та її рушія з комплекту інсталяції. Цей окремий тест запускає локальну модель, створює тимчасовий офіс і двох тестових працівників, звіряє зміну лічильника 1 → 2 та перевіряє відповідь. API-ключі й платні ресурси не потрібні.
+
+```sh
+BOS_CORE_FIXTURE="/path/to/bOS-X/Company/AI" node --test engine/test/enterprise/core-local.mjs
+BOS_CORE_FIXTURE="/path/to/Models" BOS_CORE_SIZE=9b node --test engine/test/enterprise/core-local.mjs
+```
+
+BOS_CORE_FIXTURE має вказувати на каталог конкретного комплекту. У каталозі 4B і каталозі додаткових моделей різний склад файлів. Для автоматичного тесту відповіді Vast.ai та зовнішніх сервісів використовуйте стандартну синтетичну перевірку `node --test engine/test/enterprise/{agents,provider}.test.mjs`.
+
+## Ізольований перегляд після збірки
+
+На Mac з Apple Silicon та Google Chrome можна підготувати вправу на двох тестових облікових записах. Спершу звірте відбиток сервера з незалежною копією від власника релізу. Укажіть у `DELIVERY` теку, що містить `bOS-X/Company`, а в `OFFLINE_DEPS` підготовлений набір npm. Два порожні каталоги для знімків `OUT` і `OUT2` мають бути поза комплектом.
+
+```bash
+BOS_RELEASE_PIN="$INDEPENDENT_FINGERPRINT" node tools/owner-kit/preview/generate.mjs "$DELIVERY" "$OFFLINE_DEPS"
+bash "$DELIVERY/Preview/Try bOS.command" --check
+BOS_EVIDENCE="$OUT" bash "$DELIVERY/Preview/Try bOS.command" --review --counters
+BOS_EVIDENCE="$OUT2" bash "$DELIVERY/Preview/Try bOS.command" --review --on-device
+```
+
+Перший сценарій потребує лише лічильників. Для другого потрібен комплект із Qwen 4B і щонайменше 16 ГіБ оперативної пам’яті. Перегляд використовує окрему тимчасову базу й ізольовані профілі. Він звіряє Playwright Core з контрольним числом SHA-512 у lock-файлі. Файли перегляду мають власний маніфест поза підписаним пакетом компанії. Для ручної перевірки відкрийте `Preview/Try bOS.command`.

@@ -27,6 +27,13 @@ const template=read('../app/node_modules/react-remove-scroll/LICENSE').trim()
 for(const p of pkgs){
   const name=p.name+' '+p.version
   const licenses=p.docs.sort().map(f=>join(p.path,f)).filter(f=>statSync(f).isFile()).map(read)
+  // node-redis omits LICENSE from its scoped package (upstream
+  // redis/node-redis@522bf7a9851651e877e932107106326587433756).
+  if(!licenses.length&&name==='@redis/client 6.4.0')licenses.push(read('licenses/node-redis-6.4.0.txt'))
+  if(!licenses.length&&['pg-types','pgpass'].includes(p.name)){
+    const terms=read(join(p.path,'README.md')).match(/^Copyright \(c\)[\s\S]*?SOFTWARE\./mu)?.[0]
+    if(terms?.includes('Permission is hereby granted'))licenses.push(terms)
+  }
   if(!licenses.length&&p.name==='saxes')licenses.push(read('licenses/saxes.txt'))
   if(!licenses.length&&copyright[p.name]&&p.license==='MIT'){
     licenses.push(template.replace('2017 Anton Korzunov',copyright[p.name]))

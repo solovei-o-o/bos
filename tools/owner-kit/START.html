@@ -94,15 +94,24 @@ bash "Open bOS.command" --team</pre>
 <p>Щоб обробляти запити на сервері компанії, виберіть модель 4B або 9B. Для моделі 35B виберіть окремий GPU, потім введіть ключ Vast.ai у власному офісі. Звірте додаткову ціну оренди, диска та трафіку. Віддалений вузол бачить текст запиту й погоджений контекст. Для цілком автономної роботи використовуйте локальний комплект.</p>
 <p>Зупиняючи bOS, перевірте активні ресурси в обох кабінетах провайдерів. <a href="Company/Server/instructions/x.md">Інструкція для сервера</a></p>
 </details>
+<details><summary>Зібрати команду в Studio й призначити агентів</summary>
+<p>У каталозі застосунків власника виберіть <b>Агенти Core</b> та <b>Studio · Конструктор</b>. Необхідні компоненти ERP підключаться разом зі Studio.</p>
+<ol>
+<li>Відкрийте <a href="Company/Server/instructions/access.md">Карту доступу</a>. Перевірте права конкретної людини й браузера в матриці. Звідти ж можна призначити агентів категорії або ролі.</li>
+<li>У <a href="Company/Server/instructions/enterprise.md">Studio</a> виберіть шаблон, налаштуйте ролі й виконайте симуляцію до публікації.</li>
+<li>Перейдіть в <a href="Company/Server/instructions/core-agents.md">Агенти Core</a> і встановіть потрібний комплект. Перший запуск через <code>/core</code> можна виконати на лічильниках без ключів та оплати. Для мовних моделей є локальний обробник, OpenRouter, OpenAI й Anthropic.</li>
+</ol>
+<p>Для окремого кластера з PostgreSQL і Redis є <a href="Company/Server/instructions/kubernetes.md">інструкція адміністратора Kubernetes</a>.</p>
+</details>
 <details><summary>Додати свого агента</summary>
 <p>Базова робота в браузері не потребує зовнішнього агента. У теці <b>Agents</b> є чотири архіви з інструкціями й перевіркою файлів. Зовнішні агенти можуть використовувати власну мережу та тариф. Давайте їм окремий доступ у межах ролі.</p>
 <p><a href="Agents/codex.md">Codex</a> · <a href="Agents/hermes.md">Hermes</a> · <a href="Agents/openclaw.md">OpenClaw</a> · <a href="Agents/qwencode.md">Qwen Code</a></p>
 </details>
 <details><summary>Продовжити розробку</summary>
-<p>Відкрийте термінал поруч із цим файлом. Гілка <code>release/X</code> містить повний код версії 10.3.1 для вашого форку.</p>
+<p>Відкрийте термінал поруч із цим файлом. Гілка <code>release/X</code> містить повний код версії 10.4.0 для вашого форку.</p>
 <pre>git clone --branch release/X Developer/bOS.bundle bOS-dev</pre>
 <p>У новій теці відкрийте <code>README.md</code> та <code>docs/DEVELOPMENT.md</code>. Встановлення залежностей для розробки зазвичай потребує мережі. У користувацькому режимі всі залежності та модель уже в комплекті.</p>
 </details>
 </section>
-</main><footer><span>bOS X · 10.3.1</span><a href="Company/Server/START.html">Довідник адміністратора</a><a href="NOTICE">Подяки й ліцензії</a></footer>
+</main><footer><span>bOS X · 10.4.0</span><a href="Company/Server/START.html">Довідник адміністратора</a><a href="NOTICE">Подяки й ліцензії</a></footer>
 </body></html>

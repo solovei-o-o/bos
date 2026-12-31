@@ -53,7 +53,7 @@ export function append(db,actor,event,source='server',at=Date.now(),request){
   const identity=identify(actor)
   const prior=db.prepare('SELECT event,source,at FROM bos_work_events WHERE workspace=? AND person=? AND identity=? ORDER BY at DESC, seq DESC LIMIT 1')
     .get(actor.workspaceId,person,identity)
-  if(!(source==='server'&&event.startsWith('task.'))&&!event.startsWith('finance.')&&!event.startsWith('agent.')&&prior&&prior.event===event&&prior.source===source&&Math.abs(at-prior.at)<(event.endsWith('.open')?15000:1200))return
+  if(!(source==='server'&&(event.startsWith('task.')||event.startsWith('erp.')))&&!event.startsWith('finance.')&&!event.startsWith('agent.')&&prior&&prior.event===event&&prior.source===source&&Math.abs(at-prior.at)<(event.endsWith('.open')?15000:1200))return
   const change=db.prepare(`INSERT INTO bos_work_events(workspace,person,identity,role,event,source,at,nonce)
     VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(nonce) DO NOTHING`).run(actor.workspaceId,person,identity,role,event,source,at,request?digest(identity+request):null)
   if(change.changes&&source!=='demo'){
@@ -214,8 +214,7 @@ export async function workApi(req,env){
     const demo=env.BOS_LOCAL_REHEARSAL===true
     // Opaque WebKit partition key. Stable across logins on this installation,
     // independent for different offices, memberships and accounts. Not a grant.
-    const profile=!demo&&b.app==='aio'&&env.BOS_AGENT_STAMP
-      ?env.BOS_AGENT_STAMP('external-storage/aio/v1',identify(t.actor)):undefined
+    const profile=!demo&&b.app==='aio'?env.BOS_AIO_PARTITION?.(identify(t.actor)):undefined
     const destinations=buying(t)&&!demo&&b.app==='aio'?await env.BOS_DESTINATION_STATUS?.(t.owner):undefined
     return Response.json({app:b.app,allowed:true,demo,profile,destinations})
   }

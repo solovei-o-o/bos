@@ -9,7 +9,7 @@ export type Movement={id:string;account:string;delta:number;day:string;ref:strin
 export type ImportRow=Omit<Movement,'id'|'kind'|'account'>&{bankId:string}
 export type Budget={node:string;version:string|null;month:string;limit:number|null;used:number;reserved:number;free:number|null}
 export type Totals={income:number;media:number;expense:number;payroll:number;fees:number;costs:number;result:number;cash:number;
-  prepaid:number;transit:number;receivable:number;payable:number;capital:number;assets:number;balanced:boolean}
+  prepaid:number;transit:number;receivable:number;payable:number;liabilities?:number;nonCash?:number;capital:number;assets:number;balanced:boolean}
 export type Efficiency={ftd:number;media:number;other:number;mediaCPA:number|null;fullCPA:number|null}
 export type JournalRow=Order&{seq:number;author:string|null;role:string;qty:number;geo:string;related:string|null;at:string;
   legs:{code:string;delta:number;pocket:string|null}[]}

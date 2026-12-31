@@ -913,6 +913,11 @@ export default function CloudSpace({session}:{session:Session}){
             discuss(next.choice,next.draft,page.id)
             return
           }
+          if(next==='mcp'){
+            display(undefined)
+            navigate({page:'mcp'})
+            return
+          }
           if(next==='thread'){
             display(undefined)
             const subject=stationKey(localStation(page,areas))

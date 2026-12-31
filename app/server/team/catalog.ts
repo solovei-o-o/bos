@@ -25,7 +25,7 @@ export async function deskRights(t:Team,env:TeamEnv){
   const installed=env.BOS_INSTALLED?.()
   if(!installed)return {...scope,installed:undefined}
   // Do not hand a member the inventory of other roles.
-  const allowed=destinations(t.actor,{...scope,review:!!reviewScope})
+  const allowed=destinations(t.actor,{...scope,installed:[...installed],review:!!reviewScope})
   return {...scope,installed:allowed.filter(p=>installed.includes(p.id)).map(p=>p.id)}
 }
 export async function homeLayout(t:Team,book:Pick<Notebook,'home'|'homeView'>={},env?:TeamEnv):Promise<Layout>{

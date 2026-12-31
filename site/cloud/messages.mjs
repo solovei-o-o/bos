@@ -31,7 +31,7 @@ export const messages={
     "На головну",
     "Журнал зберігає тип і час дії. Тексти приватних діалогів у нього не потрапляють.",
     "У папці завантаження виконай цю команду для Git-пакета. Відкрий створену папку bOS у Codex і вибери $bos-launch.",
-    "Підготуй bOS Cloud 10.3.1 у новій порожній папці. Завантаж Git-пакет за посиланням нижче під назвою bOS-10.3.1.bundle. Перевір SHA-256 до відкриття і зупинись, якщо він не збігається. Виконай команду клонування знизу. У чистій копії bOS прочитай INSTALL-WITH-CHATGPT.md і .agents/skills/bos-launch/SKILL.md. Запитай назву компанії та робочу область ChatGPT. Підготуй новий приватний простір і покажи план підключення плагінів. Перш ніж публікувати щось, змінювати доступи чи оплачувати сервіси, отримай моє підтвердження. Не проси секрети в чаті.",
+    "Підготуй bOS Cloud 10.4.0 у новій порожній папці. Завантаж Git-пакет за посиланням нижче під назвою bOS-10.4.0.bundle. Перевір SHA-256 до відкриття і зупинись, якщо він не збігається. Виконай команду клонування знизу. У чистій копії bOS прочитай INSTALL-WITH-CHATGPT.md і .agents/skills/bos-launch/SKILL.md. Запитай назву компанії та робочу область ChatGPT. Підготуй новий приватний простір і покажи план підключення плагінів. Перш ніж публікувати щось, змінювати доступи чи оплачувати сервіси, отримай моє підтвердження. Не проси секрети в чаті.",
     "Цей спосіб для адміністраторів ChatGPT із доступом до Sites і Cloudflare. Для звичайного встановлення вистачить BitLaunch і Vast.ai.",
     "Увійти в Orbit"
   ],
@@ -66,7 +66,7 @@ export const messages={
     "Home",
     "The log records action types and times. Private chat messages stay out of the log.",
     "Run this command in the folder containing the verified Git bundle. Open the new bOS folder in Codex and select $bos-launch.",
-    "Prepare bOS Cloud 10.3.1 in a new empty directory. Download the Git bundle below as bOS-10.3.1.bundle. Verify SHA-256 before opening. Stop on mismatch. Run the clone command at the end of this prompt. In the clean bOS checkout read INSTALL-WITH-CHATGPT.md and .agents/skills/bos-launch/SKILL.md. Ask for my company name and ChatGPT workspace. Prepare a new private workspace and show me the plugin setup plan. Get my approval before publishing, changing access or paying for services. Never ask for secrets in chat.",
+    "Prepare bOS Cloud 10.4.0 in a new empty directory. Download the Git bundle below as bOS-10.4.0.bundle. Verify SHA-256 before opening. Stop on mismatch. Run the clone command at the end of this prompt. In the clean bOS checkout read INSTALL-WITH-CHATGPT.md and .agents/skills/bos-launch/SKILL.md. Ask for my company name and ChatGPT workspace. Prepare a new private workspace and show me the plugin setup plan. Get my approval before publishing, changing access or paying for services. Never ask for secrets in chat.",
     "This path is for ChatGPT admins with Sites and Cloudflare. The standard installation only needs BitLaunch and Vast.ai.",
     "Explore Orbit"
   ],
@@ -101,7 +101,7 @@ export const messages={
     "На главную",
     "В журнале сохраняются тип и время действия. Содержимое личных чатов в него не попадает.",
     "В папке с проверенным Git-пакетом выполни эту команду. Открой новую папку bOS в Codex и выбери $bos-launch.",
-    "Подготовь bOS Cloud 10.3.1 в новой пустой папке. Скачай Git-пакет по ссылке ниже как bOS-10.3.1.bundle. Проверь SHA-256 до открытия. При несовпадении остановись. Выполни команду клонирования в конце запроса. В чистой копии bOS прочти INSTALL-WITH-CHATGPT.md и .agents/skills/bos-launch/SKILL.md. Спроси название компании и рабочую область ChatGPT. Подготовь новое приватное пространство и покажи план подключения плагинов. Прежде чем публиковать, менять доступы или оплачивать сервисы, получи моё подтверждение. Не запрашивай секреты в чате.",
+    "Подготовь bOS Cloud 10.4.0 в новой пустой папке. Скачай Git-пакет по ссылке ниже как bOS-10.4.0.bundle. Проверь SHA-256 до открытия. При несовпадении остановись. Выполни команду клонирования в конце запроса. В чистой копии bOS прочти INSTALL-WITH-CHATGPT.md и .agents/skills/bos-launch/SKILL.md. Спроси название компании и рабочую область ChatGPT. Подготовь новое приватное пространство и покажи план подключения плагинов. Прежде чем публиковать, менять доступы или оплачивать сервисы, получи моё подтверждение. Не запрашивай секреты в чате.",
     "Этот способ для администраторов ChatGPT с доступом к Sites и Cloudflare. Для обычной установки хватит BitLaunch и Vast.ai.",
     "Войти в Orbit"
   ],
@@ -136,7 +136,7 @@ export const messages={
     "דף הבית",
     "היומן שומר את סוג הפעולה ואת השעה. הודעות משיחות פרטיות נשארות מחוץ ליומן.",
     "יש להפעיל את הפקודה בתיקיית חבילת Git המאומתת, לפתוח את התיקייה החדשה bOS ב־Codex ולבחור ‎$bos-launch.",
-    "הכן את bOS Cloud 10.3.1 בתיקייה חדשה וריקה. הורד את חבילת Git מהכתובת למטה בשם bOS-10.3.1.bundle. אמת SHA-256 לפני הפתיחה ועצור אם אין התאמה. הפעל את פקודת השכפול שבסוף הבקשה. בתיקיית bOS החדשה קרא את INSTALL-WITH-CHATGPT.md ואת .agents/skills/bos-launch/SKILL.md. שאל אותי מה שם החברה ומה מרחב העבודה ב־ChatGPT. הכן מרחב פרטי חדש והצג לי תוכנית לחיבור התוספים. קבל ממני אישור לפני פרסום, שינוי הרשאות או תשלום. אל תבקש סודות בצ׳אט.",
+    "הכן את bOS Cloud 10.4.0 בתיקייה חדשה וריקה. הורד את חבילת Git מהכתובת למטה בשם bOS-10.4.0.bundle. אמת SHA-256 לפני הפתיחה ועצור אם אין התאמה. הפעל את פקודת השכפול שבסוף הבקשה. בתיקיית bOS החדשה קרא את INSTALL-WITH-CHATGPT.md ואת .agents/skills/bos-launch/SKILL.md. שאל אותי מה שם החברה ומה מרחב העבודה ב־ChatGPT. הכן מרחב פרטי חדש והצג לי תוכנית לחיבור התוספים. קבל ממני אישור לפני פרסום, שינוי הרשאות או תשלום. אל תבקש סודות בצ׳אט.",
     "מסלול למנהלי ChatGPT עם גישה ל־Sites ול־Cloudflare. להתקנה הרגילה מספיקים BitLaunch ו־Vast.ai.",
     "כניסה ל־Orbit"
   ]

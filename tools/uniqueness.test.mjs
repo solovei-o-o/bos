@@ -21,13 +21,15 @@ test('Each application table has one creation site across local, managed and edg
  const tables=new Map()
  for(const file of inputs){
   const source=readFileSync(resolve(root,file),'utf8')
-  for(const m of source.matchAll(/\bcreate\s+table\s+(?:if\s+not\s+exists\s+)?[`"[]?([a-z0-9_]+)/ig)){
-   const name=m[1].toLowerCase()
+  for(const m of source.matchAll(/\bcreate\s+table\s+(?:if\s+not\s+exists\s+)?[`"[]?([a-z0-9_]+)[`"\]]?(?:\s*\.\s*[`"[]?([a-z0-9_]+))?/ig)){
+   const name=m.slice(1).filter(Boolean).join('.').toLowerCase()
    record(tables,name,name+' in '+file)
   }
  }
  for(const t of ['bos_documents','bos_instance','bos_fin_events','bos_fin_legs','bos_fin_feed'])
   assert.deepEqual(tables.get(t),[t+' in engine/runtime/'+(t.startsWith('bos_fin_')?'finance/schema.mjs':'schema.sql')])
+ for(const t of ['installation','offices','commands','changes','records','jobs'])
+  assert.deepEqual(tables.get('bos.'+t),['bos.'+t+' in engine/runtime/cluster/postgres.sql'])
  assert.deepEqual(repeated(tables),[])
 })
 

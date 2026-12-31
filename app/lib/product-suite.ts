@@ -25,7 +25,7 @@ const dedicated=new Map<string,Product>([
 ])
 const main:Record<Product,string[]>={
   Workspace:['overview','plan'],CRM:['performance','leads','service','crm'],Tracker:['traffic','insights'],
-  Finance:['finance','wallets'],Team:['chat','staff'],Operations:['projects','jobs','review'],
+  Finance:['finance','wallets'],Team:['chat','staff','accessMap','agentHub'],Operations:['erp','processStudio','projects','jobs','review'],
   Trading:['trading'],Core:['tools','profile','resources'],
 }
 export function productCatalog(pages:Page[]){

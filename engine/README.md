@@ -1,4 +1,6 @@
-# bOS 10.3.1
+# bOS 10.4.0
+
+[**Агенти Core та OpenRouter**](instructions/core-agents.md) · [Карта доступу](instructions/access.md) · [Studio й ERP](instructions/enterprise.md) · [Kubernetes, PostgreSQL і Redis](instructions/kubernetes.md)
 
 - У перевіреній поставці відкрийте **START.html** біля `launch.mjs` або біля `bos` для варіанта з вбудованим Node.js.
 - Адміністратор запускає [офіс на сервері компанії](instructions/local-company.md), перевіряє вхід, створює запрошення.

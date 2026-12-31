@@ -6,7 +6,7 @@ export type Destination='meta'|'google'|'snap'|'reddit'|'tiktok'|'other'
 export type UiStep='work.open'|'finance.open'|'standards.open'|'planning.open'|'calendar.open'|'team.open'|'trading.open'|'customer.open'|'lead.open'|'crm.open'|
   'tracker.open'|'campaigns.open'|'tracker.copied'|'aio.open'|'aio.link'|'aio.dashboard'|'aio.sources'|'aio.campaigns'|
   'aio.destinations'|'aio.return'|'adspower.open'|'adspower.active'|'adspower.start'|'adspower.desktop'|'adspower.return'|`ads.${Destination}`
-type Step=UiStep|'agent.check'|'agent.received'|'agent.returned'|'agent.reply'|'finance.reviewed'|'finance.matched'|'finance.posted'|'lead.call'|'lead.comment'|'lead.assigned'|'lead.qualified'|'lead.updated'|'lead.started'|'customer.reply'|'customer.lesson'|'customer.guide'|'customer.follow'|'customer.document'|'customer.date'|
+type Step=keyof typeof import('../lib/activity-tool.mjs').operations|UiStep|'agent.check'|'agent.received'|'agent.returned'|'agent.reply'|'finance.reviewed'|'finance.matched'|'finance.posted'|'lead.call'|'lead.comment'|'lead.assigned'|'lead.qualified'|'lead.updated'|'lead.started'|'customer.reply'|'customer.lesson'|'customer.guide'|'customer.follow'|'customer.document'|'customer.date'|
   'customer.point'|'customer.offer'|'task.done'|'task.created'|'task.started'|'task.changed'|'task.checked'|'task.unchecked'
 export type Source='app'|'declared'|'server'|'demo'
 export type WorkEvent={at:number;seq:number;event:Step;person:string;role:string;label:string|null;mine:boolean;source:Source}

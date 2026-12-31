@@ -1,4 +1,5 @@
 import {createContext,useContext,useMemo,type ReactNode} from 'react'
+import {timelineStamp,type Language} from '../../../lib/journey'
 import {dayOffset} from '../../../lib/utc-day'
 import {useI18n} from '../../i18n'
 import {localeFormat} from '../../i18n/core'
@@ -28,6 +29,10 @@ export function MessengerClock({device,children}:{device:boolean;children:ReactN
   const {locale}=useI18n()
   const value=useMemo(()=>build(localeFormat(locale),device),[device,locale])
   return <Context.Provider value={value}>{children}</Context.Provider>
+}
+export function useWorkspaceStamp(locale:Language){
+  // Match the adjacent classic header or the device clock in an Orbit panel.
+  return timelineStamp(locale,useContext(Context)?.zone)
 }
 export function useChatClock(){
   const local=useContext(Context)

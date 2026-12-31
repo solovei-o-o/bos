@@ -28,7 +28,7 @@ const icons:Record<string,LucideIcon>={
   'core-client-handoffs':ArrowRight,'core-finance':CircleDollarSign,'core-modules':Layers3,'core-materials':Files,
   ads:Activity,delivery:FolderKanban,money:Wallet,people:UsersRound,tools:Settings2,insights:ChartNoAxesCombined,
   channels:Network,campaigns:Megaphone,traffic:Radio,library:Library,quality:CheckCheck,spend:Wallet,
-  projects:FolderKanban,partners:BriefcaseBusiness,jobs:MapPin,sources:Network,assistant:Sparkles,studio:Workflow,intake:UserPlus,
+  accessMap:ShieldCheck,agentHub:Sparkles,erp:Layers3,processStudio:Network,projects:FolderKanban,partners:BriefcaseBusiness,jobs:MapPin,sources:Network,assistant:Sparkles,studio:Workflow,intake:UserPlus,
 }
 export const icon=(id:string)=>icons[id]??Workflow
 export type CommandMode='search'|'add'|'pins'|'owner'

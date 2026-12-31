@@ -9,7 +9,10 @@ export function Reports({d,t,f,date,start,interval,choose}:Props&{interval:strin
   const period=[date(d.from),date(d.to)].join(' – ')
   const pl=[[l.revenue,p.income],[l.media,-p.media],[l.fees,-p.fees],[l.payroll,-p.payroll],[l.expense,-p.expense],[l.result,p.result]] as const
   const balance=[[l.cash,a.cash],[l.prepaid,a.prepaid],[l.transit,a.transit],[l.receivable,a.receivable],
-    [t('Усього активів','Все активы','Total assets','סך הנכסים'),a.assets],[l.payable,a.payable],[l.capital,a.capital],
+    ...(a.nonCash?[[t('Інші активи','Прочие активы','Other assets','נכסים אחרים'),a.nonCash] as const]:[]),
+    [t('Усього активів','Все активы','Total assets','סך הנכסים'),a.assets],[l.payable,a.payable],
+    ...(a.liabilities!=null&&a.liabilities!==a.payable?[[t('Інші зобов’язання','Прочие обязательства','Other liabilities','התחייבויות אחרות'),a.liabilities-a.payable] as const]:[]),
+    [l.capital,a.capital],
     [t('Накопичений результат','Накопленный результат','Retained result','תוצאה מצטברת'),a.result]] as const
   const cf=[[t('Початок','Начало','Opening','פתיחה'),q.opening],[t('Надійшло','Получено','Received','תקבולים'),q.incoming],
     [t('Сплачено','Оплачено','Paid','שולם'),-q.outgoing],[t('Чиста зміна','Изменение','Net cash flow','תזרים נטו'),q.net],

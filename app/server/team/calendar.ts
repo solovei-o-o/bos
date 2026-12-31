@@ -182,7 +182,7 @@ export async function calendarFeed(req:Request,env:TeamEnv){
       OR (m.status='active' AND m.revision=c.revision AND m.user_id=c.user_id AND m.app_role=c.role))`)
     .bind(sha(token),crmWorkspaceId,env.LEADGEN_OWNER_EMAIL?.toLowerCase()??'').first<{id:string;role:ResolvedSiteActor['appRole'];projects:string|null}>();
   const reader=await authorized();
-  if(!reader)return missing();
+  if(!reader||env.BOS_UNBOUNDED?.(reader.id)===false)return missing();
   const key=reader.id;
   const {nodes}=await planningCatalog(db,{workspaceId:crmWorkspaceId,membershipId:key,appRole:reader.role,
     projectIds:reader.projects?JSON.parse(reader.projects) as string[]:[]});
@@ -195,7 +195,7 @@ export async function calendarFeed(req:Request,env:TeamEnv){
       WHERE c.workspace_id=e.workspace_id AND c.id=e.id AND c.kind IN ('budget_draft','budget_review'))
     ORDER BY e.end_date LIMIT 1000`).bind(crmWorkspaceId,key,JSON.stringify(nodes.map(n=>n.id)),from,until).all<{id:string;title:string;kind:string;due:string;updated:string;status:string}>();
   const latest=await authorized();
-  if(latest?.id!==key||latest.projects!==reader.projects||latest.role!==reader.role)return missing();
+  if(env.BOS_UNBOUNDED?.(key)===false||latest?.id!==key||latest.projects!==reader.projects||latest.role!==reader.role)return missing();
   const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//bOS//Team//UK','CALSCALE:GREGORIAN','X-WR-CALNAME:bOS'];
   for(const m of meetings.results){
     lines.push('BEGIN:VEVENT','UID:'+sha('meet:'+m.id)+'@workspace.invalid','DTSTAMP:'+compact(m.updated),

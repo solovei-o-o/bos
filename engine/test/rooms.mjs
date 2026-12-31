@@ -32,7 +32,7 @@ export async function rooms(t,settings={}){
     const password=id(),email=name.replace(/[^a-z]/ig,'')+'@example.test',headers={cookie:owner.cookie}
     const p=a.db.prepare('SELECT id FROM lg_projects LIMIT 1').get()
     const res=await a.query('/api/leadgen/access/members',{headers,body:{email,name:'TEST '+name,appRole:role,
-      projectIds:['manager','sales_head','buying_head','affiliate'].includes(role)?[p.id]:[]}})
+      projectIds:['manager','sales_head','buying_head','affiliate','desk_supervisor'].includes(role)?[p.id]:[]}})
     assert.equal(res.status,201,res.data?.code)
     const user=res.data.member
     const set=await a.query('/api/leadgen/access/members/'+user.id+'/password',{headers,method:'PUT',body:{login:email,password}})

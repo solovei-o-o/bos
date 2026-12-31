@@ -43,7 +43,7 @@ const namedSections=new Map([
   ['companion/Показати процес','flow'],
   ['agents/Work through a checklist','flow'],
   ['review/Робочі процеси у 10.2.0','changes-10-2'],
-  ['review/Окреме встановлення у 10.3.1','changes-10-3'],
+  ['review/Окреме встановлення у 10.4.0','changes-10-3'],
   ['agents/Installing optional applications and service connectors','packages'],
 ])
 for(const doc of docs){

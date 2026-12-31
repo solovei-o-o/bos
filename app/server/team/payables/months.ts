@@ -12,6 +12,11 @@ const change=z.object({month:monthId,nonce:z.uuid(),revision:z.int().nonnegative
 type Period={status:Monthly['state'];proposal:string|null;actor:string;fingerprint:string;revision:number;mutation:string}
 type Row=Trail&{payload:string}
 const pending=`SELECT count(*) FROM lg_ap_cases WHERE workspace_id=? AND stage='verify' AND booked<=?`
+// bOS X adds another journal. Keep the immutable AP signature chain intact.
+// Read the hold count again in the CAS to cover writes between review and close.
+const holds=(db:Team['db'])=>'bosErpPeriods' in db&&db.bosErpPeriods===true
+  ? `(${pending})+(SELECT count(*) FROM bos_erp_holds WHERE workspace=?1 AND day<=?2)`
+  : `(${pending})`
 const count=`SELECT count(*) FROM lg_ap_entries WHERE workspace_id=? AND day<=?`
 const later=`SELECT 1 FROM lg_ap_periods WHERE workspace_id=? AND status<>'open' AND month>?`
 const waiting=`SELECT 1 FROM lg_ap_periods WHERE workspace_id=? AND status IN ('checking','reopening') AND month<>?`
@@ -22,7 +27,7 @@ async function statement(t:Team,month:string,page:number){
   const {workspace,db}=t,through=end(month),first=month+'-01'
   const [row,unverified,future]=await Promise.all([
     db.prepare('SELECT * FROM lg_ap_periods WHERE workspace_id=? AND month=?').bind(workspace,month).first<Period>(),
-    db.prepare(pending).bind(workspace,through).first<number>('count(*)'),
+    db.prepare('SELECT '+holds(db)+' AS blocked').bind(workspace,through).first<number>('blocked'),
     db.prepare(later).bind(workspace,month).first()
   ])
   const state=row?.status??'open',revision=row?.revision??0
@@ -96,8 +101,10 @@ export async function months(req:Request,t:Team){
   if(closing&&data.pending)throw fail(409,'unconfirmed','Спочатку звірте незавершені оплати.')
   const revision=data.revision+1,at=now(),stamp=crypto.randomUUID(),through=end(month)
   const fields=[state,propose?key:null,key,data.hash,stamp]
-  const check=`${fence.sql} AND (${count})=? AND (${pending})=? AND NOT EXISTS(${later}) AND NOT EXISTS(${waiting})`
-  const args=[...fence.values,workspace,through,offset,workspace,through,data.pending,workspace,month,workspace,month]
+  const extended='bosErpPeriods' in db&&db.bosErpPeriods===true
+  const verify=extended?`(${pending})+(SELECT count(*) FROM bos_erp_holds WHERE workspace=? AND day<=?)`:`(${pending})`
+  const check=`${fence.sql} AND (${count})=? AND (${verify})=? AND NOT EXISTS(${later}) AND NOT EXISTS(${waiting})`
+  const args=[...fence.values,workspace,through,offset,workspace,through,...extended?[workspace,through]:[],data.pending,workspace,month,workspace,month]
   const write=p.revision?
     db.prepare(`UPDATE lg_ap_periods SET status=?,proposal=?,actor=?,fingerprint=?,mutation=?,revision=?,updated_at=?
       WHERE workspace_id=? AND month=? AND revision=? AND ${check}`).bind(...fields,revision,at,workspace,month,p.revision,...args):

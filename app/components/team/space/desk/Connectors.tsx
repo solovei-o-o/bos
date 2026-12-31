@@ -30,7 +30,7 @@ const AgentInbox=viewChunk(async()=>({default:(await Promise.all([import('../../
 import {localClients as clients} from './route'
 import {serviceScore,queryOf} from '../../../../lib/discovery'
 type Link=typeof clients[number]
-type Props={fleet?:()=>void;review:(i:Activity)=>{open:()=>void}|undefined;mcp:boolean;initialService?:string;thread:ThreadProps;profile:()=>void;agent?:Link;choose:(a?:Link)=>void;showThread:()=>void}
+type Props={openCore?:()=>void;fleet?:()=>void;review:(i:Activity)=>{open:()=>void}|undefined;mcp:boolean;initialService?:string;thread:ThreadProps;profile:()=>void;agent?:Link;choose:(a?:Link)=>void;showThread:()=>void}
 const preferred=['google','github','slack','cloudflare','clickup','sharedMail']
 const order=(id:string)=>preferred.includes(id)?preferred.indexOf(id):100
 const symbols:Record<string,typeof Phone>={codex:SquareTerminal,hermes:Feather,qwencode:Hexagon,github:GitBranch,monitor:ChartNoAxesCombined,
@@ -94,7 +94,7 @@ function ReceiptLine({data,agent,check}:{data:Control;agent?:Link;check:()=>void
   </section>
 }
 
-export default function Connectors({fleet,review,mcp,initialService,thread,profile,agent,choose,showThread}:Props){
+export default function Connectors({openCore,fleet,review,mcp,initialService,thread,profile,agent,choose,showThread}:Props){
   const {locale}=useI18n(),w=words(locale)
   const own=thread.s.user.role==='owner'
   const providers=useLoad<Setup>(!mcp&&own?'/api/bos/connectors':null,30000)
@@ -137,6 +137,7 @@ export default function Connectors({fleet,review,mcp,initialService,thread,profi
     </div></div>
   </>
   if(mcp)return <>
+    {openCore&&<button type="button" className="wd-button" data-agent-center onClick={openCore}><BrainCircuit/>{w('Агенти Core','Агенты Core','Core agents','סוכני Core')}</button>}
     {localSeat&&data&&<ReceiptLine key={agent??'all'} data={data} agent={agent} check={control.revalidate}/>}
     {inbox(urgent,w('На перевірку','На проверку','For review','לבדיקה'))}
     {agent&&<><button className="wd-button" onClick={()=>choose()}><ArrowLeft/>{w('Конектори','Коннекторы','Connectors','מחברים')}</button>

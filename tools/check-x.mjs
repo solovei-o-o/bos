@@ -30,7 +30,9 @@ for(const file of ['engine/compose.yaml','tools/owner-kit/START.html','macOS/fro
 // Translations, public previews and signed web-office steps must correspond.
 const structure=lang=>workflowCatalog(lang).map(f=>[f.id,f.product,f.steps.map(s=>s.app)])
 const templates=structure('uk')
-assert.equal(templates.length,26)
+assert.equal(templates.length,30)
+assert.deepEqual(new Set(templates.flatMap(([, ,apps])=>apps)),new Set(appPackages.map(([key])=>key)),
+ 'Every installable office and foundation application must participate in an actual workflow')
 assert.equal(new Set(templates.map(([id])=>id)).size,templates.length)
 assert.deepEqual(new Set(templates.map(t=>t[1])),new Set(products))
 for(const lang of languages)assert.deepEqual(structure(lang),templates,'Workflow order in '+lang)

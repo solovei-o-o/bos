@@ -17,7 +17,7 @@ import TeamWorkspace from '../../workspace'
 import {LiveStatus} from './LiveStatus'
 import './terminal.css'
 
-type Exit='room'|'apps'|'thread'|{launch:Instrument}|{choice:ProjectionChoice;draft:string}
+type Exit='room'|'apps'|'thread'|'mcp'|{launch:Instrument}|{choice:ProjectionChoice;draft:string}
 class Isolation extends Component<{children:ReactNode;failed:ReactNode},{error:boolean}>{
   state={error:false}
   static getDerivedStateFromError(){return {error:true}}

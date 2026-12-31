@@ -1,8 +1,12 @@
-# bOS X · 10.3.1
+# bOS X · 10.4.0
+
+[**Агенти Core та OpenRouter**](engine/instructions/core-agents.md) · [Карта доступу](engine/instructions/access.md) · [Studio й ERP](engine/instructions/enterprise.md) · [Kubernetes, PostgreSQL і Redis](engine/instructions/kubernetes.md)
+
+Почніть із локального **START.html** свого підписаного комплекту. У треді офісу наберіть `/core Де зупинилась робота?` і звірте перелік модулів, які бачитиме Core. Власник налаштовує людей і правила в **Карті доступу**, а спільні кроки й контрольні точки — у **Studio**. На публічному сайті перевіряйте номер доступного випуску окремо.
 
 [**Вибрати спосіб запуску**](https://b10s.click/install/) · [Ціна до оплати](https://b10s.click/install/x/#cost/uk) · [Шлях власника](engine/instructions/x.md) · [Копії та оновлення](engine/instructions/care.md)
 
-[**Зібрати офіс з модулів**](https://b10s.click/install/x/#apps/uk) · [Встановлення застосунків і конекторів](engine/instructions/packages.md) · [Завантажити бібліотеку ZIP](https://b10s.click/cloud/files/bOS-10.3.1-packages.zip)
+[**Зібрати офіс з модулів**](https://b10s.click/install/x/#apps/uk) · [Встановлення застосунків і конекторів](engine/instructions/packages.md)
 
 [**Спробувати робочий процес**](https://b10s.click/#workflows) · [Що змінилося](docs/PRODUCT-REVIEW-X.md) · [Перші кроки в офісі](engine/instructions/desktop.md)
 

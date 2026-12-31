@@ -8,7 +8,7 @@
 2. Open **START.html** from the extracted package. The page works offline in Ukrainian, English, Russian and Hebrew. Choose **This computer** for a trial or **Team** for a company HTTPS domain. Only the server operator runs commands, using a private terminal in that folder.
 3. For a new office use **Create office**. A local agent can review the generated instructions. The owner enters the password in the terminal. Use **Start again** with the existing data folder after stopping a server. Select **Check website** in a second terminal while it is running.
 4. Sign in at `/work`, issue a personal invitation and verify the activation code directly with the recipient. Employees need only a browser. Use **Connectors** to pair a separate personal MCP client when useful.
-5. For offline development start with the [independent source bundle](https://b10s.click/cloud/files/bOS-10.3.1.bundle) and [locked dependency instructions](AGENT-DEVELOPMENT.md). Keep your fork, live company data and verification artifacts separate.
+5. For offline development start with the [independent source bundle](https://b10s.click/cloud/files/bOS-10.4.0.bundle) and [locked dependency instructions](AGENT-DEVELOPMENT.md). Keep your fork, live company data and verification artifacts separate.
 
 ## Try a real workflow first
 
@@ -22,12 +22,12 @@
 
 ## Start from the clean Git release on a Mac
 
-Use your own Mac user account on Apple Silicon and macOS 14+. Install Apple's Command Line Tools with `xcode-select --install` if needed. Download `bOS-10.3.1.bundle` from the public guide. Confirm its SHA-256 with the release owner through a second channel **before** running anything. A pre-existing checkout is left alone.
+Use your own Mac user account on Apple Silicon and macOS 14+. Install Apple's Command Line Tools with `xcode-select --install` if needed. Download `bOS-10.4.0.bundle` from the public guide. Confirm its SHA-256 with the release owner through a second channel **before** running anything. A pre-existing checkout is left alone.
 
 ```sh
 set -eu
 cd "$HOME/Downloads"
-shasum -a 256 bOS-10.3.1.bundle
+shasum -a 256 bOS-10.4.0.bundle
 ```
 
 After checking the digest, run the following in a new Terminal session.
@@ -37,7 +37,7 @@ set -eu
 umask 077
 mkdir -p "$HOME/Developer"
 test ! -e "$HOME/Developer/bOS"
-git clone --branch main ./bOS-10.3.1.bundle "$HOME/Developer/bOS"
+git clone --branch main ./bOS-10.4.0.bundle "$HOME/Developer/bOS"
 cd "$HOME/Developer/bOS"
 git remote remove origin
 git fsck --full
@@ -68,7 +68,7 @@ First build needs network access for software dependencies. It never buys a doma
 
 Відкрийте [повне демо](https://b10s.click/demo/?lang=uk), натисніть на помічника в 3D і запитайте «Коли буде касовий розрив?». У [Finance](../engine/instructions/finance.md) перенесіть поповнення на три дні, погодьте іншою роллю і перевірте прогноз у Core. Дані синтетичні. Гроші залишаються на місці.
 
-Для власної розробки перевірте відбиток файлу `bOS-10.3.1.bundle` через незалежне джерело. Команди вище створюють чисту копію в `~/Developer/bOS` та відкривають демо. Щоб створити робочий простір, виконайте в цій папці `bash tools/start-mac.sh office`. Пройдіть [перший вхід, домен і підключення](../INSTALL-WITH-CHATGPT.md). Власник бачить панель розробки з перевіркою змін. Керівники можуть підготувати завдання, учасники працюють у межах свого доступу. Модель і режим поглибленої роботи визначаються доступністю в конкретному ChatGPT.
+Для власної розробки перевірте відбиток файлу `bOS-10.4.0.bundle` через незалежне джерело. Команди вище створюють чисту копію в `~/Developer/bOS` та відкривають демо. Щоб створити робочий простір, виконайте в цій папці `bash tools/start-mac.sh office`. Пройдіть [перший вхід, домен і підключення](../INSTALL-WITH-CHATGPT.md). Власник бачить панель розробки з перевіркою змін. Керівники можуть підготувати завдання, учасники працюють у межах свого доступу. Модель і режим поглибленої роботи визначаються доступністю в конкретному ChatGPT.
 
 ## Continue independently
 

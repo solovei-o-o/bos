@@ -7,7 +7,7 @@ export type Group = (typeof groups)[number]
 export const groupLabels: Record<Group,string> = {
   personal:'Моя робота', sales:'Продажі', ads:'Трафік', delivery:'Проєкти', money:'Фінанси', people:'Команда й доступ', tools:'Інструменти',
 }
-export const personal=['overview','plan','calendar','chat','mail','docs','finance','wallets','flexcard','staff','directory','resources','review','profile','studio'] as const
+export const personal=['overview','plan','calendar','chat','mail','docs','finance','wallets','flexcard','staff','directory','resources','review','profile','studio','erp','processStudio','accessMap','agentHub'] as const
 export type PersonalView = (typeof personal)[number]
 type Panel='team'|'admin'|'manager'|'owner'|'operations'|'tech'|'core'|'buyer'|'access'
 export type Page = {id:string; name:string; group:Group; panel:Panel; tab:string; href:string; tags:string; parent?:string; contextual?:boolean}
@@ -37,6 +37,13 @@ export function destinations(session:Session,desk:DeskScope){
     if(areas.includes(area))add(group,'core-'+area,name,'core',area,tags)
   }
   add('personal','overview','Мій день')
+  // Only hosts that explicitly advertise the ERP service may offer these apps.
+  if(installed){
+    add('people','accessMap','Карта доступу','team','accessMap','IAM права ролі категорії дозволи учасники пристрої політика browsers users groups permissions access authentication devices sessions')
+    add('people','agentHub','Агенти Core','team','agentHub','AI OpenRouter agents провайдер оркестрація модель субагенти памʼять модуль')
+    add('delivery','erp','ERP · Операції','team','erp','registry ledger MDM GRC procurement HR planning workflows процеси довідники проводки головна книга контрагенти закупівлі кадри')
+    add('delivery','processStudio','Studio · Конструктор','team','processStudio','організація воронки симуляція архітектура команди права ролі process designer scenarios organization permissions builder funnels')
+  }
   add('tools','locker','Робочі паролі','team','locker','сховище сейф пароль passwords vault credentials логін доступ пароли כספת')
   const assistant=session.managed&&session.workspaceAssistant&&role==='worker'&&session.membershipRole==='project_manager'
   if(assistant){

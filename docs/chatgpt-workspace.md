@@ -1,4 +1,4 @@
-# bOS Cloud 10.3.1 · ChatGPT Workspace
+# bOS Cloud 10.4.0 · ChatGPT Workspace
 
 Вебофіс у двох панелях відкривається за шляхом `/crm?view=space&mode=cloud&scene=orbit&desk=thread`. Доступність плагіна ChatGPT, інструментів браузера WebMCP та особистого локального підключення через stdio перевіряється окремо. Кожне підключення діє в межах доступу людини. [Як додати інший клієнт чи розвинути вихідний код](AGENT-DEVELOPMENT.md).
 

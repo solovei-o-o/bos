@@ -31,7 +31,8 @@ const fits=async p=>{
 const coverage=async(p,role)=>{
   const ids=await p.locator('[data-webdesk=apps] .wd-row').evaluateAll(nodes=>nodes.map(el=>el.dataset.item))
   const options=await p.locator('[data-flow-panel] [data-flow]').evaluateAll(nodes=>nodes.map(el=>el.dataset.flow))
-  assert.equal(ids.length,{owner:65,buyer:32,finance:23,assistant:19}[role])
+  assert.equal(ids.length,{owner:69,buyer:36,finance:27,assistant:23}[role])
+  assert.ok(['delegate','trial'].every(k=>options.includes(k)))
   const apps=new Set()
   for(const id of options){
     await detail(p,id)
@@ -113,8 +114,8 @@ test('From a real app to a task, next app, reload, checklist, verified completio
   await at('[data-item=suite]').click()
   await at('[data-product-map]').waitFor()
   const seen=await at('[data-suite-app]').evaluateAll(nodes=>nodes.map(n=>n.dataset.suiteApp))
-  assert.equal(new Set(seen).size,65)
-  assert.equal(seen.length,65)
+  assert.equal(new Set(seen).size,69)
+  assert.equal(seen.length,69)
   await shot(p,'suite-map')
   await at('[data-suite=Tracker] summary').click()
   await at('[data-suite-app=campaigns]').click()

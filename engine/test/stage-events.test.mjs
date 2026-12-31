@@ -175,3 +175,18 @@ test('The pilot and the overlay celebrate the same increase, never a delayed fir
   flight.tick(63100,false)
   assert.equal(flight.age,Infinity)
 })
+
+test('Enterprise receipts convey only an authorized activity, its object and time',()=>{
+  const base={source:'server',mine:true,person:'Private',seq:7,at:4321,message:'test private text'}
+  for(const [event,cue,object] of [
+    ['agent.queued','hold','agentHub'],['agent.observe.processes','scan','erp'],
+    ['agent.observe.studio','scan','processStudio'],['agent.synthesize','weave','agentHub'],
+    ['agent.observe.tasks','scan','plan'],['agent.ready','answer','agentHub'],
+    ['agent.assignment.review','offer','agentHub'],['agent.failed','error','agentHub']
+  ]){
+    assert.deepEqual(receiptBeat({...base,event}),{cue,object,event,source:'journal',time:4321,kind:'receipt'})
+    for(const patch of [{mine:false},{source:'app'},{source:'demo'}])
+      assert.equal(receiptBeat({...base,event,...patch}),undefined)
+  }
+  assert.equal(receiptBeat({...base,event:'agent.observe.ledger'}),undefined)
+})

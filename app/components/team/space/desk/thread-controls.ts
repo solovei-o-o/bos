@@ -88,7 +88,8 @@ export function threadControls({active,open,apps,launch,pointTo,scene,s,log,w,wo
     if(!report)return
     return {label:report.label,open:()=>open({page:'dashboards',...report.select(),origin:active})}
   }
-  return {command,search,jump,reportHint,loadingApps:apps===undefined}
+  const hub=s.host&&apps?.find(a=>a.page.id==='agentHub')
+  return {command,search,jump,reportHint,loadingApps:apps===undefined,agentHub:hub?()=>launch(hub):undefined}
 }
 
 export function resolvedReport(line:string,s:Snapshot,choices:[Board,string][],at:Desktop,log:Log,w:Controls['w']){

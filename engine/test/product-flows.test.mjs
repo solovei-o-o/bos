@@ -31,9 +31,10 @@ test('All templates have stable task slots, localized labels and strictly gated 
     'performance','core-client-handoffs','docs','wallets','core-finance','core-budget','core-growth','core-goals','core-planning',
     'core-inbox','core-updates','staff','assignments','rights','core-audit','projects','jobs','review','core-node-work','suite','tools',
     'integrations','partners','intake','trading','locker','control','assistant','desks','sources','mail','accounts','access','channels',
-    'teams','directory','core-community','aio','adspower','core-publishing','service','salesSources','numbers','deskLeads','zapier']
+    'teams','directory','core-community','aio','adspower','core-publishing','service','salesSources','numbers','deskLeads','zapier',
+    'accessMap','agentHub','processStudio','erp','shift','core-handoffs']
   const defs=productFlows('uk',pages)
-  assert.equal(new Set(defs.map(x=>x.id)).size,26)
+  assert.equal(new Set(defs.map(x=>x.id)).size,30)
   assert.deepEqual(new Set(defs.flatMap(f=>f.steps.map(s=>s.app))),new Set(pages))
   assert.equal(slots.length,new Set(slots).size)
   for(const lang of ['en','uk','ru','he']){
@@ -155,7 +156,11 @@ test('The standard planner cannot finish an incomplete workflow, reopen a duplic
 })
 
 test('Every published workflow runs in a real permitted seat, retains the right targets and closes exactly once',async t=>{
-  const {a,owner,request,runs,task}=await setup(t)
+  const {a,owner,member,request,runs,task}=await setup(t)
+  const supervisor=await member('desk_supervisor','desk')
+  for(const flow of ['relay','teamshift'])await request(owner,create(flow),404)
+  await request(supervisor,create('relay'),404)
+  a.db.prepare('UPDATE lg_members SET chatgpt_subject=?,chatgpt_email=? WHERE id=?').run(id(),supervisor.credentials.email,supervisor.member)
   const {options}=await request(owner,undefined,200,'/api/bos/crew')
   const {project,source}=options.find(x=>x.track==='meta')
   const login='media@example.test',password=id()
@@ -168,7 +173,7 @@ test('Every published workflow runs in a real permitted seat, retains the right 
   const names=new Set()
   let steps=0
   for(const [index,f] of workflowCatalog('uk').entries()){
-    const who=['forms','source'].includes(f.id)?buyer:owner
+    const who=['forms','source'].includes(f.id)?buyer:['teamshift','relay'].includes(f.id)?supervisor:owner
     const language=['uk','he','ru','en'][index%4]
     const command=create(f.id,language)
     const started=await request(who,command)
@@ -186,10 +191,10 @@ test('Every published workflow runs in a real permitted seat, retains the right 
     assert((await request(who,end)).replayed)
     assert.deepEqual(await runs(who),[])
   }
-  assert.equal(names.size,67)
+  assert.equal(names.size,73)
   const count=event=>a.db.prepare("select count(*) n from bos_work_events where event=? and source='server'").get(event).n
-  assert.equal(count('task.created'),26)
-  assert.equal(count('task.done'),26)
+  assert.equal(count('task.created'),30)
+  assert.equal(count('task.done'),30)
   assert.equal(count('task.checked'),steps)
-  t.diagnostic('26 workflows, '+steps+' confirmed steps, '+names.size+' unique applications across two people')
+  t.diagnostic('30 workflows, '+steps+' confirmed steps, '+names.size+' unique applications across three people')
 })

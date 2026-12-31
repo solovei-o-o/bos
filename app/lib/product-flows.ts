@@ -194,5 +194,27 @@ export function workflowCatalog(lang:Language):WorkFlow[]{
       {app:'control',label:w('Перевірити виконання процесів','Проверить выполнение процессов','Review process status','בדיקת מצב התהליכים')},
       {app:'core-audit',label:w('Звірити записи у журналі','Сверить записи в журнале','Verify activity records','בדיקת רשומות הפעילות')},
     ]},
+
+    {id:'delegate',product:'Core',name:w('Узгодити завдання з агентами','Согласовать задачу с агентами','Coordinate a team brief','תיאום משימה עם סוכנים'),steps:[
+      {app:'accessMap',label:w('Перевірити доступ і пристрій для цього завдання','Проверить права и устройство для задачи','Check access and device for this task','בדיקת גישה ומכשיר למשימה')},
+      {app:'agentHub',label:w('Перевірити доручення й підтвердити спільну частину звіту','Проверить поручение и подтвердить общую часть отчёта','Review the brief and confirm the shareable part of the report','בדיקת הבקשה ואישור החלק המשותף של הדוח')},
+      {app:'plan',label:w('Занести узгоджену наступну дію в план','Добавить следующий согласованный шаг в план','Record the agreed next step in the plan','הוספת הצעד המוסכם לתוכנית')},
+    ]},
+
+    {id:'trial',product:'Operations',name:w('Перевірити процес до запуску','Проверить процесс до запуска','Rehearse a process before launch','בדיקת תהליך לפני השקה'),steps:[
+      {app:'processStudio',label:w('Звірити етапи, виконавців і результат симуляції','Проверить этапы, исполнителей и результат симуляции','Check the steps, assignees and simulation outcome','בדיקת שלבים, מבצעים ותוצאות הסימולציה')},
+      {app:'erp',label:w('Звірити довідники та опубліковану версію процесу','Сверить справочники и опубликованную версию процесса','Verify the master records and the published edition','אימות נתוני האב והגרסה שפורסמה')},
+      {app:'plan',label:w('Запланувати запуск або зафіксувати причину зупинки','Запланировать запуск или указать причину остановки','Schedule the launch or record what prevents it','תכנון ההשקה או תיעוד הסיבה לעצירה')},
+    ]},
+    {id:'teamshift',product:'Team',name:w('Передати зміну','Передать смену','Hand over a shift','העברת משמרת'),steps:[
+      {app:'shift',label:w('Перевірити склад зміни та чергу','Проверить состав смены и очередь','Check the shift roster and queue','בדיקת הצוות והתור במשמרת')},
+      {app:'calls',label:w('Перевірити дзвінки, які потребують уваги','Проверить звонки, требующие внимания','Identify calls that need follow-up','איתור שיחות שדורשות המשך טיפול')},
+      {app:'plan',label:w('Зафіксувати відповідального та час передзвону','Указать ответственного и время звонка','Record the owner and callback time','רישום האחראי ומועד השיחה החוזרת')},
+    ]},
+    {id:'relay',product:'Core',name:w('Перевірити доручення з ChatGPT','Проверить поручение из ChatGPT','Review a ChatGPT handoff','בדיקת העברת משימה מ־ChatGPT'),steps:[
+      {app:'core-handoffs',label:w('Переглянути передане доручення','Посмотреть переданное поручение','Read the handoff','עיון בפרטי הבקשה')},
+      {app:'plan',label:w('Звірити термін та очікуваний результат','Сверить срок и ожидаемый результат','Verify the deadline and expected outcome','בדיקת המועד והתוצאה הצפויה')},
+      {app:'chat',label:w('Узгодити з командою наступний крок','Согласовать следующий шаг с командой','Agree on the next step with the team','סיכום הצעד הבא עם הצוות')},
+    ]},
   ]
 }

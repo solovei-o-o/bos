@@ -57,6 +57,7 @@ async function checkAuthor(env,w,r){
   const auth=r.sso?await teamSessionByDigest(r.check,env):await passwordSessionByDigest(r.check,env.DB)
   const a=await resolveLinkedCredential(env,permit(auth))
   await a.validate(env.DB)
+  permit(env.BOS_UNBOUNDED?.(a.membershipId??'@owner')!==false)
   const ctx=asStaff(a,env,w,r.session)
   ctx.room=staffCase(ctx,r.room)
   permit(!isFree(ctx)&&mine(ctx,r)&&!ctx.room.suspended&&ctx.room.epoch===r.epoch)
