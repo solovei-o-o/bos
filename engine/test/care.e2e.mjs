@@ -1,0 +1,135 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {fixture,snap,bs,fill,click,lang,fits,simplePDF} from './service-browser.mjs'
+async function pair(t){
+  const setup=await fixture(t,{mobile:true})
+  const {staff:s,welcome,enter,desk}=setup
+  await welcome();await enter();await desk();await click(s,'case')
+  await click(s,'care')
+  await bs(s,'care-title').waitFor()
+  return setup
+}
+const shot=async(p,name)=>{await fits(p);await snap(p,'care-'+name)}
+async function ask(p,kind,name,text,route){
+  await click(p,'compose-'+kind)
+  await fill(p,'care-title',name)
+  await fill(p,'care-text',text)
+  if(route)await bs(p,'care-target').selectOption(route)
+  await click(p,'care-send')
+}
+test('Manager guides in one room, client chooses. Explicit one-book sharing, surrender and exercise review',{timeout:120000},async t=>{
+  const {client:c,staff:s,issues,a}=await pair(t)
+  try{
+    await ask(s,'guide','Відкрийте перелік рахунків','Звіримо навчальні рахунки. Суми можна показати лише на час сесії.','accounts')
+    await bs(c,'prompt').waitFor()
+    await shot(c,'incoming')
+    await click(c,'prompt-open')
+    await bs(c,'select-main').waitFor()
+    assert.equal(await bs(c,'select-main').getAttribute('aria-pressed'),'true')
+    await click(c,'select-trial')
+    await click(c,'care-grant')
+    await shot(c,'consent')
+    await click(c,'care-share')
+    await bs(s,'client-view').waitFor()
+    await shot(s,'watch')
+    await click(c,'care-stop')
+    await bs(s,'client-view').waitFor({state:'hidden'})
+    await click(c,'book-terminal')
+    await bs(c,'units').waitFor()
+    assert.match(await bs(c,'books').locator('option:checked').innerText(),/Virtual/)
+    await click(c,'watch');await click(c,'tab-watchlist')
+    await c.locator('.bt-symbols [data-symbol=AAPL]').waitFor()
+    await shot(c,'watchlist')
+    await ask(s,'exercise','Зіставимо комісії','Як витрати впливають на підсумок симуляції?')
+    await click(c,'care')
+    await click(c,'care-open')
+    await bs(c,'lab-result').waitFor()
+    await bs(c,'lab-rule').selectOption('hold')
+    await bs(c,'lab-period').selectOption('15m')
+    await bs(c,'lab-submit').waitFor()
+    await shot(c,'practice')
+    await fill(c,'lab-comment','Комісія змінює чистий результат. Перевірено на схемі утримання.')
+    await click(c,'lab-submit')
+    await bs(s,'exercise-reply').waitFor()
+    await fill(s,'care-note','Погоджено на навчальних даних')
+    await shot(s,'review')
+    await click(s,'care-approve')
+    await bs(s,'exercise-reply').waitFor({state:'hidden'})
+    await click(c,'go-activity')
+    await bs(c,'exercise-reply').waitFor()
+    await shot(c,'activity')
+    assert.equal(a.db.prepare("SELECT count(*) n FROM bos_practice_journal WHERE kind<>'open'").get().n,0)
+    assert.deepEqual(issues,[])
+  }catch(e){await snap(c,'care-fail-client');await snap(s,'care-fail-staff');throw e}
+})
+test('A synthetic file check and separate payment approvals. Practice controls fit RTL and 320px',{timeout:132000},async t=>{
+  const {client:c,staff:s,issues,a}=await pair(t)
+  try{
+    await ask(s,'verify','Звіримо умови','Прикріпіть сторінку навчального плану.')
+    await click(c,'care')
+    await click(c,'care-upload')
+    await bs(c,'file-input').setInputFiles({name:'DEMO.pdf',mimeType:'application/pdf',buffer:simplePDF()})
+    await bs(c,'file-consent').check({timeout:18000})
+    await click(c,'file-send');await bs(c,'submission').waitFor()
+    assert.ok(await bs(c,'submission').inputValue())
+    await click(c,'care-submit')
+    await bs(s,'care-file').waitFor()
+    assert.ok(await bs(s,'care-approve').isDisabled())
+    await click(s,'care-file');await bs(s,'page').waitFor()
+    await click(s,'care-approve');await bs(s,'care-approve').waitFor({state:'hidden'})
+    await click(c,'go-payments')
+    await fill(c,'payment-amount','450')
+    await click(c,'payment-submit');await click(c,'payment-submit')
+    await bs(s,'care-approve').waitFor()
+    await shot(s,'payment-review')
+    await click(s,'care-approve')
+    await bs(c,'care-cancel').waitFor({state:'hidden'})
+    await click(c,'go-bonds')
+    await click(c,'select-trial')
+    await click(c,'bond-subscribe');await click(c,'bond-subscribe')
+    await bs(c,'bond-row').waitFor()
+    await shot(c,'bond')
+    await click(c,'bond-redeem');await click(c,'bond-redeem')
+    await bs(c,'bond-redeem').waitFor({state:'hidden'})
+    for(const width of [320,393]){
+      await c.setViewportSize({width,height:835})
+      for(const loc of ['uk','he','ru','en']){
+        await lang(c,loc)
+        for(const step of ['accounts','payments','activity','bonds','lab']){
+          await click(c,'go-'+step)
+          await c.locator('[data-section="'+step+'"]').first().waitFor()
+          if(step==='lab')await bs(c,'lab-result').waitFor()
+          await fits(c)
+        }
+      }
+    }
+    assert.equal(a.db.prepare("SELECT cash FROM bos_practice_books WHERE label LIKE 'Main%'").get().cash,45000)
+    assert.equal(a.db.prepare("SELECT cash FROM bos_practice_books WHERE label LIKE 'Virtual%'").get().cash,1e6)
+    assert.deepEqual(issues,[])
+  }catch(e){await snap(c,'care-form-client');await snap(s,'care-form-staff');throw e}
+})
+
+test('Live aid stays inside the case through trading, clears for private pages and never presses controls', {timeout:81000},async t=>{
+  const {client:c,staff:s,issues}=await pair(t)
+  try{
+    await click(s,'guide');await click(c,'accept-guide')
+    await click(s,'point-terminal');await click(c,'follow')
+    await bs(c,'units').waitFor()
+    await bs(s,'hint-books').waitFor()
+    await shot(s,'guide-map')
+    await click(s,'hint-books')
+    await c.locator('[data-bs=books].bs-highlight').waitFor()
+    await click(c,'follow')
+    await bs(s,'followed').waitFor()
+    assert.equal(await bs(c,'books').locator('option:checked').innerText(),'Main · DEMO')
+    await click(c,'assistant')
+    await bs(s,'guide-map').waitFor({state:'hidden'})
+    await click(c,'documents');await bs(s,'hint-upload').waitFor()
+    await click(s,'hint-upload');await c.locator('[data-bs=upload].bs-highlight').waitFor()
+    await click(c,'follow')
+    assert.equal(await bs(c,'file-input').count(),0)
+    await click(c,'end-guide')
+    await bs(s,'guide-map').waitFor({state:'hidden'})
+    assert.deepEqual(issues,[])
+  }catch(e){await snap(c,'guide-fail-client');await snap(s,'guide-fail-staff');throw e}
+})

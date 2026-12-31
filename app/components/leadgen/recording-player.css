@@ -1,0 +1,10 @@
+.recording-player { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; }
+.recording-player audio { display: block; width: clamp(12rem, 21vw, 18rem); max-width: 100%; height: 2.25rem; }
+.recording-player audio[hidden] { display: none; }
+.recording-player .recording-listen {
+  display: inline-flex; align-items: center; gap: .35rem; min-height: 2rem; padding: .3rem .65rem;
+  border: 1px solid var(--ma-line, var(--lr-border)); border-radius: .4rem;
+  background: var(--ma-surface, var(--lr-panel)); color: var(--ma-mint, var(--lr-accent)); font: inherit; cursor: pointer;
+}
+.recording-player .recording-listen:disabled { opacity: .67; cursor: wait; }
+.recording-player > span { font-size: .82rem; color: var(--ma-muted, var(--lr-muted)); }

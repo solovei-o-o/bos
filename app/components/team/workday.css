@@ -1,0 +1,128 @@
+/* Daily review, task grading and the personal shift editor. */
+.ym .ax-day{
+  container-type:inline-size;
+  background:linear-gradient(116deg,color-mix(in srgb,var(--accent) 5%,transparent),transparent 44%),var(--panel);
+  padding-block:17px 20px
+}
+.ym .ax-day-head,.ym .ax-day-head button,.ym .ax-day-source,.ym .ax-advisor-btn,.ym .ax-day-tip,.ym .ax-breakdown,.ym .ax-options,.ym .ax-urgent,.ym .ax-hours button{
+  display:flex;align-items:center;gap:7px
+}
+.ym .ax-day-head{flex-wrap:wrap;gap:4px 13px;margin-bottom:13px}
+.ym .ax-day-head h2{font-size:18px;letter-spacing:-.03em}
+.ym .ax-day-head time{font-size:13px;color:var(--muted)}
+.ym .ax-day-head button{margin-inline-start:auto;min-height:32px;color:var(--muted);font-size:13px}
+.ym .ax-day-head button:hover,.ym .ax-history:hover,.ym .ax-day-stats button:hover{color:var(--accent)}
+.ym .ax-day-grid{display:grid;grid-template-columns:1.13fr 1fr minmax(208px,.62fr);gap:clamp(18px,2.2cqw,32px)}
+.ym .ax-day-grid>div{min-width:0;display:flex;flex-direction:column}
+.ym .ax-day-brief{gap:8px;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.ym .ax-day-brief>strong{font-size:15px;font-weight:590;line-height:1.43;letter-spacing:-.013em}
+.ym .ax-day-source{font-size:13px;font-weight:620;color:var(--accent)}
+.ym .ax-day-source time{font-size:12px;color:var(--muted);font-weight:450}
+.ym .ax-advisor-btn,.ym .ax-day-block{
+  color:var(--accent);background:var(--wash);border-radius:10px;font-size:12px;padding:6px 10px;min-height:32px;font-weight:540
+}
+.ym .ax-advisor-btn:hover,.ym .ax-day-block:hover,.ym .ax-urgent:hover,.ym .ax-options button:hover{background:var(--inset)}
+.ym .ax-day-tip{align-items:flex-start;font-size:13px;color:var(--muted);padding-top:4px}
+.ym .ax-day-tip svg{margin-top:1px;flex-shrink:0;color:var(--green)}
+.ym .ax-day-brief .ax-day-block{color:var(--amber);background:color-mix(in srgb,var(--amber) 9%,transparent)}
+.ym .ax-day-block svg{vertical-align:text-bottom}
+.ym .ax-day-agenda{gap:2px}
+.ym .ax-day-agenda>.ym-between{align-items:center;flex-wrap:wrap;gap:2px 10px;font-size:13px;font-weight:560;min-height:32px}
+.ym .ax-day-agenda .ym-between small{font-weight:430}
+.ym .ax-day-agenda button:not(.ym-link){min-height:56px;padding:9px 0;display:grid;grid-template-columns:24px minmax(0,1fr) auto 14px;gap:9px;align-items:center;font-size:13px}
+.ym .ax-day-agenda button+button{border-top:1px solid var(--edge)}
+.ym .ax-day-agenda button:hover bdi,.ym .ax-receipts button:hover bdi{color:var(--accent)}
+.ym .ax-day-agenda button>span:first-child{display:grid;place-items:center;color:var(--muted);background:var(--inset);font-size:12px;border-radius:8px;aspect-ratio:1}
+.ym .ax-day-agenda button>span[data-hot=true]{color:var(--amber);background:color-mix(in srgb,var(--amber) 12%,transparent)}
+.ym .ax-day-agenda button>span:nth-child(2){display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.ym .ax-day-agenda button>span:nth-child(2) bdi{font-weight:560;line-height:1.35}
+.ym .ax-day-agenda button>span small{font-size:12px}
+.ym .ax-day-agenda button>span small[data-late=true]{color:var(--red)}
+.ym .ax-day-agenda button>svg{color:var(--dim)}
+[dir=rtl] .ax-day-agenda button>svg{transform:rotate(180deg)}
+.ym .ax-day-agenda .ym-link{min-height:42px}
+.ym .ax-day-stats{border-inline-start:1px solid var(--edge);padding-inline-start:clamp(14px,2cqw,30px);gap:4px}
+.ym .ax-day-stats .ym-between{color:var(--muted);font-size:12.5px;min-height:28px;margin-top:4px}
+.ym .ax-history{display:flex;gap:2px;flex-direction:column;font-size:12px;color:var(--muted);margin-bottom:1px}
+.ym .ax-history>span+span{display:flex;align-items:center;justify-content:space-between;width:100%;font-size:23px;letter-spacing:-.035em;font-weight:640;color:var(--green)}
+.ym .ax-week-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;flex:1;min-height:97px}
+.ym .ax-week-bars button{display:flex;flex-direction:column;gap:4px;align-items:center;border-radius:9px;font-size:11px;padding-block:3px 1px}
+.ym .ax-week-bars button>span{display:flex;align-items:flex-end;width:clamp(7px,52%,23px);flex:1;border-radius:5px;background:var(--inset);min-height:40px;max-height:92px}
+.ym .ax-week-bars b{color:var(--muted);font-size:11px;font-weight:500}
+.ym .ax-week-bars small{font-size:11px}
+.ym .ax-week-bars button i{display:block;border-radius:5px;width:100%;background:color-mix(in srgb,var(--accent) 74%,var(--inset));transition:height .4s ease}
+.ym .ax-week-bars button[aria-pressed=true] i{background:var(--green)}
+.ym .ax-week-bars button:hover,.ym .ax-week-bars button[aria-pressed=true]{background:var(--wash)}
+.ym .ax-week-bars button[aria-pressed=true] small,.ym .ax-week-bars button[aria-pressed=true] b{color:var(--ink)}
+.ym .ax-receipts,.ym .ax-advisor{display:flex;flex-direction:column;padding-top:18px;gap:16px;font-size:14px;line-height:1.45}
+.ym .ax-receipts .ax-week-bars{min-height:124px}
+.ym .ax-receipts .ax-week-bars button{padding-block:6px}
+.ym .ax-receipts>button{border-top:1px solid var(--edge);padding-block:12px 0}
+.ym .ax-receipts>button bdi{overflow-wrap:anywhere}
+.ym .ax-receipts>button .ax-breakdown{margin-top:6px}
+.ym .ax-receipts>button .ax-breakdown .ax-reward{margin-inline-start:auto}
+.ym .ax-receipts strong{color:var(--green)}
+.ym .ax-past{display:grid;gap:7px;padding:14px;border-radius:14px;background:color-mix(in srgb,var(--accent) 8%,transparent);overflow-wrap:anywhere}
+.ym .ax-past strong{display:flex;gap:7px;align-items:center;font-size:12px;color:var(--accent)}
+.ym .ax-past p{color:var(--muted);margin:0}
+.ym .ax-advisor p{margin:0}
+.ym .ax-advisor strong+p,.ym .ax-advisor p+p{margin-top:8px}
+.ym .ax-advisor span[role=status]{color:var(--accent)}
+.ym .ax-rotating{animation:ax-working 1.4s linear infinite}
+@keyframes ax-working{to{transform:rotate(360deg)}}
+@container (width<825px){
+  .ym .ax-day-grid{grid-template-columns:1fr 1fr;gap:14px 24px}
+  .ym .ax-day-stats{grid-column:span 2;display:grid!important;grid-template-columns:1fr 2fr;border:0;padding:12px 0 0;border-top:1px solid var(--edge);align-items:center}
+  .ym .ax-day-stats .ax-week-bars{grid-row:span 2;min-height:80px}
+  .ym .ax-day-stats .ym-between{max-width:170px}
+}
+@container (width<560px){
+  .ym .ax-day-head{margin:0 0 8px;gap:3px 9px}
+  .ym .ax-day-head h2{font-size:16px}
+  .ym .ax-day-head button{font-size:12px}
+  .ym .ax-day-grid{grid-template-columns:minmax(0,1fr)}
+  .ym .ax-day-agenda{border-top:1px solid var(--edge);padding-top:7px}
+  .ym .ax-day-stats{grid-column:auto;grid-template-columns:1fr 1.55fr;gap:0 12px}
+  .ym .ax-history>span+span{font-size:20px}
+  .ym .ax-history svg{display:none}
+  .ym .ax-day-stats .ym-between{font-size:12px;gap:3px;justify-content:flex-start;min-height:34px}
+  .ym .ax-week-bars{gap:1px}
+  .ym .ax-week-bars small{font-size:10px}
+  .ym .ax-day-agenda button:not(.ym-link){gap:7px}
+}
+.ym .ax-reward{
+  display:inline-flex;align-items:center;gap:3px;vertical-align:middle;white-space:nowrap;
+  font-size:11.5px;line-height:1.35;font-weight:600;padding:3px 7px;border-radius:7px;
+  color:var(--accent);background:var(--wash);font-variant-numeric:tabular-nums
+}
+.ym .ax-reward[data-urgent=true]{color:var(--amber);background:color-mix(in srgb,var(--amber) 10%,transparent)}
+.ym .ax-grades{display:grid;gap:10px;padding:14px;border:1px solid var(--edge);border-radius:14px;font-size:13px;min-width:0}
+.ym .ax-grades .ym-between strong{color:var(--green)}
+.ym .ax-options{gap:6px}
+.ym .ax-options button{border:1px solid var(--edge);border-radius:10px;min-width:0;flex:1;min-height:56px;display:grid;place-items:center;padding:5px;font-size:13px;overflow-wrap:anywhere}
+.ym .ax-options button[aria-pressed=true]{background:var(--wash);border-color:var(--accent);color:var(--accent)}
+.ym .ax-options button small{font-size:11.5px;color:inherit}
+.ym .ax-urgent{min-height:40px;padding:8px 10px;background:var(--inset);border-radius:10px}
+.ym .ax-urgent[aria-pressed=true]{color:var(--amber);background:color-mix(in srgb,var(--amber) 9%,transparent)}
+.ym .ax-urgent i{margin-inline-start:auto}
+.ym .ax-urgent i,.ym .ax-hours button i{display:flex;align-items:center;background:var(--edge);width:31px;height:18px;border-radius:14px;padding:3px}
+.ym .ax-urgent i:after,.ym .ax-hours button i:after{content:"";display:block;width:12px;height:12px;border-radius:50%;background:var(--muted)}
+.ym .ax-urgent[aria-pressed=true] i,.ym .ax-hours button[aria-pressed=true] i{background:var(--accent);justify-content:flex-end}
+.ym .ax-urgent[aria-pressed=true] i:after,.ym .ax-hours button[aria-pressed=true] i:after{background:var(--accent-ink)}
+.ym .ax-breakdown{flex-wrap:wrap;font-size:12.5px;color:var(--muted);gap:5px 12px;line-height:1.45}
+.ym .ax-breakdown>span bdi{color:inherit;font-variant-numeric:tabular-nums}
+.ym .ax-hours>div{display:flex;align-items:center;justify-content:space-between;min-height:46px;gap:6px;font-weight:540;font-size:14px}
+.ym .ax-hours>div+div{border-top:1px solid var(--edge)}
+.ym .ax-hours button{min-height:43px;text-transform:capitalize}
+.ym .ax-hours>div>div{display:flex;gap:6px}
+.ym .ax-hours input[type=time]{min-width:0;max-width:118px;padding:5px 7px;min-height:37px;font-size:14px}
+@media(max-width:460px){
+  .ym .ax-hours input[type=time]{width:28vw;max-width:109px;padding:4px;min-height:40px;font-size:16px}
+  .ym .ax-options button{font-size:12px}
+  .ym .ax-grades{padding:10px}
+  .ym .ax-day .ax-advisor-btn{min-height:38px}
+}
+@media(prefers-reduced-motion:reduce){.ym .ax-week-bars button i{transition:none}.ym .ax-rotating{animation:none}}
+
+.ym .ax-day-slot{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:12px;margin-block:5px}
+.ym .ax-day-slot bdi,.ym .ax-day-slot svg{color:var(--green)}

@@ -1,0 +1,129 @@
+.telnyx-dock,.telnyx-history {
+  --telnyx-surface:var(--ma-panel,var(--lg-panel,#1d2024));
+  --telnyx-text:var(--ma-text,var(--lg-text,#eef0f2));
+  --telnyx-border:var(--ma-border,var(--lg-border,#42474f));
+  color:var(--telnyx-text);
+  background:var(--telnyx-surface);
+  border:1px solid var(--telnyx-border);
+  border-radius:12px;
+  padding:14px;
+}
+html[data-office-theme="light"] :is(.telnyx-dock,.telnyx-history) {
+  --telnyx-surface:#fafbfd;
+  --telnyx-text:#212833;
+  --telnyx-border:#d3d9e1;
+}
+.telnyx-dock {
+  position:fixed;
+  z-index:1600;
+  inset-inline-end:16px;
+  bottom:calc(16px + env(safe-area-inset-bottom));
+  width:min(344px,calc(100% - 32px));
+  max-height:calc(100dvh - 40px);
+  overflow:auto;
+  box-shadow:0 8px 36px rgb(0 0 0 / 32%);
+}
+.telnyx-dock :is(header, .telnyx-actions), .telnyx-history header {display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.telnyx-dock header,.telnyx-history header {justify-content:space-between;margin-bottom:8px}
+.telnyx-history header h2 {margin:0 auto 0 0;font-size:1.04rem}
+.telnyx-dock form,.telnyx-dock label,.telnyx-current {display:grid;gap:9px}
+.telnyx-dock label {gap:4px}
+.telnyx-current bdi {font-size:1.3rem;font-weight:650}
+.telnyx-dock :is(button,input,select),.telnyx-history button {
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  border:1px solid var(--telnyx-border);color:inherit;background:transparent;
+  min-height:36px;padding:5px 9px;border-radius:7px;
+}
+.telnyx-dock :is(input,select) {display:block;width:100%;background:var(--telnyx-surface);font-size:16px}
+.telnyx-dock button:disabled,.telnyx-history button:disabled {opacity:.5}
+.telnyx-dock button:focus-visible,.telnyx-history button:focus-visible {outline:2px solid currentColor;outline-offset:2px}
+.telnyx-dock .telnyx-primary {background:#256b64;border-color:#256b64;color:white}
+.telnyx-dock .telnyx-end {border-color:#a74c52}
+.telnyx-keys {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.telnyx-history {margin:12px 0}
+.telnyx-table {overflow:auto}
+.telnyx-table table {width:100%;border-collapse:collapse}
+.telnyx-table :is(th,td) {text-align:start;padding:8px;border-bottom:1px solid var(--telnyx-border)}
+.telnyx-table small {display:block;font-weight:400}
+.telnyx-table button {margin-inline-start:6px}
+.telnyx-table audio {width:200px;display:block;margin-bottom:5px}
+.telnyx-header-button {position:relative}
+.telnyx-header-button[data-delayed]::after {content:"";position:absolute;inset-block-start:4px;inset-inline-end:4px;width:7px;height:7px;border-radius:50%;background:#df8722;box-shadow:0 0 0 1px currentColor}
+@media(max-width:690px) {
+  .telnyx-dock {bottom:calc(64px + env(safe-area-inset-bottom))}
+  .telnyx-table :is(td,th) {min-width:110px}
+}
+
+.telnyx-stats {margin-block:8px}
+.telnyx-stats input {margin-top:8px;min-height:36px}
+
+.telnyx-dock header {flex-wrap:nowrap;align-items:flex-start}
+.telnyx-dock header button {flex:none}
+.telnyx-current [role="status"] {display:grid;gap:3px}
+.telnyx-lines ul {margin:8px 0 12px;padding:0;list-style:none}
+.telnyx-lines li {display:grid;gap:2px;padding:7px 0;border-top:1px solid var(--telnyx-border)}
+.telnyx-line-heading {display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.telnyx-line-heading strong {font-size:12px;padding:3px 8px;border-radius:6px;color:#ffd299;background:rgb(220 134 17 / 17%)}
+html[data-office-theme="light"] .telnyx-line-heading strong {color:#824400}
+.telnyx-quota-time {display:grid;gap:2px;padding-inline-start:8px;margin-block-start:5px;border-inline-start:2px solid #c78635}
+.telnyx-quota-time .call-times {color:var(--telnyx-text);font-variant-numeric:tabular-nums}
+.telnyx-lines small,.telnyx-current small {color:var(--ma-muted,var(--lg-muted,currentColor))}
+.ma-icon.telnyx-header-button {width:auto;padding-inline:9px;gap:6px}
+.telnyx-header-button bdi {white-space:nowrap;font-size:.82rem;font-variant-numeric:tabular-nums}
+@media(max-width:680px) {.telnyx-header-button bdi {display:none}}
+
+/* Calls that need an answer stay visible wherever the manager is working. */
+.telnyx-dock[data-ringing] {
+  width:min(378px,calc(100% - 32px));padding:18px;
+  border:1px solid #579788;border-block-start:4px solid #72bda4;
+}
+.telnyx-ring-title {display:inline-flex;align-items:center;gap:9px;font-size:1rem}
+.telnyx-ring-title svg {color:#74c8ab}
+.telnyx-dock[data-ringing] .telnyx-current {gap:16px}
+.telnyx-dock[data-ringing] [role=alert] {display:grid;gap:4px}
+.telnyx-dock[data-ringing] [role=alert]>bdi {font-size:1.55rem;letter-spacing:-.02em}
+.telnyx-current small bdi {font-size:inherit;font-weight:inherit}
+.telnyx-dock[data-ringing] .telnyx-actions {display:grid;grid-template-columns:1fr 1fr}
+.telnyx-dock[data-ringing] .telnyx-actions button {min-height:44px;font-weight:650}
+.telnyx-dock[data-ringing] .telnyx-primary {background:#236c50;color:white;border-color:#539576}
+.telnyx-missed-button {display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;white-space:nowrap}
+.telnyx-missed-button[data-unseen],.telnyx-missed-list li[data-unseen] .telnyx-read-state,.telnyx-table-new {
+  background:#462d2f;color:#ffc5bf;border-color:#8c5354;
+}
+.telnyx-missed-button b,.telnyx-read-state,.telnyx-table-new {border-radius:6px;padding:2px 6px;font-size:.8rem;font-weight:650}
+.telnyx-missed-button b {color:white;background:#9c403f;font-variant-numeric:tabular-nums}
+.telnyx-missed-list {list-style:none;padding:0;margin:0}
+.telnyx-missed-list li {display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--telnyx-border);padding:13px 4px}
+.telnyx-missed-person {display:grid;gap:3px}.telnyx-missed-person small {opacity:.83}
+.telnyx-missed-icon {color:var(--telnyx-text)}.telnyx-missed-list [data-unseen] .telnyx-missed-icon {color:#e89188}
+.telnyx-missed-actions {display:flex;align-items:center;gap:6px;margin-inline-start:auto}
+.telnyx-history .telnyx-callback {font-weight:650}.telnyx-history .telnyx-missed-actions button {min-height:40px}
+.telnyx-table-new {margin-inline-end:6px}.telnyx-unseen-row th {border-inline-start:3px solid #d7857d}
+html[data-office-theme="light"] :is(.telnyx-missed-button[data-unseen],.telnyx-missed-list li[data-unseen] .telnyx-read-state,.telnyx-table-new) {background:#fff0ed;color:#842c32;border-color:#c88482}
+@media(max-width:680px) {
+  .telnyx-missed-button {font-size:.8rem;padding-inline:5px;gap:4px}
+  .telnyx-missed-list li {gap:7px}
+  .telnyx-missed-actions {width:100%;margin-inline-start:26px}
+}
+
+@media(max-width:540px) {
+  .ma-header .telnyx-missed-button {position:relative;flex:none;min-width:36px;min-height:40px}
+  .ma-header .telnyx-missed-button-label {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+
+.telnyx-dock .telnyx-restriction {
+  display:grid;gap:10px;padding:10px 12px;border-inline-start:3px solid #c68d3a;
+  border-radius:7px;background:color-mix(in srgb,#c68d3a 10%,transparent);
+  font-size:.88rem;line-height:1.45;overflow-wrap:anywhere
+}
+.telnyx-dock .telnyx-restriction button {justify-self:start;background:var(--telnyx-surface)}
+
+.telnyx-dock :is(.telnyx-return,.telnyx-return-to) {
+  display:grid;justify-items:start;gap:5px;overflow-wrap:anywhere;
+}
+.telnyx-dock .telnyx-return {
+  border-block-end:1px solid var(--telnyx-border);padding-block-end:9px;font-size:.88rem;
+}
+.telnyx-dock .telnyx-return-to button {
+  background:transparent;font-size:.86rem;border:0;padding-inline:0;text-decoration:underline;text-underline-offset:3px;
+}

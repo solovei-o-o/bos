@@ -1,0 +1,133 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {setTimeout as pause} from 'node:timers/promises'
+import {rooms,id} from './rooms.mjs'
+
+function watch(a){
+  return (person,after,room=person.room,signal)=>a.query(person.room?'/api/bos/client':'/api/bos/clients',
+    {headers:{cookie:person.cookie},signal,body:{room,requestId:id(),action:'watch',after}})
+}
+const last=d=>d.events.at(-1)?.seq??0
+
+test('An open conversation is signalled only for its own visible events, without any content in the hint',{timeout:12000},async t=>{
+  const {a,owner,configure,start}=await rooms(t)
+  await configure()
+  const visitor=await start(),another=await start('Someone · TEST'),room=visitor.room
+  const initial=last(await visitor('state'))
+  const hint=watch(a)
+  await owner('message',{room,text:'TEST early answer'})
+  const early=await hint(visitor,initial)
+  assert.equal(early.status,200)
+  assert.deepEqual(early.data,{changed:true})
+  assert.equal(early.h['cache-control'],'private, no-store')
+  const after=last(await visitor('state'))
+  const staff=hint(owner,after,room)
+  let finished=false
+  const pending=hint(visitor,after).then(r=>{finished=true;return r})
+  await pause(65)
+  await another('message',{text:'TEST other customer'})
+  await owner('note',{room,text:'TEST staff-only reminder'})
+  assert.deepEqual((await staff).data,{changed:true})
+  await pause(80)
+  assert.equal(finished,false)
+  await owner('message',{room,text:'TEST shared answer'})
+  const change=await pending
+  assert.deepEqual(change.data,{changed:true})
+  assert.equal(change.raw.includes('TEST'),false)
+  assert.equal((await hint(visitor,after,another.room)).status,409)
+  assert.equal((await hint(visitor,-1)).status,422)
+  assert.equal((await hint(visitor,'1')).status,422)
+})
+test('Refresh hints recheck assignment and customer suspension after the wait',{timeout:12000},async t=>{
+  const {a,owner,configure,start,member}=await rooms(t)
+  await configure()
+  const manager=await member('manager','Current'),next=await member('manager','Other')
+  const visitor=await start(),room=visitor.room,hint=watch(a)
+  assert.equal((await hint(manager,0,room)).status,403)
+  await manager('assign',{room,manager:manager.uid,leadRevision:1})
+  const state=await manager('state',{room})
+  const pending=hint(manager,last(state),room)
+  await pause(70)
+  await owner('assign',{room,manager:next.uid,leadRevision:state.case.leadRevision})
+  assert.equal((await pending).status,404)
+  assert.equal((await hint(manager,0,room)).status,404)
+  const later=hint(visitor,last(await visitor('state')))
+  const allowed=hint(owner,last(await owner('state',{room})),room)
+  await pause(70)
+  const revision=a.db.prepare('SELECT revision FROM bos_rooms WHERE id=?').get(room).revision
+  await owner('access',{room,revision,disabled:true})
+  assert.equal((await later).status,401)
+  // The owner can still read this case and needs to see its new status.
+  assert.deepEqual((await allowed).data,{changed:true})
+  assert.equal((await owner('state',{room})).case.disabled,true)
+})
+test('The wait is bounded per session. A cancelled request releases its place for the next reader',{timeout:12000},async t=>{
+  const {a,configure,start,owner}=await rooms(t)
+  await configure()
+  const visitor=await start(),room=visitor.room,hint=watch(a),after=last(await visitor('state'))
+  const abort=new AbortController()
+  const first=hint(visitor,after,room,abort.signal)
+  const second=hint(visitor,after)
+  await pause(90)
+  const overflow=await hint(visitor,after)
+  assert.deepEqual(overflow.data,{changed:false,retry:true})
+  abort.abort()
+  await assert.rejects(first,{name:'AbortError'})
+  await pause(90)
+  const fresh=hint(visitor,after)
+  await pause(90)
+  await owner('message',{room,text:'TEST next notification'})
+  assert.deepEqual((await fresh).data,{changed:true})
+  assert.deepEqual((await second).data,{changed:true})
+})
+
+test('A private history validator saves the unchanged tail without skipping authorization, read status or older pages',async t=>{
+  const {a,owner,configure,start}=await rooms(t)
+  await configure()
+  const visitor=await start()
+  const room=visitor.room
+  for(let i=0;i<40;i++){
+    await visitor('message',{text:'TEST question '+i+' '+('a'.repeat(300))})
+    await owner('message',{room,text:'TEST reply '+i+' '+('b'.repeat(300))})
+  }
+  const first=await visitor('state',{history:''})
+  const same=await visitor('state',{history:first.history})
+  const bytes=data=>Buffer.byteLength(JSON.stringify(data))
+  console.log(JSON.stringify({history:true,events:first.events.length,first:bytes(first),repeat:bytes(same)}))
+  assert.equal(first.events.length,80)
+  assert.equal(first.more,true)
+  assert.match(first.history,/^[A-Za-z0-9_-]{43}$/)
+  assert.equal(same.sameHistory,true)
+  assert.equal(Object.hasOwn(same,'events'),false)
+  assert.equal(first.history,same.history)
+  assert.ok(bytes(same)<bytes(first)/10)
+  const earlier=await visitor('state',{history:first.history,before:first.events[0].seq})
+  assert.ok(earlier.events.length>0&&earlier.events.length<80)
+  assert.ok(earlier.events.every(e=>e.seq<first.events[0].seq))
+  assert.equal(earlier.history,undefined)
+  // An opt-out, an unknown validator or a different session gets its own full view.
+  const legacy=await visitor('state')
+  assert.deepEqual(legacy.events,first.events)
+  assert.equal(legacy.history,undefined)
+  const staff=await owner('state',{room,history:first.history})
+  assert.equal(staff.events.length,80)
+  assert.notEqual(staff.history,first.history)
+  assert.equal((await visitor('state',{history:staff.history})).events.length,80)
+  await visitor('state',{history:[]},422)
+  await visitor('state',{history:'a'.repeat(44)},422)
+  await owner('note',{room,text:'TEST internal-only'})
+  await owner('read',{room,seq:last(first)})
+  const second=await visitor('state',{history:first.history})
+  assert.equal(second.sameHistory,true)
+  assert.equal(second.readByOther,last(first))
+  assert.equal(JSON.stringify(second).includes('internal-only'),false)
+  const newer=await owner('state',{room,history:staff.history})
+  assert.match(newer.events.at(-1).body.text,/internal-only/)
+  await owner('message',{room,text:'TEST next answer'})
+  const third=await visitor('state',{history:first.history})
+  assert.match(third.events.at(-1).body.text,/next answer/)
+  assert.notEqual(third.history,first.history)
+  const rev=a.db.prepare('SELECT revision FROM bos_rooms WHERE id=?').get(room).revision
+  await owner('access',{room,revision:rev,disabled:true})
+  await visitor('state',{history:third.history},401)
+})

@@ -1,0 +1,123 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {randomUUID} from 'node:crypto'
+import {fixture,edgeHost} from './harness.mjs'
+const action=(a,values={})=>({action:a,requestId:randomUUID(),...values})
+test('One Sites identity for all modules. Untrusted headers, nonce replay and revoked seats cannot reach data',async t=>{
+ const f=await fixture()
+ t.after(f.close)
+ const people=await f.all()
+ const req=f.request
+ const ses='/api/leadgen/session?device=1',core='/api/bos/core?identity'
+ await req('',ses,null,401)
+ await req('visitor',ses,null,403)
+ assert.equal((await f.mf.dispatchFetch(edgeHost+'/v1/office',{method:'POST',headers:{'oai-authenticated-user-id':'test.owner'}})).status,404)
+ assert.equal((await f.me('owner')).suite,true)
+ for(const [id,role] of [['owner','owner'],['buyer','affiliate'],['finance','finance']]){
+    const r=await req(id,ses)
+    assert.equal(r.appRole,role)
+    assert.equal(r.managed,true)
+    assert.ok(r.deviceKey)
+    const state=await req(id,core)
+    assert.equal(state.company,'Studio')
+    assert.equal(state.owner,role==='owner')
+    assert.ok(!state.demo)
+    await req(id,'/api/bos/work',action('replay'))
+ }
+ const right=await req('buyer','/api/bos/work',action('outside',{app:'aio'}))
+ assert.equal(right.allowed,true)
+ await req('finance','/api/bos/work',action('outside',{app:'aio'}),403)
+ await req('finance','/api/bos/connectors',null,403)
+ assert.ok((await req('owner','/api/bos/connectors')).providers.length>10)
+ const old=await req('owner','/api/bos/company')
+ assert.equal(old.revision,1)
+ const body={...old,company:'Synthetic Ltd'}
+ assert.equal((await f.call('owner','/api/bos/company',body,{Origin:'https://attacker.invalid'})).status,403)
+ await req('buyer','/api/bos/company',body,403)
+ let call
+ f.intercept((url,init)=>{call=[url,init]})
+ assert.equal((await req('owner','/api/bos/company',body)).revision,2)
+ f.intercept(undefined)
+ assert.equal((await f.mf.dispatchFetch(...call)).status,403)
+ assert.equal((await f.mf.dispatchFetch(call[0],{...call[1],body:'{}'})).status,404)
+ await req('owner','/api/bos/company',body,409)
+ assert.equal((await req('buyer',core)).company,body.company)
+ await req('owner','/api/bos/clients',{action:'market'},404)
+ assert.equal((await f.call('owner','/crm?view=trading')).status,404)
+ assert.equal((await f.call('owner','/api/leadgen/auth/login',{login:'test'})).status,404)
+ await f.act('owner','revoke',{id:people.buyer.id})
+ await req('buyer',ses,null,403)
+ assert.equal((await req('owner',core)).company,body.company)
+})
+
+test('Dot, ChatGPT and the full desk see the same plan, General, DMs and approval decisions',async t=>{
+  const f=await fixture()
+  t.after(f.close)
+  const staff=await f.all(),{api,act,me,request}=f
+  const tasks=person=>api(person,'tool',{name:'bos_my_work',input:{}})
+  assert.equal((await tasks('owner')).source,'workspace')
+  const due='2026-12-21'
+  const input={op:randomUUID(),assignee:staff.buyer.id,priority:'urgent',title:'QA weekly report',due,notes:'test notes stay private'}
+  await act('owner','task',input)
+  await act('owner','task',input)
+  await act('buyer','task',{title:'QA test',assignee:staff.finance.id,due},403)
+  await act('finance','task',{title:'QA reconciliation',due})
+  const plan=await request('buyer','/api/core/planning?from=2026-12-20&to=2026-12-27')
+  assert.equal(plan.entries.filter(x=>x.title===input.title).length,1)
+  assert.equal(Object.hasOwn(await me('buyer'),'tasks'),false)
+  const mine=await tasks('buyer')
+  assert.equal(mine.tasks.length,1)
+  assert.equal(mine.tasks[0].assignedToMe,true)
+  assert.equal(mine.tasks[0].priority,'urgent')
+  assert.equal((await tasks('finance')).tasks.length,1)
+  assert.ok(!JSON.stringify(mine).includes(input.notes))
+  const receipt={title:'QA design',amount:'43.02',currency:'USDT',due,category:'media',notes:'sensitive reference'}
+  await act('buyer','cost',receipt)
+  await act('finance','cost',{...receipt,title:'bank',currency:'UAH'})
+  const summary=await tasks('owner')
+  assert.equal(summary.expenses.length,2)
+  assert.equal((await tasks('buyer')).expenses.length,1)
+  assert.equal(summary.expenses.find(x=>x.currency==='USDT').minorUnits,'43020000')
+  assert.ok(!JSON.stringify(summary).includes(receipt.notes))
+  const row=(await request('owner','/api/team/finance')).rows.find(x=>x.currency==='USDT')
+  await request('owner','/api/team/finance',{action:'decide',state:'approved',id:row.id,revision:row.revision})
+  assert.equal((await tasks('buyer')).expenses[0].status,'approved')
+  await act('buyer','message',{text:'QA hello team'})
+  assert.ok(JSON.stringify(await request('finance','/api/team/messages?room=general')).includes('QA hello team'))
+  await act('owner','message',{text:'QA private',to:staff.buyer.id})
+  assert.ok(!JSON.stringify(await tasks('buyer')).includes('QA private'))
+  assert.equal(f.config.DB.sql.prepare("SELECT count(*) AS n FROM bos_item WHERE kind IN ('task','cost','chat')").get().n,0)
+  await act('finance','launch',{app:'aio'},403)
+  await act('owner','budget',{},403)
+})
+
+test('Private service room keeps its own HttpOnly cookie bound to the member, with no guest or Trading bypass',async t=>{
+  const f=await fixture()
+  t.after(f.close)
+  await f.all()
+  const {call,request}=f
+  const visit='/api/bos/visit',desk='/api/bos/clients',client='/api/bos/client'
+  const {settings}=await request('owner',desk,{action:'list'})
+  assert.equal(!!settings.trading,false)
+  const form={action:'configure',revision:settings.revision,enabled:true,headline:'Support',intro:'Welcome',trading:false,source:settings.sources[0].id}
+  await request('owner',desk,{...form,trading:true},404)
+  await request('owner',desk,form)
+  await request('visitor',visit,{action:'welcome'},403)
+  assert.equal((await request('owner',visit,{action:'welcome'})).enabled,true)
+  const r=await call('owner',visit,{action:'visit',allow:true,name:'Synthetic',intro:'QA request',requestId:randomUUID()})
+  assert.equal(r.status,200)
+  assert.ok(!r.headers.has('X-bOS-Visitor'))
+  const value=r.headers.get('Set-Cookie')
+  assert.match(value,/^__Host-bos-visitor=[-A-Za-z0-9_.]+; Max-Age=43200; Path=\/; HttpOnly; SameSite=Strict; Secure$/)
+  const cookie=value.split(';')[0],room=(await r.json()).id
+  const identify=person=>call(person,client,{action:'identify'},{Cookie:'other=ignored; '+cookie})
+  assert.equal((await identify('buyer')).status,401)
+  assert.equal((await (await identify('owner')).json()).id,room)
+  assert.equal((await call('owner',client,{action:'market',room},{Cookie:cookie})).status,404)
+  assert.match((await call('owner',visit,{action:'signOut',room},{Cookie:cookie})).headers.get('Set-Cookie'),/Max-Age=0;/)
+  assert.equal((await identify('owner')).status,401)
+  const audit=await request('owner','/api/bos/protection')
+  assert.equal(audit.ok,true)
+  assert.equal(audit.server,true)
+  await request('finance','/api/bos/protection',null,403)
+})

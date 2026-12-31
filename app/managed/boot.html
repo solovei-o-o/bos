@@ -1,0 +1,9 @@
+<style>
+body:has(#root:empty~#bos-start),body:has([data-bos-wait]){margin:0;background:#0d1017}
+#bos-start{display:none}
+#root:empty~#bos-start,#root:has([data-bos-wait])~#bos-start{display:grid;place-content:center;position:fixed;inset:0;background:#0d1017;color:#f1eeff;font:650 25px system-ui;letter-spacing:-1px;text-align:center;pointer-events:none}
+#bos-start:before{content:"";margin:0 auto 16px;width:28px;height:28px;border:2px solid #7361b9;border-radius:10px;background:linear-gradient(145deg,#c8bdff,#6d52be);box-shadow:0 0 34px #997aff66;animation:bos-entry 1.8s ease-in-out infinite alternate}
+@keyframes bos-entry{from{transform:rotate(0)}to{transform:rotate(90deg);box-shadow:0 0 52px #997affaa}}
+@media(prefers-reduced-motion:reduce){#bos-start:before{animation:none}}
+[data-bos-wait] button{position:fixed;z-index:2;inset:calc(50% + 66px) auto auto 50%;transform:translateX(-50%);background:#292444;color:#ebe7ff;border:1px solid #6659a8;border-radius:12px;padding:12px;cursor:pointer}
+</style><div id="bos-start" role="status">bOS</div>

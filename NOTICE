@@ -1,0 +1,11 @@
+bOS
+Copyright 2026 Oleksandr Solovei and bOS contributors
+
+The Apache License, Version 2.0 applies to original bOS material in this
+distribution. This notice grants no rights to service names, trademarks,
+provider accounts, third-party libraries, platform sign-in artwork or data.
+
+Retain the third-party notices in app/public/licenses, engine/licenses and
+the individual dependency packages. The server build produces
+THIRD-PARTY-NOTICES.txt. The Mac build includes notices for the Node.js
+runtime and Trust Wallet Core. Users obtain ChatGPT separately from OpenAI.

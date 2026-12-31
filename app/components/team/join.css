@@ -1,0 +1,43 @@
+.bos-join{min-height:100dvh;box-sizing:border-box;display:grid;place-items:center;padding:24px 14px;background:radial-gradient(ellipse at 70% 22%,#251e48 0,transparent 58%),radial-gradient(ellipse at 16% 78%,#182542 0,transparent 48%),#0e0e17;color:#faf8ff;color-scheme:dark;font:15px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+.bos-join *{box-sizing:border-box}
+.bos-join article{width:min(100%,462px);min-width:0;background:#171520f2;border:1px solid #403a53;box-shadow:0 28px 112px #06041463;border-radius:23px;padding:clamp(20px,6vw,36px);display:grid;gap:18px;overflow-wrap:anywhere}
+.bos-join header,.bos-join .bj-info,.bos-join button,.bos-join a{display:flex;align-items:center;gap:10px}
+.bos-join header b{display:flex;align-items:center;gap:8px;font-size:24px;letter-spacing:-.05em}
+.bos-join header b svg{color:#c3b6ff}
+.bos-join header span{color:#aeb8d1}
+.bos-join header select{margin-inline-start:auto;min-height:38px;padding:5px 8px;cursor:pointer}
+.bos-join h1,.bos-join p{margin:0}
+.bos-join h1{line-height:1.15;letter-spacing:-.03em;font-size:29px}
+.bos-join p,.bos-join small{color:#bfcae1}
+.bos-join p.bj-role{margin-top:-12px;color:#d9ceff;line-height:1.55}
+.bos-join .bj-info{font-size:14px;background:#272338;border-radius:12px;padding:14px}
+.bos-join .bj-info svg{flex:none;color:#a6ebca}
+.bos-join [role=alert]{color:#ffb8b2}
+.bos-join button,.bos-join a,.bos-join input,.bos-join select{font:inherit;width:100%;background:#0f0d17;min-width:0;padding:11px 12px;border:1px solid #554b68;border-radius:12px;color:inherit}
+.bos-join select{width:auto}
+.bos-join form,.bos-join label,.bos-join section{display:grid;gap:12px}
+.bos-join label{min-width:0;gap:6px}
+.bos-join input:focus{border-color:#bca2ff}
+.bos-join :is(input,summary,a,button,select):focus-visible{outline:2px solid #c9b8ff;outline-offset:3px}
+.bos-join button:is(:hover,:focus-visible):not(:disabled){background:#d4cbff}
+.bos-join button:hover:disabled{cursor:wait}
+.bos-join [data-join=claim]{margin-top:7px;line-height:1.4}
+.bos-join [data-join] svg{flex:none}
+.bos-join details:not([data-optional]) summary{display:none}
+.bos-join [data-join]:dir(rtl) svg{transform:rotate(180deg)}
+.bos-join button,.bos-join a{background:#c3b6ff;justify-content:center;text-decoration:none;cursor:pointer;color:#100e1c;border:0;font-weight:600}
+.bos-join button:disabled{opacity:.62}
+.bos-join summary{color:#c3b6ff;cursor:pointer;padding-block:8px}
+.bos-join .bj-code{font-size:31px;font-weight:650;letter-spacing:.16em;text-align:center;font-variant-numeric:tabular-nums}
+
+.bos-join .bj-progress{border-top:1px solid #36415a;padding-top:18px}
+.bos-join .bj-progress strong{display:flex;align-items:center;gap:9px;color:#dacfff;font-size:17px}
+.bos-join .bj-progress[data-activation=active] strong{color:#92f2ce}
+.bos-join .bj-progress[data-activation=closed] strong{color:#ffd4a2}
+.bos-join .bj-progress .bj-code{background:#0d101c;border:1px solid #514773;padding:11px 6px;border-radius:12px;
+  color:#faf8ff;max-width:100%;user-select:all;white-space:nowrap;font-size:clamp(21px,6.6vw,32px);line-height:1.55}
+.bos-join .bj-progress .bj-restore,.bos-join .bj-progress a{background:transparent;color:#ded4ff;font-size:15px}
+@media(prefers-reduced-motion:no-preference){
+ .bj-progress[data-activation=active] strong svg{animation:bj-seal .44s cubic-bezier(.15,.83,.33,1.42)}
+ @keyframes bj-seal{from{transform:scale(.62) rotate(-17deg);opacity:.2}}
+}

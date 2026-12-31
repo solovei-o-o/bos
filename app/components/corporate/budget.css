@@ -1,0 +1,11 @@
+.core-budget .budget-controls,.core-budget .budget-buttons{display:flex;align-items:flex-end;gap:.65rem;flex-wrap:wrap;margin-block:1rem}
+.core-budget .budget-controls label{flex:0 1 30rem}.core-budget .budget-document{border-block:1px solid #453b2a;margin-block:1.1rem;padding-block:1rem}
+.core-budget .budget-document p{margin:.5rem 0}.core-budget .budget-document h3{font-size:1.28rem}
+.core-budget .budget-notes{white-space:pre-wrap}.core-budget .budget-form fieldset{padding:0;margin:1rem 0;border:0;display:grid;gap:1rem;min-width:0}
+.core-budget .budget-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.8rem}
+.core-budget textarea{font:inherit;resize:vertical;border:1px solid #68593f;border-radius:.4rem;background:#171611;color:inherit;padding:.6rem;max-width:100%}
+.core-budget .budget-history{margin-block-start:1.2rem}.core-budget td{font-variant-numeric:tabular-nums}
+
+.core-budget .budget-history summary { min-height:44px; align-content:center; }
+.core-budget .budget-history li span { color:var(--office-muted); }
+.core-budget .budget-controls :is(select,input),.core-budget .budget-grid :is(input,select,textarea) { min-width:0; width:100%; }

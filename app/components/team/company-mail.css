@@ -1,0 +1,68 @@
+.ym .bm-office{container:mail / inline-size;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;--bm-line:var(--edge,color-mix(in srgb,currentColor 14%,transparent));--bm-bg:var(--panel,#151923);--bm-soft:color-mix(in srgb,var(--accent,#9485ef) 10%,transparent)}
+.ym .bm-office :is(h2,p,pre){margin:0;overflow-wrap:anywhere}
+.ym .bm-office h2{font-size:clamp(18px,2.1cqi,23px);line-height:1.28;letter-spacing:-.025em;font-weight:650}
+.ym .bm-office :is(button,input,textarea,select):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ym .bm-office .ym-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;height:auto;white-space:normal;line-height:1.3}
+.ym .bm-office button svg{flex:none}
+.ym .bm-office button:disabled{opacity:.55;cursor:default}
+.ym .bm-tools,.ym .bm-account{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.ym .bm-tools>:is(.bm-brand,h2),.ym .bm-account>div:first-child{margin-inline-end:auto;min-width:0;overflow-wrap:anywhere}
+.ym .bm-brand,.ym .bm-saved{display:flex;align-items:center;gap:9px;color:var(--accent);font-weight:550}
+.ym .bm-office :is(.bm-warn,.bm-saved){padding:12px 14px;border:1px solid currentColor;border-radius:12px;font-size:14px;line-height:1.45}
+.ym .bm-office .bm-saved{color:light-dark(#116949,#79e6c1)}
+.ym .bm-office .bm-warn{color:light-dark(#992a16,#ffad97)}
+.ym .bm-section,.ym .bm-panel{border:1px solid var(--bm-line);background:var(--bm-bg);border-radius:18px;min-width:0}
+.ym .bm-section{padding:clamp(14px,2cqi,24px);display:grid;gap:16px}
+.ym .bm-section p,.ym .bm-empty p{font-size:14px;line-height:1.55;color:var(--muted)}
+.ym .bm-office :is(input,textarea,select){border-radius:11px;width:100%;min-width:0;max-width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--bm-line);background:var(--inset,transparent);color:var(--ink);font:inherit;font-size:15px;line-height:1.45;box-sizing:border-box}
+.ym .bm-office textarea{resize:vertical;min-height:150px;max-height:58dvh;overflow-wrap:anywhere}
+.ym .bm-office [readonly],.ym .bm-write select:disabled{background:transparent;opacity:1;border-color:transparent;padding-inline:0}
+.ym .bm-section label,.ym .bm-account>div{display:grid;gap:6px;min-width:0;font-size:14px}
+.ym .bm-account{border-top:1px solid var(--bm-line);padding-top:14px}
+.ym .bm-account small{display:block;color:var(--muted);font-size:13px}
+.ym .bm-alias{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;align-items:end;gap:12px}
+.ym .bm-alias label>span{display:flex;gap:5px;align-items:center}
+.ym .bm-alias bdi{color:var(--muted);overflow-wrap:anywhere}
+.ym .bm-pill{display:inline-flex;border-radius:20px;align-items:center;font-size:12px;line-height:1.45;padding:3px 9px;color:var(--muted);background:var(--bm-soft)}
+.ym .bm-pill[data-on=true]{color:var(--accent);font-weight:600}
+.ym .bm-panel{display:grid;grid-template-columns:minmax(330px,36%) minmax(0,1fr);min-height:clamp(310px,55dvh,780px);overflow:hidden}
+.ym .bm-panel>aside,.ym .bm-panel>article{display:flex;flex-direction:column;position:static;gap:14px;min-width:0;padding:16px;align-self:stretch;width:auto;height:auto}
+.ym .bm-panel>aside{border-inline-end:1px solid var(--bm-line);padding:12px;background:color-mix(in srgb,currentColor 2%,transparent)}
+.ym .bm-panel>aside nav{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.ym .bm-panel>aside nav button,.ym .bm-letter{display:flex;align-items:center;gap:6px;background:none;color:var(--muted);font-size:13px;font-weight:500;line-height:1.3;padding:10px;border:0;border-radius:10px;min-height:38px;cursor:pointer}
+.ym .bm-panel>aside nav button[aria-pressed=true],.ym .bm-office .bm-tools [aria-pressed=true]{color:var(--accent);background:var(--bm-soft)}
+.ym .bm-scroll{min-width:0;max-height:65dvh;overflow-y:auto;overscroll-behavior:contain;padding:2px;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.ym .bm-office .bm-letter{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;width:100%;text-align:start;font-size:14px;line-height:1.45;padding:12px 10px}
+.ym .bm-letter>div{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.ym .bm-letter time{flex:none;font-size:12px}
+.ym .bm-letter :is(bdi,strong,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;display:block}
+.ym .bm-letter strong{color:var(--ink);font-weight:500}
+.ym .bm-letter small{font-size:13px}
+.ym .bm-letter[data-unread=true] strong{font-weight:700}
+.ym .bm-letter[data-unread=true]>div::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none}
+.ym .bm-letter[data-unread=true] bdi{margin-inline-end:auto;color:var(--accent)}
+.ym .bm-panel>aside :is(button:hover,button.bm-letter[aria-pressed=true]){background:var(--bm-soft);color:var(--ink)}
+.ym .bm-empty{margin:auto;min-height:130px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--muted);padding:12px;overflow-wrap:anywhere;max-width:100%}
+.ym .bm-empty svg{color:var(--accent)}
+.ym .bm-head{display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--bm-line);padding:10px 0 16px}
+.ym .bm-head :is(h2,strong,p){flex-basis:100%;overflow-wrap:anywhere}
+.ym .bm-head p,.ym .bm-head time{font-size:13px;color:var(--muted);line-height:1.5;text-align:start}
+.ym .bm-office .bm-message{padding:0;background:none;color:inherit;font:inherit;white-space:pre-wrap;line-height:1.65;overflow-wrap:anywhere;max-height:60dvh;overflow:auto;tab-size:4;unicode-bidi:plaintext}
+.ym .bm-files button{max-width:100%;overflow-wrap:anywhere;font-size:13px;text-align:start}
+.ym .bm-files small{white-space:nowrap}
+@container mail (max-width:800px){
+ .ym .bm-panel,.ym .bm-alias{grid-template-columns:minmax(0,1fr)}
+ .ym .bm-panel[data-reading=false]>article,.ym .bm-panel[data-reading=true]>aside{display:none}
+ .ym .bm-panel>aside{border:0}
+ .ym .bm-office :is(input,textarea,select){font-size:16px}
+ .ym .bm-panel>article{padding:12px}
+ .ym .bm-office .bm-tools .ym-btn{min-height:42px;font-size:13px;padding:10px}
+ .ym .bm-office .bm-message{max-height:none;overflow:visible}
+ .ym .bm-panel{min-height:260px}
+}
+@container mail (max-width:480px){
+ .ym .bm-brand{flex-basis:100%}
+ .ym .bm-panel>aside nav button{gap:4px;font-size:12px;padding:8px}
+ .ym .bm-panel>aside nav button svg{display:none}
+ .ym .bm-account>div:first-child{flex-basis:100%}
+}

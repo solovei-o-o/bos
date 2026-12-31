@@ -1,0 +1,28 @@
+.ym.ya .bn-return{display:grid;gap:10px;padding:16px 19px 14px;min-width:0;line-height:1.42;background:linear-gradient(100deg,color-mix(in srgb,var(--glow) 8%,var(--panel)),var(--panel));border-top:1px solid var(--edge);container:brief / inline-size}
+.ym.ya .bn-return header{display:flex;gap:9px;align-items:center;min-width:0}
+.ym.ya .bn-return header>svg{flex:none;color:var(--accent)}
+.ym.ya .bn-return strong{flex:1;min-width:0;overflow-wrap:anywhere;font-size:clamp(17px,4cqi,22px);font-weight:660;letter-spacing:-.02em}
+.ym.ya .bn-return p{font-size:15px;color:var(--muted);margin:0}
+.ym.ya .bn-return header label{position:relative;display:inline-flex;flex:none;align-items:center;color:var(--muted);gap:6px;padding:6px 10px;border-radius:10px;border:1px solid var(--edge);font-size:13px}
+.ym.ya .bn-return select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.ym.ya .bn-return label:focus-within{outline:2px solid var(--accent)}
+.ym.ya .bn-return :is(.bn-numbers,.bn-pace){display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.ym.ya .bn-return :is(.bn-numbers,.bn-pace) button,.ym.ya .bn-return .bn-focus{display:inline-flex;gap:6px;align-items:center;min-height:36px;padding:6px 10px;border-radius:10px;color:var(--muted);background:var(--inset);font-size:14px;font-weight:500}
+.ym.ya .bn-return .bn-numbers b{font-variant-numeric:tabular-nums;color:var(--ink)}
+.ym.ya .bn-return .bn-pace button{background:transparent;border:1px solid var(--edge)}
+.ym.ya .bn-return :is(.bn-numbers,.bn-pace) button:is(:hover,[aria-pressed=true]){color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel));border-color:var(--accent)}
+.ym.ya .bn-return .bn-focus{justify-content:flex-start;color:var(--ink);text-align:start;overflow-wrap:anywhere}
+.ym.ya .bn-return .bn-focus b{color:var(--green);margin-inline-end:5px}
+.ym.ya .bn-return .bn-details{display:grid;gap:7px;color:var(--muted)}
+.ym.ya .bn-return .bn-details button{display:flex;align-items:baseline;min-height:37px;line-height:1.5;text-align:start;gap:12px;border-block-end:1px solid var(--edge);padding:6px 0;color:var(--ink)}
+.ym.ya .bn-return .bn-details time{color:var(--muted);font-variant-numeric:tabular-nums;flex:none;font-size:13px}
+.ym.ya .bn-return .bn-details bdi{overflow-wrap:anywhere}
+.ym.ya .bn-return[data-layout=detail] :is(button,p,strong,small){font-size:16px;line-height:1.55}
+.ym.ya .bn-return[data-layout=detail] strong{font-size:21px}
+.ym.ya .bn-return[data-layout=detail] button{min-height:44px}
+.ym.ya .bn-return[data-layout=detail] .bn-expand{display:none}
+.ym.ya .bn-return[data-layout=detail] .bn-details time{font-size:15px}
+.ym.ya .ag-hero:has(.bn-return:is([data-layout=detail],[data-pace=slow])) :is(.ax-pilot,.ax-pilot *, .ax-stars){animation:none!important}
+@container brief (max-width:420px){.ym.ya .bn-return header label span{display:none}.ym.ya .bn-return .bn-details button{flex-direction:column;gap:4px}.ym.ya .bn-return :is(.bn-pace,.bn-numbers) button{min-height:42px;padding-inline:9px}}
+@media (prefers-reduced-motion:no-preference){.ym.ya[data-motion=true] .bn-return .bn-details{animation:bn-open .18s ease-out both}}
+@keyframes bn-open{from{transform:translateY(-4px);opacity:.35}to{transform:none;opacity:1}}

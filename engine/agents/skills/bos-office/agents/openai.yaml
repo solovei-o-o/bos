@@ -1,0 +1,4 @@
+interface:
+  display_name: "bOS Office"
+  short_description: "Use a paired bOS office within your role"
+  default_prompt: "Use $bos-office to show my task counts in my current company."

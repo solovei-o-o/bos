@@ -1,0 +1,33 @@
+.bs .bc-prompt{border-color:color-mix(in srgb,var(--bs-accent) 45%,var(--bs-line));background:var(--bs-wash);max-height:34dvh;overflow:auto}
+.bs .bc-prompt p{max-height:15dvh;overflow:auto;font-size:14px}
+.bs .bc-care,.bs .bc-prompt,.bs .bc-care>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.bs .bc-care>nav{flex-wrap:wrap;padding:0;gap:5px 3px}
+.bs .bc-care form>.bs-tabs,.bs .bt>nav.bs-tabs{flex-wrap:wrap}
+.bs .bc-care .bc-entry p{font-size:14px;line-height:1.5}
+.bs .bc-care .bc-entry{gap:10px}
+.bs .bc-care .bc-empty{font-size:14px;color:var(--bs-dim);padding:10px 0}
+.bs .bc-care button.bc-amount{display:grid;gap:6px;padding:16px;text-align:start;justify-content:start}
+.bs .bc-care .bc-amount strong,.bs .bc-watch strong,.bs .bc-lab strong{font-variant-numeric:tabular-nums;font-size:clamp(16px,3cqi,20px);letter-spacing:-.04em}
+.bs .bc-care .bc-amount span{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500}
+.bs .bc-care .bc-watch{border-color:var(--bs-good)}
+.bs .bc-lab input[type=range]{flex:1 1 90px;min-width:0;width:100%;padding-inline:0;accent-color:var(--bs-accent)}
+.bs .bc-lab label input[type=range]{flex:none}
+.bs .bc-lab svg[role=img]{display:block;width:100%;max-height:200px}
+.bs .bc-lab summary{cursor:pointer;font-size:14px}
+.bs .bc-lab small{font-variant-numeric:tabular-nums}
+.bs .bc-care .bs-between{overflow-wrap:anywhere}
+@container (max-width:440px){
+  .bs .bc-accounts>.bs-pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .bs .bc-care button.bc-amount{padding:10px 7px}
+  .bs .bc-care .bc-amount span{font-size:11px}
+  .bs .bc-care .bc-amount svg{display:none}
+  .bs .bc-care .bc-amount strong{font-size:15px}
+  .bs .bs-room>nav.bs-switch:has([data-bs=care]) button>span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+}
+.bs .bc-mirror{display:flex;flex-wrap:wrap;gap:13px;align-items:flex-start;padding:9px 0}
+.bs .bc-mirror .bs-compact{flex:1 1 185px}
+.bs .bc-mirror-screen{position:relative;background:var(--bs-base);border:2px solid var(--bs-line);border-radius:8px;width:min(245px,98%);aspect-ratio:1.48;overflow:hidden}
+.bs .bc-mirror-screen[data-phone=true]{width:106px;aspect-ratio:.55}
+.bs .bc-mirror-screen i{position:absolute;background:var(--bs-soft);display:grid;place-content:center;font:9px system-ui;color:var(--bs-dim);border:1px solid var(--bs-base);border-radius:3px}
+.bs .bc-mirror-screen i[data-lit=true]{background:var(--bs-accent);color:var(--bs-on);outline:2px solid var(--bs-good)}
+.bs .bc-mirror .bs-row button{min-height:32px;padding-inline:8px}

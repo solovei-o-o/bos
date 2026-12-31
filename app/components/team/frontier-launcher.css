@@ -1,0 +1,21 @@
+.ym.ya .ym-top .bf-launch{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;
+  border-radius:11px;min-height:36px;padding:0 11px;font-size:14px;letter-spacing:-.025em;font-weight:650;
+  color:var(--accent);background:var(--wash);border:1px solid color-mix(in srgb,var(--accent) 20%,transparent)
+}
+.ym.ya .ym-top .bf-launch:is(:hover,:focus-visible){background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.ym.ya .bf-launch b{position:absolute;top:-5px;inset-inline-end:-6px;font-size:11px;line-height:18px;min-width:18px;
+  padding:0 4px;border-radius:10px;color:var(--accent-ink);background:var(--accent);box-shadow:0 0 0 2px var(--bg)}
+.ym.ya .bf-loading{position:fixed;z-index:99;top:18px;inset-inline:0;margin:auto;display:flex;gap:8px;
+  width:max-content;border-radius:99px;background:var(--panel);border:1px solid var(--edge);color:var(--accent);padding:10px 16px}
+@media(max-width:1180px){
+  .ym.ya .ym-top .bf-launch{padding:0;width:36px}
+  .ym.ya .ym-top .bf-launch span{display:none}
+}
+@media(max-width:620px){
+  .ym.ya .ym-top:has(.bf-launch) .ym-sync{display:none}
+  .ym.ya .ym-top .bf-launch{border-color:transparent;background:transparent;min-height:38px}
+}
+@media(max-width:390px){
+  .ym.ya .ym-top:has(.bf-launch) .ya-phone-logo{font-size:13px}
+}

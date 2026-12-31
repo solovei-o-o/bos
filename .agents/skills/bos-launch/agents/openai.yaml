@@ -1,0 +1,4 @@
+interface:
+  display_name: "bOS Workspace"
+  short_description: "Launch a private bOS office or join an existing one"
+  default_prompt: "Use $bos-launch to set up bOS for my ChatGPT workspace."

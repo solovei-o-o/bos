@@ -1,0 +1,48 @@
+{
+  "apps": {
+    "gmail": {
+      "id": "connector_2128aebfecb84f64a069897515042a44",
+      "required": false
+    },
+    "google-drive": {
+      "id": "connector_5f3c8c41a1e54ad7a76272c89e2554fa",
+      "required": false
+    },
+    "google-calendar": {
+      "id": "connector_947e0d954944416db111db556030eea6",
+      "required": false
+    },
+    "github": {
+      "id": "connector_76869538009648d5b282a4bb21c3d157",
+      "required": false
+    },
+    "icloud-calendar": {
+      "id": "connector_6a99cb684648819088fe4d6a0e373614",
+      "required": false
+    },
+    "slack": {
+      "id": "asdk_app_69a1d78e929881919bba0dbda1f6436d",
+      "required": false
+    },
+    "cloudflare": {
+      "id": "asdk_app_6abc2a9552748191b465859a06e90da3",
+      "required": false
+    },
+    "icloud-mail": {
+      "id": "connector_6a99cb6846448190875813bf1e8e5504",
+      "required": false
+    },
+    "sharepoint": {
+      "id": "connector_1e4f6a44acf14e3ca1d96672f8c945bc",
+      "required": false
+    },
+    "outlook-email": {
+      "id": "connector_4aaab2856305417b993eca9a216aaf6e",
+      "required": false
+    },
+    "ads-manager": {
+      "id": "connector_openai_ads_manager",
+      "required": false
+    }
+  }
+}

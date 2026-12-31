@@ -1,0 +1,11 @@
+.core-goals{max-width:76rem}.goal-card,.goal-create{background:var(--co-panel,#1a1b1d);border:1px solid var(--co-line,#393936);border-radius:.75rem;padding:clamp(1rem,2vw,1.65rem);margin-block:1rem}.goal-card h3{font-size:1.25rem;margin:.35rem 0}.goal-card>p,.goal-card .goal-stats{margin:.65rem 0;white-space:pre-line}.goal-card progress{display:block;width:min(100%,24rem);height:.62rem;accent-color:var(--co-accent,#ebce86);margin:.5rem 0}.goal-stats{display:flex;flex-wrap:wrap;gap:.5rem 1.3rem}.goal-risk{color:#f5c88b}.goal-form label{display:grid;gap:.3rem}.core-goals summary{cursor:pointer}.goal-card>small{color:#c8c1b3}.goal-card details{margin-top:.7rem}
+
+.goal-card progress {
+  appearance:none; border:0; border-radius:1rem; overflow:hidden; background:var(--office-raised);
+}
+.goal-card progress::-webkit-progress-bar { background:var(--office-raised); }
+.goal-card progress::-webkit-progress-value { border-radius:1rem; background:var(--office-gold); }
+.goal-card progress::-moz-progress-bar { border-radius:1rem; background:var(--office-gold); }
+.goal-card .goal-risk { color:var(--office-gold); }
+.core-goals .goal-create { padding-block:.35rem; }
+.core-goals .goal-card :is(p,.goal-stats) > a { display:inline-flex; min-height:44px; align-items:center; gap:.24em; }

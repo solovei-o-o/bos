@@ -1,0 +1,36 @@
+.core-planning{color:var(--lux-text,#f0eae0);font-size:1rem;min-width:0}.core-planning .plan-header,.plan-month-nav{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}.core-planning h2,.core-planning h3{margin-block:.85rem}.core-planning h4{font-size:1.12rem;margin:.35rem 0}.core-planning button,.core-planning input,.core-planning textarea,.core-planning select{color:inherit;background:#171612;border:1px solid #61583f;border-radius:.35rem;padding:.6rem .75rem;font:inherit;max-width:100%}.core-planning button{cursor:pointer;font-size:.9rem;font-weight:550}.core-planning button:disabled{opacity:.55;cursor:auto}.core-planning button:hover:enabled,.core-planning summary:hover{border-color:#c1a46b}.core-planning .plan-action{background:#c0a16b;color:#171510}.core-planning fieldset{display:flex;gap:.75rem;align-items:end;flex-wrap:wrap;border:0;padding:0;min-width:0;margin:0}.core-planning .plan-form{margin:.8rem 0}.core-planning .plan-field{display:grid;gap:.3rem;min-width:0;flex:1 1 9rem}.core-planning .plan-field:has(textarea){flex-basis:100%}.plan-field span,.core-planning small,.plan-entry-date,.plan-kpis dt{font-size:.875rem;color:#c7bda9}.plan-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));border-block:1px solid #514634;padding:1rem 0;margin:1.2rem 0;gap:1rem}.plan-kpis dd{font-size:1.65rem;color:#dfc18c;margin:0;font-variant-numeric:tabular-nums}.plan-tools{display:grid;gap:.6rem}.plan-tools details{border:1px solid #524735;border-radius:.35rem;padding:.75rem}.plan-tools summary{cursor:pointer;color:#e1c18c;font-weight:600}.plan-nodeforms form+form{border-block-start:1px solid #4b4335;padding-block-start:1rem}.plan-entry{display:grid;grid-template-columns:minmax(6.8rem,auto) 1fr;border-top:1px solid #473f32;padding:1rem 0;gap:1rem;overflow-wrap:anywhere}.plan-entry-date{display:flex;flex-direction:column}.plan-entry p{margin:.4rem 0}.plan-text{white-space:pre-wrap}.plan-entry button{margin-block-start:.45rem}.core-planning :focus-visible{outline:2px solid #edcd93;outline-offset:2px}@media(max-width:550px){.plan-entry{grid-template-columns:1fr;gap:.3rem}.core-planning .plan-field{flex-basis:calc(50% - 1rem)}.plan-entry-date{flex-direction:row;gap:.3rem}.core-planning .plan-form button{flex:1 1 auto}}
+.plan-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.25rem;margin-block:1rem}.plan-calendar>small{text-align:center;color:#c7bda9}.core-planning .plan-calendar button{display:flex;align-items:center;justify-content:space-between;min-height:2.7rem;padding:.45rem;text-align:start;font-variant-numeric:tabular-nums;background:#13120f;border-color:#383329}.core-planning .plan-calendar button.has-entries{border-color:#a98e5c}.plan-calendar button small{color:#edc885}.core-planning .plan-calendar button:hover{background:#272217}
+
+.core-planning .plan-field,.core-planning .goal-form label {
+  min-width:0; grid-template-columns:minmax(0,1fr);
+}
+.core-planning .plan-field :is(input,select,textarea),.core-planning .goal-form :is(input,select,textarea) {
+  width:100%; min-width:0; min-height:44px; border-radius:.65rem; border-color:var(--office-line);
+}
+.plan-period-tools,.plan-month-control,.plan-range-control { display:flex; align-items:stretch; gap:.35rem; }
+.plan-period-tools { flex-wrap:wrap; gap:.5rem 1rem; }
+.core-planning .plan-month-control button,.core-planning .plan-range-control button { min-height:44px; border-radius:.65rem; }
+.plan-month-control button[aria-label] { min-width:44px; }
+.plan-month-control span[aria-hidden] { line-height:1; font-size:1.2em; }
+[dir=rtl] .plan-month-control span[aria-hidden] { transform:scaleX(-1); }
+.core-planning .plan-kpis { border-color:var(--office-line); }
+.core-planning .plan-kpis dd,.plan-tools summary { color:var(--office-gold); }
+.plan-kpis dt,.plan-entry-date,.plan-field > span,.core-planning .plan-calendar > small { color:var(--office-muted); }
+.core-planning .plan-tools details { padding:.1rem .8rem; border-color:var(--office-line); border-radius:.75rem; background:var(--office-surface); }
+.plan-tools summary,.core-goals summary { min-height:44px; align-content:center; }
+.plan-calendar { gap:.22rem; }
+.core-planning .plan-calendar button { min-width:0; min-height:44px; padding:.25rem; gap:.1rem; border-radius:.45rem; }
+.core-planning .plan-calendar button.has-entries { border-color:var(--office-gold); }
+.core-planning .plan-calendar button small { color:var(--office-gold); }
+.core-planning .plan-entry { border-color:var(--office-line); }
+.core-planning .plan-entry a { display:inline-flex; align-items:center; min-height:44px; }
+@media(max-width:550px) {
+ .plan-period-tools { width:100%; }
+ .plan-period-tools > div { display:grid; width:100%; }
+ .plan-month-control { grid-template-columns:44px minmax(0,1fr) 44px; }
+ .plan-range-control { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .core-planning > .plan-form fieldset { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
+ .core-planning > .plan-form fieldset > :last-child { grid-column:1/-1; }
+ .core-planning .plan-calendar button { flex-direction:column; justify-content:center; line-height:1.05; }
+ .core-planning .plan-calendar button small { font-size:.72rem; }
+}

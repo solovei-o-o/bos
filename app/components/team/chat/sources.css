@@ -1,0 +1,33 @@
+.ym.ya .im-source-panel {flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--im-panel)}
+.ym.ya .im-source-settings {width:100%;max-width:640px;align-self:center;display:flex;flex-direction:column;gap:7px;overflow:auto;padding:10px clamp(10px,3vw,26px) 24px;overscroll-behavior:contain;scrollbar-width:thin}
+.ym.ya .im-source-settings .im-list-top {position:sticky;top:-10px;background:var(--im-panel);z-index:1;border-bottom:1px solid var(--edge)}
+.ym.ya .im-source-settings .bt-nav {display:flex;align-items:center;gap:12px;min-height:48px;padding-inline:14px;border-radius:13px;font-weight:600}
+.ym.ya .im-source-settings .bt-nav:hover {background:var(--inset)}
+.ym.ya .im-remote,.ym.ya .im-foreign {--service:light-dark(#077399,#69cefa)}
+.ym.ya [data-provider=slack]:is(.im-remote,.im-foreign) {--service:light-dark(#8a3978,#f1a8dc)}
+.ym.ya .im-provider {flex:none;display:grid;place-items:center;inline-size:41px;aspect-ratio:1;border-radius:50%;background:color-mix(in srgb,var(--service) 14%,transparent);color:var(--service)}
+.ym.ya .im-remote .im-glance bdi {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ym.ya .im-remote .im-glance em {font-style:normal;color:var(--service)}
+.ym.ya .im-remote>.ym-icon {position:absolute;inset-inline-end:2px;inset-block-end:2px;width:31px;height:31px;z-index:1}
+.ym.ya .im-remote .im-glance>span:last-child {padding-inline-end:24px}
+.ym.ya .im-link-dialog {display:flex;flex-direction:column;gap:10px;min-width:0;padding:16px 20px 22px}
+.ym.ya .im-link-dialog p {font-size:14px;line-height:1.5;color:var(--muted);margin:0 0 5px}
+.ym.ya .im-link-dialog .ym-btn {min-height:40px;height:auto;white-space:normal;overflow-wrap:anywhere}
+.ym.ya .im-link-row {display:grid;grid-template-columns:minmax(0,1fr) minmax(95px,auto);gap:2px 10px;padding-block:10px;border-block-start:1px solid var(--edge);align-items:center}
+.ym.ya .im-link-row small {grid-column:1;color:var(--muted)}
+.ym.ya .im-link-row .ym-btn {grid-row:1/3;grid-column:2;max-width:160px}
+.ym.ya .im-link-row .ym-link {text-align:start;overflow-wrap:anywhere}
+.ym.ya .im-foreign {display:block;width:fit-content;align-self:flex-start;max-width:min(88%,620px);border-radius:14px;padding:9px 13px;margin-block:4px;overflow-wrap:anywhere;font-size:14px;background:var(--panel);border-inline-start:3px solid var(--service)}
+.ym.ya .im-foreign[data-mine=true] {align-self:flex-end;margin-inline-start:auto}
+.ym.ya .im-foreign p {margin:3px 0;white-space:pre-wrap;line-height:1.48}
+.ym.ya .im-foreign button {display:inline-flex;align-items:center;gap:6px;color:var(--service);font-size:12px;min-height:28px}
+.ym.ya .im-foreign button:first-child {display:flex;text-align:start;font-weight:600}
+.ym.ya .im-foreign time {font-size:11px;color:var(--muted);margin-inline-end:6px}
+.ym.ya .im-foreign>bdi {font-weight:600;font-size:13px}
+.ym.ya .im-heading .im-paired {color:var(--accent)}
+.ym.ya .im-route {display:flex;gap:6px;padding:3px 8px;align-items:center;overflow:auto;scrollbar-width:thin;font-size:12px}
+.ym.ya .im-route>* {flex:none;max-width:56%;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;padding:5px 9px;border-radius:9px;color:var(--muted);background:var(--inset)}
+.ym.ya .im-route strong {color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.ym.ya .im-sources-add {display:grid;place-items:center}
+.ym.ya .im-source-panel .bt-thread textarea {font-size:16px}
+@media (max-width:440px) {.ym.ya .im-route>* {max-width:46%}.ym.ya .im-link-dialog {padding:13px}}

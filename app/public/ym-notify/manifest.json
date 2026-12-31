@@ -1,0 +1,15 @@
+{
+  "id": "/crm",
+  "start_url": "/crm",
+  "scope": "/",
+  "name": "Workspace bOS",
+  "short_name": "Workspace bOS",
+  "display": "standalone",
+  "theme_color": "#121522",
+  "background_color": "#0b0d14",
+  "icons": [
+    {"src": "/ym-notify/ym-192.png", "type": "image/png", "sizes": "192x192"},
+    {"src": "/ym-notify/ym-512.png", "type": "image/png", "sizes": "512x512"},
+    {"src": "/ym-notify/mark.svg", "type": "image/svg+xml", "sizes": "any"}
+  ]
+}

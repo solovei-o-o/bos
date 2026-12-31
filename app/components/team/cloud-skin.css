@@ -1,0 +1,211 @@
+/* A single set of touch targets, surfaces and type for both Cloud routes.
+   Scope the palette so offline offices and a company's own colours survive. */
+:is(.desk,.ym.ya[data-office]){
+  --bos-periwinkle:#b7abff;
+  --bos-height:66px;
+  --bos-line:color-mix(in srgb,var(--ink) 5%,var(--nav));
+  --bos-wash:color-mix(in srgb,var(--accent) 12%,transparent);
+  --bos-border:color-mix(in srgb,var(--accent) 26%,transparent);
+  --bos-over:color-mix(in srgb,var(--ink) 5%,transparent);
+  font-family:Geist,Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  font-variant-numeric:tabular-nums;
+}
+html:not([data-office-theme=light]) .ym.ya[data-office],.desk[data-route]{
+  --bg:#0e1019;--nav:#111420;--edge:#282d3c;--panel:#161a27;--inset:#1e2332;
+  --ink:#f4f5ff;--muted:#a9b1c9;--dim:#94a1bd;
+  --ice:#92dbff;--green:#73e0c3;--glow:#9286ff;
+}
+.desk[data-route]{--accent:var(--bos-periwinkle);--accent-ink:#191634;--hover:var(--inset);--rail:var(--nav);--surface:var(--panel);--mint:var(--green)}
+.ym.ya[data-office]{--gutter:clamp(22px,2.7vw,50px)}
+.ym.ya[data-office] .ym-sidebar,.desk .side{background:var(--nav);box-shadow:none}
+.ym.ya[data-office] .ym-top,.desk .top{
+  background:color-mix(in srgb,var(--bg) 95%,var(--nav));border-color:var(--edge);box-shadow:none
+}
+.ym.ya[data-office] .ym-top .ya-search,.desk .top .search{
+  background:color-mix(in srgb,var(--ink) 3%,var(--bg));border-color:var(--edge);border-radius:13px;
+  font-size:14px;min-height:38px;letter-spacing:-.012em;font-weight:450;color:var(--muted)
+}
+.ym.ya[data-office] .ym-top .ya-search:hover,.desk .top .search:hover{border-color:var(--bos-border);color:var(--ink)}
+.desk .side .brand{min-height:40px}
+.desk .open-brand{display:flex;align-items:center;gap:10px;text-align:start;padding:0;flex:1}
+.ym.ya[data-office] .ym-brand i,.desk .open-brand i{
+  color:#171537;display:grid;place-items:center;box-sizing:border-box;flex:none;
+  width:35px;height:35px;border-radius:12px;border:1px solid #e8deff55;
+  background:linear-gradient(145deg,#e1daff,#b9aaff 54%,#96c4fd);
+  box-shadow:inset 0 1px 3px #ffffff30,0 3px 16px #817eff17;
+  font-weight:750;font-size:16px;line-height:1;font-style:normal
+}
+.ym.ya[data-office] .ym-brand:hover i,.desk .open-brand:hover i{box-shadow:0 0 0 4px var(--bos-wash)}
+.ym.ya[data-office] .ym-brand strong,.desk .open-brand b{
+  font-size:15px;letter-spacing:-.025em;font-weight:650;line-height:1.45
+}
+.ym.ya[data-office] .ym-brand .ax-release,.desk .open-brand small{
+  display:block;color:var(--muted);font-size:11px;letter-spacing:.02em;line-height:1.45;font-weight:490;text-transform:none
+}
+.ym.ya[data-office] .ym-sidebar .ym-nav-title,.desk .side h4{
+  font-size:11px;letter-spacing:.07em;color:var(--dim);line-height:1.3;font-weight:610
+}
+.desk .side h4{margin-top:13px}
+.desk .side .bos-portal+nav>h4:first-child{margin-block-start:0}
+.desk .side>.bos-portal{margin-block-end:-6px}
+@media(min-height:461px){.ym.ya[data-office] .ym-sidebar>.bos-portal{margin-block-start:13px}}
+.ym.ya[data-office] .ym-sidebar>nav,.desk .side>nav{scroll-padding-block:12px}
+@media (max-height:460px){
+  .ym.ya[data-office] .ym-sidebar,.desk .side{gap:4px;padding-block:6px}
+  .ym.ya[data-office] .ym-sidebar>.bos-portal,.desk .side>.bos-portal{padding-block-end:3px;margin-block:0;gap:0}
+  .ym.ya[data-office] .ym-sidebar>.ym-between{margin-block:0}
+}
+@media (max-height:325px){
+  .ym.ya[data-office] .ym-sidebar,.desk .side{overflow:auto}
+  .ym.ya[data-office] .ym-sidebar>nav,.desk .side>nav{min-height:130px}
+}
+.ym.ya[data-office] .ym-sidebar nav>button:not(.ya-expand),.desk nav .nav-item{
+  font-weight:520;font-size:14px;min-height:42px;border-radius:12px;letter-spacing:-.01em
+}
+.ym.ya[data-office] .ym-sidebar nav>button:not([aria-current=page],.ya-expand),.desk .side .nav-item:not([aria-current=page]){color:var(--muted)}
+.ym.ya[data-office] .ym-sidebar nav>button:not([aria-current=page]):hover,.desk .side .nav-item:not([aria-current=page]):hover{
+  background:var(--bos-over);color:var(--ink)
+}
+.ym.ya[data-office] .ym-sidebar nav>button[aria-current=page],.desk .side .nav-item[aria-current=page]{
+  color:var(--accent);background:var(--bos-wash);box-shadow:inset 0 0 0 1px var(--bos-border)
+}
+.desk .side .n-aio{margin-block-start:0}
+.desk[data-slim=true] .open-brand{justify-content:center}
+.ym.ya[data-office] .ym-page-heading h1{font-weight:655;letter-spacing:-.044em}
+.ym.ya[data-office] .ym-panel{box-shadow:0 4px 20px #00000005}
+.ym.ya[data-office] :is(.ym-btn,.ym-icon),.desk :is(button,input,textarea,select){-webkit-tap-highlight-color:transparent}
+:is(.desk,.ym.ya[data-office]) .bos-portal .portal-start:focus-visible,
+:is(.desk,.ym.ya[data-office]) .bos-portal .portal-option:focus-visible{
+  outline:2px solid var(--accent);outline-offset:-2px
+}
+@media(min-width:761px){
+  .ym.ya[data-office] .ym-top,.desk .top{height:var(--bos-height);min-height:var(--bos-height)}
+  .ym.ya[data-office] .ym-sidebar nav{padding-top:2px}
+  .ym.ya[data-office] .ym-inner{padding-top:26px}
+}
+@media(min-width:761px) and (max-width:1190px){
+  .desk .open-brand{justify-content:center}
+}
+@media(prefers-reduced-motion:no-preference){
+ .ym.ya[data-office]:not([data-motion=false]) .ym-inner>.ym-page-heading{animation:bos-area-in .17s ease-out both}
+ @keyframes bos-area-in{from{opacity:.55;transform:translateY(3px)}to{opacity:1;transform:none}}
+}
+
+/* This is the same query and time window as the default replay in Cloud. */
+.ym.ya[data-office] .ym-home-agent{background:var(--panel);border-color:var(--edge)}
+.ym.ya[data-office] .ym-home-agent>.aj{grid-template-rows:auto auto}
+.ym.ya[data-office] .ym-home-agent .ax-ribbon{border-radius:20px 20px 0 0}
+.ym.ya .bos-day-now{
+  display:flex;flex-direction:column;justify-content:center;gap:12px;padding:14px 18px 17px;border-top:1px solid var(--edge);
+  min-width:0;align-self:stretch;color:var(--ink);font-size:13px;font-weight:450
+}
+.ym.ya .bos-day-now header,.ym.ya .bos-day-now footer{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.ym.ya .bos-day-now header :is(svg,b){color:var(--accent)}
+.ym.ya .bos-day-now header strong{font-size:14px;letter-spacing:-.02em}
+.ym.ya .bos-day-now header span,.ym.ya .bos-day-now time,.ym.ya .bos-day-now p{color:var(--muted);font-size:12px}
+.ym.ya .bos-day-now header b{background:var(--bos-wash);padding:2px 8px;border-radius:20px;font-variant-numeric:tabular-nums}
+.ym.ya .bos-day-now header .ym-icon{margin-inline-start:auto;width:32px;height:32px}
+.ym.ya .bos-day-now ol{list-style:none;padding:0;display:grid;gap:5px;margin:0}
+.ym.ya .bos-day-now li{display:grid;align-items:center;grid-template-columns:20px minmax(0,20%) 1fr auto;gap:8px;min-height:31px}
+.ym.ya .bos-day-now li :is(bdi,span){overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ym.ya .bos-day-now li bdi{font-weight:550;font-size:12.5px}
+.ym.ya .bos-day-now li span{color:var(--muted);font-size:12.5px}
+.ym.ya .bos-day-now li svg{color:var(--ice)}
+.ym.ya .bos-day-now li[data-agent=true] svg{color:var(--accent)}
+.ym.ya .bos-day-now time{justify-self:end;font-size:11.5px}
+.ym.ya .bos-day-now footer{gap:9px 16px}
+.ym.ya .bos-day-now footer button{font-size:12.5px;padding-block:6px;min-height:35px}
+.ym.ya .bos-day-now footer .ym-btn{color:var(--accent);border-color:var(--bos-border);background:var(--bos-wash)}
+.ym.ya .bos-day-now footer .ym-btn:hover{color:var(--accent-ink);background:var(--accent)}
+.ym.ya .bos-day-now footer .ym-link{color:var(--muted)}
+.ym.ya .bos-day-now footer .ym-link:hover{color:var(--ink)}
+.bos-day-skeleton{display:grid;gap:13px}
+.bos-day-skeleton i{height:9px;background:var(--inset);border-radius:4px;width:90%}
+.bos-day-skeleton i:last-child{width:63%}
+@container home (max-width:535px){
+ .ym.ya .bos-day-now{padding-inline:13px}
+ .ym.ya .bos-day-now li{gap:1px 5px;grid-template-columns:20px 1fr auto}
+ .ym.ya .bos-day-now li span{grid-row:2;grid-column:2/4}
+ .ym.ya .bos-day-now time{grid-row:1;grid-column:3}
+}
+
+/* In a split desktop window the finance guide needs a real seat beside the label. */
+.ym.ya[data-office] .ym-top>span{min-width:max-content}
+.ym.ya[data-office] .ym-top .ya-search{min-width:42px;flex-shrink:1}
+.ym.ya[data-office] .ym-top .ya-search :is(svg,kbd){flex:none}
+.ym.ya[data-office] .ym-top .ya-search span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:961px) and (max-width:1100px){
+  .ym.ya[data-office] .ym-top .ya-search kbd{display:none}
+}
+@media(min-width:761px) and (max-width:838px){
+  .ym.ya[data-office] .ym-top .ya-search kbd{display:none}
+}
+.ym.ya[data-office] .ym-top :is(.bos-top-product,.ya-phone-logo){min-height:36px;flex-shrink:0}
+.ym.ya[data-office] .ym-top .or-ledger-seat{margin-inline:4px;flex:none}
+.ym.ya[data-office] .ym-top .bos-top-product{white-space:nowrap}
+.ym.ya[data-office] .bos-person{
+  display:grid;place-items:center;flex:none;inline-size:31px;block-size:31px;border-radius:50%;
+  font-size:14px;font-weight:650;line-height:1;background:var(--bos-wash);color:var(--accent);
+  border:1px solid var(--bos-border)
+}
+.ym.ya[data-office] .ym-sidebar nav [data-destination=aio] svg{color:#8bc9ff}
+.ym.ya[data-office] .ym-sidebar nav [data-destination=adspower] svg{color:#ffbf88}
+html[data-office-theme=light] .ym.ya[data-office] .ym-sidebar nav [data-destination=aio] svg{color:#205ca4}
+html[data-office-theme=light] .ym.ya[data-office] .ym-sidebar nav [data-destination=adspower] svg{color:#a4491b}
+@media(min-width:961px) and (max-width:1210px){
+  .ym.ya[data-office] .ym-top:has(.or-ledger-seat) .bos-top-product{display:none}
+  .ym.ya[data-office] .ym-top:has(.or-ledger-seat) .ya-phone-logo{display:block;white-space:nowrap}
+}
+
+.ym.ya[data-office] .ym-top .ya-create{flex:none;white-space:nowrap;overflow-wrap:normal}
+.ym.ya[data-office] .ym-top .ya-create svg{flex:none}
+.ym.ya[data-office] .ym-sections{overflow:visible;min-width:0;align-items:center;position:relative}
+.ym.ya[data-office] .ym-sections .section-ruler{
+  display:flex;position:absolute;inset:0 auto auto 0;inline-size:0;block-size:0;
+  visibility:hidden;overflow:hidden;pointer-events:none
+}
+.ym.ya[data-office] .ym-sections>button[data-section]{
+  flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis
+}
+.ym.ya[data-office] .ym-sections .show-sections{
+  display:inline-flex;align-items:center;gap:6px;border-radius:10px;font-size:13px;
+  min-height:36px;padding:6px 10px;margin-inline-start:auto
+}
+.ym.ya[data-office] .show-sections>span{
+  display:grid;place-items:center;min-width:19px;height:19px;border-radius:6px;
+  padding-inline:4px;color:var(--ink);background:var(--inset);font-size:11px
+}
+.ym.ya[data-office] .show-sections[aria-expanded=true]{background:var(--bos-wash);color:var(--accent)}
+.ym.ya[data-office] .show-sections[aria-expanded=true] svg{transform:rotate(180deg)}
+.ym.ya[data-office] .extra-sections{
+  display:grid;flex:0 0 100%;min-width:0;gap:4px;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,192px),1fr));
+  padding:6px;background:var(--panel);border-radius:14px;border:1px solid var(--edge);margin:2px 0 12px
+}
+.ym.ya[data-office] .extra-sections button{
+  display:flex;align-items:center;gap:9px;min-width:0;white-space:normal;overflow-wrap:anywhere;border-radius:9px;
+  text-align:start;font-size:13px;line-height:1.35
+}
+.ym.ya[data-office] .extra-sections button::before{
+  content:'';flex:none;width:5px;height:5px;border-radius:50%;background:var(--accent)
+}
+.ym.ya[data-office] .ym-main details>summary{min-height:28px;align-content:center}
+.ym.ya[data-office] .ym-sidebar nav{scroll-padding-block:12px}
+.desk .leaving-chat>p{font-size:14px;line-height:1.6;color:var(--muted)}
+.desk .leaving-chat .line{justify-content:flex-end;gap:10px}
+
+.ym.ya[data-office] .ym-top .bos-compact-space{display:none}
+@media(min-width:761px) and (max-width:960px){
+  .ym.ya[data-office] .ym-top .bos-compact-space{
+    display:inline-flex;flex:none;min-height:36px;border-radius:11px;gap:6px;align-items:center;
+    padding-inline:10px;font-size:13px;font-weight:580;color:var(--ink);
+    background:var(--bos-wash);border:1px solid var(--bos-border);margin-inline-start:5px
+  }
+  .ym.ya[data-office] .ym-top .bos-compact-space:hover{color:var(--accent);border-color:currentColor}
+  .ym.ya[data-office] .ym-top .bos-compact-space svg{color:var(--accent)}
+  .ym.ya[data-office] .ym-top .ya-search kbd{display:none}
+  .ym.ya[data-office] .ym-top{gap:10px}
+  .ym.ya[data-office] .ym-top .ya-search{min-width:80px}
+  .ym.ya[data-office] .ym-main :is(button,input,summary,select){scroll-margin-block:82px}
+}

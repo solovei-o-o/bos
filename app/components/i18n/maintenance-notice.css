@@ -1,0 +1,22 @@
+.crm-maintenance-notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  padding: .55rem 1rem;
+  border-block-end: 1px solid #816020;
+  background: #34270d;
+  color: #ffe2a4;
+  font-size: .875rem;
+  line-height: 1.35;
+}
+
+.crm-maintenance-notice svg {
+  flex-shrink: 0;
+}
+
+html[data-office-theme=light] .crm-maintenance-notice {
+  border-block-end-color: #d0a853;
+  background: #fff1cc;
+  color: #513500;
+}

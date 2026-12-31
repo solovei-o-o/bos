@@ -1,0 +1,14 @@
+.bx-consent{color-scheme:dark;margin:auto;box-sizing:border-box;width:min(490px,94vw);max-height:92dvh;overflow:auto;overscroll-behavior:contain;border:1px solid #494460;border-radius:22px;background:#171824;color:#f5f4ff;box-shadow:0 24px 96px #03020b70;padding:24px;font:inherit;line-height:1.55}
+.bx-consent::backdrop{background:#040713b0;backdrop-filter:blur(7px)}
+.bx-consent :is(header,footer,button){display:flex;align-items:center;gap:12px}
+.bx-consent h2{color:#f5f4ff;margin:0;font-weight:650;line-height:1.35;font-size:18px}
+.bx-consent :is(svg){color:#c3b4ff;width:20px;height:20px;flex-shrink:0}
+.bx-consent p{font-size:15px;margin-block:16px;line-height:1.55;color:#d0cfdf}
+.bx-consent blockquote{margin:0;max-height:23dvh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:12px;background:#0e101a;border:1px solid #35364b;padding:15px;font-size:15px}
+.bx-consent footer{margin-block-start:22px;justify-content:end;flex-wrap:wrap}
+.bx-consent button{font:inherit;cursor:pointer;font-size:14px;font-weight:650;color:inherit;padding:12px 14px;border:1px solid #434258;border-radius:13px;background:#222337;justify-content:center;min-height:44px}
+.bx-consent header button{padding:10px;margin-inline-start:auto}
+.bx-consent button[data-send-gpu]{background:#c5bafa;color:#151126}
+.bx-consent button:hover{filter:brightness(1.13)}
+.bx-consent button:focus-visible{outline:2px solid #a692ff;outline-offset:3px}
+@media (max-width:510px){.bx-consent footer button{flex:1 1 100%}.bx-consent{padding:18px}}

@@ -1,0 +1,30 @@
+[data-desk-status=all] { --desk-status-color:var(--ma-text); }
+[data-desk-status=new] { --desk-status-color:light-dark(#1a65a6,#78bcff); }
+[data-desk-status=contacting] { --desk-status-color:light-dark(#816000,#e5c265); }
+[data-desk-status=callback] { --desk-status-color:light-dark(#7446a4,#c4a0f5); }
+[data-desk-status=no_answer] { --desk-status-color:light-dark(#934718,#eda776); }
+[data-desk-status=confirmed] { --desk-status-color:light-dark(#267147,#79d6a2); }
+[data-desk-status=rejected] { --desk-status-color:light-dark(#ae3344,#ff96a0); }
+[data-desk-status=bypassed] { --desk-status-color:light-dark(#116b69,#67c8c5); }
+[data-desk-status=duplicate] { --desk-status-color:light-dark(#963b7e,#e2a0d0); }
+[data-desk-status=review] { --desk-status-color:light-dark(#746817,#d2cc70); }
+[data-desk-status=withdrawn] { --desk-status-color:light-dark(#86563f,#d7a790); }
+[data-desk-status=blocked] { --desk-status-color:light-dark(#546478,#b3c1cf); }
+[data-desk-status=invalid] { --desk-status-color:light-dark(#885167,#e1a3bc); }
+
+.manager-workspace .desk-status-filters { min-inline-size:0; margin:14px 0 0; padding:0; border:0; }
+.manager-workspace .desk-status-filters legend { margin:0 0 6px; padding:0; color:var(--ma-muted); font-size:.875rem; }
+.manager-workspace .desk-status-filters>div { display:flex; flex-wrap:wrap; gap:6px; }
+.manager-workspace .desk-status-filters button {
+  display:inline-flex; align-items:center; gap:7px; padding:7px 11px; min-height:36px;
+  border:1px solid var(--ma-line); border-radius:8px; color:var(--ma-text);
+  background:var(--ma-surface); font:inherit; font-size:.85rem; cursor:pointer;
+}
+.manager-workspace .desk-status-filters button[aria-pressed=true] {
+  border-color:var(--desk-status-color); background:color-mix(in srgb,var(--desk-status-color) 14%,var(--ma-surface)); font-weight:650;
+}
+.manager-workspace .desk-status-filters button:focus-visible { outline:2px solid var(--desk-status-color); outline-offset:2px; }
+.desk-status-dot { width:.55rem; height:.55rem; border-radius:50%; background:var(--desk-status-color); }
+.desk-status-count { color:var(--desk-status-color); font-weight:650; font-variant-numeric:tabular-nums; }
+@media(max-width:650px) { .manager-workspace .desk-status-filters button { min-height:44px; } }
+[data-desk-status=sold] { --desk-status-color:light-dark(#076154,#65ecbf); }

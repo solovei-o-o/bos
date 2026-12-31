@@ -1,0 +1,83 @@
+.ym.ya .ym-agent-return{display:none}
+/* Limit the lock to a full-height conversation. Normal work pages keep their
+   exact position behind the native top-layer messenger. Avoid transforms:
+   the companion, menus and dialogs need their own viewport coordinates. */
+@media(max-width:960px){
+  html:has(.ym.ya:is([data-page=chat],[data-page=visitors])),
+  body:has(.ym.ya:is([data-page=chat],[data-page=visitors])){
+    overflow:hidden;overscroll-behavior:none;height:100%;scroll-behavior:auto
+  }
+  .ym.ya:is([data-page=chat],[data-page=visitors]):is(.ya,[data-chat-panel]){
+    position:fixed;inset:var(--ym-view-top,0px) 0 auto;
+    height:var(--ym-view-height,100dvh);max-height:var(--ym-view-height,100dvh);
+    box-sizing:border-box;overflow:clip;overscroll-behavior:none;
+    padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)
+  }
+  .ym.ya[data-keyboard]:is([data-page=chat],[data-page=visitors]){
+    padding-top:var(--ym-safe-top,env(safe-area-inset-top,0px))
+  }
+  .ym.ya[data-keyboard]:is([data-page=chat],[data-page=visitors])>.ym-bottom,
+  .ym.ya[data-keyboard]:is([data-page=chat],[data-page=visitors])>.ym-main>.ym-top:not(:has(dialog[open])),
+  .ym.ya[data-keyboard][data-page=chat] .ym-page-heading{display:none}
+  .ym.ya[data-keyboard][data-page=chat] .ym-inner{padding-block:0}
+  .ym.ya[data-keyboard] .ym-messenger-window[open]:is(dialog,[data-wide=true]){
+    position:fixed;inset:var(--ym-view-top,0px) 0 auto;
+    width:100%;max-width:100%;margin:0;border:none;border-radius:0;
+    padding:var(--ym-safe-top,env(safe-area-inset-top,0px)) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);
+    height:var(--ym-view-height);max-height:var(--ym-view-height);overscroll-behavior:none
+  }
+  .ym.ya[data-keyboard] .ym-messenger-window[open]>header{padding:3px 9px 3px 14px}
+  .ym.ya[data-keyboard] :is(.ym-chat-window,.ym-home-agent) .aj-compose{
+    gap:6px;padding:6px 9px 8px
+  }
+  .ym.ya[data-keyboard] .ym-chat-window .aj-compose form textarea{min-height:43px;height:46px;resize:none;padding-block:10px}
+  .ym.ya[data-keyboard] .ym-chat-window .aj-compose form button{width:43px;min-height:43px;height:43px}
+  .ym.ya[data-keyboard] .ym-chat-window .aj-scroll{padding-block:8px}
+  .ym.ya[data-keyboard] .ym-chat-window .aj-thread-header{display:flex;min-height:46px;padding-block:3px}
+  .ym.ya[data-keyboard] .ym-chat-window .aj-tabs{display:none}
+  .ym.ya[data-keyboard] .im-writer .im-input textarea{max-height:clamp(44px,calc(var(--ym-view-height) * .23),98px)}
+  .ym.ya[data-keyboard] .ym-messenger .ym-thread{overscroll-behavior:contain}
+  .ym.ya[data-keyboard] .ym-chat-window .aj-mobile-draft,
+  .ym.ya[data-short-chat] :is(.ym-chat-window,.ym-home-agent) .aj-prompts{display:none}
+  .ym.ya[data-keyboard] .ym-chat-window .aj-hello>.aj-pilot{display:none}
+  /* The animated avatar remains in its seat. A flying duplicate should
+     never land between the thumb and Send during the keyboard animation. */
+  .ym.ya[data-keyboard] .or-fly{visibility:hidden;pointer-events:none;transition:none}
+  .ym.ya[data-keyboard] .or-fly .or-pet{pointer-events:none}
+  .ym.ya[data-keyboard]:has(.or-fly) :is(.or-seat,.aj-hello .aj-pilot,.aj-hello .aj-pilot>*){
+    opacity:1
+  }
+  .ym.ya[data-keyboard] .aj-hello .aj-pilot::after{content:none}
+  .ym.ya .ym-messenger .ym-chat-window :is(.aj-compose form,.im-input,.bs-dialog) textarea,
+  .ym.ya .ym-home-agent .aj-compose form textarea,
+  .ym.ya .ym-messenger .ym-conversations input[type=search]{font-size:16px}
+  /* The dashboard uses the same conversation, with a placeholder so
+     closing the keyboard restores the original widget order and scroll. */
+  .ym.ya[data-writing-home] .ym-home-top::before{content:"";display:block;block-size:var(--ym-before-chat)}
+  .ym.ya[data-writing-home] .ym-home-agent{
+    position:fixed;z-index:46;inset:var(--ym-view-top,0px) 0 auto;height:var(--ym-view-height);
+    background:var(--panel);border:0;border-radius:0;overflow:clip;
+    padding:var(--ym-safe-top,env(safe-area-inset-top,0px)) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)
+  }
+  .ym.ya[data-writing-home] .ym-home-agent>.aj{display:flex;flex-direction:column;min-height:0}
+  .ym.ya[data-writing-home] .ym-home-agent>.aj>:not(.aj-dialogue,dialog){display:none}
+  .ym.ya[data-writing-home] .ym-home-agent :is(.aj-dialogue,.aj .aj-thread){min-height:0;flex:1}
+  .ym.ya[data-writing-home] .ym-home-agent .aj-thread .aj-scroll{flex:1;min-height:0;max-height:none;overflow:auto}
+  .ym.ya[data-writing-home] .ym-home-agent .aj-thread .aj-compose{flex:none;gap:5px}
+  .ym.ya[data-writing-home] .ym-home-agent .aj-thread .ym-agent-return{
+    display:flex;align-items:center;gap:9px;flex:none;background:var(--panel);border-bottom:1px solid var(--edge);
+    height:45px;padding:0 13px;font-weight:590;font-size:16px
+  }
+  .ym.ya[data-writing-home] .ym-agent-return svg:last-child{margin-inline-start:auto}
+  .ym.ya[data-writing-home] .ym-agent-return .aj-pilot{width:35px;height:35px}
+  .ym.ya[data-writing-home] .ym-home-agent .aj-compose form textarea{height:42px}
+  .ym.ya[data-writing-home] .ym-home-agent .or-first{height:auto;margin:auto}
+}
+@container messenger (width < 735px){
+  .ym.ya[data-keyboard] .ym-messenger[data-private=true] .ym-chat-window:has(.aj[data-pane=talk]) .ym-chat-back{
+    position:absolute;z-index:2;inset-block-start:2px;inset-inline-start:3px;
+    width:42px;height:42px;min-height:42px;display:grid;place-items:center;padding:0;border:0
+  }
+  .ym.ya[data-keyboard] .ym-messenger[data-private=true] .ym-chat-window:has(.aj[data-pane=talk]) .ym-chat-back span{display:none}
+  .ym.ya[data-keyboard] .ym-messenger[data-private=true] .aj-thread-header{padding-inline-start:46px}
+}

@@ -1,0 +1,43 @@
+.cloud-entry,.local-entry,.orbit-entry,.cloud-release{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.cloud-entry{margin-block:14px 0}
+.cloud-entry a,.cloud-release{box-sizing:border-box;max-width:100%;margin:0;border-radius:12px;padding:8px 13px;background:#e8e5fb;color:#413276;font-size:14px;font-weight:650;line-height:1.45;text-decoration:none;min-height:39px}
+.cloud-release bdi{direction:ltr;white-space:nowrap}
+.cloud-entry a:hover,.cloud-release:hover,.cloud-entry a:focus-visible{background:#dcd5ff}
+.cloud-entry a:focus-visible,.cloud-release:focus-visible,.pick-orbit:focus-visible{outline:3px solid #5542b0;outline-offset:3px}
+.hero .intro .cloud-entry{gap:12px;margin:27px 0 0}
+.intro .caption .cloud-release{font-size:13px;border-radius:40px;padding:6px 12px;min-height:32px;gap:8px}
+.intro .cloud-entry a{padding:10px 20px;min-height:50px;border-radius:26px;font-size:16px}
+.intro a.orbit-entry{background:var(--ink);color:#fff}
+.orbit-entry svg{color:#92f2d2}
+.intro a.orbit-entry:is(:hover,:focus-visible){background:#21453c}
+.intro a.local-entry{border:1px solid #9ed6c4;background:#ddf6ee;color:#16543f}
+.intro a.local-entry:is(:hover,:focus-visible){background:#bceddc}
+.intro .classic{gap:8px 17px;margin-top:24px;padding-top:16px;border-top:1px solid var(--line);font-size:13px}
+.intro .classic bdi{color:var(--soft);font-size:12px;font-weight:650;letter-spacing:.03em}
+.hero .classic #open3d,.hero .classic a{border:0;background:transparent;box-shadow:none;padding:0;min-height:32px;color:#314440;font-size:13px;gap:5px;border-radius:0;font-weight:580}
+.hero .classic a:hover,.hero .classic #open3d:hover{background:transparent;text-decoration:underline;text-underline-offset:4px}
+.hero .classic svg,.hero .classic #open3d svg{width:16px;height:16px}
+.intro #hero-note{margin-top:5px;font-size:12px}
+.orbit-frame[data-overview="orbit"] :is(button.zoom,#preview-name),.orbit-frame:not([data-overview="orbit"]) :is(.orbit-preview,.orbit-caption){display:none}
+.orbit-preview{display:block;position:relative;overflow:hidden;aspect-ratio:1384/924;background:#0d1226}
+.orbit-preview img{display:block;width:100%;height:100%;object-fit:cover}
+.orbit-preview span{display:flex;align-items:center;gap:6px;position:absolute;inset:auto 12px 12px auto;padding:7px 12px;color:white;border:1px solid #ffffff50;border-radius:100px;background:#13152bde;backdrop-filter:blur(16px);font-size:13px;font-weight:600}
+.orbit-preview:focus-visible{outline:3px solid #fff;outline-offset:-4px}
+.orbit-preview:hover span{background:#35325e}
+.stage .subnav{flex-wrap:wrap;justify-content:center;max-width:100%}
+.stage .subnav button{padding-inline:clamp(7px,.8vw,15px)}
+@media(prefers-reduced-motion:no-preference){.orbit-preview img{transition:transform .65s cubic-bezier(.15,.7,.25,1)}.orbit-preview:hover img{transform:scale(1.035)}}
+@media(max-width:620px){.hero .intro .cloud-entry{margin-top:19px;gap:8px}.intro .cloud-entry a{padding-inline:14px;min-height:44px;font-size:14px}.intro .classic{margin-top:17px;gap:3px 14px;padding-top:9px}.stage .subnav{border-radius:18px}.stage .subnav button{padding-inline:9px}.intro .caption .cloud-release{font-size:12px}}
+@media(max-width:440px){.stage .subnav{display:grid;grid-template-columns:repeat(12,1fr);justify-items:stretch}.stage .subnav button{grid-column:span 3;padding:6px 2px}.stage .subnav button:nth-child(n+5){grid-column:span 4}}
+.eyebrow .server-edition,.server .eyebrow .mac-edition{display:none}
+.server .eyebrow .server-edition{display:inline}
+@media(min-width:350px) and (max-width:440px){.hero .intro .cloud-entry a{padding-inline:10px;gap:6px;font-size:13px}}
+.setup .web-office{width:100%;max-width:500px}
+.setup .web-office img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
+.setup .web-office figcaption{margin-top:17px}
+.setup .native-only{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+.native-only summary{color:var(--soft);cursor:pointer;font-size:14px;font-weight:600;line-height:1.55}
+.native-only[open] summary{margin-bottom:14px}
+.native-only #release{margin:12px 0}
+.setup .hub-actions{flex-wrap:wrap}
+.begin-here:focus-visible,.native-only summary:focus-visible{outline:3px solid #5542b0;outline-offset:3px}

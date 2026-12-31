@@ -1,0 +1,19 @@
+.crm-materials{color:#ece8df;display:grid;gap:1rem;min-width:0}
+.crm-materials h2,.crm-materials h3,.crm-materials p,.crm-materials dl,.crm-materials dd{margin:0}
+.mat-heading,.mat-buttons{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+.crm-materials label{display:grid;align-content:start;gap:.4rem;color:#d8cdb6;font-size:.9rem}
+.crm-materials input,.crm-materials select,.crm-materials textarea{border:1px solid #565046;border-radius:.4rem;background:#171715;padding:.65rem;color:#fff;font:inherit;min-width:0;width:100%}
+.crm-materials textarea{min-height:5.5rem;resize:vertical}
+.crm-materials button,.crm-materials .mat-buttons a{border:1px solid #71634c;border-radius:.45rem;padding:.6rem .85rem;color:#f4dfab;background:#28251f;cursor:pointer;font:inherit;line-height:1.35}
+.crm-materials button:disabled{opacity:.55;cursor:default}
+.crm-materials :focus-visible{outline:2px solid #f0cf83;outline-offset:2px}
+.mat-filters,.mat-editor fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(10rem,100%),1fr));gap:.8rem;align-items:end}
+.mat-editor,.mat-cards article{padding:1.1rem;border:1px solid #514939;background:#161614;border-radius:.65rem;display:grid;gap:1rem}
+.mat-editor fieldset{border:0;margin:0;padding:0;align-items:start}
+.mat-wide{grid-column:1/-1}
+.mat-buttons{justify-content:flex-start}
+.mat-note,.crm-materials small{color:#c1b9a7;line-height:1.5}
+.mat-cards,.mat-details{display:grid;gap:.85rem;min-width:0}
+.mat-cards h3{overflow-wrap:anywhere;font-size:1.15rem}
+.mat-cards dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(5rem,1fr));gap:.5rem;border-block-start:1px solid #38352e;padding-block-start:.75rem}
+.mat-cards dt{font-size:.875rem;color:#c4bcad}.mat-cards dd{font-size:1.2rem;font-variant-numeric:tabular-nums}

@@ -1,0 +1,46 @@
+.doc{display:grid;grid-template-columns:clamp(280px,26vw,372px) minmax(0,1fr)}
+.doc [hidden]{display:none}
+.doc aside{display:flex;flex-direction:column;position:sticky;inset-block-start:0;height:100dvh;background:#11191e;color:#f6faf8;padding:26px 18px 0}
+.doc .mark,.doc .mark>a,.doc .finder>div{display:flex;align-items:center;gap:10px}
+.doc .mark{justify-content:space-between;margin:0 10px 24px}
+.doc .mark>a{font-weight:680;letter-spacing:-.04em;font-size:1.55rem}
+.doc .mark small,.doc .finder span,.doc nav small{color:#abc0c7;font-variant-numeric:tabular-nums;font-weight:470;letter-spacing:.01em;font-size:.81rem}
+.doc .mark svg,.doc aside button{color:var(--mint)}
+.doc select{color:#f3f5f4;border:1px solid #435058;border-radius:8px;padding:7px;background:#1a2529;font-size:.84rem}
+.doc .finder{padding:0 6px}
+.doc label{display:block;font-size:.98rem;font-weight:600;margin-bottom:10px}
+.doc .finder>div{padding-inline:11px;background:#202d32;border:1px solid #445156;border-radius:10px}
+.doc .finder>div:focus-within{border-color:var(--mint);outline:1px solid var(--mint)}
+.doc input{flex:1;background:none;font:inherit;color:inherit;width:100%;min-width:0;outline:none;border:none;padding-block:10px}
+.doc input::placeholder{color:#a7bac1}
+.doc kbd{font:500 .75rem system-ui;flex:none;color:#b8cbd0;border-radius:4px;padding:2px 5px;background:#303e42}
+.doc .finder button{font-size:1.5rem;min-width:24px}
+.doc .finder span{display:block;margin:20px 4px 8px}
+.doc nav{display:block;overflow:auto;min-height:0;padding:4px 5px 16px;scrollbar-color:#506369 transparent}
+.doc nav a{display:flex;align-items:baseline;gap:10px;justify-content:space-between;border-radius:9px;padding:11px 10px;font-size:.94rem;line-height:1.4;color:#e4ebee;overflow-wrap:anywhere}
+.doc nav a:not(.hit) small,.doc .by span{flex:none;white-space:nowrap;word-break:normal}
+.doc nav a.hit{display:grid;gap:3px}
+.doc nav a:hover,.doc nav a:focus-visible{background:#202d32}
+.doc nav a[aria-current]{background:#24473e;color:#beffdc}
+.doc aside :focus-visible{outline-color:var(--mint);outline-offset:1px}
+.doc main{width:100%;min-width:0;padding:0 clamp(18px,5vw,110px) 2rem}
+.doc .article{padding:clamp(28px,5.5vh,80px) 0}
+.doc .article h1{line-height:1.16;font-size:clamp(1.9rem,3.8vw,3rem)}
+.doc .article pre{font-size:.875rem;tab-size:2}
+.doc .article:focus-visible{outline:none}
+.doc .article :is(h1,h2,h3,h4,h5):focus-visible{outline:none;color:var(--green)}
+.doc .by{display:flex;justify-content:space-between;align-items:baseline;gap:18px;border-bottom:1px solid var(--rule);margin-bottom:28px;padding-block-end:15px;font-size:.92rem;color:var(--muted)}
+.doc .by a{text-decoration:none}
+.doc #back{display:block;max-width:815px;margin:auto;color:var(--green)}
+.doc :target{scroll-margin-block-start:6px}
+@media(max-width:814px){
+ .doc{display:block}
+ .doc aside{position:static;height:auto;max-height:68vh;padding:14px 14px 0}
+ .doc .mark{margin-bottom:10px}
+ .doc nav{max-height:33vh}
+ .doc .finder span{margin-block:8px 2px}
+ .doc label{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(100%)}
+ .doc main{padding-block-end:25vh}
+}
+@media(max-height:460px){.doc aside{max-height:none}.doc nav{max-height:46vh}.doc .mark{margin-bottom:4px}.doc .finder span{margin-block-start:6px}}
+@media print{.doc{display:block}.doc aside,.doc #back{display:none}.doc .article{padding-block:0}.doc .article pre{white-space:pre-wrap}}

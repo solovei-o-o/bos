@@ -1,0 +1,110 @@
+/* The chart takes only the scene's column. Never move a caret or resize
+   the conversation when its user switches between a room and its report. */
+.wd-shell[data-webdesk=thread][data-panel]{
+  inset-inline-end:0;width:auto;
+  grid-template-columns:var(--wd-rail) var(--wd-chat) minmax(0,1fr)
+}
+.wd-thread .wd-icon[aria-pressed=true]{color:var(--light);background:#ad96ef26}
+.orb-window button.wd-show-figures{
+  display:flex;align-items:center;gap:8px;align-self:stretch;width:100%;margin-block-end:9px;
+  color:#d5c6ff;background:#b699ff16;padding:8px 10px;border-radius:10px;font-size:13px;font-weight:580
+}
+.orb-window button.wd-show-figures:hover,.orb-window button.wd-show-figures:focus-visible{background:#b699ff31}
+.wd-show-figures bdi{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wd-show-figures kbd{font:inherit;font-weight:500;font-size:11px;line-height:1.5;color:#d4cbeb}
+.wd-viz.orb-bench{
+  --ob-edge:#363554;overflow:clip;container-type:inline-size;
+  background:linear-gradient(180deg,#0b1025 0%,#101630 62%,#111327);
+  grid-template-rows:auto minmax(0,1fr) clamp(222px,36vh,378px)
+}
+.wd-viz>header{
+  display:flex;align-items:center;gap:9px;background:#10142bd9;padding:12px clamp(13px,3cqw,30px);
+  border-bottom:1px solid #494b7659
+}
+.wd-viz>header label,.wd-viz>header button{display:inline-flex;align-items:center;gap:8px;color:#d0d6ed}
+.wd-viz>header button{font-weight:550;font-size:14px;background:#adb0f511;min-height:37px;padding-inline:12px}
+.wd-viz>header label{min-width:0;margin-inline-end:auto;position:relative;font-size:clamp(16px,2.4cqw,22px)}
+.wd-viz>header label>svg{position:absolute;pointer-events:none;color:#b29cfe}
+.wd-viz>header label>svg:last-child{inset-inline-end:4px;width:14px}
+.wd-viz>header label>svg:first-child{inset-inline-start:5px;width:1em;height:1em}
+.wd-viz>header select{
+  appearance:none;border-radius:10px;max-width:100%;min-height:38px;cursor:pointer;
+  font-weight:630;letter-spacing:-.02em;color:#eff0ff;padding-inline:calc(1em + 14px) 25px
+}
+.wd-viz>header select:hover,.wd-viz>header select:focus-visible{background:#9099eb17}
+.wd-viz>header option{background:#101730;color:#e4e6ff;font-size:16px}
+.wd-viz>header [data-end-projection] svg{width:15px;height:15px}
+.wd-viz>.ob-figure .orb-perspective{bottom:8px;display:flex}
+.wd-viz>.ob-figure .orb-lab{inset-block-end:54px}
+.wd-viz>.ob-figure .orb-lab [data-column]{font-size:clamp(14px,2.3cqw,23px);padding:4px 11px}
+.wd-viz.orb-bench .ob-projection{
+  border-top:1px solid #aebffc1a;gap:7px;box-shadow:0 -16px 38px #09112840;
+  min-height:0;padding:clamp(5px,1.3vh,17px) clamp(15px,3cqw,36px) clamp(8px,2vh,28px)
+}
+.wd-viz .ob-metrics{display:flex;flex-direction:column;justify-content:center;justify-content:safe center;gap:4px}
+.wd-viz .ob-dimensions,.wd-viz .ob-metrics p{font-size:clamp(13px,1.9cqw,16px);color:#bec6e9}
+.wd-viz .ob-dimensions bdi:last-of-type:not(:first-of-type){flex:initial}
+.wd-viz .ob-dimensions [aria-pressed=true]{color:#e4ddff}
+.wd-viz .ob-dimensions .ob-all{white-space:nowrap}
+.wd-viz .ob-metrics button[data-value]{
+  flex:1;min-height:35px;max-height:58px;font-size:clamp(14px,2.2cqw,19px);padding:6px clamp(10px,2cqw,18px);
+  transition:background-color .2s ease-out
+}
+.wd-viz .ob-metrics [data-value] bdi:last-child{font-size:1.13em}
+.wd-viz .ob-metrics p{padding:0 12px}
+.wd-viz.orb-bench button.ob-thread{font-size:clamp(13px,1.9cqw,16px);justify-content:center}
+.wd-viz-notice:not(:empty){
+  position:absolute;bottom:calc(clamp(8px,2vh,28px) + 60px);inset-inline-start:50%;translate:-50% 0;
+  background:#e4ddff;color:#241e37;padding:10px 18px;font-size:14px;font-weight:600;
+  box-shadow:0 10px 30px #04051666;border-radius:18px;pointer-events:none;width:max-content;max-width:90%
+}
+.wd-viz button.ob-thread svg{margin:0}
+.wd-shell[dir=rtl] .wd-viz-notice{translate:50% 0}
+@container (min-width:620px){
+  .wd-viz .ob-metrics{display:grid;grid-template-columns:repeat(var(--bars),minmax(0,1fr));grid-template-rows:minmax(0,1fr) auto;gap:5px;align-content:stretch}
+  .wd-viz .ob-metrics button[data-value]{grid-row:1;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto 1fr;
+    max-height:none;height:auto;justify-items:center;align-content:center;gap:5px;line-height:1.22;
+    background:#20274382;border:1px solid #a7aec41a;font-size:clamp(13px,2cqw,17px);text-align:center;overflow-wrap:anywhere}
+  .wd-viz .ob-metrics button[data-value] span{align-self:end}
+  .wd-viz .ob-metrics button[data-value][aria-pressed=true]{background:color-mix(in srgb,var(--tone) 14%,#121a33);border-color:color-mix(in srgb,var(--tone) 56%,transparent)}
+  .wd-viz .ob-metrics button[data-value]:hover{background:#2a3457}
+  .wd-viz .ob-metrics [data-value] bdi:last-child{align-self:start;font-size:clamp(19px,3.8cqw,34px);line-height:1.12}
+  .wd-viz .ob-metrics p{grid-row:2;grid-column:1/-1;text-align:center;padding-top:3px}
+}
+@media (max-height:768px){
+  .wd-viz.orb-bench{grid-template-rows:auto minmax(0,1fr) clamp(225px,39vh,275px)}
+  .wd-viz .ob-metrics{gap:1px}
+  .wd-viz.orb-bench .ob-metrics [data-value]{min-height:28px;font-size:14px;padding-block:4px}
+  .wd-viz.orb-bench .ob-projection{gap:4px}
+  .wd-viz .ob-metrics [data-value] bdi:last-child{font-size:1.14em}
+}
+@media (max-height:768px){
+  .wd-viz.orb-bench:has(.ob-metrics [data-value="4"]){grid-template-rows:auto minmax(0,1fr) 270px}
+  .wd-viz.orb-bench .ob-dimensions{min-height:27px}
+  .wd-viz.orb-bench button.ob-thread{min-height:36px;padding:7px}
+}
+/* At the width of a Codex side panel let 4–5 values wrap into two
+   columns. Keep the final KPI and its context in view, even at 540px. */
+@container (width < 620px){
+  .wd-viz.orb-bench .ob-metrics:has([data-value="3"]){
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);
+    gap:4px 6px;align-content:stretch
+  }
+  .wd-viz .ob-metrics:has([data-value="3"]) :is(button[data-value],p){
+    margin:0;gap:6px;min-height:0;line-height:1.16;padding:3px 8px;align-self:stretch;
+    font-size:clamp(13px,3cqw,15px);overflow-wrap:anywhere
+  }
+  .wd-viz .ob-metrics:has([data-value="3"]) button[data-value]{
+    max-height:none;border:1px solid #9fa0ea1f;background:#a9a7f809
+  }
+  .wd-viz .ob-metrics:has([data-value="3"]) button[data-value][aria-pressed=true]{
+    border-color:color-mix(in srgb,var(--tone) 48%,transparent);background:color-mix(in srgb,var(--tone) 14%,#121a33)
+  }
+  .wd-viz .ob-metrics:has([data-value="3"]) button[data-value]:hover{background:#2a3457}
+  .wd-viz .ob-metrics:has([data-value="3"]) p{align-self:center}
+  .wd-viz .ob-metrics:has([data-value="3"]):not(:has([data-value="4"])) p{grid-column:span 2}
+}
+@media (prefers-reduced-motion:no-preference){
+  .wd-viz .ob-projection{animation:wd-settle .22s ease-out both}
+  @keyframes wd-settle{from{opacity:0;transform:translateY(7px)}}
+}

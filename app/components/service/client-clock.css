@@ -1,0 +1,13 @@
+.bs .bs-clock {font-size:13px;gap:10px;container-type:inline-size;}
+.bs .bs-clock .bs-between{flex-wrap:wrap;gap:10px;align-items:center}
+.bs .bs-clock bdi {font-variant-numeric:tabular-nums;font-weight:580}
+.bs .bs-clock .bs-icon {margin-inline-start:auto;min-width:38px;min-height:38px}
+.bs .bs-clock-tabs button {flex:1 1 auto;flex-direction:column;gap:3px;min-height:44px}
+.bs .bs-clock-tabs button[aria-pressed=true] {outline:1px solid currentColor}
+.bs .bs-clock-tabs small {font-size:12px;font-variant-numeric:tabular-nums;white-space:normal}
+@container (max-width:310px) {
+  .bs .bs-clock .bs-between {gap:6px}
+  .bs .bs-clock .bs-compact:first-child {width:calc(100% - 44px)}
+  .bs .bs-clock .bs-icon {order:1}
+  .bs .bs-clock [data-zone] {order:2}
+}

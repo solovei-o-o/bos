@@ -1,0 +1,131 @@
+button.work-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 40px;
+  min-height: 38px;
+  padding: .35rem;
+  border: 1px solid var(--office-line, #695e48);
+  border-radius: .65rem;
+  background: var(--office-surface, #201e1a);
+  color: var(--office-text, #f4ede0);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button.work-menu-trigger:focus-visible {
+  outline: 2px solid var(--office-gold, #d8bc80);
+  outline-offset: 2px;
+}
+.work-action-menu {
+  --menu-bg: #24221e;
+  --menu-fg: #faf6ee;
+  --menu-muted: #d7caa9;
+  --menu-line: #605641;
+  --menu-selected: #453e2d;
+  --menu-accent: #edd294;
+  position: fixed;
+  z-index: 9990;
+  box-sizing: border-box;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  background: var(--menu-bg);
+  color: var(--menu-fg);
+  border: 1px solid var(--menu-line);
+  box-shadow: 0 12px 44px #0005;
+  font: 500 1rem/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+.work-action-menu[open] {
+  display: flex;
+  flex-direction: column;
+}
+.work-menu-title {
+  flex: none;
+  padding: .6rem .75rem;
+  color: var(--menu-muted);
+  font-weight: 650;
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+.work-menu-items {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+}
+.work-action-menu :is(.work-menu-item, .work-menu-cancel) {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 38px;
+  padding: .5rem .75rem;
+  border: 0;
+  border-radius: .5rem;
+  background: transparent;
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  text-align: start;
+  cursor: pointer;
+  font: inherit;
+  touch-action: manipulation;
+}
+.work-action-menu :is(.work-menu-item, .work-menu-cancel):focus-visible {
+  outline: 2px solid var(--menu-accent);
+  outline-offset: -2px;
+  background: var(--menu-selected);
+}
+@media (hover: hover) {
+  .work-action-menu :is(.work-menu-item, .work-menu-cancel):hover { background: var(--menu-selected); }
+}
+.work-menu-popover {
+  width: max-content;
+  min-width: min(14rem, calc(100vw - 1rem));
+  max-width: min(23rem, calc(100vw - 1rem));
+  max-height: calc(100dvh - 1rem);
+  padding: .3rem;
+  border-radius: .85rem;
+}
+.work-menu-popover .work-menu-title { border-bottom: 1px solid var(--menu-line); margin-bottom: .25rem; }
+.work-menu-empty { color: var(--menu-muted); margin: .5rem .75rem; }
+.work-menu-sheet {
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 100%;
+  max-height: min(80dvh, 36rem);
+  margin: 0 auto;
+  border-radius: 1.35rem 1.35rem 0 0;
+  border-bottom: 0;
+  padding: .25rem max(.75rem, env(safe-area-inset-right)) max(.75rem, env(safe-area-inset-bottom)) max(.75rem, env(safe-area-inset-left));
+}
+.work-menu-sheet::backdrop { background: rgb(0 0 0 / 55%); }
+html:has(.work-menu-sheet[open]) { overflow: hidden; }
+.work-menu-sheet .work-menu-title { padding: .9rem .65rem .75rem; }
+.work-menu-sheet .ios-sheet-grabber + .work-menu-title { padding-block-start: 0; }
+.work-menu-sheet .work-menu-items { border-block: 1px solid var(--menu-line); }
+.work-menu-sheet .work-menu-item { min-height: 48px; padding: .7rem .65rem; }
+.work-menu-sheet .work-menu-item + .work-menu-item { border-top: 1px solid var(--menu-line); border-radius: 0; }
+.work-menu-sheet .work-menu-cancel {
+  flex: none;
+  margin-top: .35rem;
+  justify-content: center;
+  min-height: 44px;
+  font-weight: 650;
+  color: var(--menu-accent);
+}
+[data-office-theme=light] .work-action-menu {
+  --menu-bg: #fffdf8;
+  --menu-fg: #272119;
+  --menu-muted: #655537;
+  --menu-line: #d7c9a8;
+  --menu-selected: #f4ead4;
+  --menu-accent: #75541c;
+  color-scheme: light;
+}
+[data-office-theme=light] button.work-menu-trigger { color: #242018; background: #fffdf8; border-color: #9e8c69; }
+@media (max-width: 700px), (pointer: coarse) {
+  button.work-menu-trigger { min-width: 44px; min-height: 44px; }
+}

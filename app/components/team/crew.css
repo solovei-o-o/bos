@@ -1,0 +1,14 @@
+.ym .bc-crew,.ym .bc-crew :is(form,.bc-join-person,.bc-join-link,label){display:grid;gap:12px;grid-template-columns:minmax(0,1fr);min-width:0}
+.ym .bc-crew{font-size:14px;overflow-wrap:anywhere}
+.ym .bc-crew label{gap:5px;font-weight:550}
+.ym .bc-crew :is(input:not([type=checkbox]),select){font:inherit;font-size:16px;min-height:43px;background:var(--inset);padding:8px 10px;border:1px solid var(--edge);color:var(--ink);border-radius:10px;width:100%;min-width:0}
+.ym .bc-crew p,.ym .bc-crew small{color:var(--muted);font-size:14px;margin:0;line-height:1.5}
+.ym .bc-crew [role=alert]{color:var(--red)}
+.ym .bc-crew [role=status]{color:var(--green)}
+.ym .bc-crew [data-crew-sample]{font-size:22px;letter-spacing:.09em;color:var(--accent)}
+.ym .bc-crew .bc-confirm{display:flex;align-items:flex-start;gap:10px;line-height:1.45;font-weight:450}
+.ym .bc-crew .bc-confirm input{width:18px;height:18px;flex:none;margin:1px 0}
+.ym .bc-crew .bc-join-head{display:flex;justify-content:space-between;align-items:center}
+.ym .bc-crew .bc-join-person{padding-block:12px;border-block-start:1px solid var(--edge)}
+.ym .bc-crew .ym-btn{justify-content:center;min-height:42px}
+.ym .bc-crew .ym-link{justify-self:start;min-height:33px}

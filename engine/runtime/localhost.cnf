@@ -1,0 +1,7 @@
+# A loopback-only certificate. Omit default_keyfile so OpenSSL sends the
+# generated key and certificate through the parent's anonymous pipe.
+[req]
+distinguished_name=host
+prompt=no
+[host]
+CN=localhost

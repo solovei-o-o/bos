@@ -1,0 +1,14 @@
+.ym.ya .ym-conversations button.bc-contact{display:flex;align-items:center;gap:11px;width:100%;border-radius:12px;padding:10px;color:var(--ink);text-align:start}
+.ym.ya button.bc-contact:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.ym.ya button.bc-contact i{border-radius:14px;width:39px;height:39px;display:grid;place-items:center;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);flex:none}
+.ym.ya button.bc-contact>span{display:flex;flex-direction:column;min-width:0;align-items:stretch;flex:1;font-size:14px}
+.ym.ya button.bc-contact>span>*{text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.ym.ya button.bc-contact>em{display:flex;align-items:center;justify-content:center;min-width:21px;min-height:21px;border-radius:14px;font-size:12px;font-style:normal;padding:1px 5px;background:var(--accent);color:#11182b}
+.ym.ya .bc-incoming{display:flex;align-items:center;gap:14px;position:fixed;inset:calc(82px + env(safe-area-inset-top)) 14px auto auto;
+  border-radius:17px;background:var(--panel);color:var(--ink);box-shadow:0 10px 34px #0003;max-width:calc(100vw - 28px);
+  padding:14px;z-index:115;border:1px solid var(--edge);font-size:15px;line-height:1.35}
+.ym.ya[dir=rtl] .bc-incoming{inset-inline:auto 14px}
+.ym.ya .bc-incoming>svg{color:#49cd9e}
+.ym.ya .bc-incoming button{min-height:38px;display:grid;place-items:center;padding:6px;color:var(--accent)}
+.ym.ya .bc-incoming button:first-of-type{background:var(--accent);color:#101526;border-radius:12px;padding:6px 11px}
+.ym.ya:has(.bs-room[data-current=assistant])>.or-fly,.ym.ya:has(.bs-room[data-current=assistant]) .or-fly:not(dialog *){display:none}

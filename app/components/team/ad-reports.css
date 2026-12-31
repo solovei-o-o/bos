@@ -1,0 +1,95 @@
+
+.atr-reports,.atr-tabs {
+  --ar-surface:var(--buy-surface,var(--panel));
+  --ar-field:var(--buy-raised,var(--inset));
+  --ar-line:var(--buy-line,var(--edge));
+  --ar-label:var(--buy-muted,var(--muted));
+  --ar-text:var(--buy-text,var(--ink));
+  --ar-focus:var(--buy-accent,var(--accent));
+  color:var(--ar-text);font-size:14px;min-width:0;max-width:100%;text-align:start
+}
+.atr-reports,.atr-panel {display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.atr-reports {container-type:inline-size}
+.atr-reports *{box-sizing:border-box;min-width:0}
+.atr-reports .atr-panel,.atr-panel.atr-reports {
+  padding:18px;border-radius:16px;background:var(--ar-surface);border:1px solid var(--ar-line);
+  box-shadow:none;overflow-wrap:anywhere
+}
+.atr-tabs,.atr-reports .atr-actions,.atr-reports header {display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.atr-tabs {border-bottom:1px solid var(--ar-line);gap:16px;flex-wrap:nowrap;overflow-x:auto}
+.atr-reports header {justify-content:space-between;position:static;padding:0;margin:0;min-height:0}
+.atr-reports :is(h3,p,legend){font-size:inherit;margin:0;text-transform:none;letter-spacing:0}
+.atr-reports :is(h3,legend){font-size:16px;font-weight:650}
+.atr-reports :is(p,small,del,time){color:var(--ar-label)}
+.atr-reports summary {cursor:pointer;font-weight:600;line-height:1.4;padding:4px 0}
+.atr-reports summary::marker {color:var(--ar-focus)}
+.atr-reports details[open]>summary {margin-bottom:11px}
+.atr-tabs button,.atr-reports button {
+  min-height:38px;padding:8px 13px;border:1px solid var(--ar-line);color:var(--ar-text);cursor:pointer;
+  font:inherit;line-height:1.3;border-radius:10px;background:var(--ar-field);font-weight:550
+}
+.atr-tabs button {
+  background:none;white-space:nowrap;color:var(--ar-label);border:0;border-radius:0;
+  border-bottom:2px solid transparent;padding:9px 2px 12px
+}
+.atr-tabs button[aria-pressed=true]{color:var(--ar-focus);border-color:currentColor}
+.atr-reports button:hover:not(:disabled){border-color:var(--ar-focus)}
+.atr-reports button:disabled {cursor:default;opacity:.65}
+.atr-reports .atr-primary {background:var(--ar-focus);color:var(--buy-on-accent,var(--accent-ink));border-color:transparent}
+.atr-reports button.atr-entry {
+  display:flex;align-items:center;flex-wrap:wrap;gap:6px 21px;width:100%;padding:12px 0;
+  background:none;border-radius:0;border:0;border-bottom:1px solid var(--ar-line);text-align:start;font-weight:420
+}
+.atr-entry span:last-child{margin-inline-start:auto}
+.atr-entry>strong {flex:1 0 148px;max-width:100%}
+.atr-reports .atr-flag {color:var(--buy-alert,var(--amber));margin-inline-start:7px}
+.atr-reports .atr-ok {color:var(--buy-positive,var(--green))}
+.atr-reports [role=alert]{color:var(--buy-danger,var(--red))}
+.atr-reports .atr-editor fieldset {padding:0;margin:0;border:0;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.atr-editor legend {margin-bottom:12px}
+.atr-fields,.atr-amounts {display:grid;gap:12px;align-items:end;grid-template-columns:repeat(auto-fit,minmax(min(100%,154px),1fr))}
+.atr-reports .atr-spend-row {padding-top:12px;border-top:1px solid var(--ar-line)}
+.atr-reports .atr-editor fieldset>button{justify-self:start}
+.atr-reports label,.atr-reports dt {color:var(--ar-label);display:grid;gap:5px;font-size:13px}
+.atr-reports label.atr-review {display:flex;gap:9px;align-items:center;flex-basis:100%;padding-block:7px;cursor:pointer}
+.atr-review input[type=checkbox]{margin:0;width:18px;height:18px;flex:none;accent-color:var(--ar-focus)}
+.atr-reports label :is(input:not([type=checkbox]),select,textarea) {
+  font:inherit;font-size:14px;min-height:40px;border:1px solid var(--ar-line);background:var(--ar-field);
+  color:var(--ar-text);border-radius:9px;width:100%;max-width:100%;padding:8px 10px;text-overflow:ellipsis
+}
+.atr-fields input[type=number]{direction:ltr}
+.atr-reports .atr-amounts {padding:14px;background:var(--ar-field);border-radius:12px;margin:0;font-variant-numeric:tabular-nums}
+.atr-amounts dd {font-size:16px;font-weight:650;margin:6px 0 0}
+.atr-reports del{font-size:.86em;font-weight:450}
+.atr-reports .atr-scroll {max-width:100%;overflow:auto}
+.atr-reports .atr-table {border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+.atr-table :is(th,td){text-align:end;white-space:nowrap;padding:10px 13px;border-bottom:1px solid var(--ar-line)}
+.atr-table th:first-child{text-align:start;white-space:normal;min-width:9em;overflow-wrap:anywhere}
+.atr-table thead th {color:var(--ar-label);white-space:normal;line-height:1.4;font-weight:500}
+@container (max-width:520px){
+  .atr-reports .atr-panel{padding:12px}
+  .atr-reports .atr-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .atr-reports .atr-spend-row label:first-of-type{grid-column:1/-1}
+  .atr-reports .atr-actions button,.atr-reports .atr-primary{width:100%;min-height:44px}
+  .atr-reports label :is(input:not([type=checkbox]),select,textarea){font-size:16px}
+  .atr-reports button.atr-entry{gap:6px 10px;font-size:13px}
+}
+
+.atr-reports .traffic-export { border-block:1px solid var(--ar-line); padding-block:7px; margin-block:6px 14px }
+.traffic-export textarea { width:100%; min-height:145px; line-height:1.45; resize:vertical; margin-block:12px }
+.atr-reports .daily-changes button, .atr-reports .spend-seen,.traffic-export button { display:inline-flex; align-items:center; gap:6px }
+.atr-reports .daily-changes button[aria-pressed=true] { background:var(--ar-field);border-color:var(--ar-focus) }
+.daily-changes button[aria-expanded=true] svg { transform:rotate(180deg) }
+.atr-reports .daily-changes ul { list-style:none; margin:0; padding:0 }
+.daily-changes li { display:grid;grid-template-columns:minmax(146px,1fr) minmax(210px,2fr) auto; gap:14px;
+  align-items:center; padding-block:14px;border-block-start:1px solid var(--ar-line); overflow-wrap:anywhere }
+.spend-change-author { display:grid; gap:5px }
+.daily-changes dl { display:grid; margin:0; gap:6px; font-variant-numeric:tabular-nums }
+.daily-changes dl div { display:grid; gap:8px; grid-template-columns:6rem minmax(0,1fr) }
+.daily-changes dd { margin:0 }
+.daily-changes :is(del,dt,.spend-seen) { color:var(--ar-label) }
+.atr-reports .atr-table .ym-link { justify-content:start; text-align:start; white-space:normal }
+@container (width < 690px) {
+  .daily-changes li { grid-template-columns:minmax(0,1fr); gap:10px }
+  .daily-changes li button { justify-self:start }
+}

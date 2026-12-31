@@ -1,0 +1,140 @@
+@container work (max-width:980px){
+  .ym.ya .yw-dash{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ym.ya .yw-views,.ym.ya .yw-toolbar{gap:7px}
+  .ym.ya .yw-viewbar .yw-layouts{width:100%}
+  .ym.ya .yw-toolbar .yw-adjust{flex-wrap:wrap}
+  .ym.ya .yw-weeks section{padding:4px}
+  .ym.ya .yw-weeks section header{font-size:11px}
+}
+@container work (max-width:720px){
+  .ym.ya .yw-entry.ym-task-row{grid-template-columns:auto minmax(0,1fr) auto;gap:8px;padding:12px}
+  .ym.ya .yw-entry .yw-inline-cells{grid-area:2/2/auto/-1;justify-content:flex-start;max-width:100%;gap:4px}
+  .ym.ya .yw-entry .yw-inline-cells:empty{display:none}
+  .ym.ya .yw-entry .yw-lead-meta{flex-wrap:wrap;gap:4px}
+  .ym.ya .yw-lead .ym-task-main>bdi{white-space:normal;overflow-wrap:anywhere}
+  .ym.ya .yw-entry .yw-name{align-items:flex-start}
+  .ym.ya .yw-divider{padding:12px;gap:5px}
+  .ym.ya .yw-divider bdi{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .ym.ya .yw-toolbar .yw-selects{margin-inline-start:0}
+  .ym.ya .yw-toolbar .yw-adjust{flex:1 1 100%;gap:5px}
+  .ym.ya .yw-toolbar .yw-adjust .ym-btn{flex-grow:1;padding-inline:7px}
+  .ym.ya .yw-gantt{--yw-aside:156px}
+  .ym.ya .yw-board-wrap{scroll-snap-type:x proximity;scroll-padding-inline:9px}
+  .ym.ya .yw-board.ya-board{grid-auto-columns:minmax(min(80cqw,246px),1fr);padding:8px;gap:8px}
+  .ym.ya .yw-board.ya-board>section{scroll-snap-align:start}
+  .ym.ya .yw-calendar{overflow-x:auto;scrollbar-width:thin}
+  .ym.ya .yw-weeks,.ym.ya .yw-weekdays{min-width:686px}
+  .ym.ya .yw-sprint .ym-between{flex-wrap:wrap}
+}
+@container work (max-width:550px){
+  .ym.ya .yw-dash{grid-template-columns:minmax(0,1fr);gap:9px;padding:9px}
+  .ym.ya .yw-dash .yw-chart{grid-column:1/-1;min-height:144px}
+  .ym.ya .yw-score bdi{font-size:32px}
+  .ym.ya .yw-gantt{--yw-aside:124px}
+  .ym.ya .yw-gantt-inner aside>div{padding-inline:7px 4px;gap:1px}
+  .ym.ya .yw-gantt-inner aside>div small{font-size:9px}
+  .ym.ya .yw-saved{justify-content:space-between;min-width:0;max-width:100%}
+  .ym.ya .yw-selects{flex-basis:100%}
+  .ym.ya .yw-toolbar .yw-selects select{min-width:0;max-width:none}
+  .ym.ya .yw-toolbar label.yw-find{max-width:none}
+  .ym.ya .yw-viewbar .yw-layouts{padding-block:5px}
+  .ym.ya .yw-settings-nav button,.ym.ya .yw-layouts button,.ym.ya .yw-adjust .ym-btn{min-height:38px}
+  .ym.ya .yw-mass{position:relative;top:auto;gap:6px}
+  .ym.ya .yw-mass select,.ym.ya .yw-mass input{min-width:98px;max-width:100%}
+  .ym.ya .yw-weekdays,.ym.ya .yw-weeks [data-off=true]{display:none}
+  .ym.ya .yw-weeks{min-width:0;grid-template-columns:1fr}
+  .ym.ya .yw-weeks section{min-height:46px;padding:7px 12px;border-inline-end:0}
+  .ym.ya .yw-weeks header time small{display:inline;color:var(--muted);font-size:12px;margin-inline-end:6px}
+  .ym.ya .yw-weeks section header{font-size:13px;min-height:32px;font-weight:560}
+  .ym.ya .yw-weeks header button{width:33px;height:33px;background:var(--inset)}
+  .ym.ya .yw-cal-item{margin:5px 0;padding:10px}
+}
+@container work (max-width:350px){
+  .ym.ya .yw-toolbar .yw-adjust .ym-btn{flex-basis:43%}
+  .ym.ya .yw-entry.ym-task-row{gap:5px;padding:8px}
+  .ym.ya .yw-layouts button{font-size:13px}
+  .ym.ya .yw-workload th:first-child{min-width:90px;max-width:102px}
+}
+@media(max-width:620px){
+  .ym.ya .yw-filter-line{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;padding-block:7px;border-bottom:1px solid var(--edge)}
+  .ym.ya .yw-filter-line>:nth-child(3):not(:last-child){grid-row:2;grid-column:1/3}
+  .ym.ya .yw-filter-line .ym-icon{grid-area:1/3}
+  .ym.ya .yw-view,.ym.ya .yw-form .yw-option{flex-wrap:wrap}
+  .ym.ya .yw-view>:first-child{flex-basis:48%}
+  .ym.ya .yw-settings-nav button{min-height:38px}
+  .ym.ya .yw-form .ym-row{flex-wrap:wrap}
+  .ym.ya .yw-fold{padding-inline:9px}
+  .ym.ya .yw-logline{flex-wrap:wrap}
+}
+@media(pointer:coarse){
+  .ym.ya .yw-choose,.ym.ya .yw-check input[type=checkbox]{width:19px;height:19px}
+  .ym.ya .yw-work input:focus,.ym.ya .yw-form input:focus{font-size:16px}
+}
+
+@container planner (max-width:755px){
+  .ym.ya .yw-create button.ym-btn:not(.ym-primary) span{display:none}
+  .ym.ya .yw-controls .yw-create button.ym-btn:not(.ym-primary){padding:0}
+  .ym.ya .yw-create button.ym-btn{min-height:36px;min-width:36px}
+  .ym.ya .yw-sprint{gap:6px}
+  .ym.ya .yw-sprint-info:has(:only-child:where(span):last-child){display:none}
+  .ym.ya .yw-sprint-choices{gap:4px}
+}
+@container planner (max-width:510px){
+  .ym.ya .yw-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px}
+  .ym.ya .yw-controls .yw-create.ym-row{gap:4px}
+  .ym.ya .yw-create button.ym-btn.ym-primary span{display:none}
+  .ym.ya .yw-controls .yw-create button.ym-btn.ym-primary{padding:0}
+  .ym.ya .yw-controls .yw-dates{gap:3px}
+  .ym.ya .yw-controls .yw-dates select{width:35px;line-height:1;text-indent:46px;overflow:hidden;padding:0;cursor:pointer}
+  .ym.ya .yw-period{max-width:calc(100cqw - 230px);white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding-inline:3px;font-size:13px}
+  .ym.ya .yw-controls .yw-dates .ym-icon{min-width:29px;width:29px;height:35px}
+  .ym.ya .yw-work{gap:8px}
+  .ym.ya .yw-viewbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}
+  .ym.ya .yw-viewbar .yw-layouts{scrollbar-width:none;gap:1px;padding:2px}
+  .ym.ya .yw-viewbar .yw-layouts button{padding:7px 9px}
+  .ym.ya .yw-viewbar .yw-layouts button[aria-pressed=false] span{display:none}
+  .ym.ya .yw-viewbar .yw-layouts button svg{width:17px;height:17px}
+  .ym.ya .yw-viewbar .yw-saved .ym-btn{padding:0;min-width:34px;gap:2px;justify-content:center}
+  .ym.ya .yw-viewbar .yw-saved .ym-btn bdi{display:none}
+  .ym.ya .yw-toolbar .ym-btn:is(.yw-expand,.yw-tune){display:flex;justify-content:center;padding:0 7px;min-width:35px;min-height:35px;color:var(--ink)}
+  .ym.ya .yw-toolbar .ym-btn.yw-expand[aria-expanded=true]{background:var(--wash);color:var(--accent)}
+  .ym.ya .yw-toolbar[data-expanded=false] :is(.yw-selects,.yw-adjust){display:none}
+  .ym.ya .yw-toolbar .yw-adjust .ym-btn{font-size:12px}
+  .ym.ya .yw-toolbar label.yw-find{flex:1;min-width:66px}
+  .ym.ya .yw-toolbar .yw-count{font-size:11px}
+  .ym.ya .yw-subtools{padding:8px 11px}
+  .ym.ya .yw-subtools:has([data-add-chart]){display:flex;justify-content:space-between}
+  .ym.ya .yw-subtools:has([data-add-chart]) small{display:none}
+  .ym.ya .yw-subtools:has([data-add-chart]) [data-add-chart]{min-height:30px;font-size:12px;background:transparent;border:0;padding-inline:6px}
+  .ym.ya .yw-dash{padding-top:0}
+}
+@container planner (max-width:338px){
+  .ym.ya .yw-controls .yw-create button.ym-btn{min-width:32px}
+  .ym.ya .yw-controls .yw-period{font-size:12px;max-width:calc(100cqw - 207px)}
+  .ym.ya .yw-controls .yw-dates select{width:29px}
+  .ym.ya .yw-controls .yw-dates .ym-icon{min-width:25px;width:25px}
+  .ym.ya .yw-sprint-choices{max-width:100%}
+}
+@media(max-width:650px){
+  .ym.ya[data-page=plan] .ym-inner:has(.yw-planner){padding-top:8px}
+  .ym.ya[data-page=plan] .ym-inner:has(.yw-planner) .ym-page-heading{margin-bottom:2px}
+  .ym.ya[data-page=plan] .ym-inner:has(.yw-planner) .ym-page-heading h1{font-size:21px}
+  .ym.ya[data-page=plan] .ym-inner:has(.yw-planner) .ym-sections{margin-bottom:9px}
+  .ym.ya[data-page=plan] .ym-inner:has(.yw-planner) .ym-sections button{min-height:37px}
+  .ym.ya .ym-stack.yw-planner{gap:8px}
+}
+
+.ym.ya .yw-range>svg,.ym.ya .yw-period .yw-short-date{display:none}
+.ym.ya .yw-work[data-presentation="dashboard"] .yw-chart{position:relative}
+@container planner (max-width:510px){
+  .ym.ya .yw-range{width:33px;height:35px;position:relative;border-radius:9px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--edge)}
+  .ym.ya .yw-range>svg{display:block;color:var(--muted)}
+  .ym.ya .yw-range>select{opacity:0;position:absolute;inset:0;width:100%;height:100%;appearance:none}
+  .ym.ya .yw-range:focus-within{outline:2px solid var(--accent)}
+  .ym.ya .yw-controls .yw-period{flex:1;min-width:0;max-width:none}
+  .ym.ya .yw-controls .yw-dates{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto}
+}
+@container planner (max-width:365px){
+  .ym.ya .yw-period bdi:first-child{display:none}
+  .ym.ya .yw-period .yw-short-date{display:inline}
+}

@@ -1,0 +1,60 @@
+import test from 'node:test'
+import {strict as assert} from 'node:assert'
+import {sample,feed,stub,demoText,answer} from './lab-office.mjs'
+import {fixture,snap} from './service-browser.mjs'
+test('Local development has a preview, cancellable agent and explicit branch. Touch and desktop.',{timeout:65000},async t=>{
+  const {a,issues,staff:p}=await fixture(t)
+  const {root,git}=sample(t)
+  let n=0
+  a.current.lab={root,fetcher:feed,run:async(params)=>{
+    assert.equal(params.snapshot.text,demoText)
+    assert.equal(params.prompt,'TEST request')
+    n++
+    return stub(params)
+  }}
+  const dev=k=>p.locator('[data-dev="'+k+'"]')
+  const ui=async()=>assert.deepEqual(await p.evaluate(()=>[document.documentElement,...document.querySelectorAll('.bd-lab,.bd-grid,.bd-grid section,.bd-lab :is(pre,button,form)')].filter(n=>n.scrollWidth>n.clientWidth+4).map(n=>[n.className,n.scrollWidth,n.clientWidth])),[])
+  try{
+    await p.goto(a.origin+'/crm?view=suite&lang=uk')
+    await p.locator('[data-bos=development]').waitFor()
+    if(await p.locator('dialog[open]').count())await p.keyboard.press('Escape')
+    await p.locator('[data-bos=development]').click()
+    const field=p.locator('.bd-lab textarea')
+    await field.fill('TEST request')
+    await p.locator('.bd-lab [data-ba=go]').click()
+    await dev('source').waitFor()
+    assert.equal(n,0)
+    await ui();await snap(p,'lab')
+    await dev('start').click()
+    await p.locator('[data-phase=review]').waitFor()
+    assert.equal(n,1)
+    assert.equal(git('branch','--list','codex/*'),'')
+    await p.setViewportSize({width:375,height:812})
+    await ui();await snap(p,'lab-phone')
+    assert.ok((await p.locator('.bd-lab ins').innerText()).includes(answer.edits[0].after))
+    await dev('stage').click()
+    await p.locator('[data-phase=done]').waitFor()
+    assert.equal(git('branch','--show-current'),'main')
+    const ref=git('branch','--list','codex/*').trim()
+    assert.ok((await p.locator('.bd-change pre').innerText()).includes(ref)&&ref.startsWith('codex/'))
+    await dev('discard').click()
+    await field.waitFor()
+    const rules=p.locator('.bd-updates details')
+    await rules.locator('summary').click()
+    assert.match(await rules.locator('ins').innerText(),/0\.179\.0/)
+    await rules.locator('button').click()
+    assert.equal(await dev('file').inputValue(),'provider')
+    await p.locator('.bd-write button').click()
+    await dev('source').waitFor()
+    await dev('start').click()
+    await p.locator('[data-phase=review]').waitFor()
+    await ui()
+    assert.equal(n,1)
+    await dev('discard').click()
+    await dev('file').waitFor()
+    assert.equal(git('branch','--list','codex/*').trim(),ref)
+    await p.locator('.bd-back').click()
+    await p.locator('[data-bos=development]').waitFor()
+    assert.deepEqual(issues,[])
+  } catch(e) {await snap(p,'lab-error');throw e}
+})

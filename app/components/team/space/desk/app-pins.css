@@ -1,0 +1,56 @@
+.wd-launchers{display:flex;align-items:center;gap:4px;flex-wrap:wrap;border-top:1px solid #383542;padding:10px 0 0;margin:13px 4px 0}
+.wd-launchers button{min-width:36px;max-width:100%;display:flex;align-items:center;justify-content:center;gap:7px;
+  min-height:36px;color:#d9d4f3;background:#24222e;border-radius:10px;padding:7px 8px;font-size:13px;font-weight:510}
+.wd-launchers button:hover,.wd-launchers button:focus-visible{background:#39344c;color:white}
+.wd-launchers button svg,.wd-launchers button img{width:18px;height:18px;color:#cab6fc;flex:none}
+.wd-launchers [data-launcher=aio] svg{color:#8acbff}
+.wd-launchers [data-launcher=adspower] svg{color:#ffb986}
+.wd-launchers span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:11em}
+.wd-launchers:has(>button:nth-child(3)) span,.wd-shell[data-mini] .wd-launchers span{display:none}
+.wd-shell[data-mini] .wd-launchers{justify-content:center;margin-inline:0}
+.wd-application{display:flex;align-items:center;gap:4px;min-width:0;border-bottom:1px solid #373340}
+.wd-application .wd-row{min-width:0;flex:1;border:0;gap:14px}
+.wd-application .wd-line b{overflow-wrap:anywhere}
+.wd-application .wd-chevron{opacity:.42}
+.wd-application:has(.wd-app-pin) .wd-chevron{display:none}
+:is(.wd-shell,.cloud-world) :is(.wd-application,.orb-app-key,.orb-flight-bar) .wd-app-pin{
+  flex:none;display:flex;align-items:center;justify-content:center;gap:7px;padding:6px;min-height:34px;
+  min-width:34px;width:auto;cursor:pointer;background:transparent;
+  border:0;border-radius:10px;box-shadow:none;color:#b1acbf
+}
+:is(.wd-shell,.cloud-world) :is(.wd-application,.orb-app-key,.orb-flight-bar) .wd-app-pin>svg{display:block;color:inherit;width:17px;height:17px;opacity:.82}
+:is(.wd-shell,.cloud-world) .wd-app-pin[aria-pressed=true]:is([data-bos-pin]){background:#b88cff1b;color:#d0baff}
+:is(.wd-shell,.cloud-world) .wd-app-pin[aria-pressed=true] svg:first-child{fill:currentColor;opacity:1}
+:is(.wd-shell,.cloud-world) .wd-app-pin:disabled{opacity:.77;cursor:default}
+:is(.wd-shell,.cloud-world) .wd-app-pin[data-bos-pin]:not(:disabled):is(:hover,:focus-visible){opacity:1;color:#f5eeff;background:#b695ff29}
+:is(.wd-shell,.cloud-world) button.wd-app-pin[data-bos-pin]>svg+svg,
+:is(.wd-shell,.cloud-world) button.wd-app-pin[data-bos-pin]:hover>svg:has(+svg){display:none}
+:is(.wd-shell,.cloud-world) button.wd-app-pin[data-bos-pin]:hover>svg+svg{display:block}
+.orb-app-key{position:relative;display:grid;min-width:0}
+:is(.wd-shell,.cloud-world) .orb-app-key .wd-app-pin{position:absolute;inset-inline-end:5px;top:50%;transform:translateY(-50%)}
+:is(.wd-shell,.cloud-world) .orb-app-key .wd-app-pin:is(:hover,:focus-visible,:active){transform:translateY(-50%) scale(1.05)}
+:is(.wd-shell,.cloud-world) .orb-app-key:has(.wd-app-pin) [data-work-app]{grid-template-columns:42px minmax(0,1fr);padding-inline-end:42px}
+.orb-app-key bdi{overflow-wrap:anywhere}
+.orb-flight-bar .wd-app-pin bdi{font-size:13px;font-weight:520;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;max-width:min(23vw,192px)}
+.orb-pier [data-pinned]::after{content:'';position:absolute;right:2px;top:0;width:8px;height:8px;border-radius:50%;
+  background:#e9ddff;box-shadow:0 0 10px 2px var(--tone),0 0 0 2px #151931}
+.wd-pin-note{display:flex;align-items:center;gap:12px;padding:9px 10px 9px 16px;box-shadow:0 12px 40px #03051768;
+  border:1px solid #756198;border-radius:14px;background:#28213d;color:#f4eeff;line-height:1.45;font-size:15px;
+  z-index:11;margin-inline:auto;max-width:min(428px,90%);width:fit-content}
+.wd-content .wd-pin-note{position:sticky;top:12px;margin-top:12px}
+.orb-station .wd-pin-note{position:absolute;bottom:15%;left:50%;transform:translateX(-50%)}
+:is(.wd-shell,.cloud-world) .wd-pin-note button{min-width:32px;min-height:32px;display:grid;place-items:center}
+.wd-pin-note button svg{width:17px;height:17px}
+@media(min-width:1200px){
+  .wd-app-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(28px,4vw,70px)}
+}
+@media(max-width:1059px){.wd-launchers span{display:none}}
+@media(max-width:760px){.wd-launchers{justify-content:center;margin-inline:0}}
+@media(max-width:600px){
+  :is(.wd-shell,.cloud-world) .orb-app-key:has(.wd-app-pin) [data-work-app]{grid-template-columns:32px minmax(0,1fr)}
+  .orb-station .orb-keys{grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr))}
+}
+@media(prefers-reduced-motion:no-preference){
+ .cloud-world:not([data-still]) .wd-app-pin[data-pin-mode=on] svg:first-child{animation:wd-attached .29s ease-out}
+ @keyframes wd-attached{from{transform:translate(3px,-6px) scale(1.2) rotate(16deg)}64%{transform:translateY(2px) scale(.93)}}
+}

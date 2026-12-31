@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="uk" data-runner="node">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="@CSP@">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="x-dns-prefetch-control" content="off">
+  <title>bOS @VERSION@</title>
+  <style>@STYLE@</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 32 32" width="31" height="31" aria-hidden="true"><path d="M5 10 16 4l11 6v12l-11 6-11-6ZM5 10l11 6 11-6M16 16v12M11 7l11 6v6"/></svg>bOS</div>
+  <span class="ver" dir="ltr">@VERSION@</span>
+  <span class="runner" id="runner"></span>
+  <div class="spacer"></div>
+  <label class="locale">
+    <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3q8 9 0 18M12 3q-8 9 0 18"/></svg>
+    <span class="sr" data-t="language"></span>
+    <select id="lang" dir="ltr"><option lang="uk" value="uk">Українська</option><option lang="en" value="en">English</option><option lang="ru" value="ru">Русский</option><option lang="he" value="he">עברית</option></select>
+  </label>
+</header>
+<main>
+  <noscript>Увімкніть JavaScript для підготовки команд. Enable JavaScript to prepare the commands.</noscript>
+  <div class="intro">
+    <div><h1 data-t="install"></h1><p data-t="intro"></p></div>
+    @DIAGRAM@
+  </div>
+  <div class="steps">
+    <section aria-labelledby="setup" class="input">
+      <h2 id="setup"><span class="number" dir="ltr">01</span><span data-t="where"></span></h2>
+      <fieldset class="switch" id="scope">
+        <legend class="sr" data-t="forWho"></legend>
+        <label><input type="radio" name="scope" value="local" checked><span data-t="local"></span></label>
+        <label><input type="radio" name="scope" value="lan"><span data-t="lan"></span></label>
+      </fieldset>
+      <label class="field"><span data-t="run"></span>
+        <select id="action">
+          <option value="new" data-t="new"></option>
+          <option value="start" data-t="start"></option>
+          <option value="check-web" data-t="check-web"></option>
+          <option value="doctor" data-t="doctor"></option>
+        </select>
+      </label>
+      <label class="field path"><span data-t="storage"></span>
+        <output dir="ltr" id="target"></output>
+        <select id="home" hidden>
+          <option dir="ltr" value=".bos-local">~/.bos-local</option>
+          <option dir="ltr" value=".bos-company">~/.bos-company</option>
+          <option dir="ltr" value=".bos-office">~/.bos-office</option>
+          <option value="custom" data-t="custom"></option>
+        </select>
+      </label>
+      <p class="hint" id="storage"></p>
+      <div id="packageSetup">
+        <label class="field"><span data-t="officeSetup"></span><select id="starter"></select></label>
+        <details id="extras">
+          <summary data-t="pickExtras"></summary>
+          <p class="hint" data-t="aboutPacks"></p>
+          <label class="sr" for="extra" data-t="pickExtras"></label>
+          <select id="extra"></select>
+          <div id="chosen" aria-live="polite"></div>
+        </details>
+      </div>
+      <div id="company" hidden>
+        <label class="field"><span data-t="hostLabel"></span>
+          <input id="host" type="text" dir="ltr" placeholder="office.example.org" autocomplete="off" spellcheck="false" maxlength="253" aria-describedby="hostError">
+        </label>
+        <small hidden id="hostError" data-t="errHost"></small>
+        <label class="field"><span data-t="mode"></span>
+          <select id="link"><option value="direct" data-t="private"></option><option value="proxy" data-t="proxy"></option></select>
+        </label>
+        <div id="directMode">
+          <label class="field"><span data-t="ip"></span><input id="ip" type="text" dir="ltr" placeholder="192.168.10.25" autocomplete="off" maxlength="15" spellcheck="false" aria-describedby="ipError"></label>
+          <small hidden id="ipError" data-t="errIp"></small>
+        </div>
+        <p class="hint" id="network"></p>
+        <label class="toggle"><input id="ca" type="checkbox"><span data-t="ca"></span></label>
+        <p class="hint" id="chain" hidden><span data-t="trust"></span> <bdi dir="ltr">~/.bos-tls/ca.pem</bdi></p>
+      </div>
+      <div id="withModel">
+        <label class="toggle">
+          <input id="inference" type="checkbox"><span data-t="model"></span><span class="tag" data-t="optional"></span>
+        </label>
+        <div id="modelSetup" hidden>
+          <div class="modelFields">
+            <label class="field"><span data-t="id"></span><input id="model" dir="ltr" placeholder="lab/office:4bit" maxlength="118" spellcheck="false" autocomplete="off" aria-describedby="modelError"></label>
+            <label class="field"><span data-t="port"></span><input id="port" dir="ltr" value="8081" maxlength="5" spellcheck="false" autocomplete="off" inputmode="numeric" aria-describedby="portError"></label>
+          </div>
+          <small hidden id="modelError" data-t="errModel"></small>
+          <small hidden id="portError" data-t="errPort"></small>
+          <p class="hint" data-t="modelNote"></p>
+        </div>
+      </div>
+    </section>
+    <div class="console">
+      <section aria-labelledby="terminal">
+        <h2 id="terminal"><span class="number" dir="ltr">02</span><span data-t="runHow"></span></h2>
+        <fieldset class="switch">
+          <legend class="sr" data-t="runHow"></legend>
+          <label><input type="radio" name="mode" value="terminal" checked><span data-t="terminal"></span></label>
+          <label><input type="radio" name="mode" value="agent"><span data-t="prompt"></span></label>
+        </fieldset>
+        <p data-t="pinNote"></p>
+        <p id="teamTip" hidden><span data-t="tls"></span> <bdi dir="ltr">~/.bos-tls/fullchain.pem</bdi> · <bdi dir="ltr">~/.bos-tls/privkey.pem</bdi></p>
+        <p id="private" hidden data-t="forPrivate"></p>
+        <details id="pin"><summary data-t="pin"></summary><code dir="ltr">@PIN@</code></details>
+        <p id="note" role="status" hidden data-t="incomplete"></p>
+        <div id="terminalActions">
+          <div class="action">
+            <button type="button" class="primary" id="copy">
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16a2 2 0 0 1-2-2V6a3 3 0 0 1 3-3h8a2 2 0 0 1 2 2"/></svg><span id="copyLabel"></span>
+            </button>
+            <button id="review" type="button" aria-controls="snippet" aria-expanded="false">
+              <span data-t="show"></span><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </div>
+          <p id="copied" role="status" class="hint"></p>
+          <label id="snippet" hidden><span id="shell" class="sr"></span><textarea rows="12" readonly spellcheck="false" id="command" dir="ltr"></textarea></label>
+        </div>
+      </section>
+      <section aria-labelledby="after">
+        <h2 id="after"><span class="number" dir="ltr">03</span><span data-t="next"></span></h2>
+        <p id="runTip"></p>
+        <code id="flags" dir="ltr" hidden></code>
+        <p id="follow"></p>
+        <p id="probe" hidden data-t="testModel"></p>
+        <div id="office" hidden>
+          <bdi id="url" dir="ltr"></bdi>
+          <div class="action">
+            <button type="button" class="open" id="open">
+              <span data-t="open"></span><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-10 10M10 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4"/></svg>
+            </button>
+            <button type="button" class="open" id="connectors" data-t="connectors"></button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+<footer><span data-t="localPrivacy"></span><div class="spacer"></div>
+  <a id="guide" data-t="guide"></a><a id="crew" data-t="crew"></a>
+</footer>
+<script>@SCRIPT@</script>
+</body>
+</html>

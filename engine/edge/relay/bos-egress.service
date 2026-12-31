@@ -1,0 +1,42 @@
+[Unit]
+Description=bOS fixed FlexCard TLS transport
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/python3 -I -B /usr/local/lib/bos-egress/flexcard.py
+LoadCredential=relay:/etc/bos-egress/relay
+DynamicUser=yes
+Restart=on-failure
+RestartSec=4
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+MemoryDenyWriteExecute=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_NETLINK
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+UMask=0077
+LimitCORE=0
+MemoryMax=96M
+TasksMax=12
+LimitNOFILE=320
+StandardOutput=null
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

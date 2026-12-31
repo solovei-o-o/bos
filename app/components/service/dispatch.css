@@ -1,0 +1,12 @@
+.bs.bs-single .bs-guest-bar b{font-size:23px;letter-spacing:-.06em}
+.bs.bs-single .bs-guest-bar select{width:auto;min-height:38px}
+.bs .bs-dispatch{position:relative;max-width:630px;margin:0 auto;padding:clamp(22px,5vw,58px) 16px max(30px,env(safe-area-inset-bottom))}
+.bs .bs-dispatch h1{font-size:clamp(22px,4vw,29px);line-height:1.15;letter-spacing:-.045em}
+.bs .bs-dispatch :is(h1,dl):empty{display:none}
+.bs .bs-dispatch a{font-size:16px;color:var(--bs-accent);text-decoration:none}
+.bs .bs-dispatch dl{margin:0}
+.bs .bs-dispatch dl>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;border-top:1px solid var(--bs-line);padding-block:12px}
+.bs .bs-dispatch dt{flex:1 0 110px;color:var(--bs-mid);font-size:13px;overflow-wrap:anywhere}
+.bs .bs-dispatch dd{flex:3 0 168px;max-width:100%;overflow-wrap:anywhere;margin:0;font-size:15px}
+.bs .bs-dispatch :is(textarea,select,button){width:100%;font-size:16px;min-height:48px}
+.bs .bs-dispatch>small{font-size:12px}

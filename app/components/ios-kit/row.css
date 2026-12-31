@@ -1,0 +1,3 @@
+@media (max-width: 700px), (any-pointer: coarse) {
+  html:not([data-office-gestures='off']) [data-swipe-record] { touch-action: pan-y pinch-zoom; }
+}

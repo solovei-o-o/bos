@@ -1,0 +1,15 @@
+.fc-view{container-type:inline-size}
+.fc-view .fc-line,.fc-view h2,.fc-tabs,.fc-view a{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.fc-view .fc-line{justify-content:space-between}
+.fc-view h2,.fc-view p{margin:0}
+.fc-view .ym-muted svg{display:inline;vertical-align:-3px}
+.fc-view small{display:block;opacity:.76;line-height:1.55}
+.fc-tabs button[aria-pressed=true]{color:inherit;background:#9987f536;border-color:#978ae57f}
+.fc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,324px),1fr));gap:14px}
+.fc-grid article.ym-card{display:flex;flex-direction:column;align-items:stretch;gap:14px;background-image:radial-gradient(ellipse at 92% 10%,#a985ff24,transparent 58%)}
+.fc-grid article>bdi{font-variant-numeric:tabular-nums;font-size:23px;letter-spacing:.09em;font-weight:600;align-self:start}
+.fc-grid article p{font-size:13px;opacity:.85}
+.fc-view .fc-data .fc-line{padding:14px 0;overflow-wrap:anywhere;line-height:1.5;font-variant-numeric:tabular-nums}
+.fc-data .fc-line+.fc-line{border-block-start:1px solid #8791a533}
+.fc-data .fc-line>div:last-child{text-align:end}
+@container(max-width:500px){.fc-view .fc-line button,.fc-view .fc-tabs button{min-height:44px}.fc-view .fc-data .fc-line{align-items:flex-start;flex-direction:column}.fc-data .fc-line>div:last-child{text-align:start}}

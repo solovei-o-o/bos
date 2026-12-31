@@ -1,0 +1,32 @@
+{
+  "name": "bos-suite",
+  "interface": {
+    "displayName": "bOS · Company tools"
+  },
+  "plugins": [
+    {
+      "name": "bos-connect",
+      "source": {
+        "source": "local",
+        "path": "./plugins/bos-connect"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "bos-work",
+      "source": {
+        "source": "local",
+        "path": "./plugins/bos-work"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

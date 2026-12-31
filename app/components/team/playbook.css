@@ -1,0 +1,33 @@
+.bp-book{container-type:inline-size}
+.bp-book header,.bp-book footer,.bp-book header label,.bp-book nav button{display:flex;align-items:center;gap:10px}
+.bp-book header,.bp-book footer{flex-wrap:wrap}
+.bp-book header{justify-content:space-between;margin-bottom:16px}
+.bp-book header label{border:1px solid var(--border,#8894bd44);border-radius:12px;padding-inline:12px;max-width:100%}
+.bp-book header input{border:none;background:none;min-width:0!important;min-height:42px}
+.bp-book small{display:block;color:var(--ym-muted,#8f9cbb);letter-spacing:.055em;text-transform:uppercase;font-size:11px;font-weight:650}
+.bp-book header h2{margin-block:4px 0}
+.bp-columns{display:grid;grid-template-columns:minmax(210px,30%) 1fr;gap:16px;align-items:stretch}
+.bp-book nav,.bp-book nav div,.bp-book article{min-width:0}
+.bp-book nav small{padding:10px 9px 5px}
+.bp-book nav button{border:0;background:transparent;color:inherit;text-align:start;padding:9px 10px;border-radius:10px;width:100%;justify-content:space-between;font-size:14px;cursor:pointer}
+.bp-book nav button:hover,.bp-book nav button[aria-pressed=true]{background:rgba(143,123,238,.18)}
+.bp-book nav button svg{flex:none;opacity:.5}
+[dir=rtl] .bp-book nav button svg{transform:rotate(180deg)}
+.bp-book article{border-radius:18px;border:1px solid #8385c72e;background:radial-gradient(ellipse at 86% 0%,#8c73e718,transparent 58%),#8894bd08;padding:clamp(16px,3cqi,32px);display:flex;align-items:flex-start;flex-direction:column;gap:15px;overflow-wrap:anywhere}
+.bp-book article>svg{color:#9586ed}
+.bp-book article h3{margin:0;font-size:clamp(20px,3cqi,26px);font-weight:650}
+.bp-book article p{line-height:1.55;margin:0;font-size:15px}
+.bp-book aside{width:100%;padding-block:14px;border-block:1px solid #8894bd2a}
+.bp-book aside p{font-size:14px;margin-top:8px;opacity:.87;user-select:text}
+.bp-book article footer{margin-block-start:auto}
+.bp-book textarea{width:100%;min-height:130px}
+@container(max-width:670px){
+ .bp-columns{display:flex;flex-direction:column}
+ .bp-book nav,.bp-book nav div{display:flex;align-items:center;gap:4px;flex-shrink:0}
+ .bp-book nav{overflow-x:auto;padding-block:4px;scrollbar-width:thin}
+ .bp-book nav button,.bp-book nav small{white-space:nowrap;min-height:44px;width:auto;flex-shrink:0}
+ .bp-book nav button svg{display:none}
+ .bp-book header label,.bp-book header input{width:100%}
+ .bp-book footer{width:100%}
+ .bp-book footer button{flex:1 0 auto;min-height:44px;max-width:100%;white-space:normal}
+}

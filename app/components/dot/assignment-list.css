@@ -1,0 +1,70 @@
+.dot-assignment-list { min-width: 0; color: var(--office-ivory); line-height: 1.45; }
+.dot-assignment-list ul { display: grid; gap: .75rem; max-width: 74ch; margin: 0 auto; padding: 0; list-style: none; }
+.dot-assignment {
+  display: grid;
+  gap: .65rem;
+  min-width: 0;
+  padding: clamp(.8rem, 2vw, 1.15rem);
+  border: 1px solid var(--office-line);
+  border-radius: 16px;
+  background: var(--office-surface);
+}
+.dot-assignment header { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: .4rem .8rem; }
+.dot-assignment header > div { flex: 1 1 min(11rem,100%); min-width: 0; }
+.dot-assignment header h3 { margin: 0; color: var(--office-ivory); font: 650 1.02rem/1.35 var(--office-type, sans-serif); overflow-wrap: anywhere; }
+.dot-assignment .dot-task-state {
+  max-width: 100%;
+  padding: .22rem .55rem;
+  border: 1px solid var(--office-line);
+  border-radius: 99px;
+  color: var(--office-muted);
+  background: var(--office-raised);
+  font-size: .765rem;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.dot-assignment .dot-task-state:is([data-state=active], [data-state=blocked]) { color: var(--office-gold); background: var(--dot-accent-surface, var(--office-raised)); }
+.dot-assignment p, .dot-assignment label { margin: 0; color: var(--office-muted); font-size: .9rem; overflow-wrap: anywhere; }
+.dot-assignment header p { margin-block-start: .2rem; }
+.dot-assignment form, .dot-assignment label { display: grid; min-width: 0; gap: .4rem; }
+.dot-assignment-list textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 68px;
+  padding: .55rem .65rem;
+  border: 1px solid var(--office-brass);
+  border-radius: 10px;
+  color: var(--office-ivory);
+  background: var(--office-black);
+  font: inherit;
+  font-size: max(1rem, 16px);
+  resize: vertical;
+}
+.dot-assignment-links, .dot-assignment-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .75rem; }
+.dot-assignment-links { padding-block-start: .12rem; border-block-start: 1px solid var(--office-line); }
+.dot-assignment-list button, .dot-assignment-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  color: var(--office-gold);
+  font: inherit;
+  font-size: .9rem;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.dot-assignment-links button, .dot-assignment-list [role=alert] button { padding: 0; border: 0; background: transparent; }
+.dot-assignment-links button, .dot-assignment-list a, .dot-assignment-list [role=alert] button { text-decoration: underline; text-underline-offset: .2em; }
+.dot-assignment-controls { gap: .35rem; }
+.dot-assignment-controls:empty { display: none; }
+.dot-assignment-controls button { padding: .4rem .7rem; border: 1px solid var(--office-line); border-radius: 10px; background: var(--office-raised); }
+.dot-assignment-controls button:disabled { opacity: .55; cursor: default; }
+.dot-assignment-list :is(button,a,textarea):focus-visible { outline: 2px solid var(--office-focus); outline-offset: 2px; }
+.dot-assignment-advice { padding: .18rem .65rem; border-inline-start: 2px solid var(--office-brass); }
+.dot-assignment-advice strong { display: block; margin-block-end: .18rem; color: var(--office-ivory); font-size: .88rem; }
+.dot-assignment-advice p { white-space: pre-line; }
+.dot-work-empty { display: grid; justify-items: center; gap: .5rem; padding: 1.75rem .5rem; text-align: center; }
+.dot-work-empty svg { color: var(--office-gold); }
+.dot-work-empty p, .dot-assignment-list > [role=status] { margin: 0; color: var(--office-muted); }
+.dot-assignment-list > [role=status] { padding-block-end: .6rem; }

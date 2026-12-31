@@ -1,0 +1,15 @@
+.ym .bosfin-pulse{display:grid;gap:10px;padding:16px 18px;background:var(--panel);border:1px solid var(--edge);border-radius:16px;container:pulse / inline-size}
+.ym .bosfin-pulse>div,.ym .bosfin-pulse h3{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ym .bosfin-pulse>div{justify-content:space-between}
+.ym .bosfin-pulse h3{font-size:16px;margin:0}
+.ym .bosfin-pulse h3 svg{color:var(--accent)}
+.ym .bosfin-pulse p{font-size:14px;color:var(--muted);margin:0}
+.ym .bosfin-pulse-row{border:0;border-top:1px solid var(--edge);background:transparent;color:var(--ink);display:grid;text-align:start;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:12px 0 0;font-variant-numeric:tabular-nums}
+.ym .bosfin-pulse-row:is(:hover,:focus-visible){color:var(--accent)}
+.ym .bosfin-pulse-row span{display:grid;gap:4px;font-size:17px;font-weight:580;overflow-wrap:anywhere}
+.ym .bosfin-pulse-row small{font-weight:420;color:var(--muted);font-size:13px}
+.ym .bosfin-pulse-row strong{font-size:13px;color:var(--amber);grid-column:1/-1}
+@container pulse (max-width:690px){.ym .bosfin-pulse-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.ym .bosfin-personal{display:flex;gap:6px;flex-wrap:wrap}
+.ym .bosfin-personal select{max-width:100%;min-height:40px;padding:7px;border:1px solid var(--edge);border-radius:9px;background:var(--inset);color:var(--ink);font-size:16px}

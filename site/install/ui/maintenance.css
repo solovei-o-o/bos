@@ -1,0 +1,4 @@
+.panel.maintenance{max-width:100%;min-width:0}
+.maintenance h2{margin:.65em 0 0;font-size:1.04em;font-weight:650}
+.maintenance .command{display:block;max-width:100%;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;cursor:text}
+.maintenance .refresh{font-size:.77em}
