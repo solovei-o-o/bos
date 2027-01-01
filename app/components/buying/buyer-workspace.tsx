@@ -207,11 +207,11 @@ function BuyerDashboard({primaryDesk}:{primaryDesk?:string}) {
   const reportsSpend = scoped.some(campaign => campaign.metrics.spend !== null);
   const spendLeads = scoped.reduce((leads, campaign) => leads + (campaign.metrics.spend === null ? 0 : campaign.metrics.leads), 0);
   const metrics = [
-    { label: ui('Spend'), value: reportsSpend ? dollars.format(totals.spend) : '—', detail: reportsSpend ? 'USD' : 'No spend reported' },
-    { label: ui('Leads'), value: count.format(totals.leads), detail: 'Received by CRM' },
-    { label: ui('Cost per lead'), value: costPerLead(reportsSpend ? totals.spend : null, spendLeads), detail: reportsSpend ? 'Campaigns reporting spend' : 'Spend required' },
-    { label: ui('Sold'), value: count.format(totals.sold), detail: totals.leads?saleRate(totals.sold,totals.leads)+' of received leads':'No leads in period' },
-    { label: ui('Confirmed'), value: count.format(totals.confirmed), detail: `${rate(totals.confirmed, totals.leads)} of leads` },
+    { label: ui('Spend'), value: reportsSpend ? dollars.format(totals.spend) : '—', detail: reportsSpend ? 'USD' : ui('No spend reported') },
+    { label: ui('Leads'), value: count.format(totals.leads), detail: ui('Received by CRM') },
+    { label: ui('Cost per lead'), value: costPerLead(reportsSpend ? totals.spend : null, spendLeads), detail: ui(reportsSpend ? 'Campaigns reporting spend' : 'Spend required') },
+    { label: ui('Sold'), value: count.format(totals.sold), detail: totals.leads?ui('{0} of received leads',saleRate(totals.sold,totals.leads)):ui('No leads in period') },
+    { label: ui('Confirmed'), value: count.format(totals.confirmed), detail: ui('{0} of leads',rate(totals.confirmed, totals.leads)) },
   ];
   const stages = [
     { label: ui('Received'), total: totals.leads },
@@ -278,7 +278,7 @@ function BuyerDashboard({primaryDesk}:{primaryDesk?:string}) {
           <p role="alert">{ui("Could not load the buying workspace.")}</p>
           <button type="button" className="buyer-utility" onClick={() => setLoadVersion(value => value + 1)}>{ui("Try again")}</button>
         </div> : <>
-        {view !== 'tasks' && <dl className="buyer-kpis buyer-acquisition" aria-label="Campaign totals">
+        {view !== 'tasks' && <dl className="buyer-kpis buyer-acquisition" aria-label={ui("Campaign totals")}>
           {metrics.map(metric => <div key={metric.label}>
             <dt>{metric.label}</dt><dd>{metric.value}<span>{metric.detail}</span></dd>
           </div>)}
@@ -301,7 +301,7 @@ function BuyerDashboard({primaryDesk}:{primaryDesk?:string}) {
               </button>
             </div>
             {visible.length ? <div className="buyer-table-scroll"><table className="buyer-table">
-              <thead><tr><th scope="col">{ui("Source")}</th><th scope="col">{ui("Status")}</th><th scope="col">{ui("Leads")}</th><th scope="col">{ui("Confirmed")}</th><th scope="col">{ui("Sold")}</th><th scope="col">Lead → Sold</th><th scope="col">{ui("CPL")}</th></tr></thead>
+              <thead><tr><th scope="col">{ui("Source")}</th><th scope="col">{ui("Status")}</th><th scope="col">{ui("Leads")}</th><th scope="col">{ui("Confirmed")}</th><th scope="col">{ui("Sold")}</th><th scope="col">{ui("Lead → Sold")}</th><th scope="col">{ui("CPL")}</th></tr></thead>
               <tbody>{visible.map(campaign => {
                 const { spend, leads, confirmed, sold } = campaign.metrics;
                 return <tr key={campaign.id}>
@@ -309,7 +309,7 @@ function BuyerDashboard({primaryDesk}:{primaryDesk?:string}) {
                     <small>{campaign.project}</small></th>
                   <td><span className="buyer-status" data-state={campaign.status}>{campaign.status}</span></td>
                   <td>{count.format(leads)}</td><td>{count.format(confirmed)}</td>
-                  <td>{sold?<button type="button" className="buyer-sold-link" aria-label={`Sold leads for ${campaign.name} · ${campaign.project}`}
+                  <td>{sold?<button type="button" className="buyer-sold-link" aria-label={ui('Sold leads for {0}',campaign.name+' · '+campaign.project)}
                     onClick={()=>viewSales(campaign.id,campaign.projectId)}>{count.format(sold)} <ArrowUpRight size={13} aria-hidden="true"/></button>:0}</td>
                   <td>{saleRate(sold,leads)}</td><td>{costPerLead(spend, leads)}</td>
                 </tr>;
@@ -318,19 +318,19 @@ function BuyerDashboard({primaryDesk}:{primaryDesk?:string}) {
           </section>}
 
           {view==='quality'&&<section className="buyer-panel buyer-origin-report" aria-labelledby="origin-title">
-            <header className="buyer-panel-heading"><div><h2 id="origin-title">Sold by source and funnel</h2>
-              <p>Leads received in this period, including sales closed later. Select a Sold count to open those leads.</p></div></header>
+            <header className="buyer-panel-heading"><div><h2 id="origin-title">{ui("Sold by source and funnel")}</h2>
+              <p>{ui("Leads received in this period, including sales closed later. Select a Sold count to open those leads.")}</p></div></header>
             {data.origins.length?<div className="buyer-table-scroll"><table className="buyer-table">
-              <thead><tr>{['Source / desk','Funnel','Leads','Valid','Confirmed','Sold','Lead → Sold'].map(text=><th key={text} scope="col">{text}</th>)}</tr></thead>
+              <thead><tr>{['Source / desk','Funnel','Leads','Valid','Confirmed','Sold','Lead → Sold'].map(text=><th key={text} scope="col">{ui(text)}</th>)}</tr></thead>
               <tbody>{data.origins.map(r=><tr key={JSON.stringify([r.projectId,r.sourceId,r.id])}>
                 <th scope="row">{r.source}<small>{r.project}</small></th>
-                <td>{r.label}{r.id.startsWith('form:')&&r.label!=='Form '+r.id.slice(5)&&<small>Form {r.id.slice(5)}</small>}</td>
+                <td>{r.label}{r.id.startsWith('form:')&&r.label!=='Form '+r.id.slice(5)&&<small>{ui("Form ")}{r.id.slice(5)}</small>}</td>
                 <td>{count.format(r.total)}</td><td>{count.format(r.valid)}</td><td>{count.format(r.confirmed)}</td>
                 <td>{r.sold?<button type="button" className="buyer-sold-link" onClick={()=>viewSales(r.sourceId,r.projectId,r.id)}
                   aria-label={`Sold leads for ${r.source} · ${r.project} · ${r.label}`}>{count.format(r.sold)} <ArrowUpRight size={13} aria-hidden="true"/></button>:0}</td>
                 <td><strong>{saleRate(r.sold,r.total)}</strong></td>
               </tr>)}</tbody>
-            </table></div>:<p className="buyer-empty">No leads in this period.</p>}
+            </table></div>:<p className="buyer-empty">{ui("No leads in this period.")}</p>}
           </section>}
 
           {(view === 'overview' || view === 'quality') && <section className="buyer-panel buyer-quality" aria-labelledby="buyer-funnel-title">

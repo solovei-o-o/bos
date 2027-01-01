@@ -119,6 +119,9 @@ test('Core and Workspace share real navigation. Rendering is lazy, bounded, paus
     assert.ok(fps>0&&fps<62)
     await control(p,'motion')
     await p.waitForTimeout(250)
+    // The stopped office still updates its real wall clock on a minute boundary.
+    // Sample animation strictly between ticks so it must draw exactly zero frames.
+    await p.waitForFunction(()=>Date.now()%60000>150&&Date.now()%60000<59200)
     const at=await watch()
     await p.waitForTimeout(230)
     assert.equal(await watch(),at)

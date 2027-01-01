@@ -56,12 +56,34 @@ test('A welcome from a CRM shortcut is read in the client chat, and its receipt 
     await bs(s,'greeting').getByText(/Welcome · /).waitFor()
     await click(s,'greeting-prepare')
     await snap(s,'greeting')
+    // Rapid scrolling can deliver both edges in one frame. Delay the real
+    // observer until after the first delivery ending *outside* the viewport.
+    await client.evaluate(()=>{
+      const Native=IntersectionObserver
+      window.IntersectionObserver=class extends Native{
+        constructor(run,opts){
+          if(!opts?.root?.matches('[data-bs=thread]')){super(run,opts);return}
+          super((batch,watcher)=>{
+            if(window.resumeGreeting===true){run(batch,watcher);return}
+            window.resumeGreeting=()=>{
+              window.resumeGreeting=true
+              const latest=batch.at(-1)
+              if(latest.isIntersecting)run([{isIntersecting:false},latest],watcher)
+            }
+            run([{isIntersecting:true},{isIntersecting:false}],watcher)
+          },opts)
+        }
+      }
+    })
     await click(s,'greeting-confirm')
     await client.getByText(/Your conversation with our team/).first().waitFor()
     await bs(s,'greeting-status').waitFor()
     await s.goto(path)
     await click(s,'quick')
     await click(s,'quick-greeting')
+    await client.waitForFunction(()=>typeof window.resumeGreeting==='function')
+    await s.locator('[data-bs=greeting-status][data-status=posted]').waitFor()
+    await client.evaluate(()=>window.resumeGreeting())
     await s.locator('[data-bs=greeting-status][data-status=read]').waitFor()
     await snap(s,'greeting-seen')
     assert.equal(a.db.prepare('SELECT count(*) n FROM bos_welcome').get().n,1)

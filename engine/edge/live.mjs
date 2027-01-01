@@ -52,6 +52,10 @@ export function relay(){
         const room=rooms.get(key)
         if(!room||time<=(room.last?.at??0))continue
         room.last={phase,at:time}
+        // A short, memory-only cursor keeps a fast tool return from
+        // overwriting its start while the long poll is reconnecting.
+        room.frames.push(room.last)
+        if(room.frames.length>32)room.frames.shift()
         for(const wake of room.listeners)wake()
       }
       return json({watch:[...rooms.keys()]})
@@ -59,13 +63,14 @@ export function relay(){
     async read(bytes){
       let query
       try{query=JSON.parse(new TextDecoder().decode(bytes))}catch{return deny(400)}
-      if(!query||Object.keys(query).length!==2||!id(query.channel)||!Number.isSafeInteger(query.after)||query.after<0)return deny(400)
+      const trail=query?.trail===1
+      if(!query||Object.keys(query).length!==(trail?3:2)||!id(query.channel)||!Number.isSafeInteger(query.after)||query.after<0)return deny(400)
       const now=Date.now()
       prune(now)
       const key=query.channel
       if(!rooms.has(key)){
         if(rooms.size>=32)return deny(429)
-        rooms.set(key,{listeners:new Set()})
+        rooms.set(key,{listeners:new Set(),frames:[]})
       }
       const room=rooms.get(key)
       if(room.listeners.size>=4)return deny(429)
@@ -77,7 +82,11 @@ export function relay(){
           room.listeners.add(wake)
         })
       }
-      return room.last?json(room.last):new Response(null,{status:204,headers})
+      if(!room.last)return new Response(null,{status:204,headers})
+      if(!trail)return json(room.last)
+      const cutoff=Date.now()-120000
+      room.frames=room.frames.filter(frame=>frame.at>=cutoff)
+      return json({current:room.last,frames:room.frames.filter(frame=>frame.at>query.after)})
     }
   }
 }

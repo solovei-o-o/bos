@@ -1,5 +1,5 @@
 import {officeRoutes} from '../lib/server-seat.ts'
-import {api,me,managedSubmission,local,lang,language,company,rolePath} from './client.mjs'
+import {api,me,managedSubmission,local,lang,language,company,seatRoute} from './client.mjs'
 const l=language(),t=local(l)
 lang(l)
 const root=document.getElementById('root')
@@ -48,7 +48,7 @@ async function init(){
   const state=await me()
   if(state.status==='ready'){
     lang(state.prefs.language||l)
-    const route=Object.keys(rolePath).find(k=>rolePath[k]===location.pathname)||state.prefs.start
+    const route=seatRoute()||state.prefs.start
     // Resolve office deep links before mounting the unrelated Dot shell.
     if(Object.hasOwn(officeRoutes,route)){location.replace(officeRoutes[route]);return}
     const {run}=await import('__APP__')

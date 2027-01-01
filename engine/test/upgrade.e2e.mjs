@@ -15,10 +15,16 @@ import {protection} from '../dist/runtime/protection.mjs'
 
 import {assistant} from './mcp-test-client.mjs'
 
-const earlier=process.env.BOS_PREVIOUS_RELEASE||'6.4.0'
+import current from '../package.json' with {type:'json'}
+const earlier=process.env.BOS_PREVIOUS_RELEASE||'8.0.0'
+const recent=new Map([
+  ['8.4.1','5b1964cb127a955a8f152f8ebe673bca840acddf789adf4014bd31f2bcbaef3e'],
+  ['10.0.0','4598aaa6567fc979b8c5c9adf5d0fb2a3f8f647892b25bff66a95c9c78753f15'],
+  ['10.1.0','e82b4af964f18a433f94db1260c69f238f24a06286a0d299806a0d326e0b42d2'],
+])
 const legacy=earlier==='6.4.0'
-test(`${earlier} → 8.0.0 keeps encrypted messages, permissions, agent and attachments. Recovery retires former access.`,async t=>{
-  assert.ok(legacy||earlier==='6.4.1'||earlier==='6.4.2'||earlier==='6.5.0','Choose a supported previous release')
+test(`${earlier} → ${current.version} keeps encrypted messages, permissions, agent and attachments. Recovery retires former access.`,async t=>{
+  assert.ok(recent.has(earlier)||legacy||earlier==='6.4.1'||earlier==='6.4.2'||earlier==='6.5.0'||earlier==='8.0.0','Choose a supported previous release')
   assert.ok(process.env.BOS_PREVIOUS_DIST,'Set BOS_PREVIOUS_DIST to the verified unpacked server')
   const base=resolve(process.env.BOS_PREVIOUS_DIST)
   const build=process.env.BOS_PREVIOUS_BUILD||(process.env.BOS_PREVIOUS_CHANNEL==='site'?'6501':'6504')
@@ -30,7 +36,8 @@ test(`${earlier} → 8.0.0 keeps encrypted messages, permissions, agent and atta
     ['6504','04e6bc42b6e8b511d67e70bfca8995775af3e634ff8e42ee73a492017ef9797c']
   ])
   if(earlier==='6.5.0')assert.ok(builds.has(build),'Choose a verified previous build')
-  const pin=earlier==='6.5.0'?builds.get(build):legacy?'b0b5240c729d12ebbe67763959b999cef46f23018394845d15acb3abf266948d':
+  const pin=recent.has(earlier)?recent.get(earlier):earlier==='8.0.0'?'29de3bc9e488d65b3c4a3e2f1a86d2ba534a156663f24b8ae2f4dc8f4bba7161':
+    earlier==='6.5.0'?builds.get(build):legacy?'b0b5240c729d12ebbe67763959b999cef46f23018394845d15acb3abf266948d':
     earlier==='6.4.1'?'a4e82e419c9588c5a0fc9fde75da7475731356cd6d60f936bed20b7044135019':
     '91ac00b4a827146f4af6558a880e54c0af932dc66b4b40708a66e8bd63027dee'
   assert.equal(inspect(pin,base).release,earlier)

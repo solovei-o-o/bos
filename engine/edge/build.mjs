@@ -49,11 +49,11 @@ export async function bundle(entry,debug=false,relay=false){
       })
       b.onResolve({filter:/^bos:schema$/},()=>({path:'schema',namespace:'bos'}))
       b.onLoad({filter:/.*/,namespace:'bos'},a=>a.path==='schema'?{loader:'js',contents:'export default '+JSON.stringify(schema())}:
-        {resolveDir:app,loader:'ts',contents:readFileSync(join(parent,'src/server.ts'),'utf8')+"\nexport {planningCatalog,visibleEntries} from './server/core-planning.ts'\nexport {requests as readRequests} from './server/team/requests.ts'\nexport {personalProgress,appearance} from './server/team/astra.ts'\n"})
+        {resolveDir:app,loader:'ts',contents:readFileSync(join(parent,'src/server.ts'),'utf8')})
     }}]})
   return code.outputFiles[0].text
 }
-export function pages(out){
+export async function pages(out,dot=process.env.BOS_DOT_LINK==='1'){
   const web=join(parent,'dist/web'),root=join(out,'files')
   const {index,entry,routes}=JSON.parse(readFileSync(join(parent,'dist/runtime/web.json'),'utf8'))
   if(existsSync(root)){
@@ -74,14 +74,25 @@ export function pages(out){
     const version=Buffer.from(index[css].id,'base64').toString('base64url').slice(0,22)
     const warm=area==='desk'?routes.staff.map(path=>'<link rel="modulepreload" href="'+path+'" integrity="sha384-'+index[path.slice(1)].id+'">').join(''):''
     const boot=area==='desk'?readFileSync(join(parent,'../app/managed/boot.html'),'utf8'):''
-    const doc='<!doctype html><html data-bos-server="1" lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#12141c"><link rel="icon" href="/ym-notify/mark.svg"><title>bOS Workspace</title><link rel="stylesheet" href="/'+css+'?v='+version+'" integrity="sha384-'+index[css].id+'">'+warm+'</head><body><div id="root"></div>'+boot+'<script type="module" src="'+entry+'" integrity="sha384-'+index[entry.slice(1)].id+'"></script></body></html>'
+    const doc='<!doctype html><html data-bos-server="1"'+(dot&&area==='desk'?' data-bos-dot="1"':'')+(area==='desk'&&process.env.BOS_MAIL_SERVICE?' data-bos-mail="1"':'')+' lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#12141c"><link rel="icon" href="/ym-notify/mark.svg"><title>bOS Workspace</title><link rel="stylesheet" href="/'+css+'?v='+version+'" integrity="sha384-'+index[css].id+'">'+warm+'</head><body><div id="root"></div>'+boot+'<script type="module" src="'+entry+'" integrity="sha384-'+index[entry.slice(1)].id+'"></script></body></html>'
     writeFileSync(join(root,area+'.html'),doc)
   }
+  // Release the same seat UI with the office. Its API, sealed inbox and
+  // invitation flow still belong exclusively to the authenticated gateway.
+  const {compileClient}=await import('../../tools/managed.mjs')
+  const client=await compileClient('/assets/bos-seat/')
+  const seat=join(root,'assets','bos-seat')
+  mkdirSync(seat,{recursive:true})
+  for(const [path,[data]] of Object.entries(client.files)){
+    if(!/^\/assets\/bos-seat\/[a-f0-9]{24}-[a-z]+\.(?:js|css|svg)$/.test(path))throw Error('Invalid seat asset')
+    writeFileSync(join(root,path.slice(1)),data)
+  }
+  writeFileSync(join(root,'seat.html'),client.index.replace('<html ', '<html data-bos-seat="office" '+(dot?'data-bos-dot="1" ':'')))
 }
 if(process.argv[1]&&fileURLToPath(import.meta.url)===realpathSync(process.argv[1])){
   const out=resolve(process.argv[2])
   mkdirSync(out,{recursive:true})
-  pages(out)
+  await pages(out)
   const relay=process.env.BOS_FLEXCARD_ROUTE==='relay'
   let wasmSize=0
   if(relay){
@@ -108,9 +119,22 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===realpathSync(process.argv[1
     if(!/^[a-z0-9-]{3,58}$/.test(service)||service===name)throw Error('Invalid bot service')
     config.services=[{binding:'BOT_MANAGER',service,entrypoint:'BotManager'}]
   }
+  if(process.env.BOS_DESTINATION_SERVICES){
+    const services=process.env.BOS_DESTINATION_SERVICES.split(',')
+    if(services.length!==1)throw Error('Invalid destination service list')
+    for(const [i,service] of services.entries()){
+      if(!/^[a-z][a-z0-9-]{2,57}$/.test(service)||[name,process.env.BOS_TELEGRAM_SERVICE].includes(service))throw Error('Invalid destination service')
+      config.services=[...(config.services||[]),{binding:'AIO_DESTINATION_'+i,service,entrypoint:'DestinationStatus'}]
+    }
+  }
+  if(process.env.BOS_MAIL_SERVICE){
+    const service=process.env.BOS_MAIL_SERVICE
+    if(!/^[a-z][a-z0-9-]{2,57}$/.test(service)||name===service||config.services?.some(x=>x.service===service))throw Error('Invalid mail service')
+    config.services=[...(config.services||[]),{binding:'MAIL_SERVICE',service,entrypoint:'OfficeMail'}]
+  }
   if(process.env.BOS_FLEXCARD_ROUTE==='gateway')config.vpc_networks=[{binding:'FLEXCARD_EGRESS',network_id:'cf1:network'}]
   else if(!relay&&process.env.BOS_FLEXCARD_ROUTE&&process.env.BOS_FLEXCARD_ROUTE!=='worker')throw Error('Unknown FlexCard route')
-  if(relay||process.env.BOS_TELEGRAM_SERVICE)config.observability.traces={enabled:false}
+  if(relay||config.services?.length)config.observability.traces={enabled:false}
   writeFileSync(join(out,'wrangler.jsonc'),JSON.stringify(config,null,2)+'\n')
   console.log({bytes:Buffer.byteLength(source),gzip:gzipSync(source).length})
 }

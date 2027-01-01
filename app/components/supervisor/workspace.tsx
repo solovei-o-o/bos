@@ -21,7 +21,7 @@ import '../team/unified.css'
 import '../team/feedback.css'
 import '../team/astra.css'
 import {LinkedAccounts} from '../team/linked-accounts'
-import {release} from '../../lib/astra'
+import {surfaceVersion} from '../../lib/surface-release'
 import {UserRound} from 'lucide-react'
 import {WorkMenu} from '../work-menu/menu'
 import {DeviceFeedback,useFeedback} from '../team/feedback'
@@ -325,7 +325,7 @@ function ObserverDesk({session}:{session:Session}){
     window.addEventListener('hashchange',change)
     return ()=>window.removeEventListener('hashchange',change)
   },[elevated])
-  useEffect(()=>{document.title=selected.name+' · Workspace bOS '+release},[selected.name])
+  useEffect(()=>{document.title=selected.name+' · Workspace bOS '+surfaceVersion},[selected.name])
 
   function go(id:string){cue('tap');jumpToSection(id)}
   function update(){cue('tap');reload(v=>v+1)}

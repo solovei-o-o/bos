@@ -9,7 +9,7 @@ export const demoText='export const greeting="Good morning"\n'
 export const answer={summary:'Change the test greeting',edits:[{before:'Good morning',after:'Welcome to the demo'}]}
 export function sample(t){
   const root=realpathSync(mkdtempSync(join(tmpdir(),'bos-sample-')))
-  t.after(()=>rmSync(root,{recursive:true,force:true}))
+  t.after(()=>rmSync(root,{recursive:true,force:true,maxRetries:3,retryDelay:75}))
   const edit=(file,text)=>{
     const path=join(root,catalogue[file])
     mkdirSync(dirname(path),{recursive:true})
@@ -17,6 +17,10 @@ export function sample(t){
   }
   const git=(...args)=>execFileSync('/usr/bin/git',['-c','commit.gpgsign=false','-c','core.hooksPath=/dev/null',...args],{cwd:root,env:{PATH:'/usr/bin:/bin',HOME:'/var/empty',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null'},encoding:'utf8'}).trim()
   git('init','--quiet','-b','main')
+  // The disposable fixture must not spawn background maintenance that can
+  // recreate .git/objects/info during teardown on macOS.
+  git('config','maintenance.auto','false')
+  git('config','gc.auto','0')
   git('config','user.name','Test')
   git('config','user.email','test@example.test')
   edit('chat',demoText)

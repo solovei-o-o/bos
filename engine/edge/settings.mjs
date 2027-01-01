@@ -52,7 +52,8 @@ export async function links(req,instance){
   const r=await ownerLinks(req,instance)
   if(!r.ok)return r
   const result=await r.json()
-  return Response.json({...result,providers:result.providers.filter(f=>!hidden.includes(f.id))})
+  const destinations=await instance.env.BOS_DESTINATION_STATUS?.(true)
+  return Response.json({...result,destinations,providers:result.providers.filter(f=>!hidden.includes(f.id))})
 }
 export async function stepUp(req,env){
   const a=await resolveSiteActor(req,env)

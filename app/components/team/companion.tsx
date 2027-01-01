@@ -12,13 +12,14 @@ import type {CompanionState} from '../../server/team/astra'
 import {dateText,Modal,openLink,readError,send,team,useLoad} from './tools'
 import {WorkMenuButton} from '../work-menu/context'
 import {Pilot} from './pilot'
+import {serverSeat} from '../../lib/server-seat'
 
 type Query=ReturnType<typeof useLoad<CompanionState>>
 type Task=CompanionState['next'][number]
 type Shared={query:Query;member:string;busy:boolean;linked:boolean;focus:(id:string|null,minutes?:number)=>Promise<void>}
 const Astra=createContext<Shared|null>(null)
 export const useAstra=()=>useContext(Astra)!
-export function AstraProvider({member,linked,children}:{member:string;linked:boolean;children:ReactNode}){
+export function AstraProvider({member,linked,children,sharedRewards}:{member:string;linked:boolean;children:ReactNode;sharedRewards?:boolean}){
   const query=useLoad<CompanionState>(team+'companion',data=>data?.focus?6500:30000)
   const {data,at,retry}=query
   const {notify,reward}=useFeedback()
@@ -37,11 +38,11 @@ export function AstraProvider({member,linked,children}:{member:string;linked:boo
   useEffect(()=>{
     const before=previous.current
     previous.current=data?.progress
-    if(!data||!before||document.hidden||data.progress.xp<=before.xp||before.total!==data.progress.total)return
+    if(sharedRewards||!data||!before||document.hidden||data.progress.xp<=before.xp||before.total!==data.progress.total)return
     const {pilot,progress}=data
     const title=pilot.name+'  +'+(progress.xp-before.xp)+' XP'
     reward(title+(progress.level>before.level?'  ·  '+ui('Новий рівень')+' '+progress.level:''))
-  },[data,reward])
+  },[data,reward,sharedRewards])
   const expiry=data?.focus&&at?at+(data.focus.until-data.serverTime):0
   useEffect(()=>{
     if(!expiry)return
@@ -131,7 +132,7 @@ export function Copilot({joy=false,sad=false,planned,assistant}:{joy?:boolean;sa
     <OrbitField/>
     <button className="ax-ribbon-pilot" data-record-hold="" data-work-jump="profile" onClick={profile} aria-label={ui('Мій міньйон')+' · '+pilot.name}>
       <Pilot pilot={pilot} badge={data.badge} level={progress.level} alive joy={joy} sad={sad}/>
-      <div className="ax-info"><span><bdi>{pilot.name}</bdi><span>{t('assistName')}</span></span>
+      <div className="ax-info"><span><bdi>{pilot.name}</bdi><span>{serverSeat?'Dot':t('assistName')}</span></span>
         <Level progress={progress}/></div>
     </button>
     <button className="ax-ribbon-task" onClick={open} data-record-hold="">
@@ -142,7 +143,7 @@ export function Copilot({joy=false,sad=false,planned,assistant}:{joy?:boolean;sa
     <div className="ax-ribbon-actions">
       {task&&<button className="ax-button ax-bright" disabled={busy} onClick={timer}>
         {data.focus?<><TimerOff size={16}/>{ui('Зупинити фокус')}</>:<><Timer size={16}/>{ui('Фокус')} · {data.minutes} {ui('хв')}</>}</button>}
-      <button className="ax-button ax-talk" onClick={journey} data-work-jump="chat"><Sparkles size={16}/>{t('assistName')}</button>
+      <button className="ax-button ax-talk" onClick={journey} data-work-jump="chat"><Sparkles size={16}/>{serverSeat?'Dot':t('assistName')}</button>
       <WorkMenuButton record name={pilot.name} items={[
         task&&{label:ui('Відкрити завдання'),icon:ArrowUpRight,run:open},
         task&&!busy&&{label:ui(data.focus?'Зупинити фокус':'Почати фокус'),icon:Timer,run:timer},

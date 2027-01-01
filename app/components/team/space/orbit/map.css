@@ -1,0 +1,78 @@
+/* This surface never initializes a renderer or takes over the browser's
+   clock. Controls remain live HTML on WebGL-free and low-power desktops. */
+.cloud-world .orbit-map{
+  position:absolute;inset:70px 0 16px;display:grid;grid-template-rows:minmax(0,1fr) auto;
+  container-type:size;isolation:isolate;overflow:auto;overscroll-behavior:contain
+}
+.cloud-world[data-map] .cw-scene{visibility:hidden;pointer-events:none}
+.cloud-world[data-map] .cw-hud{align-items:flex-start}
+.cloud-world[data-map] .cw-log-switch{margin-inline-end:auto}
+.cloud-world[data-map] .om-orbit{
+  position:relative;place-self:center;container-type:size;isolation:isolate;
+  height:auto;width:min(99cqw,calc(122cqh - 48px),1440px);min-width:min(100%,358px);aspect-ratio:1080/780;
+  background:radial-gradient(ellipse at 50% 50%,#6244c830,transparent 58%)
+}
+.cloud-world .om-sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cloud-world .om-room{
+  position:absolute;transform:translate(-50%,-50%);flex-direction:column;gap:0;outline-offset:3px;
+  min-height:auto;min-width:0;width:25cqw;padding:0;border:0;border-radius:20%;
+  color:var(--tone);font-weight:600;font-size:clamp(11px,2.1cqw,17px)
+}
+.cloud-world .om-room:is(:hover,[aria-pressed=true]){
+  color:var(--tone);background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--tone) 20%,transparent),transparent)
+}
+.cloud-world .om-room>span{
+  display:flex;align-items:center;justify-content:center;gap:5px;max-width:100%;
+  color:var(--tone);padding:3px clamp(4px,1.3cqw,14px);border:1px solid color-mix(in srgb,var(--tone) 60%,transparent);
+  margin-top:-1.3cqw;border-radius:1em;background:#0d1228f5;box-shadow:0 6px 12px #070d2738
+}
+.cloud-world .om-room:is(:focus-visible,:hover,[aria-pressed=true])>span{border-color:var(--tone);background:var(--tone);color:#09122a}
+.cloud-world .om-room>small{position:absolute;top:calc(100% + 3px);width:max-content;max-width:42cqw;font-size:clamp(10px,1.6cqw,14px);color:#d7d4ff}
+.cloud-world .om-art{width:24cqw;height:auto;overflow:visible}
+.cloud-world .om-art>g>g>svg{width:38px;height:38px}
+.cloud-world .om-actions{
+  min-width:0;position:relative;display:grid;justify-items:center;align-content:end;gap:6px;max-height:30vh;
+  overflow:auto;scrollbar-width:thin;padding:4px 8px;isolation:isolate
+}
+.cloud-world .om-actions>div{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+.cloud-world .om-actions button{
+  font-size:clamp(11px,2cqw,14px);border:1px solid #939dcb4f;border-radius:12px;padding:8px 12px;
+  color:#e4e6ff;background:#0b1124bf
+}
+.cloud-world .om-actions button:hover{background:#383d65}
+.cloud-world .om-actions .om-edges button{
+  border:none;min-height:30px;font-weight:450;color:#c5cfef;font-size:clamp(11px,1.9cqw,13px);padding:4px 10px
+}
+.cloud-world .om-edges bdi{color:#fff;font-weight:650}
+.cloud-world .om-actions{padding-top:27px}
+.cloud-world .om-actions p{position:absolute;inset-block-start:4px;margin:0;pointer-events:none;text-align:center;line-height:1.3;color:#b4fae3;font-size:13px}
+.cloud-world[data-map]:has(>.cw-lens,>.cw-log,>.cw-run) .orbit-map{
+  inset-block-end:calc(var(--panel-height,44vh) + 32px)
+}
+.cloud-world[data-map]:has(>.cw-lens,>.cw-log,>.cw-run) .om-actions{display:none}
+@media(min-width:1040px){
+  .cloud-world[data-map]:has(>.cw-lens) .orbit-map{inset-inline-end:min(43%,646px);inset-block-end:16px}
+  .cloud-world[data-map]>.cw-lens{
+    position:absolute;inset:auto;inset-inline-end:18px;inset-block-start:50%;transform:translateY(-46%);
+    width:min(41%,622px);max-height:calc(100% - 155px)
+  }
+  .cloud-world[data-map]>.cw-lens>div{max-height:calc(100dvh - 163px)}
+  .cloud-world[data-map]:has(>.cw-lens) .om-actions{display:grid}
+}
+@container(max-width:500px){
+  .cloud-world .om-room{width:30cqw}
+  .cloud-world .om-actions button{padding:7px;gap:4px}
+  .cloud-world .om-actions button svg{width:15px;height:15px}
+}
+@media(max-height:520px) and (min-width:630px){
+  .cloud-world .orbit-map{inset-block:53px 7px;grid-template-columns:1fr minmax(150px,27%);grid-template-rows:1fr}
+  .cloud-world .om-actions{align-content:center;max-height:100%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .cloud-world:not([data-still]) .om-room .om-light{transition:transform .24s cubic-bezier(.15,.83,.3,1)}
+ .cloud-world:not([data-still]) .om-room:is(:focus-visible,:hover) .om-light{transform:translateY(-8px)}
+ .cloud-world:not([data-still]) [data-map-link] path:last-child{animation:om-beam 1.15s ease-out 1}
+ .cloud-world:not([data-still]) .om-room[data-event] .om-light{animation:om-lift .6s ease-out 1}
+}
+@keyframes om-beam{from{stroke-dashoffset:64}}
+@keyframes om-lift{50%{transform:translateY(-12px)}}

@@ -3,8 +3,11 @@ import {paint,type Companion} from '../../../lib/astra'
 import type {Art} from './kit'
 import type {Mount} from './layout'
 
-export type Mission={skin?:Companion['skin'];color?:Companion['color'];level?:number;xp?:number;
-  signals:number[];destination?:number;focus:boolean}
+export type Mission={skin?:Companion['skin'];color?:Companion['color'];level?:number;xp?:number;badge?:number|null;
+  pieces?:{seat:number;list:import('./artifacts').Artifact[];slot:number;pair?:boolean};detail?:number;
+  thread?:import('./Signal').Phase;history?:boolean;readingDesk?:boolean;wideRoom?:boolean;columns?:readonly number[];queued?:number;taskCount?:number;beacons?:number[];sky?:'cosmos'|'aurora'|'dawn';
+  signals:number[];destination?:number;focus:boolean;shortFlight?:boolean;artifact?:import('./artifacts').Artifact;
+  interaction?:import('./artifacts').Interaction;camera?:'follow'|'desk';replay?:boolean}
 const tau=2*Math.PI
 
 // Repaint only the companion's instances. The scene and its hit targets survive
@@ -101,6 +104,7 @@ export function field(art:Art,spots:Mount[],scale:number){
     prism.count=rings.count=0
     const clock=still?0:t
     spots.forEach(({dock:[x,y,z]},i)=>{
+      if(art.far&&state?.detail!==undefined)return
       const power=state?.signals[i]
       if(!power)return
       const color=power===2?'#ff8b67':'#75ffe3'

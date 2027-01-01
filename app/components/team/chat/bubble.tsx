@@ -1,4 +1,5 @@
 'use client'
+import {useChatClock} from './clock'
 import {useRef,type TouchEvent} from 'react'
 import {namesIn,type MentionView} from '../../../lib/mentions'
 import type {Room} from '../../../lib/team'
@@ -8,7 +9,6 @@ import {canManage,canPost,roomFromText,roomPathAt,reactions,taskFromText,type Ch
 import {ui} from '../../i18n/interface'
 import {WorkMenuButton} from '../../work-menu/context'
 import {t} from '../astra-text'
-import {clockText,stamp} from '../tools'
 import {useCopyText} from '../feedback'
 import {Media} from './media'
 import {useMessenger} from '../messenger-state'
@@ -50,6 +50,7 @@ function Body({text,names}:{text:string;names?:MentionView[]}){
 }
 
 export function Bubble({row,m,post,allowed,highlight,unread,follow,react,answer,toggle,palette,jump,edit,save,erase,task,openTask,contact,discussion,featured,announce}:Props){
+  const {stamp,clockText,zone}=useChatClock()
   const {compose}=useMessenger()
   const copy=useCopyText(),name=m.mine?ui('Ви'):pretty(m.author)
   const hold=useRef<{x:number;y:number}|undefined>(undefined)
@@ -106,7 +107,7 @@ export function Bubble({row,m,post,allowed,highlight,unread,follow,react,answer,
           {featured&&<Pin size={12} aria-label={t('imNotice')}/>}
           {m.saved&&<Bookmark fill="currentColor" size={12} aria-label={t('imSavedHere')}/>}
           {m.edited&&<span>{t('imEdited')}</span>}
-          <time dateTime={m.at} title={stamp(m.at)}>{clockText(m.at)}</time>
+          <time dateTime={m.at} title={stamp(m.at)+' · '+zone}>{clockText(m.at)}</time>
           {m.mine&&<Receipt seen={m.read}/>}
         </div>
         {!!m.reactions.length&&<div className="im-reactions">

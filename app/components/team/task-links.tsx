@@ -1,6 +1,8 @@
 'use client'
 import {useContext,useState,type FormEvent} from 'react'
 import {ArrowUpRight,CheckSquare,Link2,Plus,Trash2} from 'lucide-react'
+import {useI18n} from '../i18n'
+import {words} from '../../lib/journey'
 import {ui} from '../i18n/interface'
 import type {TaskReference} from '../../server/team/record-link'
 import type {taskDetails} from '../../server/team/task-details'
@@ -53,12 +55,13 @@ export function LinkedTasks({kind,record}:TaskReference){
 export function TaskSteps({task,revision,value,write,working,blocked}:{
   task:string;revision:number;value:string;write:(text:string)=>void;working:(busy:boolean)=>void;blocked:boolean
 }){
+  const w=words(useI18n().locale)
   const query=useLoad<Details>(endpoint+'?task='+encodeURIComponent(task),10000)
   const action=useAction()
   const [key,renew]=useState(uid)
   const data=query.data,stale=!!data&&data.taskRevision!==revision
   const steps=data?.steps??[],count=steps.filter(s=>s.done).length
-  const disabled=blocked||action.busy||stale||!!query.error
+  const disabled=blocked||!!data?.workflow?.closed||action.busy||stale||!!query.error
   async function change(body:Record<string,unknown>){
     working(true)
     try {return await action.run(()=>send(endpoint,{...body,task,taskRevision:revision}))}
@@ -75,15 +78,22 @@ export function TaskSteps({task,revision,value,write,working,blocked}:{
     {stale&&<p className="ym-warning" role="status">{ui('Завдання оновлено на іншому пристрої. Відкрийте його знову.')}</p>}
     {data&&<details>
       <summary><CheckSquare size={16}/>{ui('Чекліст')} <small><bdi>{count} / {steps.length}</bdi></small></summary>
+      {data?.workflow&&<p className="ym-muted" data-checklist-template>{data.workflow.closed?
+        w('Щоб змінити кроки, поверни завдання в роботу.','Для изменения шагов верни задачу в работу.',
+          'Reopen this task to change the checklist.','כדי לערוך את הרשימה יש לפתוח מחדש את המשימה.'):
+        w('Щоб видаляти кроки шаблону, у «Робочих процесах» вибери «Залишити як звичайне завдання».',
+          'Чтобы удалять шаги шаблона, в разделе «Рабочие процессы» выбери «Оставить как обычную задачу».',
+          'To remove template steps, choose “Keep as a regular task” in Workflows.',
+          'כדי להסיר שלבי תבנית יש לבחור שמירה כמשימה רגילה בתהליכי עבודה.')}</p>}
       {steps.map(step=><div className="ym-between" key={step.id}>
         <label className="ym-checkbox"><input type="checkbox" checked={!!step.done} disabled={disabled}
           onChange={e=>void change({action:'toggle',id:step.id,revision:step.revision,done:e.target.checked})}/>
           <span dir="auto">{step.label}</span>
         </label>
-        <button type="button" className="ym-icon" aria-label={ui('Видалити крок')+' · '+step.label} disabled={disabled}
+        {!data?.workflow?.fixed.includes(step.id)&&<button type="button" className="ym-icon" aria-label={ui('Видалити крок')+' · '+step.label} disabled={disabled}
           onClick={()=>{if(window.confirm(ui('Видалити крок «{0}»?',step.label)))void change({action:'remove',id:step.id,revision:step.revision})}}>
           <Trash2 size={15}/>
-        </button>
+        </button>}
       </div>)}
       {steps.length<100&&<form className="ym-row" onSubmit={add}>
         <input value={value} placeholder={ui('Наступний крок')} aria-label={ui('Наступний крок')} dir="auto" maxLength={200}

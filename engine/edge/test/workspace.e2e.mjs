@@ -5,56 +5,1141 @@ import {mkdir,mkdtemp,rm,writeFile,readFile} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {execFileSync} from 'node:child_process'
 import {join} from 'node:path'
-import {office} from './preview.mjs'
+import {capture,example} from './host-browser.mjs'
+import {connect as linkChatGPT,response as readResponse} from './dot-client.mjs'
+import {threadCard} from '../thread-card.mjs'
 const {chromium,webkit}=createRequire(new URL('../../../app/package.json',import.meta.url))('playwright-core')
-const evidence=process.env.BOS_EVIDENCE
-async function capture(p,name){
- if(!evidence||p.isClosed()||await p.locator('textarea[readonly]').count())return
- await mkdir(evidence,{recursive:true})
- await p.evaluate(()=>document.fonts.ready)
- await p.screenshot({type:'jpeg',quality:87,animations:'disabled',path:join(evidence,name+'.jpg')})
-}
-async function example(t,name){
- const lab=await office()
- const chrome=name==='chromium'
- const browser=await (chrome?chromium:webkit).launch(chrome?{channel:'chrome',headless:true,args:['--disable-background-networking']}:{headless:true})
- const failures=[],pages=[]
- t.after(async()=>{
-   try{
-     if(!t.passed)for(const {p,role} of pages)await capture(p,'failure-'+role+'-'+name).catch(()=>{})
-   }finally{await browser.close();await lab.dispose()}
- })
- const open=async(role,path='/',phone=false,locale='en-US')=>{
-   const ctx=await browser.newContext({locale,viewport:phone?{width:390,height:844}:{width:1440,height:900},hasTouch:phone,isMobile:phone,deviceScaleFactor:1,reducedMotion:'reduce'})
-   const p=await ctx.newPage(),url=lab.urls[role]
-   p.setDefaultTimeout(9500)
-   pages.push({p,role})
-   await ctx.route('**/*',route=>{
-     const u=new URL(route.request().url())
-     if(u.origin===url||u.protocol==='blob:')return route.continue()
-     if(u.origin==='https://cloud.adspower.com')return route.fulfill({contentType:'text/html',body:'<input aria-label="QA display">'})
-     if(u.origin==='https://app.aio.tech'||u.origin==='https://app.adspower.com')return route.fulfill({contentType:'text/html',body:'<b>Test access handoff</b>'})
-     failures.push('Unexpected external request '+u.hostname)
-     return route.abort()
-   })
-   p.on('pageerror',e=>failures.push(String(e)))
-   p.on('response',r=>{if(r.status()>=400)failures.push(r.status()+' '+new URL(r.url()).pathname)})
-   await p.goto(url+path,{waitUntil:'domcontentloaded'})
-   return p
- }
- const check=async p=>{
-   await p.waitForTimeout(200)
-   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth<=1),'Page scrolls horizontally')
-   assert.deepEqual(failures,[])
- }
- const mcp=async (who,name,args={})=>{
-   const q=await lab.rpc(who,'/mcp',{jsonrpc:'2.0',method:'tools/call',id:4,params:{name,arguments:args}})
-   assert.ok(!q.result.isError)
-   return JSON.parse(q.result.content[0].text)
- }
- return {lab,open,check,mcp}
-}
 for(const engine of ['chromium','webkit']){
+ test(engine+' · the inline card resumes a suspended cursor without restarting and keeps only verified milestones on failure',async t=>{
+   const browser=engine==='chromium'?await chromium.launch({channel:'chrome',headless:true}):await webkit.launch({headless:true})
+   t.after(()=>browser.close())
+   const page=await browser.newPage({locale:'uk-UA',viewport:{width:320,height:380}})
+   const errors=[]
+   page.on('pageerror',err=>errors.push(err.message))
+   page.on('request',req=>errors.push(req.method()))
+   page.setDefaultTimeout(4500)
+   await page.evaluate(()=>{
+     window.queued={status:'checking',steps:[{phase:'queued',at:Date.now()}],cursor:1}
+     window.answers=[];window.args=[]
+     window.openai={locale:'uk-UA',toolOutput:window.queued,callTool:(name,args)=>new Promise(resolve=>{
+       window.args.push([name,args.after]);window.answers.push(resolve)
+     })}
+     window.visible=value=>{
+       Object.defineProperty(document,'hidden',{configurable:true,value:!value})
+       document.dispatchEvent(new Event('visibilitychange'))
+     }
+   })
+   await page.setContent(threadCard.content.text)
+   await page.waitForFunction(()=>window.answers.length===1)
+   await page.evaluate(()=>{
+     window.visible(false)
+     window.answers[0]({status:'verified',cursor:5,partial:false,more:false,at:new Date().toISOString(),tasks:5,pending:8,expenses:0})
+   })
+   assert.equal(await page.locator('#totals').isVisible(),false)
+   await page.evaluate(()=>window.visible(true))
+   await page.waitForFunction(()=>window.answers.length===2)
+   await page.evaluate(()=>window.answers[1]({status:'checking',steps:[...window.queued.steps,{phase:'reading',at:Date.now()}],cursor:2}))
+   await page.waitForFunction(()=>window.answers.length===3)
+   await page.evaluate(()=>window.answers[2]({status:'expired'}))
+   await page.locator('#state').getByText('Немає підтвердження').waitFor()
+   assert.deepEqual(await page.locator('#route span').allTextContents(),['Старт','План'])
+   assert.deepEqual(await page.evaluate(()=>window.args),[1,1,2].map(n=>['bos_dot_follow',n]))
+   assert.equal(await page.locator('#totals').isVisible(),false)
+   assert.ok(await page.locator('body').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+   assert.deepEqual(errors,[])
+ })
+ test(engine+' · parallel chat waits handle out-of-order receipts, suspensions, RTL and a different read',async t=>{
+   const browser=engine==='chromium'?await chromium.launch({channel:'chrome',headless:true}):await webkit.launch({headless:true})
+   t.after(()=>browser.close())
+   const p=await browser.newPage({locale:'he-IL',viewport:{width:320,height:410}})
+   const errors=[]
+   p.on('pageerror',err=>errors.push(err.message))
+   p.on('request',req=>errors.push(req.method()))
+   p.setDefaultTimeout(4600)
+   await p.evaluate(()=>{
+     const now=Date.now()-400
+     window.prefix=['queued','reading','inbox','verified'].map((phase,i)=>({phase,at:now+i*50}))
+     window.initial={status:'checking',steps:prefix.slice(0,1),cursor:51,watchAfter:[51,91,92]}
+     window.callbacks=[]
+     window.makeResult=()=>({status:'verified',steps:prefix,cursor:54,partial:false,more:false,at:new Date(prefix[3].at).toISOString(),
+       tasks:12888,pending:4,expenses:0})
+     window.openai={locale:'he',toolOutput:initial,callTool:(name,args)=>new Promise(resolve=>callbacks.push({name,after:args.after,resolve}))}
+     window.visible=value=>{
+       Object.defineProperty(document,'hidden',{configurable:true,value:!value})
+       document.dispatchEvent(new Event('visibilitychange'))
+     }
+   })
+   await p.setContent(threadCard.content.text)
+   const calls=()=>p.evaluate(()=>callbacks.map(c=>c.after))
+   await p.waitForFunction(()=>callbacks.length===3)
+   assert.deepEqual(await calls(),[51,91,92])
+   await p.evaluate(()=>{visible(false);callbacks[2].resolve(makeResult())})
+   assert.equal(await p.locator('#totals').isVisible(),false)
+   await p.evaluate(()=>visible(true))
+   await p.waitForFunction(()=>callbacks.length===6)
+   assert.deepEqual(await calls(),[51,91,92,51,91,92])
+   await p.evaluate(()=>callbacks[4].resolve({status:'checking',steps:prefix.slice(0,3),cursor:53}))
+   await p.locator('[data-phase=inbox]').waitFor()
+   assert.equal(await p.locator('#route span').count(),3)
+   assert.equal(await p.locator('#totals').isVisible(),false)
+   await p.evaluate(()=>callbacks[5].resolve(makeResult()))
+   await p.locator('[data-phase=verified]').waitFor()
+   await p.waitForFunction(()=>callbacks.length===7)
+   await p.evaluate(()=>callbacks[3].resolve({status:'checking',steps:prefix.slice(0,2),cursor:52}))
+   assert.equal(await p.locator('html').getAttribute('dir'),'rtl')
+   assert.deepEqual(await p.locator('output').allTextContents(),['4','12888','0'])
+   assert.equal(await p.locator('#route span').count(),4)
+   assert.ok(await p.locator('body').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+   assert.deepEqual(await calls(),[51,91,92,51,91,92,54])
+   await p.locator('#again').click()
+   await p.waitForFunction(()=>callbacks.length===8)
+   await p.evaluate(()=>callbacks[7].resolve(initial))
+   await p.waitForFunction(()=>callbacks.length===11)
+   await p.evaluate(()=>{
+     const other=makeResult()
+     other.steps=[{...other.steps[0],at:other.steps[0].at-1},...other.steps.slice(1)]
+     callbacks[10].resolve(other)
+   })
+   await p.locator('#card:not([data-reading])').waitFor()
+   assert.equal(await p.locator('#totals').isVisible(),false)
+   assert.equal(await p.locator('#route span').count(),1)
+   assert.deepEqual(errors,[])
+ })
+ test(engine+' · a lost reply after inbox resumes its cursor and rejects the obsolete response',async t=>{
+   const browser=engine==='chromium'?await chromium.launch({channel:'chrome',headless:true}):await webkit.launch({headless:true})
+   t.after(()=>browser.close())
+   const p=await browser.newPage({locale:'uk-UA'})
+   const errors=[]
+   p.on('pageerror',err=>errors.push(err.message))
+   p.on('request',req=>errors.push(req.method()))
+   p.setDefaultTimeout(4800)
+   await p.clock.install()
+   await p.evaluate(()=>{
+     window.prefix=['queued','reading','inbox','verified'].map((phase,i)=>({phase,at:Date.now()-400+i*70}))
+     window.calls=[]
+     window.openai={locale:'uk',toolOutput:{status:'checking',steps:prefix.slice(0,1),cursor:1,watchAfter:[1,21,22]},
+       callTool:(name,args)=>new Promise(resolve=>calls.push({name,after:args.after,resolve}))}
+   })
+   await p.setContent(threadCard.content.text)
+   await p.waitForFunction(()=>window.calls.length===3)
+   await p.evaluate(()=>calls[1].resolve({status:'checking',steps:prefix.slice(0,3),cursor:3}))
+   await p.locator('#route [data-phase=inbox]').waitFor()
+   await p.clock.runFor(18500)
+   await p.waitForFunction(()=>window.calls.length===4)
+   assert.deepEqual(await p.evaluate(()=>calls.map(c=>c.after)),[1,21,22,3])
+   assert.equal(await p.locator('#totals').isVisible(),false)
+   assert.equal(await p.locator('#route span').count(),3)
+   await p.evaluate(()=>{
+     calls[2].resolve({status:'unavailable'})
+     calls[3].resolve({status:'verified',steps:prefix,cursor:4,tasks:12,pending:1,expenses:0,
+       more:false,partial:false,at:new Date(prefix[3].at).toISOString()})
+   })
+   await p.locator('#route [data-phase=verified]').waitFor()
+   assert.deepEqual(await p.locator('output').allTextContents(),['1','12','0'])
+   assert.deepEqual(await p.evaluate(()=>calls.map(c=>c.after)),[1,21,22,3,4])
+   assert.deepEqual(errors,[])
+ })
+ for(const scene of ['classic','orbit'])test(engine+' · '+scene+' desktop thread shows phases and authenticated ChatGPT receipts in one workspace without reopening a dismissed panel',async t=>{
+   const {open,lab,check}=await example(t,engine,{dot:true})
+   const rpc=await linkChatGPT(lab)
+   const channel='c'.repeat(32),other='d'.repeat(32),host=lab.urls.owner
+   const path='/crm?view=space&mode=cloud'+(scene==='classic'?'&scene=classic':'')
+   const p=await open('owner',path,false,'uk-UA')
+   await p.setViewportSize({width:886,height:767})
+   await p.locator('[data-cloud=ready]').waitFor()
+   assert.equal(await p.locator('.cw-log').count(),0)
+   const reads=[]
+   const started=Date.now()-4000
+   let state='acting'
+   await p.route(host+'/api/bos/codex',route=>{
+     const d=route.request().postDataJSON()
+     reads.push(d)
+     const frames=(d.channel===channel?['thinking','acting',...(state==='checking'?['checking']:[])]:['waiting'])
+       .map((phase,i)=>({phase,at:started+i*500}))
+     return route.fulfill({json:{current:frames.at(-1),frames:frames.filter(f=>f.at>d.after)}})
+   })
+   await p.goto(host+path+'#bos-live='+channel)
+   const log=p.locator('.cw-log')
+   await p.locator('[data-edition='+scene+'] [data-signal=acting]').waitFor()
+   if(scene==='orbit'){
+     assert.equal(await log.count(),0)
+     await p.locator('.cw-feed .cw-dot').click()
+   }
+   await log.locator('[data-thread-view=attached] [data-stage=acting]').waitFor()
+   await log.locator('[data-total]').waitFor()
+   assert.equal(await log.locator('[data-stage=thinking]').count(),1)
+   await p.locator('[data-cloud=ready][data-pulse=acting]').waitFor()
+   assert.equal(await p.locator('.cw-lens,textarea').count(),0)
+   await check(p)
+   state='checking'
+   await log.locator('[data-stage=checking]').waitFor()
+   assert.equal(await log.locator('[data-stage]').count(),3)
+   await capture(p,engine+'-thread-steps')
+   const time=Date.now()
+   const summary=(await readResponse(await rpc('tools/call',{name:'bos_workspace_activity',arguments:{minutes:15}}))).result.structuredContent
+   assert.equal(summary.status,'verified')
+   const receipt=log.locator('[data-read=chatgpt]')
+   await receipt.waitFor({timeout:5500})
+   console.log(engine,'authenticated panel receipt ms',Date.now()-time)
+   assert.match(await receipt.getAttribute('aria-label'),new RegExp('Події '+summary.total+' · Учасники '+summary.participants+'$'))
+   await log.locator('[data-period="15"][aria-pressed=true]').waitFor()
+   await p.locator('[data-desk=dot][data-action=report][data-object=chart]').waitFor()
+   assert.equal(await log.locator('[data-total]').getAttribute('data-total'),String(summary.total))
+   await capture(p,engine+'-thread-report')
+   // The user can pin a different reporting window, then opt back in.
+   await log.locator('[data-period="480"]').click()
+   await log.locator('[data-total]').waitFor()
+   const second=(await readResponse(await rpc('tools/call',{name:'bos_workspace_activity',arguments:{minutes:60}}))).result.structuredContent
+   assert.equal(second.status,'verified')
+   await log.locator('[data-read=chatgpt]').filter({hasText:'1 год'}).waitFor()
+   await log.locator('[data-period="480"][aria-pressed=true]').waitFor()
+   assert.equal(await p.locator('[data-desk=dot][data-action=report][data-object=chart]').count(),0)
+   await receipt.click()
+   await log.locator('[data-period="60"][aria-pressed=true]').waitFor()
+   await log.locator('[data-total]').waitFor()
+   await log.locator('[data-point]').first().click()
+   await log.locator('[data-thread-view]').waitFor({state:'detached'})
+   await log.locator('[data-transport=live]').click()
+   await receipt.waitFor()
+   await p.locator('[data-area=plan]').click()
+   await p.locator('[data-room=plan]').waitFor()
+   assert.equal(await log.count(),0)
+   await p.locator('.cw-back').click()
+   await receipt.waitFor()
+   await p.locator('.cw-feed .cw-dot').click()
+   await log.waitFor({state:'detached'})
+   await p.locator('[data-area=plan]').click()
+   await p.locator('.cw-back').click()
+   assert.equal(await log.count(),0)
+   await p.locator('.cw-feed .cw-dot').click()
+   await log.locator('[data-stage=checking]').waitFor()
+   // A real network loss hides the private data until authentication
+   // succeeds again. Recover the same channel without another attach.
+   const beforeReconnect=reads.length
+   await p.context().setOffline(true)
+   await p.locator('[data-cloud=offline]').waitFor()
+   assert.equal(await p.locator('[data-thread-view],.cw-feed,[data-read],.cw-log,canvas').count(),0)
+   assert.equal(new URL(p.url()).hash,'#bos-live='+channel)
+   await p.context().setOffline(false)
+   await log.locator('[data-stage=checking]').waitFor()
+   await log.locator('[data-total]').waitFor()
+   assert.ok(reads.length>beforeReconnect&&reads.at(-1).channel===channel)
+   assert.equal(await p.locator('canvas').count(),1)
+   await p.goto(host+path+'#bos-live='+other)
+   if(scene==='orbit'){
+     await p.locator('[data-signal=waiting]').waitFor()
+     assert.equal(await log.count(),0)
+     await p.locator('.cw-feed .cw-dot').click()
+   }
+   await log.locator('[data-stage=waiting]').waitFor()
+   assert.equal(await log.locator('[data-stage=checking]').count(),0)
+   for(const width of [1440,940,690,540]){
+     await p.setViewportSize({width,height:width===1440?910:730})
+     await check(p)
+     assert.ok(await log.evaluate(el=>el.scrollWidth-el.clientWidth<2))
+     await capture(p,engine+'-thread-'+width)
+   }
+   await p.locator('[data-unlink]').click()
+   await p.locator('.cw-feed,[data-thread-view=attached]').waitFor({state:'detached'})
+   assert.equal(new URL(p.url()).hash,'')
+   const n=reads.length
+   await p.waitForTimeout(500)
+   assert.equal(reads.length,n)
+   assert.ok(reads.every(r=>[channel,other].includes(r.channel)&&Object.keys(r).sort().join()==='after,channel,trail'))
+   const guest=await open('buyer',path+'#bos-live='+channel)
+   await guest.locator('[data-cloud=ready]').waitFor()
+   assert.equal(await guest.locator('.cw-feed,.cw-log').count(),0)
+   await check(guest)
+ })
+ test(engine+' · Cloud 3D focus starts immediately and relays authenticated counts, never text',async t=>{
+   const {open,lab,check,mcp}=await example(t,engine,{dot:true})
+   const rpc=await linkChatGPT(lab)
+   await lab.act('owner','task',{title:'Synthetic 3D focus task'})
+   await lab.act('owner','ask',{text:'Synthetic private question',context:false})
+   await lab.act('buyer','ask',{text:'Synthetic buyer question',context:false})
+   const path='/crm?view=space&mode=cloud'
+   const p=await open('owner',path)
+   await p.locator('[data-cloud=ready]').waitFor()
+   const other=await open('owner',path,false,'uk-UA')
+   await other.locator('[data-cloud=ready]').waitFor()
+   await other.locator('[data-area=dot]').click()
+   // The main window has full motion, the second has reduced motion. A
+   // real read can finish before the first flight. The card must not wait
+   // for the animation, and both flights must still be visible in order.
+   await p.emulateMedia({reducedMotion:'no-preference'})
+   const route=p.locator('[data-cloud=ready]')
+   await route.evaluate(root=>{
+     const states=[]
+     const observer=new MutationObserver(()=>{
+       const s=root.dataset.desk+'/'+root.dataset.object
+       if(states.at(-1)?.name!==s)states.push({name:s,at:performance.now()})
+       if(states.length===5)observer.disconnect()
+     })
+     observer.observe(root,{attributes:true,attributeFilter:['data-object','data-desk']})
+     root.flightLog=states
+   })
+   const traces=[],calls=[]
+   p.on('request',req=>{
+     const path=new URL(req.url()).pathname
+     if(path==='/api/bos/dot-live')traces.push(req.postData())
+     if(path==='/api/tool'||path==='/api/act')calls.push(req.postDataJSON().name||'mutation')
+   })
+   const app=p.locator('.cw-run')
+   const result=p.locator('[data-run=verified]')
+   const request=rpc('tools/call',{name:'bos_cloud_focus',arguments:{}}).then(readResponse)
+   await result.waitFor({timeout:13500}).catch(async e=>{await check(p);throw new Error((await p.locator('body').innerText()).slice(-320)+e.message)})
+   const reply=JSON.parse((await request).result.content[0].text)
+   assert.equal(reply.status,'verified')
+   assert.equal(reply.pending,1)
+   assert.equal(reply.tasks,1)
+   await app.getByText(/Dot server received the counts|Підсумок отримав сервер Dot/).waitFor()
+   const otherCard=other.locator('.cw-lens .cw-run[data-source=chatgpt][data-run=verified]')
+   await otherCard.getByText(/Dot server received the counts|Підсумок отримав сервер Dot/).waitFor()
+   assert.deepEqual(await otherCard.locator('.cw-stop b').allTextContents(),['1','0','1'])
+   assert.deepEqual(await otherCard.locator('[data-lifecycle] b').allTextContents(),['0','0','0'])
+   await check(other)
+   await other.close()
+   await p.locator('[data-object=reply][data-desk=dot]').waitFor()
+   await capture(p,engine+'-cloud-focus')
+   await p.locator('[data-object=queue][data-pulse=queued]').waitFor()
+   const legs=await route.evaluate(root=>root.flightLog)
+   assert.deepEqual(legs.map(l=>l.name),['plan/task','finance/cost','dot/queue','dot/reply','dot/queue'])
+   for(const i of [1,2,3])assert.ok(legs[i].at-legs[i-1].at>=1050,JSON.stringify(legs))
+   assert.ok(await result.isVisible())
+   assert.equal(await result.getAttribute('data-source'),'chatgpt')
+   assert.deepEqual(calls,['bos_my_work','bos_dot_inbox'])
+   assert.doesNotMatch(JSON.stringify([traces,reply]),/Synthetic|private question|buyer question/)
+   await app.getByRole('button',{name:/Replay path|Повторити шлях/}).click()
+   for(const [stage,seat,obj] of [['plan','plan','task'],['expenses','finance','cost'],['queue','dot','queue'],['verified','dot','reply']]){
+     await p.locator('[data-desk='+seat+'][data-object='+obj+'] [data-replay=yes][data-run='+stage+']').waitFor()
+     await p.locator('[data-visit='+stage+'] canvas[data-contact=hold]').waitFor()
+     await capture(p,engine+'-replay-'+stage)
+   }
+   assert.equal(calls.length,2)
+   await app.getByRole('button',{name:/Hold this step|Затриматися на дії/}).click()
+   await app.getByRole('button',{name:/Previous step|Попередня дія/}).click()
+   await p.locator('[data-visit=queue] [data-run=queue]').waitFor()
+   await app.locator('[data-stop=expenses]').click()
+   await p.locator('[data-visit=expenses] [data-run=expenses]').waitFor()
+   await p.waitForTimeout(2110)
+   assert.equal(await app.getAttribute('data-run'),'expenses')
+   await app.getByRole('button',{name:/Next step|Наступна дія/}).click()
+   await p.locator('[data-visit=queue] [data-run=queue]').waitFor()
+   assert.deepEqual(calls,['bos_my_work','bos_dot_inbox'])
+   await p.keyboard.press('Escape')
+   await p.locator('[data-area=dot]').click()
+   await p.locator('.cw-lens input[placeholder]').fill('Покажи мої пріоритети та чергу Dot.')
+   await p.locator('.cw-lens [type=submit]').click()
+   await result.waitFor()
+   assert.equal(await result.getAttribute('data-source'),'panel')
+   assert.deepEqual(calls.slice(2),['bos_my_work','bos_dot_inbox'])
+   await app.locator('[data-stop=queue]').click()
+   await p.locator('.cw-lens').getByText('Synthetic private question',{exact:true}).waitFor()
+   assert.doesNotMatch(await p.locator('.cw-lens').innerText(),/Synthetic buyer question/)
+   await p.keyboard.press('Escape')
+   await p.locator('[data-area=dot]').click()
+   await p.locator('.cw-lens input[placeholder]').fill('Відкрий Studio Cloud 3D праворуч і покажи мої пріоритети та чергу Dot. Працюй лише в моїй ролі. Нічого не надсилай і не змінюй.')
+   await p.locator('.cw-lens [type=submit]').click()
+   await result.waitFor()
+   assert.deepEqual(calls.slice(4),['bos_my_work','bos_dot_inbox'])
+   assert.equal((await mcp('owner','bos_dot_inbox')).questions.length,1)
+   await check(p)
+   const buyer=await open('buyer',path+'&run=priorities',false,'uk-UA')
+   await buyer.locator('[data-run=verified]').waitFor()
+   assert.equal(new URL(buyer.url()).searchParams.has('run'),false)
+   assert.deepEqual(await buyer.locator('.cw-run .cw-stop b').allTextContents(),['0','0','1'])
+   await buyer.locator('.cw-run [data-stop=expenses]').click()
+   await buyer.locator('[data-desk=expenses] .cw-lens').waitFor()
+   assert.equal(await buyer.locator('[data-area=finance]').count(),0)
+   await check(buyer)
+ })
+ test(engine+' · 3D holds concurrent arrivals behind an open report, without reading or applying them',async t=>{
+   const {lab,open,check,mcp}=await example(t,engine,{dot:true})
+   const {me}=await lab.me('owner')
+   await lab.act('owner','ask',{text:'Synthetic review only',context:false})
+   const [q]=(await mcp('owner','bos_dot_inbox')).questions
+   const p=await open('owner','/crm?view=space&mode=cloud',false,'uk-UA')
+   const root=p.locator('[data-cloud=ready]')
+   await root.waitFor()
+   const writes=[]
+   p.on('request',req=>{if(new URL(req.url()).pathname==='/api/act')writes.push(req.postDataJSON().action)})
+   await root.locator('[data-area=traffic]').click()
+   const report=p.locator('[data-desk=traffic][data-action=report] dialog[open]')
+   await report.waitFor()
+   // Deliver the answer, envelope and financial request in one refresh.
+   let release
+   const pending=new Promise(done=>release=done)
+   await p.route('**/api/me',async r=>{await pending;await r.continue()},{times:1})
+   await p.waitForRequest('**/api/me')
+   try{
+     await lab.act('buyer','message',{to:me.id,text:'Private synthetic envelope'})
+     await lab.act('buyer','cost',{title:'Private synthetic budget',amount:'38',currency:'USD',
+       due:new Date(Date.now()+86400000).toISOString().slice(0,10),category:'media'})
+     await mcp('owner','bos_dot_reply',{id:q.id,answer:'Private synthetic answer',
+       proposal:{type:'task',title:'Private synthetic suggestion',priority:'focus'}})
+   }finally{release()}
+   // The camera is at Traffic. Other badges may be outside the frame.
+   await root.locator('[data-area=team] b').waitFor({state:'attached'})
+   await root.locator('[data-area=finance] b').waitFor({state:'attached'})
+   // Hold the report past the first frame's full turn.
+   await p.waitForTimeout(3250)
+   assert.ok(await report.isVisible())
+   await p.keyboard.press('Escape')
+   for(const [desk,kind,mode] of [['plan','task','review'],['team','message','arrived'],['finance','cost','arrived']]){
+     await p.locator('[data-desk='+desk+'][data-object='+kind+'][data-action='+mode+'] canvas[data-contact=hold]').waitFor()
+     assert.equal(await p.locator('dialog[open]').count(),0)
+     assert.ok(!(await p.locator('body').innerText()).includes('Private synthetic'))
+   }
+   assert.equal((await lab.request('owner','/api/team/spatial')).peers.reduce((n,r)=>n+r.unread,0),1)
+   assert.equal((await mcp('owner','bos_my_work')).tasks.filter(t=>t.title==='Private synthetic suggestion').length,0)
+   assert.deepEqual(writes,[])
+   await check(p)
+ })
+ test(engine+' · Cloud 3D objects, real receipts, failures and keyboard menus',async t=>{
+   const {lab,open,check,mcp}=await example(t,engine)
+   await lab.act('owner','task',{title:'Synthetic task · check weekly spend'})
+   await lab.act('buyer','cost',{title:'Synthetic expense request',amount:'38',currency:'USD',due:new Date(Date.now()+86400000).toISOString().slice(0,10),category:'media'})
+   const p=await open('owner','/crm?view=space&mode=cloud',false,'uk-UA')
+   const root=p.locator('[data-cloud=ready]')
+   await root.waitFor()
+   const card=p.locator('dialog.cw-lens')
+   const pin=id=>root.locator('[data-area="'+id+'"]')
+   const act=key=>p.locator('[data-action='+key+']')
+   const canvas=root.locator('canvas')
+   const original=await canvas.elementHandle()
+   const log=[]
+   p.on('request',req=>{
+     const path=new URL(req.url()).pathname
+     if(path==='/api/act'||path==='/api/tool')log.push(req.postDataJSON().name||req.postDataJSON().action)
+   })
+   const back=async()=>{
+     await p.keyboard.press('Escape')
+     await card.waitFor({state:'detached'})
+     await root.locator('canvas:not([data-camera])').waitFor()
+     await p.waitForFunction(()=>document.activeElement!==document.body)
+   }
+   const frame=async()=>{
+     await p.waitForFunction(()=>{
+       const c=document.querySelector('.cw-scene canvas')?.getBoundingClientRect()
+       return c&&Math.abs(c.x)<1.1&&Math.abs(c.y)<1.1&&Math.abs(c.width-innerWidth)<2&&Math.abs(c.height-innerHeight)<2
+     })
+   }
+   // Hit the physical clipboard, not an HTML label. The pointer and camera
+   // use the same projection as the raised desk and its controls.
+   const board=await pin('plan').boundingBox()
+   await p.mouse.move(board.x+board.width/2,board.y+111)
+   await root.locator('canvas[data-hot="1"]').waitFor()
+   await p.mouse.down();await p.mouse.up()
+   await card.getByText('Synthetic task · check weekly spend').waitFor()
+   await act('inspect').locator('canvas[data-contact=hold]').waitFor()
+   await frame()
+   await back()
+   // Click an actual user's companion. Only that already permitted person
+   // should be selected, and the draft must not send anything by itself.
+   await root.locator('canvas[data-zoom="1.00"]').waitFor()
+   const badge=root.locator('[data-peer-caption]:not(:empty)')
+   // The responsive labels can move after returning from the task camera.
+   // Aim inside the rendered team's front row, checking the physical
+   // raycast and its visible name together before pressing the pointer.
+   const team=pin('team')
+   const row=[170,158,146,134,122,110,182,194]
+   for(const dy of row){
+     const group=await team.boundingBox()
+     await p.mouse.move(group.x+group.width/2-48,group.y+dy)
+     await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))))
+     if(await badge.isVisible()&&Number(await canvas.getAttribute('data-hot'))<=-3)break
+   }
+   await badge.waitFor()
+   assert.match(await canvas.getAttribute('data-hot'),/^-[3-8]$/)
+   const name=await badge.innerText()
+   await p.mouse.down();await p.mouse.up()
+   await act('compose').waitFor()
+   const recipient=card.locator('.cw-person[aria-pressed=true]')
+   assert.equal(await recipient.innerText(),name)
+   await card.locator('input[placeholder]').fill('Synthetic draft only')
+   assert.deepEqual(log,[])
+   await capture(p,engine+'-cloud-recipient')
+   await back()
+   await pin('finance').waitFor()
+   await pin('finance').focus()
+   await p.keyboard.press('Shift+F10')
+   const menu=root.locator('.cw-actions')
+   await menu.waitFor()
+   await p.keyboard.press('ArrowDown')
+   assert.equal(await menu.locator('button:focus').innerText(),'Запитати Dot')
+   await p.keyboard.press('Escape')
+   await menu.waitFor({state:'detached'})
+   await pin('traffic').click({button:'right'})
+   await menu.getByText('Роздивитися зблизька').click()
+   await root.locator('canvas[data-zoom="2.35"]').waitFor()
+   assert.deepEqual(log,[])
+   await root.locator('.cw-camera button').first().click()
+   await root.locator('canvas[data-zoom="1.00"]').waitFor()
+   await pin('traffic').click({button:'right'})
+   // Response shape matters, not just HTTP status.
+   let release
+   const blocked=new Promise(r=>release=r)
+   const broken=async r=>{await blocked;await r.fulfill({json:{}})}
+   await p.route('**/api/tool',broken,{times:1})
+   await menu.getByText('Переглянути звіт').click()
+   await act('fetch').waitFor()
+   assert.equal(await act('report').count(),0)
+   release()
+   await act('error').waitFor()
+   await card.getByText('Повторити запит').click()
+   await act('report').waitFor()
+   await card.getByText(/Meta · 7d/).waitFor()
+   await capture(p,engine+'-cloud-report')
+   await back()
+   const keys=[]
+   await p.route('**/api/act',r=>{
+     keys.push(r.request().postDataJSON().op)
+     return keys.length===1?r.fulfill({json:{}}):r.continue()
+   })
+   await pin('plan').click()
+   const input=card.locator('input[placeholder]')
+   const save=card.locator('button[type=submit]')
+   await input.fill('Synthetic task · one acknowledged change')
+   await save.click()
+   await act('error').waitFor()
+   assert.equal(keys.length,1)
+   assert.equal(await input.inputValue(),'Synthetic task · one acknowledged change')
+   assert.equal(await root.locator('[data-action=confirmed]').count(),0)
+   await capture(p,engine+'-cloud-unconfirmed')
+   await save.click()
+   await act('confirmed').waitFor()
+   await card.getByText('Synthetic task · one acknowledged change',{exact:true}).waitFor()
+   assert.ok(keys[0]&&keys[0]===keys[1])
+   assert.equal((await mcp('owner','bos_my_work')).tasks.filter(t=>t.title==='Synthetic task · one acknowledged change').length,1)
+   await back()
+   assert.equal(await root.getByRole('button',{name:/^(Core|Workspace)$/}).count(),0)
+   assert.equal(await root.getAttribute('data-space'),'campus')
+   assert.ok(await canvas.evaluate((el,original)=>el===original,original))
+   await canvas.waitFor()
+   for(const [width,height,id] of [[840,805,'finance'],[630,780,'traffic'],[390,844,'plan'],[702,850,'standards'],[760,610,'leads'],[1280,790,'leads']]){
+     await p.setViewportSize({width,height})
+     await frame()
+     await pin(id).click()
+     await card.waitFor()
+     await frame()
+     await root.locator('canvas[data-contact=hold]').waitFor()
+     if(id!=='plan')await act('report').waitFor()
+     const samples=await pin(id).evaluate(async el=>{
+       const boxes=[]
+       for(let i=0;i<5;i++){
+         const a=el.getBoundingClientRect(),b=document.querySelector('.cw-lens').getBoundingClientRect()
+         boxes.push({pin:[a.left,a.top,a.right,a.bottom],panel:[b.left,b.top,b.right,b.bottom]})
+         await new Promise(resolve=>requestAnimationFrame(resolve))
+       }
+       return boxes
+     })
+     for(const {panel:[x,y,r,b],pin:[l,t,right,bottom]} of samples){
+       assert.ok(x>=0&&y>=0&&r<=width+1&&b<=height+1)
+       assert.ok(right<=x||bottom<=y||l>=r||t>=b,JSON.stringify({width,height,id,samples}))
+     }
+     await capture(p,engine+'-cloud-desk-'+width)
+     await back()
+   }
+   assert.deepEqual(log.filter(x=>x==='task'||x==='message'||x==='ask'||x==='cost'),['task','task'])
+   // A write can succeed just before the spatial refresh is interrupted.
+   // Clear the private scene, revalidate the session and never re-send it.
+   const single='Synthetic task · refresh interrupted'
+   await pin('plan').click()
+   await input.fill(single)
+   await p.route('**/api/team/spatial',r=>r.abort('connectionreset'),{times:1})
+   await save.click()
+   await p.locator('[data-cloud=offline]').waitFor()
+   assert.equal(await p.locator('.cw-lens,[data-area],canvas').count(),0)
+   await root.waitFor({timeout:6000})
+   await pin('plan').click()
+   await card.getByText(single,{exact:true}).waitFor()
+   assert.equal(keys.length,3)
+   assert.equal((await mcp('owner','bos_my_work')).tasks.filter(t=>t.title===single).length,1)
+   await back()
+   // Background notifications move the envelope but do not reveal its
+   // contents, choose a recipient for a reply or mark the conversation read.
+   const {me}=await lab.me('owner')
+   const privateText='Synthetic incoming · keep this inside the chat'
+   await lab.act('buyer','message',{to:me.id,text:privateText})
+   await p.evaluate(()=>window.dispatchEvent(new Event('focus')))
+   await root.locator('[data-area=team][data-arrival]').getByText('Нове повідомлення',{exact:true}).waitFor()
+   await root.locator('canvas[data-contact=hold]').waitFor()
+   assert.equal(await card.count(),0)
+   assert.ok(!(await root.innerText()).includes(privateText))
+   assert.equal(keys.length,3)
+   const {me:buyer}=await lab.me('buyer')
+   assert.equal((await lab.request('owner','/api/team/spatial')).peers.find(p=>p.id===buyer.id).unread,1)
+   await capture(p,engine+'-cloud-incoming')
+   await check(p)
+ })
+ test(engine+' · an assistant reconciles a changed inbox in flight and never borrows the owner’s queue',async t=>{
+   const {open,lab,check}=await example(t,engine,{dot:true})
+   const rpc=await linkChatGPT(lab,'assistant')
+   await lab.act('owner','ask',{text:'Synthetic owner only',context:false})
+   await lab.act('owner','ask',{text:'Second synthetic owner only',context:false})
+   const scene=await open('assistant','/crm?view=space&mode=cloud',false,'uk-UA')
+   await scene.locator('[data-cloud=ready]').waitFor()
+   const first=await lab.me('assistant')
+   assert.equal(first.waiting,0)
+   const release=Promise.withResolvers()
+   t.after(()=>release.resolve())
+   let reads=0,queries=0,requested=false
+   await scene.route('**/api/me',async h=>{
+     if(!requested||Object.keys(h.request().postDataJSON()).length)return h.continue()
+     ++reads
+     if(reads>1)return h.continue()
+     await lab.act('assistant','ask',{text:'Synthetic concurrent request',context:false})
+     await h.fulfill({json:first})
+     release.resolve()
+   })
+   await scene.route('**/api/tool',async h=>{
+     const {name,input}=h.request().postDataJSON()
+     if(name==='bos_my_work')requested=true
+     if(name==='bos_dot_inbox'){
+       ++queries
+       assert.deepEqual(input,{countOnly:true})
+       await release.promise
+     }
+     return h.continue()
+   })
+   const read=async after=>(await readResponse(await rpc('tools/call',
+     {name:'bos_dot_follow',arguments:{after}}))).result.structuredContent
+   const start=await read(0)
+   const final=await read(start.watchAfter[2])
+   assert.equal(final.status,'verified')
+   assert.equal(final.pending,1)
+   assert.equal(queries,1)
+   assert.equal(reads,2)
+   assert.doesNotMatch(JSON.stringify(final),/Synthetic|owner|assistant/)
+   const card=scene.locator('.cw-run[data-run=verified]')
+   await card.waitFor()
+   assert.equal(await card.locator('[data-stop=queue] b').innerText(),'1')
+   assert.equal(await scene.locator('[data-area=finance]').count(),0)
+   assert.doesNotMatch(await scene.locator('body').innerText(),/Synthetic owner only/i)
+   await check(scene)
+ })
+ test(engine+' · Dot cursor paints a new chat before the read completes and shares the 3D server clock',async t=>{
+   const {open,lab,check}=await example(t,engine,{dot:true})
+   const rpc=await linkChatGPT(lab)
+   const read=async(method,params)=>(await readResponse(await rpc(method,params))).result
+   await lab.act('owner','task',{title:'Synthetic only'})
+   await lab.act('owner','ask',{text:'Synthetic only',context:false})
+   const zone=engine==='chromium'?'America/Los_Angeles':'Europe/Warsaw'
+   const scene=await open('owner','/crm?view=space&mode=cloud',false,'uk-UA',zone)
+   await scene.locator('[data-cloud=ready]').waitFor()
+   await scene.emulateMedia({reducedMotion:'no-preference'})
+   const [{uri}]=(await read('resources/list')).resources
+   assert.match(uri,/cloud-check-v7\.html$/)
+   const [{text}]=(await read('resources/read',{uri})).contents
+   const oldUri='ui://bos/cloud-check-v6.html'
+   const [legacy]=(await read('resources/read',{uri:oldUri})).contents
+   assert.equal(legacy.uri,oldUri)
+   assert.equal(legacy.text,text)
+   const guards=[Promise.withResolvers(),Promise.withResolvers(),Promise.withResolvers()]
+   t.after(()=>guards.forEach(g=>g.resolve()))
+   const actions=[]
+   await scene.route('**/api/tool',async handler=>{
+     const name=handler.request().postDataJSON().name
+     actions.push(name)
+     const i=['bos_my_work','bos_dot_inbox'].indexOf(name)
+     if(i!==-1)await guards[i].promise
+     await handler.continue()
+   })
+   await scene.route('**/api/bos/dot-live',async handler=>{
+     if(handler.request().postDataJSON().op==='receipt')await guards[2].promise
+     await handler.continue()
+   })
+   const p=await scene.context().newPage()
+   p.setDefaultTimeout(5800)
+   const errors=[]
+   p.on('pageerror',err=>errors.push(err.message))
+   p.on('request',req=>errors.push(req.method()))
+   await p.setViewportSize({width:410,height:410})
+   await p.setContent('<style>*{margin:0;border:0}iframe{width:100%;height:100%}</style><iframe sandbox="allow-scripts allow-same-origin"></iframe>')
+   await p.evaluate(text=>{
+     const frame=document.querySelector('iframe')
+     window.push=json=>frame.contentWindow.postMessage({jsonrpc:'2.0',...json},'*')
+     window.requests=[];window.historyLog=[]
+     addEventListener('message',e=>{
+       if(e.source!==frame.contentWindow)return
+       const {id,method,params}=e.data
+       if(method==='ui/initialize')window.push({id,result:{hostCapabilities:{serverTools:{}},hostContext:{locale:'uk-UA'}}})
+       if(method==='ui/notifications/initialized'){
+         const row=frame.contentDocument.getElementById('route')
+         new MutationObserver(()=>{
+           const {phase,at}=row.lastElementChild?.dataset??{}
+           if(phase)window.historyLog.push({phase,at:Number(at),paint:Date.now()})
+         }).observe(row,{childList:true})
+         window.started=true
+       }
+       if(method==='tools/call')window.requests.push({id,params})
+     })
+     frame.srcdoc=text
+   },text)
+   await p.waitForFunction(()=>window.started)
+   const view=p.frameLocator('iframe'),world=scene.locator('.cw-run[data-channel=cursor]')
+   const first=await read('tools/call',{name:'bos_dot_follow',arguments:{after:0}})
+   await p.evaluate(params=>window.push({method:'ui/notifications/tool-result',params}),first)
+   const steps=async root=>root.locator('[data-phase]').evaluateAll(items=>items.map(el=>({
+     phase:el.dataset.phase,at:Number(el.dataset.at),clock:el.dataset.clock||el.querySelector('time')?.textContent})))
+   await view.locator('#route [data-phase=queued]').waitFor()
+   if(first.structuredContent.pickup){
+     await view.locator('#route [data-phase=reading]').waitFor()
+     const states=await steps(view.locator('#route'))
+     assert.equal(states.length,2)
+     assert.equal(states[1].at,first.structuredContent.pickup.at)
+   }
+   assert.equal(await view.locator('#totals').isVisible(),false)
+   await p.waitForFunction(()=>window.requests.length===3)
+   const pending=await p.evaluate(()=>window.requests.splice(0))
+   assert.deepEqual(pending.map(r=>r.params),first.structuredContent.watchAfter.map(after=>({name:'bos_dot_follow',arguments:{after}})))
+   const follow=pending.map(async({id,params})=>{
+     const result=await read('tools/call',params)
+     await p.evaluate(({id,result})=>window.push({id,result}),{id,result})
+     return result.structuredContent
+   })
+   const reading=await follow[0]
+   assert.equal(reading.steps.length,2)
+   await view.locator('#route [data-phase=reading]').waitFor()
+   await world.locator('[data-phase=reading]').waitFor()
+   assert.deepEqual(await steps(view.locator('#route')),await steps(world))
+   guards[0].resolve()
+   const inbox=await follow[1]
+   assert.equal(inbox.steps.length,3)
+   await view.locator('#route [data-phase=inbox]').waitFor()
+   await world.locator('[data-phase=inbox]').waitFor()
+   assert.deepEqual(await steps(view.locator('#route')),await steps(world))
+   await capture(p,engine+'-live-inbox')
+   const receiving=scene.waitForRequest(r=>r.url().endsWith('/api/bos/dot-live')&&r.postDataJSON().op==='receipt')
+   guards[1].resolve()
+   await receiving
+   assert.equal(await world.getAttribute('data-run'),'queue')
+   assert.equal(await world.locator('[data-phase=verified]').count(),0)
+   assert.equal(await view.locator('#totals').isVisible(),false)
+   guards[2].resolve()
+   const done=await follow[2]
+   await view.locator('#route [data-phase=verified]').waitFor()
+   await world.locator('[data-phase=verified]').waitFor()
+   assert.deepEqual(await steps(view.locator('#route')),await steps(world))
+   assert.deepEqual(await p.evaluate(()=>window.historyLog.map(({phase,at})=>({phase,at}))),done.steps)
+   assert.deepEqual(done.steps.map(s=>s.phase),['queued','reading','inbox','verified'])
+   assert.equal(await view.locator('#at').getAttribute('datetime'),new Date(done.at).toISOString())
+   assert.ok((await view.locator('#at').getAttribute('title')).includes(zone))
+   const stamps=await view.locator('#route [data-phase]').evaluateAll(nodes=>nodes.map(el=>({
+     title:el.title,clock:el.dataset.clock,at:Number(el.dataset.at)})))
+   for(const {title,clock,at} of stamps){
+     assert.ok(title.includes(zone)&&title.includes(new Date(at).toISOString())&&title.includes('Europe/Kyiv'))
+     const fmt=new Intl.DateTimeFormat('uk-UA',{hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit',fractionalSecondDigits:3,timeZone:zone})
+     assert.equal(clock,fmt.format(at))
+   }
+   assert.deepEqual(await world.locator('.cw-stop b').allTextContents(),['1','0','1'])
+   assert.deepEqual(await view.locator('output').allTextContents(),['1','1','0'])
+   assert.deepEqual(actions,['bos_my_work','bos_dot_inbox'])
+   assert.deepEqual(errors,[])
+   await capture(p,engine+'-live-thread')
+   await capture(scene,engine+'-live-world')
+   await p.evaluate(()=>window.push({method:'ui/resource-teardown',id:19}))
+   await check(scene)
+ })
+ test(engine+' · Dot in the thread reads the same counts and steps and cannot insert an unconfirmed result',async t=>{
+   const {open,lab,check,mcp}=await example(t,engine,{dot:true})
+   const rpc=await linkChatGPT(lab)
+   const read=async(method,params)=>(await readResponse(await rpc(method,params))).result
+   await lab.act('owner','ask',{text:'Synthetic private question',context:false})
+   await lab.act('buyer','ask',{text:'Synthetic private buyer question',context:false})
+   await lab.act('owner','task',{title:'Synthetic private task'})
+   const scene=await open('owner','/crm?view=space&mode=cloud')
+   await scene.locator('[data-cloud=ready]').waitFor()
+   const [{uri}]=(await read('resources/list')).resources
+   const [{text}]=(await read('resources/read',{uri})).contents
+   const data=await read('tools/call',{name:'bos_cloud_focus',arguments:{}})
+   assert.equal(data.structuredContent.status,'verified')
+   assert.doesNotMatch(JSON.stringify(data),/Synthetic|private buyer/)
+   // Isolate the same MCP Apps resource in a local test host. No host
+   // credentials or live user messages enter the sandbox.
+   const p=await scene.context().newPage()
+   p.setDefaultTimeout(7500)
+   const errors=[]
+   p.on('pageerror',err=>errors.push(err.message))
+   p.on('request',req=>errors.push('Unexpected request '+new URL(req.url()).protocol))
+   await p.setViewportSize({width:410,height:340})
+   await p.setContent('<style>*{margin:0;border:0}iframe{width:100%;height:100%}</style><iframe sandbox="allow-scripts allow-same-origin"></iframe>')
+   await p.evaluate(({text,data})=>{
+     const frame=document.querySelector('iframe')
+     const notify=json=>frame.contentWindow.postMessage({jsonrpc:'2.0',...json},'*')
+     window.push=notify
+     window.events=[]
+     addEventListener('message',event=>{
+       if(event.source!==frame.contentWindow)return
+       const {id,method,params}=event.data
+       if(method==='ui/initialize')notify({id,result:{hostCapabilities:{serverTools:{}},hostContext:{locale:'uk-UA'}}})
+       if(method==='ui/notifications/initialized')notify({method:'ui/notifications/tool-result',params:data})
+       if(method==='tools/call')window.events.push({id,method,params})
+     })
+     frame.srcdoc=text
+   },{text,data})
+   const card=p.frameLocator('iframe')
+   await card.locator('#totals').waitFor()
+   assert.deepEqual(await card.locator('output').allInnerTexts(),['1','1','0'])
+   assert.deepEqual(await card.locator('#route span').allInnerTexts(),['Старт','План','Вхідні','Звірено'])
+   assert.equal(await scene.locator('[data-dot-count]').getAttribute('data-dot-count'),'1')
+   assert.deepEqual(await card.locator('#life b').allTextContents(),['0','0','0'])
+   assert.match(data.content[1].text,/у черзі 1/)
+   await capture(p,engine+'-thread')
+   // Deliver the host's read-only waits to the OAuth issuer. While the
+   // card is visible a reply and a human confirmation must both reach
+   // this same iframe, without an extra check or a second write.
+   const next=async (phase,cursor,status)=>{
+     for(let round=0;round<3;round++){
+       await p.waitForFunction(()=>window.events.some(x=>x.params.name==='bos_dot_follow'))
+       const wait=await p.evaluate(()=>window.events.splice(window.events.findIndex(x=>x.params.name==='bos_dot_follow'),1)[0])
+       assert.deepEqual(wait.params,{name:'bos_dot_follow',arguments:{after:cursor}})
+       const frame=await read('tools/call',wait.params)
+       assert.doesNotMatch(JSON.stringify(frame),/Synthetic|private buyer|author|brief|test secret|proposal|email|draft title/)
+       await p.evaluate(({id,result})=>window.push({id,result}),{id:wait.id,result:frame})
+       const value=frame.structuredContent
+       if(value.status==='same')continue
+       assert.equal(value.status,'verified')
+       assert.ok(value.cursor>cursor)
+       assert.equal(value.latest.phase,phase)
+       if(status&&status!==value.latest.task?.phase){cursor=value.cursor;continue}
+       return value
+     }
+     throw new Error('No visible transition')
+   }
+   const [{id}]=(await mcp('owner','bos_dot_inbox')).questions
+   const review=next('review',data.structuredContent.cursor)
+   await mcp('owner','bos_dot_reply',{id,answer:'test secret',proposal:{type:'task',title:'draft title'}})
+   const waiting=await review
+   assert.equal(waiting.review,1)
+   assert.equal(waiting.pending,0)
+   await scene.locator('[data-dot-count="0"]').waitFor()
+   await card.locator('#item').getByText('На перевірку',{exact:true}).waitFor()
+   assert.deepEqual(await card.locator('#life b').allTextContents(),['1','0','0'])
+   assert.deepEqual(await card.locator('output').allTextContents(),['0','1','0'])
+   await capture(p,engine+'-thread-review')
+   const saved=next('applied',waiting.cursor)
+   await scene.locator('[data-area=dot]').click()
+   await scene.locator('.cw-lens button.cw-review').click()
+   await scene.locator('.cw-draft [type=submit]').click()
+   const complete=await saved
+   assert.equal(complete.review,0)
+   assert.equal(complete.applied,1)
+   assert.equal(complete.tasks,2)
+   await card.locator('#item').getByText(/Застосовано/).waitFor()
+   assert.deepEqual(await card.locator('#life b').allTextContents(),['0','0','1'])
+   assert.deepEqual(await card.locator('output').allTextContents(),['0','2','0'])
+   await scene.locator('[data-receipt=applied]').waitFor()
+   await capture(p,engine+'-thread-applied')
+   await capture(scene,engine+'-scene-applied')
+   const assigned=(await lab.me('owner')).briefs[0].applied.id
+   assert.equal(complete.latest.task.phase,'planned')
+   let state=complete
+   const path=['planned']
+   for(const [i,status] of ['active','blocked','done'].entries()){
+     const reading=next('applied',state.cursor,status)
+     await lab.request('owner','/api/core/planning',{action:'update_task',id:assigned,revision:i+1,status,
+       progress:'QA',requestId:crypto.randomUUID()},201)
+     state=await reading
+     assert.deepEqual(state.latest.history.map(s=>s.phase),path)
+     path.push(status)
+     assert.equal(state.tasks,status==='done'?1:2)
+     await scene.locator('[data-task-step='+status+']').waitFor()
+     assert.deepEqual(await scene.locator('[data-task-step]').evaluateAll(els=>els.map(el=>el.dataset.taskStep)),path)
+   }
+   await card.locator('#item').getByText(/Виконано/).waitFor()
+   assert.deepEqual(await card.locator('#work b').allTextContents(),['1','0','0'])
+   assert.deepEqual(await card.locator('output').allTextContents(),['0','1','0'])
+   await p.setViewportSize({width:410,height:435})
+   await capture(p,engine+'-thread-done')
+   await capture(scene,engine+'-scene-done')
+   await card.locator('#again').click()
+   await p.waitForFunction(()=>window.events.some(event=>event.params.arguments.after===0))
+   const event=await p.evaluate(()=>window.events.find(event=>event.params.arguments.after===0))
+   assert.deepEqual(event.params,{name:'bos_dot_follow',arguments:{after:0}})
+   await p.evaluate(()=>window.push({id:900,result:{status:'verified'}}))
+   assert.equal(await card.locator('#totals').isVisible(),false)
+   await p.evaluate(id=>window.push({id,result:{structuredContent:{status:'panel_required'}}}),event.id)
+   await card.locator('#card[aria-busy=false]').waitFor()
+   assert.equal(await card.locator('#totals').isVisible(),false)
+   await p.setViewportSize({width:325,height:400})
+   await p.evaluate(params=>{window.push({method:'ui/notifications/host-context-changed',params:{locale:'he-IL'}})
+     window.push({method:'ui/notifications/tool-result',params})},data)
+   await card.locator('html[dir=rtl] #totals').waitFor()
+   assert.ok(await card.locator('body').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+   await p.evaluate(params=>window.push({method:'ui/notifications/tool-result',params}),{...data,structuredContent:{...data.structuredContent,cursor:data.structuredContent.cursor+1,pending:25843,tasks:2430,expenses:130,more:false}})
+   await card.locator('output#queue').getByText('25843').waitFor()
+   assert.doesNotMatch(await card.locator('body').innerText(),/\+/)
+   await p.evaluate(params=>{window.push({method:'ui/notifications/tool-result',params})
+     window.push({method:'ui/notifications/host-context-changed',params:{locale:'uk-UA'}})},
+     {...data,structuredContent:{...data.structuredContent,cursor:data.structuredContent.cursor+1,pending:1}})
+   await card.locator('html[lang=uk] #queue').waitFor()
+   assert.equal(await card.locator('#queue').textContent(),'25843')
+   await p.evaluate(params=>window.push({method:'ui/notifications/tool-result',params}),{...data,structuredContent:{...data.structuredContent,cursor:data.structuredContent.cursor+2,more:true}})
+   await card.locator('#totals').waitFor({state:'hidden'})
+   await p.evaluate(()=>window.push({method:'ui/resource-teardown',id:19}))
+   assert.deepEqual(errors,[])
+   // Reload discards every in-memory cursor. The same receipt must still
+   // include the actual transitions and must not expose the task itself.
+   await scene.reload({waitUntil:'domcontentloaded'})
+   await scene.locator('[data-cloud=ready]').waitFor()
+   const restored=await read('tools/call',{name:'bos_cloud_focus',arguments:{}})
+   assert.equal(restored.structuredContent.status,'verified')
+   const latest=restored.structuredContent.latest
+   assert.deepEqual([...latest.history,latest.task].map(x=>x.phase),path)
+   assert.doesNotMatch(JSON.stringify(restored),/Synthetic|private buyer|draft title|test secret/)
+   await scene.locator('[data-area=dot]').click()
+   await scene.locator('[data-task-step=done]').waitFor()
+   assert.deepEqual(await scene.locator('[data-task-step]').evaluateAll(els=>els.map(el=>el.dataset.taskStep)),path)
+   await capture(scene,engine+'-scene-restored')
+   await check(scene)
+ })
+
+ test(engine+' · One campus maps only real links, binds both endpoints and keeps one canvas and scoped drafts',async t=>{
+   const {open,lab,check}=await example(t,engine)
+   const {id:buyer}=(await lab.me('buyer')).me
+   const {id:fin}=(await lab.me('finance')).me
+   const day=new Date().toISOString().slice(0,10)
+   const create=async(title,assigneeId,card={})=>(await lab.request('owner','/api/core/planning',{
+     action:'create_entry',requestId:crypto.randomUUID(),assigneeId,title,nodeId:'core',
+     kind:'task',startDate:day,endDate:day,card},201)).id
+   const parent=await create('Synthetic campaign',buyer)
+   const pre=await create('Synthetic review',fin)
+   await create('Synthetic launch',buyer,{parent,blockers:[pre]})
+   await create('Synthetic audit','@owner',{blockers:[pre]})
+   const p=await open('owner','/crm?view=space&mode=cloud')
+   const ready=p.locator('[data-cloud=ready]')
+   await ready.waitFor()
+   const canvas=await ready.locator('canvas').elementHandle()
+   const back=async()=>{
+      await p.keyboard.press('Escape')
+      await p.locator('.cw-lens').waitFor({state:'detached'})
+      assert.ok(await canvas.evaluate(el=>el===document.querySelector('.cw-scene canvas')))
+   }
+   assert.equal(await ready.locator('[data-relations]').getAttribute('data-relations'),'7')
+   assert.equal(await ready.locator('[data-wire] path').count(),7)
+   assert.equal(await ready.locator('[data-bundle]').count(),4)
+   await ready.locator('[data-bundle=blocks]').click()
+   await ready.locator('[data-pair-arrow][visibility=visible]').waitFor()
+   assert.equal(await ready.locator('.cw-pair').count(),2)
+   assert.equal(await ready.locator('[data-piece-button]:visible').count(),2)
+   await ready.locator('.cw-pair button').nth(1).click()
+   await ready.locator('canvas[data-piece="1"]').waitFor()
+   assert.match(await ready.locator('[data-piece-button="1"]').getAttribute('title'),/Synthetic review/)
+   await ready.locator('[data-piece-button="0"]').click()
+   await ready.locator('canvas[data-piece="0"]').waitFor()
+   assert.ok(await ready.locator('[data-pair-line]').getAttribute('d'))
+   assert.ok(await ready.locator('[data-lift]').getAttribute('d'))
+   await capture(p,engine+'-pair')
+   await back()
+   await ready.locator('[data-bundle=parent]').click()
+   await ready.locator('.cw-pair button').first().waitFor()
+   assert.equal(await ready.locator('.cw-pair').count(),1)
+   assert.match(await ready.locator('.cw-pair').innerText(),/Synthetic campaign/)
+   await back()
+   await ready.locator('[data-area=plan]').click()
+   await ready.locator('[data-piece-button="0"]').waitFor()
+   const input=ready.locator('.cw-lens input[placeholder]')
+   await input.fill('My local draft')
+   await ready.locator('[data-fold]').click()
+   await ready.locator('[data-fold][aria-expanded=false]').waitFor()
+   await ready.locator('[data-piece-button="1"]').click()
+   await ready.locator('[data-row="1"][data-picked=true]').waitFor()
+   assert.equal(await input.inputValue(),'My local draft')
+   await back()
+   await ready.locator('[data-area=dot]').click()
+   assert.equal(await input.inputValue(),'')
+   await back()
+   for(let i=0;i<48;i++)await create('Synthetic '+i,'@owner')
+   await lab.act('owner','ask',{text:'Synthetic refresh',context:false})
+   await p.evaluate(()=>window.dispatchEvent(new Event('focus')))
+   await p.locator('[data-wire=mine][data-count="49"]').waitFor({state:'attached',timeout:20000})
+   assert.equal(await ready.locator('[data-relations]').getAttribute('data-relations'),'55')
+   assert.equal(await ready.locator('[data-wire] path').count(),4)
+   await ready.locator('[data-bundle=mine]').click()
+   await ready.locator('[data-row="0"]').waitFor()
+   const jump=ready.locator('[data-jump]')
+   const go=async n=>{await jump.fill(String(n));await jump.press('Enter')}
+   await go(10)
+   await ready.locator('[data-row="48"]').waitFor()
+   assert.equal(await ready.locator('[data-row]').count(),4)
+   await go(0)
+   assert.equal(await jump.inputValue(),'10')
+   await go(1)
+   const seen=new Set()
+   for(let n=0;n<10;n++){
+     await ready.locator('[data-row="'+5*n+'"]').waitFor()
+     const titles=await ready.locator('.cw-record > bdi').allTextContents()
+     assert.ok(titles.length>0&&titles.length<=5)
+     titles.forEach(v=>seen.add(v))
+     if(n<9)await ready.locator('.cw-page button').last().click()
+   }
+   assert.equal(seen.size,49)
+   await back()
+   await ready.locator('[data-area=plan]').click()
+   assert.equal(await input.inputValue(),'My local draft')
+   await back()
+   await check(p)
+ })
+
+ test(engine+' · private 3D command dock navigates the signed-in map without writes',async t=>{
+   const {open,check,mcp}=await example(t,engine)
+   for(const role of ['owner','finance','buyer']){
+     const p=await open(role,'/crm?view=space&mode=cloud',false,role==='buyer'?'he-IL':'uk-UA')
+     await p.locator('[data-cloud=ready] .cd-ask').waitFor()
+     const surface=p.locator('.cw-scene canvas')
+     const same=await surface.elementHandle()
+     const label=p.locator('.cd-picker input')
+     await p.keyboard.press('Control+k')
+     await label.waitFor()
+     const commands=await p.locator('[data-command]').evaluateAll(nodes=>nodes.map(el=>el.dataset.command))
+     const areas=await p.locator('[data-area]').evaluateAll(nodes=>nodes.map(el=>el.dataset.area))
+     assert.deepEqual(commands,[...areas,'queue','activity replay'])
+     assert.equal(commands.includes('traffic'),role!=='finance')
+     assert.equal(commands.includes('leads'),role==='owner')
+     await capture(p,engine+'-dock-'+role)
+     await label.fill('QA nothing')
+     await p.locator('.cd-picker [role=status]').waitFor()
+     await label.press('Enter')
+     await label.fill('plan')
+     await label.press('Enter')
+     await p.locator('.cw-lens [data-list=plan]').waitFor()
+     await p.keyboard.press('Escape')
+     await p.locator('.cd-actions').waitFor()
+     await p.keyboard.press('Control+j')
+     const compose=p.locator('.cw-lens input[placeholder]')
+     await compose.waitFor()
+     await p.waitForFunction(()=>document.activeElement?.hasAttribute('placeholder'))
+     await compose.fill('QA · Private draft stays in this tab')
+     await compose.press('Escape')
+     await p.locator('.cd-ask').click()
+     assert.equal(await compose.inputValue(),'QA · Private draft stays in this tab')
+     await compose.press('Escape')
+     await p.locator('.cd-find').click()
+     await label.press('ArrowUp')
+     await label.press('Enter')
+     await p.locator('.cw-log-summary').waitFor()
+     assert.ok(await same.evaluate(node=>node.isConnected))
+     assert.deepEqual((await mcp(role,'bos_dot_inbox')).questions,[])
+     await check(p)
+     await p.close()
+   }
+ })
+
+ test(engine+' · Cloud 3D only uses the hosted office and the private Dot queue',async t=>{
+   const {open,lab,check,mcp}=await example(t,engine)
+   const p=await open('owner','/crm')
+   const calls=[]
+   p.on('request',req=>{const path=new URL(req.url()).pathname;if(path.startsWith('/api/'))calls.push(path)})
+   const launch=p.locator('[data-bos=cloud]:visible')
+   await launch.click()
+   const ready=p.locator('[data-cloud=ready]')
+   await ready.waitFor().catch(async e=>{await check(p);throw new Error((await p.locator('body').innerText()).slice(0,200)+e.message)})
+   assert.equal(await p.locator('.ym-sidebar,.ym-main,.bos-sidecar,iframe').count(),0)
+   assert.ok(Number(await ready.locator('canvas').getAttribute('data-triangles'))>0)
+   await capture(p,engine+'-cloud')
+   const zone=id=>p.locator('[data-area="'+id+'"]')
+   const lens=p.locator('.cw-lens')
+   const send=async value=>{await lens.locator('input[placeholder]').fill(value);await lens.locator('[type=submit]').click()}
+   await zone('dot').click()
+   await send('QA cloud only')
+   await lens.getByText('QA cloud only',{exact:true}).waitFor()
+   const [q]=(await mcp('owner','bos_dot_inbox')).questions
+   assert.equal(q.question,'QA cloud only')
+   assert.equal(q.shareContext,false)
+   assert.deepEqual((await mcp('buyer','bos_dot_inbox')).questions,[])
+   await p.locator('[data-pulse=queued][data-object=queue]').waitFor()
+   await mcp('owner','bos_dot_reply',{id:q.id,answer:'QA cloud reply',proposal:{type:'task',title:'QA proposed'}})
+   await lens.getByText('QA cloud reply').waitFor({timeout:19000})
+   assert.doesNotMatch(await lens.innerText(),/У черзі Dot/)
+   await p.locator('[data-object=task][data-desk=plan]').waitFor()
+   await capture(p,engine+'-cloud-dot')
+   await lens.locator('.cw-review').click()
+   await lens.locator('textarea').fill('QA confirmed')
+   assert.equal(calls.filter(x=>x==='/api/act').length,1)
+   await lens.locator('.cw-draft [type=submit]').click()
+   await lens.locator('article small').waitFor()
+   await p.locator('[data-pulse=finished]').waitFor()
+   assert.equal((await mcp('owner','bos_my_work')).tasks.filter(t=>t.title==='QA confirmed').length,1)
+   await p.keyboard.press('Escape')
+   await zone('plan').click()
+   await send('Synthetic 3D task')
+   await lens.getByText('Synthetic 3D task',{exact:true}).waitFor()
+   assert.equal((await mcp('owner','bos_my_work')).tasks.filter(t=>t.title==='Synthetic 3D task').length,1)
+   await p.keyboard.press('Escape')
+   assert.equal(await ready.getAttribute('data-space'),'campus')
+   assert.equal(await ready.locator('canvas').count(),1)
+   await ready.locator('canvas[data-triangles]').waitFor()
+   await capture(p,engine+'-cloud-workspace')
+   await zone('traffic').click()
+   await lens.getByText(/Meta · 7d/).waitFor()
+   await p.keyboard.press('Escape')
+   await check(p)
+   for(const [id,pattern] of [['finance',/USD|\$/],['leads',/UTC/],['standards',/./]]){
+     await zone(id).click()
+     await lens.locator(id==='leads'?'header':'.cw-body').getByText(pattern).first().waitFor()
+     await p.keyboard.press('Escape')
+   }
+   assert.equal(calls.filter(x=>x==='/api/act').length,3)
+   assert.ok(!calls.some(path=>/codex|local|native|assistant-bridge/.test(path)))
+   await p.emulateMedia({reducedMotion:'no-preference'})
+   await zone('dot').click()
+   for(const [type,seat] of [['message','team'],['cost','finance']]){
+     await send('QA '+type)
+     await lens.getByText('QA '+type,{exact:true}).waitFor()
+     const [item]=(await mcp('owner','bos_dot_inbox')).questions
+     assert.equal(item.question,'QA '+type)
+     const title='QA proposal '+type
+     await mcp('owner','bos_dot_reply',{id:item.id,answer:'QA review '+type,proposal:{type,title}})
+     await p.locator('[data-object='+type+'][data-desk='+seat+']').waitFor()
+     const article=lens.locator('article').filter({hasText:'QA review '+type})
+     await article.locator('.cw-review').click()
+     const form=article.locator('form')
+     const before=calls.filter(x=>x==='/api/act').length
+     await form.locator('[type=submit]').click()
+     assert.equal(calls.filter(x=>x==='/api/act').length,before)
+     if(type==='message')await form.locator('select').selectOption({index:1})
+     else{
+       await form.locator('[name=amount]').fill('2.51')
+       await form.locator('[name=currency]').selectOption('USD')
+       await form.locator('[name=due]').fill(new Date(Date.now()+86400000).toISOString().slice(0,10))
+     }
+     await form.locator('[type=submit]').click()
+     await article.locator('small:not([role=alert])').waitFor()
+     assert.equal(calls.filter(x=>x==='/api/act').length,before+1)
+   }
+   await p.keyboard.press('Escape')
+   await p.context().setOffline(true)
+   await p.locator('[data-cloud=offline]').waitFor()
+   assert.equal(await p.locator('.cw-lens,[data-area],canvas').count(),0)
+   await p.context().setOffline(false)
+   await ready.waitFor()
+   await check(p)
+   const buyer=await open('buyer','/crm?view=space&mode=cloud',true,'he-IL')
+   await buyer.locator('[data-cloud=ready]').waitFor()
+   assert.equal(await buyer.locator('[data-area=leads],[data-area=finance]').count(),0)
+   assert.equal(await buyer.locator('[data-area=traffic]').count(),1)
+   await capture(buyer,engine+'-cloud-rtl')
+   await check(buyer)
+   const channel='b'.repeat(32),seen=[]
+   let phase='thinking'
+   await p.route(lab.urls.owner+'/api/bos/codex',route=>{
+     seen.push(route.request().postDataJSON())
+     return route.fulfill({json:{phase,at:Date.now()}})
+   })
+   await p.goto(lab.urls.owner+'/crm?view=space&mode=cloud#bos-live='+channel)
+   await p.reload({waitUntil:'domcontentloaded'})
+   for(const event of ['thinking','acting','checking','waiting','finished']){
+     phase=event
+     await p.locator('[data-cloud=ready][data-pulse='+event+'] [data-signal='+event+']').waitFor()
+   }
+   assert.ok(seen.length>=5&&seen.every(d=>d.channel===channel&&d.trail===1&&Object.keys(d).sort().join()==='after,channel,trail'))
+   await capture(p,engine+'-cloud-live')
+   await p.locator('[data-unlink]').click()
+   assert.equal(new URL(p.url()).hash,'')
+   await p.locator('[data-signal]').waitFor({state:'detached'})
+   await check(p)
+ })
  test(engine+' · private 3D panel reads only the selected local thread and releases it',async t=>{
    const {open,check,lab}=await example(t,engine)
    const host=lab.urls.owner
@@ -160,6 +1245,104 @@ for(const engine of ['chromium','webkit']){
    await check(p)
    await capture(p,engine+'-thread-mobile')
  })
+ test(engine+' · fit the current workspace section, hidden count and 3D controls without horizontal panning',async t=>{
+   const {open,check}=await example(t,engine)
+   for(const locale of ['uk-UA','he-IL']){
+     const p=await open('owner','/core?tab=handoffs',false,locale)
+     const nav=p.locator('.ym-sections')
+     await nav.locator('[aria-current=page]').waitFor()
+     await p.evaluate(()=>document.fonts.ready)
+     for(const width of [1440,1260,1212,1120,968,886,804,761]){
+       await p.setViewportSize({width,height:830})
+       await p.waitForTimeout(140)
+       const overflow=await nav.evaluate(el=>el.scrollWidth-el.clientWidth)
+       assert.ok(overflow<=1,'overflow of '+overflow+' at '+width)
+       assert.ok(await nav.locator('[aria-current=page]').evaluate(el=>{
+         const r=el.getBoundingClientRect()
+         return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))
+       }))
+       assert.equal(await p.locator('[data-bos=compact-space]:visible').count(),width<=960?1:0)
+       assert.equal(await p.locator('[data-bos=cloud]:visible').count(),width>960?1:0)
+       assert.equal(await p.locator('.ym-top .ya-create').evaluate(el=>el.offsetHeight>46),false)
+     }
+     const more=nav.locator('[data-bos=more-sections]')
+     const total=Number(await more.locator('span').textContent())
+     assert.ok(total>0)
+     await more.click()
+     assert.equal(await nav.locator('.extra-sections button:visible').count(),total)
+     const ids=await nav.locator('[data-section]').evaluateAll(els=>els.map(el=>el.dataset.section))
+     assert.equal(ids.length,new Set(ids).size)
+     await capture(p,engine+'-more-'+locale)
+     await nav.locator('.extra-sections button').first().press('Escape')
+     assert.equal(await more.getAttribute('aria-expanded'),'false')
+     assert.equal(await more.evaluate(el=>el===document.activeElement),true)
+     await check(p)
+     await p.locator('[data-bos=compact-space]').click()
+     await p.locator('[data-cloud=ready]').waitFor()
+     await check(p)
+     await p.close()
+   }
+ })
+ test(engine+' · the finance pilot opens the existing Dot frame and keeps shortcuts on context click',async t=>{
+   const {open,check}=await example(t,engine)
+   const p=await open('owner','/crm?view=finance',false,'uk-UA')
+   const pet=p.locator('.or-fly[data-ready=true] .or-pet')
+   await pet.waitFor()
+   for(const width of [1440,1260,1212,1120,1050,968]){
+     await p.setViewportSize({width,height:840})
+     await p.waitForTimeout(360)
+     const overlap=await pet.evaluate(el=>{
+       const box=el.getBoundingClientRect()
+       return [...document.querySelectorAll('.ym-top button')].filter(s=>{
+         const r=s.getBoundingClientRect()
+         return r.width&&r.height&&Math.min(box.right,r.right)-Math.max(box.left,r.left)>3&&
+           Math.min(box.bottom,r.bottom)-Math.max(box.top,r.top)>3
+       }).map(el=>el.className)
+     })
+     assert.deepEqual(overlap,[],width+'px pilot vs toolbar')
+     await check(p)
+   }
+   await p.setViewportSize({width:1120,height:840})
+   await p.waitForTimeout(390)
+   await capture(p,engine+'-finance-pilot')
+   await pet.click({button:'right'})
+   await p.locator('.or-fly[data-menu=true]').waitFor()
+   await p.keyboard.press('Escape')
+   await pet.press('Shift+F10')
+   await p.locator('.or-fly[data-menu=true]').waitFor()
+   await p.keyboard.press('Escape')
+   await pet.click()
+   const frame=p.frameLocator('.bos-sidecar iframe')
+   await frame.locator('.compose textarea').fill('QA unsent')
+   await frame.locator('.compose textarea').press('Control+j')
+   await p.locator('.bos-sidecar:visible').waitFor({state:'hidden'})
+   await pet.click()
+   await frame.locator('.compose textarea').waitFor()
+   assert.equal(await frame.locator('.compose textarea').inputValue(),'QA unsent')
+   assert.equal(await p.locator('.bos-sidecar iframe').count(),1)
+   await check(p)
+ })
+ test(engine+' · private writing stays in the window until the person chooses to leave',async t=>{
+   const {open,check}=await example(t,engine)
+   const p=await open('owner','/crm?view=dot',false,'uk-UA')
+   const area=p.locator('.compose textarea')
+   const typed='QA private unfinished draft'
+   const hits=[]
+   p.on('request',req=>{if(req.postData()?.includes(typed))hits.push(req.method())})
+   await area.fill(typed)
+   await p.locator('[data-office=day]').click()
+   await p.locator('dialog [data-bos=stay]').waitFor()
+   await capture(p,engine+'-keep-draft')
+   await p.locator('dialog [data-bos=stay]').click()
+   await p.waitForFunction(()=>document.activeElement?.tagName==='TEXTAREA')
+   assert.equal(await area.inputValue(),typed)
+   assert.ok(!await p.evaluate(v=>[sessionStorage,localStorage].some(storage=>Object.values(storage).some(x=>String(x).includes(v))),typed))
+   await p.locator('[data-office=day]').click()
+   await p.locator('dialog [data-bos=leave]').click()
+   await p.locator('.bos-day-now').waitFor()
+   assert.deepEqual(hits,[])
+   await check(p)
+ })
  test(engine+' · minimizing Dot pauses reads, preserves the draft and resumes once',async t=>{
    const {open,check}=await example(t,engine)
    const p=await open('owner','/crm?view=space')
@@ -190,7 +1373,75 @@ for(const engine of ['chromium','webkit']){
    await ready(()=>p.keyboard.press('Control+j'))
    await sidebar.waitFor()
    assert.equal(await input.inputValue(),draft)
+   const frameAddress=await sidebar.locator('iframe').getAttribute('src')
+   const here=p.url()
+   await sidebar.locator('[data-bos=resize-chat]').click()
+   await frame.locator('.peek canvas').waitFor()
+   await sidebar.locator('[data-bos=resize-chat]').click()
+   await frame.locator('.today').waitFor({state:'hidden'})
+   assert.equal(await sidebar.locator('iframe').getAttribute('src'),frameAddress)
+   assert.equal(p.url(),here)
+   assert.equal(await input.inputValue(),draft)
+   assert.ok(!calls.includes('/api/act')&&!calls.includes('/api/tool'))
    await check(p)
+ })
+
+ test(engine+' · the shared workspace entry keeps one private chat through role views and the day log',async t=>{
+   const {lab,open,check}=await example(t,engine)
+   for(const role of ['owner','finance','assistant','buyer']){
+     const p=await open(role,'/crm',false,role==='assistant'?'he-IL':'uk-UA')
+     await p.locator('.bos-day-now[data-seat-activity='+(role==='owner'?'team':'mine')+']').waitFor()
+     await p.locator('.bos-portal [data-bos=dot]:visible').waitFor()
+     assert.equal(await p.locator('.ym-sidebar .bos-portal').count(),1)
+     const moves=await p.locator('.ym-sidebar').evaluate(side=>{
+       const nav=side.querySelector('nav'),dot=side.querySelector('.bos-portal [data-bos=dot]')
+       const pos=dot.getBoundingClientRect().top
+       const more=nav.querySelector('.ya-more'),wasOpen=more?.open
+       if(more)more.open=true
+       nav.scrollTop=nav.scrollHeight
+       const result=[Math.abs(dot.getBoundingClientRect().top-pos),nav.contains(dot)]
+       if(more)more.open=wasOpen
+       nav.scrollTop=0
+       return result
+     })
+     assert.deepEqual(moves,[0,false])
+     assert.equal(await p.locator('.ym-home .aj-compose').count(),0)
+     await p.waitForTimeout(380)
+     await capture(p,engine+'-day-'+role)
+     await check(p)
+     if(role!=='owner'){await p.close();continue}
+     const frame=p.frameLocator('.bos-sidecar iframe')
+     const busy=p.locator('.bos-sidecar')
+     const input=frame.locator('.compose textarea')
+     const text='QA · unsent and private'
+     const changes=[]
+     p.on('request',req=>{
+       if(req.frame().parentFrame()&&/\/api\/(act|tool)$/.test(new URL(req.url()).pathname))changes.push('write')
+     })
+     await p.locator('[data-bos=day-chat]').click()
+     await frame.locator('.peek canvas').waitFor()
+     await input.fill(text)
+     await capture(p,engine+'-day-room')
+     await input.press('Control+j')
+     await busy.waitFor({state:'hidden'})
+     await p.locator('.ym-sidebar .ym-brand').click()
+     await p.locator('[data-bos=invite]').click()
+     await frame.locator('.desk[data-route=team]').waitFor()
+     await busy.locator('[data-bos=minimize]').click()
+     await p.locator('.bos-portal [data-bos=dot]').click()
+     assert.equal(await input.inputValue(),text)
+     assert.equal(await p.locator('.bos-sidecar iframe').count(),1)
+     assert.deepEqual(changes,[])
+     await busy.locator('[data-bos=minimize]').click()
+     await check(p)
+     await p.goBack()
+     await p.locator('[data-bos=day-log]').click()
+     await p.locator('.cw-log-summary[data-total]').waitFor()
+     const reading=await lab.request('owner','/api/bos/workspace-activity',{minutes:60})
+     assert.equal(Number(await p.locator('.cw-log-summary').getAttribute('data-total')),reading.total)
+     await check(p)
+     await p.close()
+   }
  })
 
  test(engine+' · Infinity · navigate a private task in 3D, open the real skill tree and consult the common playbook',async t=>{
@@ -266,11 +1517,16 @@ for(const engine of ['chromium','webkit']){
    await frame.locator('.desk[data-route=dot]').waitFor()
    assert.equal(await p.locator('canvas:visible').count()>0||await p.locator('.b3-stage').isVisible(),true)
    await sidebar.locator('[data-bos=minimize]').click()
+   await sidebar.waitFor({state:'hidden'})
    await p.keyboard.press('Control+j')
    await sidebar.waitFor()
    await sidebar.locator('[data-bos=minimize]').click()
+   await sidebar.waitFor({state:'hidden'})
    const prompt='QA check the weekly report'
-   await p.locator('.b3-console textarea').fill(prompt)
+   const composer=p.locator('.b3-console textarea')
+   await composer.click()
+   await composer.fill(prompt)
+   assert.equal(await composer.inputValue(),prompt)
    await p.locator('.b3-console [data-ba=go]').click()
    await frame.getByText(prompt,{exact:true}).waitFor()
    const inbox=await mcp('owner','bos_dot_inbox')
@@ -302,11 +1558,38 @@ for(const engine of ['chromium','webkit']){
    await check(finance)
    await capture(finance,engine+'-finance-rtl')
  })
+ test(engine+' · tracker labels and actions stay readable from the workspace rail in both directions',async t=>{
+   const {open,check}=await example(t,engine)
+   for(const locale of ['uk-UA','he-IL','ru-RU','en-US']){
+     const p=await open('buyer','/buyer?view=traffic',false,locale)
+     const kpis=p.locator('.buyer-tracker .buyer-report-kpis')
+     await kpis.waitFor()
+     if(locale!=='en-US')assert.doesNotMatch(await p.locator('.buyer-tracker').innerText(),/Landing visits|Landing leads|Compare Sold|View all Meta|Campaign performance|No campaigns in this selection|No activity recorded|Tracking began/i)
+     assert.equal(await kpis.locator('dt').count(),4)
+     const selects=p.locator('.buyer-date-presets button')
+     await selects.nth(2).click()
+     await p.locator('.buyer-date-presets button:nth-of-type(3)[aria-pressed=true]').waitFor()
+     await kpis.waitFor()
+     for(const width of [1120,887]){
+       await p.setViewportSize({width,height:800})
+       await p.evaluate(()=>document.fonts.ready)
+       await check(p)
+       const fit=await p.locator('.buyer-coverage').evaluate(el=>{
+         const link=el.querySelector('a').getBoundingClientRect(),button=el.querySelector('button').getBoundingClientRect()
+         return (link.left>=button.right||button.left>=link.right||link.top>=button.bottom||button.top>=link.bottom)&&el.scrollWidth<=el.clientWidth+1
+       })
+       assert.ok(fit,locale+' '+width)
+     }
+     await capture(p,engine+'-traffic-'+locale)
+     await p.close()
+   }
+ })
+
  test(engine+' · Work replay opens a private unsent Dot question without losing the current event',async t=>{
    const {lab,open,check,mcp}=await example(t,engine)
    const p=await open('owner','/crm?view=space')
    await p.locator('[data-cam=playback]').waitFor()
-   const ids=await p.locator('.ym-sidebar nav [data-destination]').evaluateAll(nodes=>nodes.map(el=>el.dataset.destination))
+   const ids=await p.locator('.ym-sidebar [data-destination]').evaluateAll(nodes=>nodes.map(el=>el.dataset.destination))
    assert.ok(ids.includes('aio')&&ids.includes('adspower')&&ids.includes('space'))
    assert.equal(ids.length,new Set(ids).size)
    await p.locator('[data-cam=playback]').click()
@@ -331,6 +1614,281 @@ for(const engine of ['chromium','webkit']){
    await p.locator('[data-history=close]').click()
    await p.locator('[data-cam=playback]').waitFor()
  })
+ test(engine+' · AIO keeps an in-progress challenge and supports first-party login in the current panel',async t=>{
+   const {open,check,lab}=await example(t,engine)
+   const page=await open('buyer','/crm?view=plan&companion=codex')
+   const base='https://app.aio.tech',seen=[]
+   // Synthetic origin, no real provider requests or credentials. A Lax cookie
+   // illustrates the difference between embedded and first-party navigation.
+   await page.context().addCookies([{url:base+'/',name:'qa_fixture',value:'test',secure:true,sameSite:'Lax'}])
+   await page.route(base+'/**',async route=>{
+     const req=route.request()
+     assert.equal(req.headers().referer,undefined)
+     const u=new URL(req.url())
+     assert.equal(u.search+u.hash,'')
+     seen.push(u.pathname)
+     await route.fulfill({contentType:'text/html',body:`<!doctype html>
+       <h1>Test login</h1><label>Test step<input></label><p></p><script>
+       document.querySelector('p').textContent=window.top===window.self&&document.cookie.includes('qa_fixture=test')?'Test session ready':'Test requires first-party access'
+       </script>`})
+   })
+   const goto=id=>page.locator('[data-destination='+id+']:visible').first().click()
+   await goto('aio')
+   const frame=page.locator('[data-outside=aio] iframe')
+   await frame.waitFor()
+   const content=frame.contentFrame()
+   await content.getByText('Test requires first-party access').waitFor()
+   const field=content.getByLabel('Test step')
+   await field.fill('TEST-AIO-IN-PROGRESS')
+   assert.equal(await frame.getAttribute('src'),base+'/app/mtk/tracker/campaigns')
+   assert.match(await page.locator('.bo-workflow').innerText(),/Link generator/)
+   assert.equal(await page.locator('[data-outside=aio] [data-tab]').count(),1)
+   await page.locator('[data-outside=aio] [data-tab=campaigns]').click()
+   await goto('adspower')
+   await page.locator('[data-cloud-drop]').waitFor()
+   await goto('aio')
+   await field.waitFor()
+   assert.equal(await field.inputValue(),'TEST-AIO-IN-PROGRESS','AIO was remounted before its login finished')
+   assert.deepEqual(seen,['/app/mtk/tracker/campaigns'])
+   assert.equal(await frame.getAttribute('referrerpolicy'),'no-referrer')
+   const sandbox=await frame.getAttribute('sandbox')
+   assert.ok(sandbox.split(' ').includes('allow-storage-access-by-user-activation'))
+   assert.doesNotMatch(sandbox,/allow-top-navigation|allow-popups|allow-downloads/)
+   const same=page.locator('[data-aio-signin]')
+   assert.equal(await same.getAttribute('href'),base+'/app/mtk/tracker/campaigns')
+   await page.locator('[data-aio-more]').click()
+   await page.locator('[data-outside=aio] [data-tab=home]').click()
+   assert.equal(await same.getAttribute('href'),base+'/app/')
+   assert.equal(await same.getAttribute('target'),'_self')
+   assert.match(await same.getAttribute('rel'),/noreferrer/)
+   await page.locator('[data-outside=aio] [data-tab=campaigns]').click()
+   await page.locator('[data-aio-more]').click()
+   await page.waitForFunction(()=>document.querySelector('[data-outside=aio] iframe')?.getAttribute('src')?.endsWith('/campaigns'))
+   assert.equal(await same.getAttribute('href'),base+'/app/mtk/tracker/campaigns')
+   await page.setViewportSize({width:390,height:844})
+   await check(page)
+   await capture(page,engine+'-aio-signin')
+   await same.click()
+   await page.waitForURL(base+'/app/mtk/tracker/campaigns')
+   await page.getByText('Test session ready').waitFor()
+   assert.equal(page.context().pages().length,1)
+   await page.goBack({waitUntil:'domcontentloaded'})
+   await page.waitForURL(lab.urls.buyer+'/crm?view=aio&companion=codex')
+   await frame.waitFor()
+   await check(page)
+ })
+ test(engine+' · Company mail uses the active seat, review and a single send on phone and desktop',async t=>{
+   const original=process.env.BOS_MAIL_SERVICE
+   process.env.BOS_MAIL_SERVICE='demo-mail'
+   let session
+   try{session=await example(t,engine)}finally{
+     if(original===undefined)delete process.env.BOS_MAIL_SERVICE
+     else process.env.BOS_MAIL_SERVICE=original
+   }
+   const {open,check,lab}=session
+   const p=await open('owner','/crm?view=plan&companion=codex',false,'uk-UA')
+   const inbox=p.locator('.bm-office')
+   const account={id:'one',email:'admin@example.test',member:'owner',root:true,active:true}
+   const item={id:'message',box:'one',state:'received',unread:true,sent:false,archived:false,at:1700000000000,from:'sender@example.test',
+     to:account.email,reply:'sender@example.test',name:'Test sender',subject:'Delivery test',excerpt:'Sample body',files:[]}
+   const boxes=[account],sent=[],unexpected=[]
+   await p.route('**/api/bos/mail',async route=>{
+     const x=route.request().postDataJSON()
+     if(x.action==='list')return route.fulfill({json:{domain:'example.test',admin:true,canSend:true,boxes,roster:[],more:false,
+       unread:+item.unread,rows:x.folder==='inbox'?[item]:x.folder==='sent'?sent:[]}})
+     if(x.action==='open'){
+       item.unread=false
+       return route.fulfill({json:{...item,text:'Body <img src="https://never.example/test"> '+('z'.repeat(800))}})
+     }
+     if(x.action==='create'&&x.member==='owner'&&x.local==='desk-1'){
+       boxes.push({...account,id:'extra',email:'desk-1@example.test',root:false})
+       return route.fulfill({json:{ok:true}})
+     }
+     if(x.action==='send'&&x.confirm===true&&x.address==='one'&&x.to===item.from&&x.replyTo===item.id&&x.text==='Test review'&&x.nonce){
+       sent.push({...item,id:'outbox',state:'accepted',sent:true,to:x.to,from:account.email,subject:x.subject})
+       return route.fulfill({json:{state:'accepted'}})
+     }
+     unexpected.push(x.action)
+     return route.fulfill({status:400,json:{}})
+   })
+   await p.goto(lab.urls.owner+'/crm?view=mail')
+   const letter=inbox.locator('.bm-letter')
+   await letter.waitFor()
+   assert.match(await letter.innerText(),/Delivery test/)
+   await letter.click()
+   await inbox.locator('.bm-message').waitFor()
+   assert.equal(await inbox.locator('.bm-message img').count(),0)
+   await check(p)
+   await capture(p,engine+'-mail-reader')
+   await p.setViewportSize({width:375,height:812})
+   assert.equal(await letter.isVisible(),false)
+   await check(p)
+   await capture(p,engine+'-mail-phone')
+   const button=name=>inbox.getByRole('button',{name,exact:true})
+   await button('Відповісти').click()
+   await inbox.locator('textarea').fill('Test review')
+   await button('Перевірити').click()
+   assert.equal(sent.length,0)
+   assert.equal(await inbox.locator('textarea').isEditable(),false)
+   assert.equal(await inbox.locator('input[type=email]').inputValue(),item.from)
+   await check(p)
+   await button('Надіслати').click()
+   await inbox.locator('.bm-saved').waitFor()
+   await inbox.locator('.bm-letter').filter({hasText:'Re: Delivery test'}).waitFor()
+   assert.equal(sent.length,1)
+   await button('Адреси').click()
+   await inbox.locator('.bm-alias input').fill('desk-1')
+   await button('Додати адресу').click()
+   await inbox.getByText('desk-1@example.test',{exact:true}).waitFor()
+   assert.equal(boxes.length,2)
+   assert.deepEqual(unexpected,[])
+   await check(p)
+   await capture(p,engine+'-mail-address-phone')
+ })
+ test(engine+' · Central destination stays in AIO and shows partner state in a private owner dialog',async t=>{
+   const {open,check}=await example(t,engine)
+   const p=await open('owner','/crm?view=plan&companion=codex',false,'uk-UA')
+   await p.route('**/api/bos/work',async route=>{
+     const x=route.request().postDataJSON()
+     if(x.action!=='outside'||x.app!=='aio')return route.continue()
+     const r=await route.fetch(),data=await r.json()
+     await route.fulfill({response:r,json:{...data,destinations:[{mode:'central',id:'001',company:'Studio',language:'auto',label:'Studio',received:0}]}})
+   })
+   const clickid='10000000-0000-4000-8000-000000000001'
+   let automatic
+   const actions=[],comment='QA <em>plain text</em> · перевірка\n'+'X'.repeat(130)
+   await p.route('**/api/bos/routing',async route=>{
+     actions.push(route.request().postDataJSON().action)
+     if(actions.at(-1)==='lead')return route.fulfill({json:{report:automatic,lead:{firstName:'QA',lastName:'Sample',country:'GB',email:'qa@example.test',phone:'+447700900234',subSourceId:clickid,comment}}})
+     await route.fulfill({json:{partners:[{key:'alpha',label:'Dr Tracker 12345',state:'rejected',result:'404'},
+       {key:'beta',label:'Provider Two',state:'held'},{key:'gamma',label:'Provider Three',state:'not_sent'}],rows:[{visit:"qa",received:1700000000000,target:"alpha",campaign:"test"}],routes:[],received:1,more:false}})
+   })
+   await p.locator('[data-destination=aio]:visible').first().click()
+   const frame=p.locator('[data-outside=aio] iframe')
+   await frame.waitFor()
+   const element=await frame.elementHandle()
+   await p.locator('.bo-hub button').click()
+   const dialog=p.locator('dialog.bo-hub-window')
+   await dialog.locator('.bo-hub-line').first().waitFor()
+   assert.match(await dialog.innerText(),/404/)
+   assert.equal(await dialog.locator('a[href*="/settings/users"]').count(),0)
+   assert.equal(await dialog.locator('.bo-hub-line').count(),4)
+   assert.deepEqual(actions,['overview'])
+   const receipt=dialog.locator('button[aria-expanded]')
+   const note=dialog.locator('bdi[dir="auto"]')
+   await receipt.click()
+   await note.waitFor()
+   assert.equal(await note.textContent(),comment)
+   assert.equal(await note.locator('em').count(),0)
+   await receipt.click()
+   await note.waitFor({state:'detached'})
+   await receipt.click()
+   await note.waitFor()
+   assert.equal(await note.textContent(),comment)
+   const evidence=dialog.locator('.bo-evidence')
+   const upload=async campaign=>evidence.locator('input[type=file]').setInputFiles({
+     name:'qa.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({
+       clickid,campaign,http:200,body:{clickid,ret_code:404,ret_valid:false,ret_message:'ERROR! NO BRANDS FOUND IN THE CAMPAIGN'}
+     }))
+   })
+   await evidence.getByText('Квитанцію не додано').waitFor()
+   assert.match(await evidence.locator('header').innerText(),/AIO · test.*Studio/s)
+   await upload(12345)
+   await evidence.getByText('Відхилено').waitFor()
+   assert.match(await evidence.innerText(),/HTTP 200 · ret_code 404/)
+   await upload(99999)
+   await evidence.getByRole('alert').waitFor()
+   assert.doesNotMatch(await evidence.innerText(),/HTTP 200/)
+   await upload(12345)
+   await evidence.getByText('У кампанії немає бренду').waitFor()
+   await check(p)
+   await capture(p,engine+'-central')
+   await receipt.click()
+   await p.clock.install()
+   automatic={state:'missing',checked:1700000900000,from:'2023-11-13 00:00:00',to:'2023-11-15 23:59:59',archive:{http:200,code:'404',reason:'brand',outcome:'rejected'}}
+   await receipt.click()
+   await evidence.getByText('Збігів у звіті немає').waitFor()
+   assert.equal(await evidence.locator('input').count(),0)
+   assert.match(await evidence.innerText(),/HTTP 200 · ret_code 404/)
+   await capture(p,engine+'-auto-report')
+   automatic={state:'matched',status:'Calling',checked:1700001200000}
+   await p.clock.fastForward(301000)
+   await evidence.getByText('Calling').waitFor()
+   assert.doesNotMatch(await evidence.innerText(),/Квитанцію не додано|Відхилено/)
+   await p.clock.resume().catch(()=>{})
+   await p.setViewportSize({width:375,height:812})
+   await check(p)
+   assert.ok(await dialog.evaluate(el=>el.scrollWidth-el.clientWidth<=1))
+   await capture(p,engine+'-central-phone')
+   await p.keyboard.press('Escape')
+   await dialog.waitFor({state:'hidden'})
+   assert.ok(await element.evaluate(el=>el.isConnected))
+   assert.deepEqual(actions,['overview','lead','lead','lead','lead'])
+ })
+ test(engine+' · Internal destination and paused route are distinct at desktop and mobile widths',async t=>{
+   const {open,check}=await example(t,engine)
+   const p=await open('owner','/crm?view=plan&companion=codex',false,'uk-UA')
+   // The contract is tested separately through both real RPC entrypoints.
+   const rows=[{mode:'inbox',label:'Dr Tracker',company:'Studio',campaign:'17234',id:'0599',language:'auto',received:8,lastReceived:1700000000000},
+     {mode:'hold',label:'Example',company:'Studio',id:'0598',ip:'192.0.2.9',language:'EN',created:0,approval:0,review:0,rejected:0}]
+   await p.route('**/api/bos/work',async route=>{
+     const x=route.request().postDataJSON()
+     if(x.action!=='outside'||x.app!=='aio')return route.continue()
+     const r=await route.fetch()
+     const val=await r.json()
+     await route.fulfill({response:r,json:{...val,destinations:rows}})
+   })
+   await p.locator('[data-destination=aio]:visible').first().click()
+   const frame=p.locator('[data-outside=aio] iframe')
+   await frame.waitFor()
+   const list=p.locator('.bo-routes'),a=list.locator('[data-mode=inbox]'),b=list.locator('[data-mode=hold]')
+   await a.locator('summary').waitFor()
+   assert.equal(await list.locator('details').count(),2)
+   assert.match(await a.locator('summary').innerText(),/Dr Tracker · 17234/)
+   await a.locator('summary').focus()
+   await p.keyboard.press('Enter')
+   assert.equal(await a.evaluate(el=>el.open),true)
+   assert.match(await a.innerText(),/AIO #0599 → Studio/)
+   assert.deepEqual(await a.locator('p b').allTextContents(),['8','0'])
+   await b.locator('summary').click()
+   assert.match(await b.innerText(),/192\.0\.2\.9/)
+   assert.ok(!(await a.innerText()).includes('192.0.2.9'))
+   await check(p)
+   await capture(p,engine+'-aio-routes')
+   await p.setViewportSize({width:375,height:812})
+   await check(p)
+   const width=await list.evaluate(el=>el.scrollWidth-el.clientWidth)
+   assert.ok(width<=1)
+   await a.scrollIntoViewIfNeeded()
+   await capture(p,engine+'-aio-routes-phone')
+   const session=await frame.elementHandle()
+   await b.locator('summary').click()
+   await a.locator('summary').click()
+   assert.equal(await session.evaluate(el=>el.isConnected),true)
+   const rtl=await open('owner','/crm?view=suite',true,'he-IL')
+   await rtl.locator('[data-bos=connectors]').waitFor()
+   // This seat already chose a language on another device. Change the
+   // account preference through the same control used by a person.
+   await rtl.locator('.ya-locale select:visible').first().selectOption('he')
+   await rtl.locator('html[dir=rtl]').waitFor()
+   await rtl.route('**/api/bos/connectors',async route=>{
+     const response=await route.fetch()
+     await route.fulfill({response,json:{...await response.json(),destinations:rows}})
+   })
+   await rtl.locator('[data-bos=connectors]').click()
+   const dialog=rtl.locator('dialog.bl-modal')
+   await dialog.locator('.bo-route').first().waitFor()
+   assert.equal(await dialog.locator('.bo-route').count(),2)
+   const search=dialog.getByRole('searchbox')
+   await search.fill('17234')
+   assert.equal(await dialog.locator('.bo-route').count(),1)
+   await dialog.locator('.bo-route summary').click()
+   assert.equal(await dialog.locator('.bo-route a').getAttribute('href'),'/crm?view=aio')
+   await check(rtl)
+   await capture(rtl,engine+'-owner-routes-rtl')
+   await search.fill('0598')
+   assert.match(await dialog.locator('.bo-route summary').innerText(),/Example/)
+ })
  test(engine+' · Desktop tool entry points, mobile payments, journal and vault',async t=>{
    const {lab,open,check}=await example(t,engine)
    const buyer=await open('buyer')
@@ -354,13 +1912,20 @@ for(const engine of ['chromium','webkit']){
    await attach(qa.replace('.com/','.com.example.org/'))
    await buyer.locator('.bo-ads [role=alert]').waitFor()
    assert.equal(await buyer.locator('iframe[src*="adspower.com"]').count(),0)
-   await attach(qa)
    const remote=buyer.frameLocator('iframe[title="AdsPower Cloud Browser"]').getByLabel('QA display')
-   await remote.click()
-   await buyer.keyboard.type('bOS QA')
-   assert.equal(await remote.inputValue(),'bOS QA')
-   await buyer.locator('[data-tab-stop]').click()
-   await buyer.locator('[data-cloud-drop]').waitFor()
+   for(const text of ['bOS QA','bOS QA reconnect']){
+     await attach(qa)
+     await remote.waitFor()
+     await remote.click()
+     // Keyboard events go to the focused renderer. A click in a freshly
+     // attached cross-origin frame may precede the parent's focus handoff.
+     await buyer.waitForFunction(()=>document.activeElement?.matches('iframe[title="AdsPower Cloud Browser"]'))
+     assert.ok(await remote.evaluate(el=>el.ownerDocument.activeElement===el))
+     await buyer.keyboard.type(text)
+     assert.equal(await remote.inputValue(),text)
+     await buyer.locator('[data-tab-stop]').click()
+     await buyer.locator('[data-cloud-drop]').waitFor()
+   }
    assert.equal(await buyer.locator('iframe[src*="adspower.com"]').count(),0)
    assert.ok(!await buyer.evaluate(()=>JSON.stringify([localStorage,sessionStorage]).includes('TEST-QA-ONLY')))
    if(engine==='chromium'){
@@ -419,6 +1984,126 @@ for(const engine of ['chromium','webkit']){
  })
 }
 
+for(const engine of ['chromium','webkit']){
+ test(engine+' · One AIO account, isolated web link composer and no implicit visit',async t=>{
+   const {open,check,lab}=await example(t,engine,{central:true})
+   const owner=await open('owner','/crm?view=aio',false,'uk-UA')
+   await owner.locator('[data-manual=campaign]').fill('120034')
+   const ids=['suuid','launcher','cuuid'].map(key=>key+'='+crypto.randomUUID()).join('&')
+   const url='https://publisher.example.test?creative=&'+ids
+   await owner.locator('[data-manual=url]').fill(url)
+   await owner.locator('[data-manual=save]').click()
+   await owner.locator('[data-test-link]').waitFor()
+   assert.equal(await owner.locator('[data-outside=aio] iframe').count(),0)
+   await check(owner)
+   await capture(owner,engine+'-owner-templates')
+   const buyer=await open('buyer','/',false,'uk-UA')
+   let down='offline'
+   await buyer.route('**/api/bos/work',async route=>{
+     const x=route.request().postDataJSON()
+     if(!down||x.action!=='outside'||x.app!=='aio')return route.continue()
+     const r=await route.fetch(),data=await r.json()
+     const card=down==='offline'?{mode:'offline'}:{...data.destinations[0],placement:undefined}
+     await route.fulfill({response:r,json:{...data,destinations:[card]}})
+   })
+   await buyer.locator('[data-nav=aio]:visible').first().click()
+   const retry=buyer.locator('[data-outside=aio] [data-retry]')
+   await retry.waitFor()
+   assert.equal(await buyer.locator('[data-outside=aio] :is(iframe,a,[data-manual])').count(),0)
+   down='previous-server'
+   await buyer.reload()
+   await retry.waitFor()
+   assert.equal(await buyer.locator('[data-outside=aio] :is(iframe,a,[data-manual])').count(),0)
+   down=''
+   await retry.click()
+   await buyer.locator('[data-test-link]').waitFor()
+   const panel=buyer.locator('[data-bos=manual-link]')
+   assert.match(await panel.innerText(),/Default Leads Form/)
+   assert.match(await panel.innerText(),/120034/)
+   assert.equal(await buyer.locator('[data-outside=aio] iframe,[data-manual=portal],[data-manual=campaign],.bo-hub button').count(),0)
+   const label=buyer.locator('#bo-creative')
+   await label.fill('a&suuid=123')
+   assert.equal(await buyer.locator('[data-manual=generate]').isEnabled(),false)
+   await label.fill('id_post_07')
+   await label.press('Enter')
+   const field=panel.locator('input[readonly]')
+   await field.waitFor()
+   assert.equal(await field.inputValue(),'https://publisher.example.test/?creative=id_post_07&'+ids)
+   await buyer.locator('[data-manual=copy]').click()
+   await buyer.waitForFunction(()=>document.querySelector('[data-manual=copy]')?.innerText.includes('Скопійовано')||document.querySelector('.bo-placement [role=alert]')&&document.activeElement?.readOnly)
+   assert.equal(buyer.context().pages().length,1)
+   await check(buyer)
+   await capture(buyer,engine+'-buyer-link')
+   await label.fill('new_tag')
+   assert.equal(await field.count(),0)
+   await owner.locator('.bo-placement summary').click()
+   const disable=owner.locator('[data-manual=disable]')
+   await disable.click()
+   await disable.click()
+   await owner.locator('[data-test-link]').waitFor({state:'detached'})
+   await buyer.reload()
+   await buyer.locator('[data-bos=manual-link]').waitFor()
+   assert.equal(await buyer.locator('#bo-creative,[data-outside=aio] iframe').count(),0)
+   await check(buyer)
+   await owner.locator('[data-manual=portal]').click()
+   await owner.locator('[data-outside=aio] iframe').waitFor()
+   await check(owner)
+   assert.equal((await lab.request('buyer','/api/bos/work',{action:'outside',app:'aio'})).destinations[0].placement.ready,false)
+ })
+ test(engine+' · Focused finance proposals stay private and offer optional UI drafts',async t=>{
+   const {open,check,lab}=await example(t,engine)
+   const p=await open('finance','/crm?view=finance',false,'uk-UA')
+   const propose=p.locator('[data-bos=finance-development]')
+   await propose.waitFor()
+   const rail=p.locator('.ym-sidebar nav')
+   const primary=await rail.locator(':scope > [data-destination]').evaluateAll(els=>els.map(e=>e.dataset.destination))
+   assert.deepEqual(primary,['overview','finance','plan','chat'])
+   assert.equal(await rail.locator('[data-destination=aio],[data-destination=adspower]').count(),0)
+   const more=rail.locator('[data-bos=all-sections]')
+   assert.equal(await more.getAttribute('open'),null)
+   await more.locator(':scope > summary').click()
+   assert.ok(await more.locator('.ya-group:visible').count()>0)
+   await more.locator(':scope > summary').click()
+   await check(p)
+   await capture(p,engine+'-finance-focus')
+   const extras=p.locator('[data-bos=more-finance]')
+   const wallets=p.locator('.ym-sections [data-section=wallets]')
+   assert.equal(await wallets.count(),0)
+   await extras.click()
+   await wallets.waitFor()
+   await check(p)
+   await wallets.click()
+   await p.locator('.ym-sections [data-section=wallets][aria-current=page]').waitFor()
+   assert.equal(await extras.getAttribute('aria-expanded'),'false')
+   await p.locator('.ym-sections [data-section=finance]').click()
+   await propose.click()
+   await p.locator('#bd-note').waitFor()
+   assert.equal(await p.locator('.bd-server').count(),0)
+   const text='QA · додати фільтр за валютою'
+   await p.locator('#bd-note').fill(text)
+   await check(p)
+   await capture(p,engine+'-finance-proposal')
+   await p.locator('[data-dev=send-owner]').click()
+   await p.locator('.bd-request [role=status]').waitFor()
+   const seat=await lab.me('finance')
+   const {messages}=await lab.request('owner','/api/core/comms?kind=chat&peer='+seat.me.id)
+   assert.equal(messages.filter(m=>m.body.endsWith(text)).length,1)
+   await p.locator('.bd-finance summary').click()
+   await p.locator('.bd-server textarea[readonly]').waitFor()
+   assert.equal(await p.locator('.bd-server select').inputValue(),'reports')
+   assert.equal(await p.locator('.bd-server select option').count(),4)
+   await check(p)
+   await p.reload()
+   await p.locator('#bd-note').waitFor()
+   assert.equal(await p.locator('#bd-note').inputValue(),'')
+   await p.locator('.bd-back').click()
+   await propose.waitFor()
+   const buyer=await open('buyer','/crm?view=finance&show=development',true,'he-IL')
+   await buyer.locator('[data-destination=aio]:visible').first().waitFor()
+   assert.equal(await buyer.locator('[data-bos=finance-development],.bd-lab').count(),0)
+   await check(buyer)
+ })
+}
 test('The owner can review a patch and apply it in a clean checkout without sending anything to Dot',async t=>{
  const {open,check,mcp}=await example(t,'chromium')
  const page=await open('owner','/crm?view=suite')

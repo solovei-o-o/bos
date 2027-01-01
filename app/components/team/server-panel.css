@@ -1,4 +1,8 @@
-.bos-sidecar:not([hidden]){display:flex;flex-direction:column;position:fixed;z-index:2100;inset-inline-end:18px;inset-block-end:18px;width:min(432px,calc(100vw - 36px));height:min(780px,calc(100dvh - 48px));overflow:hidden;background:#101119;color:#f2f1fa;border:1px solid #39394a;border-radius:20px;box-shadow:0 16px 68px #0007;animation:bos-seat-in .18s ease-out}
+.bos-sidecar:not([hidden]){display:flex;flex-direction:column;position:fixed;z-index:2100;inset-inline-end:18px;inset-block-end:18px;width:min(478px,calc(100vw - 36px));height:min(780px,calc(100dvh - 48px));overflow:hidden;background:#101119;color:#f2f1fa;border:1px solid #39394a;border-radius:20px;box-shadow:0 16px 68px #0007;animation:bos-seat-in .18s ease-out}
+.bos-sidecar[data-wide=true]:not([hidden]){inset:12px;width:auto;height:auto;box-shadow:0 12px 64px #01061580,0 0 0 100vmax #03050aa1;background:#0d1017}
+.bos-sidecar[data-wide=true] header{background:#10141f;color:#f2effe}
+.bos-sidecar[data-wide=true] iframe{background:#0d1017}
+@media(max-width:650px){.bos-sidecar[data-wide=true]:not([hidden]){inset:0}.bos-sidecar [data-bos=resize-chat]{display:none}}
 .bos-sidecar[data-pane=team]{width:min(580px,calc(100vw - 36px))}
 .bos-sidecar header{display:flex;align-items:center;gap:10px;font-size:14px;border-bottom:1px solid #34343f;padding:8px 10px 8px 18px}
 .bos-sidecar header>svg{color:#bba9ff}
@@ -11,7 +15,6 @@
 .bos-vault{display:grid;gap:13px;margin:10px 0;padding:18px;border-radius:15px;border:1px solid var(--ym-line,#343946);max-width:510px}
 .bos-vault label{display:grid;gap:5px}.bos-vault input{padding:11px;background:transparent;border-radius:10px;color:inherit;border:1px solid #676977}
 .bos-vault [role=alert]{color:#e27c6d}
-.bos-seat-link[data-bos=dot]{margin-block:6px;color:inherit}
 html[data-bos-server] .bc-products{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))}
 @media(max-width:650px){.bos-sidecar:not([hidden]){width:100%;inset:0;height:100dvh;padding-top:env(safe-area-inset-top);border:0;border-radius:0}.bos-sidecar header{min-height:48px}}
 .ym.ya .bos-lens-wait{height:clamp(214px,29dvh,280px);background:#101425}

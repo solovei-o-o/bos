@@ -16,10 +16,11 @@ const digest=s=>createHash('sha256').update(s).digest('hex')
 const bundle=async (opt)=> (await build({absWorkingDir:root,platform:'browser',format:'esm',bundle:true,target:['chrome118','safari17','firefox120'],write:false,
   external:['__APP__','__STAGE__'],jsx:'automatic',minify:true,legalComments:'inline',define:{'process.env.NODE_ENV':'"production"'},...opt})).outputFiles[0].text
 const js=name=>bundle({entryPoints:[join(client,name)]})
-export async function compile(){
+export async function compileClient(prefix='/static/'){
+  assert(['/static/','/assets/bos-seat/'].includes(prefix))
   const files={}
   const asset=(name,data,type)=>{
-    const path='/static/'+digest(data).slice(0,24)+'-'+name
+    const path=prefix+digest(data).slice(0,24)+'-'+name
     files[path]=[data,type];return path
   }
   const stage=asset('office.js',await js('stage.ts'),'text/javascript')
@@ -28,7 +29,10 @@ export async function compile(){
   const css=asset('workspace.css',await js('style.css'),'text/css')
   const icon=asset('mark.svg',read(join(client,'mark.svg')),'image/svg+xml')
   const index=read(join(client,'shell.html')).replace('__BOOT__',()=>read(join(client,'boot.html'))).replace('__START__',start).replace('__CSS__',css).replace('__ICON__',icon)
-  const assets={index,files}
+  return {index,files}
+}
+export async function compile(){
+  const assets=await compileClient()
   const code=await bundle({stdin:{contents:'import {serve} from "./http.mjs";export default serve('+JSON.stringify(assets)+')',resolveDir:server,loader:'js'}})
   assert.ok(!/demo-seed|bos(?:Demo|DemoState)|fakeIdentity|127\.0\.0\.1|__STAGE__|__APP__|\/v1\/demo\b|PRIVATE KEY-----[a-z0-9]{10}/i.test(code))
   return {code,assets}

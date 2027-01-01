@@ -10,11 +10,14 @@ import {quiet,useFeedback} from '../feedback'
 import {seatFor} from './Directory'
 import type {Place} from './catalogue'
 import type {Stage} from './stage'
+import type {Shape} from './layout'
+import type {Artifact,Interaction} from './artifacts'
 import './mission.css'
 
 type Cue=AlertSignal&{seat:number;area:string}
+const deskTools:Partial<Record<Shape,Artifact>>={tasks:'task',ledger:'cost',agenda:'calendar',team:'message',sales:'lead',traffic:'chart',notes:'book',links:'queue'}
 type Props={alerts:AlertSignal[];pages:Page[];stops:Place[];read:(id?:string)=>void;levelUp:()=>void;
-  api:RefObject<Stage|undefined>;ready:string;busy:boolean;selected:number;route:(index:number)=>void;collapse:()=>void}
+  api:RefObject<Stage|undefined>;ready:string;busy:boolean;pulse:string;selected:number;route:(index:number)=>void;collapse:()=>void}
 export function destinations(alerts:AlertSignal[],pages:Page[],stops:Place[]){
   const seats=stops.map(()=>0)
   const queue:Cue[]=[]
@@ -30,7 +33,7 @@ export function destinations(alerts:AlertSignal[],pages:Page[],stops:Place[]){
 }
 // No second inbox or notification transport. These cues cannot invoke a
 // command, change the reader's selection, or mark anything read on arrival.
-export function Mission({alerts,pages,stops,read,levelUp,api,ready,busy,selected,route,collapse}:Props){
+export function Mission({alerts,pages,stops,read,levelUp,api,ready,busy,pulse,selected,route,collapse}:Props){
   const {query}=useAstra(),{device,cue}=useFeedback()
   const data=query.error?undefined:query.data
   const p=data?.progress
@@ -57,10 +60,14 @@ export function Mission({alerts,pages,stops,read,levelUp,api,ready,busy,selected
   const destination=unfold?item:silent?undefined:queue.find(c=>c.id===arrival)
   const mood=destination?.seat
   const mark=seats.join('')
+  const shape=stops[mood??selected]?.shape
+  const thread=busy||['checking','waiting','finished','stopped'].includes(pulse)
+  const artifact:Artifact|undefined=destination?'message':thread?undefined:pulse==='queued'?'queue':pulse==='answered'?'reply':deskTools[shape]
+  const interaction:Interaction|undefined=destination?'arrived':thread?'thread':pulse==='queued'?'queued':pulse==='answered'?'arrived':artifact?'inspect':undefined
   useEffect(()=>{
     api.current?.mission({skin:data?.pilot.skin,color:data?.pilot.color,level:p?.level,xp:p?.xp,
-      signals:seats,destination:mood,focus:!!data?.focus})
-  },[api,ready,mark,mood,p?.level,p?.xp,data?.pilot.skin,data?.pilot.color,!!data?.focus])
+      signals:seats,destination:mood,focus:!!data?.focus,artifact,interaction})
+  },[api,ready,mark,mood,p?.level,p?.xp,data?.pilot.skin,data?.pilot.color,!!data?.focus,artifact,interaction])
   function hide(){
     show(false)
     button.current?.focus({preventScroll:true})
@@ -102,7 +109,7 @@ export function Mission({alerts,pages,stops,read,levelUp,api,ready,busy,selected
       aria-label={title+' · '+count+(p?' · '+ui('Рівень')+' '+p.level:'')} title={title}
       aria-expanded={unfold} aria-controls={unfold?id:undefined} onClick={toggle}>
       <i style={{'--progress':(p?.percent??0)+'%'} as React.CSSProperties}><Orbit/></i>
-      {p&&<bdi dir="ltr">{p.level}</bdi>}{count>0&&<em>{count>99?'99+':count}</em>}
+      {p&&<bdi dir="ltr">{p.level}</bdi>}{count>0&&<em>{count}</em>}
     </button>
     {unfold&&<div id={id} role="region" aria-label={title} className="bm-route" ref={pane} tabIndex={-1}
       onKeyDown={e=>{if(count>1&&['ArrowRight','ArrowLeft'].includes(e.key)){jump((e.key==='ArrowRight')===(dir!=='rtl')?1:-1);e.preventDefault();e.stopPropagation()}}}>

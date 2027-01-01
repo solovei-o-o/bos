@@ -14,12 +14,12 @@ export function AddAccountLink() {
   </a>
 }
 
-export function SignOut({ children, className }: {children?: ReactNode; className?: string}) {
+export function SignOut({ children, className, single=false }: {children?: ReactNode; className?: string;single?:boolean}) {
   const {t} = useI18n()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
   async function leave() {
-    if (busy) return
+    if (busy || !window.dispatchEvent(new Event('ym:before-logout',{cancelable:true}))) return
     setBusy(true)
     setError(false)
     try {
@@ -34,11 +34,12 @@ export function SignOut({ children, className }: {children?: ReactNode; classNam
       if (result.chatgptSignOut && window.top && window.top !== window) window.top.location.href = new URL(destination, window.location.origin).href
       else window.location.replace(destination)
     } catch {
+      window.dispatchEvent(new Event('ym:logout-cancelled'))
       setError(true)
       setBusy(false)
     }
   }
-  return <><AddAccountLink/><button type="button" className={'crm-sign-out ' + (className || '')} onClick={leave} aria-label={t('Выйти')+' · Workspace bOS'} title={t('Выйти')+' · Workspace bOS'} disabled={busy}>
+  return <>{!single&&<AddAccountLink/>}<button type="button" className={'crm-sign-out ' + (className || '')} onClick={leave} aria-label={t('Выйти')+' · Workspace bOS'} title={t('Выйти')+' · Workspace bOS'} disabled={busy}>
     {children || <LogOut size={18} aria-hidden="true"/>}
   </button>{error && <span className="crm-logout-error" role="alert">{t('Не удалось выйти. Повторите попытку.')}</span>}</>
 }

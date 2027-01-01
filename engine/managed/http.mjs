@@ -28,7 +28,8 @@ async function savedCode(req,key){
 const escaped=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 import {isOfficePath,toOffice} from '../edge/bridge.mjs'
 export function serve(assets,service){
-  return {async fetch(req,env){
+  return {async fetch(req,env,execution){
+    const defer=execution?.waitUntil?.bind(execution)
     try{
       const url=new URL(req.url),path=url.pathname,method=req.method
       if(method==='POST'&&path==='/mcp'){
@@ -38,7 +39,7 @@ export function serve(assets,service){
         if(body?.method==='tools/call'){
           if(req.headers.has('Origin'))guard(req,env,new URL(req.headers.get('Origin')))
           const key=await vault(env)
-          base={db:env.DB,key,office:connector(env,service),identity:await who(req,env,key)}
+          base={db:env.DB,key,office:connector(env,service),identity:await who(req,env,key),defer}
         }
         const result=await mcp(body,base)
         return result===null?new Response(null,{status:202,headers}):json(result)
@@ -75,7 +76,7 @@ export function serve(assets,service){
       const key=await vault(env)
       const db=env.DB
       const identity=await who(req,env,key)
-      const base={identity,key,db,office:connector(env,service)}
+      const base={identity,key,db,office:connector(env,service),defer}
       const now=Date.now()
       if(path==='/api/stage'){
         check(typeof d.code==='string'&&/^[A-Za-z0-9_-]{43}$/.test(d.code),'expired',410)
@@ -122,7 +123,13 @@ export function serve(assets,service){
       if(path==='/api/history'){
         const kind=one(d.kind,['brief','event','archive'])
         check(Number.isSafeInteger(d.before)&&d.before>0)
-        const part=await query(ctx,kind==='archive'?'chat':kind,{before:d.before})
+        const states=kind==='brief'&&d.states===true
+        const part=await query(ctx,kind==='archive'?'chat':kind,{before:d.before,...(kind==='brief'&&d.waiting===true?{active:true}:{}),
+          ...(states?{limit:96}:{})})
+        // The private scene's queue index needs status and time only.
+        // Ordinary paging still reads the original row on demand.
+        if(states)part.list=part.list.map(({id,seq,status,at,answered,proposal,applied})=>
+          ({id,seq,status,at,answered,proposal:!!proposal,...(applied?{applied:{at:applied.at}}:{})}))
         return json(part)
       }
       if(path==='/api/tool')return json(await invoke(ctx,d.name,d.input,'webmcp'))

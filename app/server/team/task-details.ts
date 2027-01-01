@@ -1,4 +1,5 @@
 import {z} from 'zod'
+import {slots} from '../flow-record.ts'
 import {taskScope} from './task-scope.ts'
 import {audit,conflict,input,line,now,parse,unavailable,type Team} from './access.ts'
 import {recordAccess,taskReference,type TaskReference} from './record-link.ts'
@@ -19,7 +20,12 @@ async function changeStep(req:Request,t:Team){
   const allowed=await taskScope(t),at=now()
   // Include both versions in the write fence. A concurrent transfer to
   // another assignee invalidates the previous editor's request.
-  const guard=`EXISTS(SELECT 1 FROM lg_core_plan_entries e WHERE e.id=? AND e.revision=? AND ${allowed.sql})`
+  // Required template steps are editable as regular steps after conversion.
+  // Never let an old open card invalidate a completed workflow.
+  const protectedSlot=data.action==='remove'&&slots.includes(data.id)
+  const guard=`EXISTS(SELECT 1 FROM lg_core_plan_entries e WHERE e.id=? AND e.revision=? AND ${allowed.sql}
+    AND NOT EXISTS(SELECT 1 FROM lg_team_task_links w WHERE w.workspace_id=e.workspace_id
+      AND w.task_id=e.id AND w.kind='workflow'${protectedSlot?'':" AND e.status='done'"}))`
   const ids=[workspace,data.task,data.id]
   const permission=[data.task,data.taskRevision,...allowed.args]
   const write=data.action==='add'?db.prepare(`INSERT INTO lg_team_task_steps(workspace_id,task_id,id,member_id,label,created_at,updated_at)
@@ -54,18 +60,19 @@ export async function taskDetails(req:Request,t:Team){
     return {tasks:linked.results.slice(0,100),more:linked.results.length>100}
   }
   const {task}=parse(z.object({task:key}).strict(),search)
-  const read=()=>db.prepare(`SELECT e.revision,r.kind,r.record_id AS record FROM lg_core_plan_entries e
+  const read=()=>db.prepare(`SELECT e.revision,e.status,r.kind,r.record_id AS record FROM lg_core_plan_entries e
     LEFT JOIN lg_team_task_links r ON r.workspace_id=e.workspace_id AND r.task_id=e.id
-    WHERE e.id=? AND ${scope.sql}`).bind(task,...scope.args).first<{revision:number;kind:TaskReference['kind']|null;record:string|null}>()
+    WHERE e.id=? AND ${scope.sql}`).bind(task,...scope.args).first<{revision:number;status:string;kind:TaskReference['kind']|'workflow'|null;record:string|null}>()
   const row=await read()
   if(!row)throw unavailable()
-  const link=row.kind&&row.record?await recordAccess(db,t.actor,{kind:row.kind,record:row.record}):null
+  const flow=row.kind==='workflow'
+  const link=row.kind&&row.kind!=='workflow'&&row.record?await recordAccess(db,t.actor,{kind:row.kind,record:row.record}):null
   const steps=await db.prepare(`SELECT s.id,s.label,s.done,s.revision FROM lg_team_task_steps s
     JOIN lg_core_plan_entries e ON e.id=s.task_id AND e.workspace_id=s.workspace_id
     WHERE s.task_id=? AND s.removed=0 AND ${scope.sql} ORDER BY s.created_at,s.id LIMIT 100`)
     .bind(task,...scope.args).all<Step>()
-  const reference=link&&row.kind&&await db.prepare('SELECT 1 WHERE '+link.sql).bind(...link.values).first()
+  const reference=link&&row.kind&&row.kind!=='workflow'&&await db.prepare('SELECT 1 WHERE '+link.sql).bind(...link.values).first()
     ?{kind:row.kind,href:link.href}:null
   if((await read())?.revision!==row.revision)throw conflict()
-  return {steps:steps.results,taskRevision:row.revision,reference}
+  return {steps:steps.results,taskRevision:row.revision,reference,...(flow?{workflow:{closed:row.status==='done',fixed:slots}}:{})}
 }

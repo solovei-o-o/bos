@@ -11,17 +11,17 @@ import {Case} from './case'
 import {Register} from './register'
 import './payables.css'
 
-export default function Payables({finance}:{finance:boolean}){
+export default function Payables({finance,delegated=false}:{finance:boolean;delegated?:boolean}){
   const params=new URLSearchParams(location.search)
   const id=params.get('item')
   if(id)return <Case id={id} finance={finance}/>
   if(!finance)return null
-  return <FinanceQueue/>
+  return <FinanceQueue delegated={delegated}/>
 }
 const filters=['open','mine','late',...stages,'all'] as const
 type FilterId=typeof filters[number]
-function FinanceQueue(){
-  const [period,bookView]=useState(()=>new URLSearchParams(location.search).get('period')==='1')
+function FinanceQueue({delegated}:{delegated:boolean}){
+  const [period,bookView]=useState(()=>!delegated&&new URLSearchParams(location.search).get('period')==='1')
   const [q,search]=useState(''),[term,find]=useState(''),[currency,choose]=useState('')
   const [stage,show]=useState<FilterId>('open'),[page,go]=useState(1)
   useEffect(()=>{
@@ -40,7 +40,7 @@ function FinanceQueue(){
     <div className="ym-between ym-wrap">
       <div className="ymap-switch" role="group" aria-label={queueName()}>
         <button type="button" data-ap="queue" aria-pressed={!period} onClick={()=>bookView(false)}><Inbox size={16}/>{s('Черга','Очередь','Queue','תור')}</button>
-        <button type="button" data-ap="register" aria-pressed={period} onClick={()=>bookView(true)}><BookOpen size={16}/>{book()}</button>
+        <button hidden={delegated} type="button" data-ap="register" aria-pressed={period} onClick={()=>bookView(true)}><BookOpen size={16}/>{book()}</button>
       </div>
       {!period&&<button className="ym-icon" aria-label={ui('Оновити')} onClick={query.retry}><RefreshCw size={16}/></button>}
     </div>

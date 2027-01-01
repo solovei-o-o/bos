@@ -1,8 +1,10 @@
+import {publicIPv4} from './x/address.mjs'
+import {unbounded} from './identity/store.mjs'
 import {currentTables} from './schema-compat.mjs'
 import {check,connections,supported,documentInput} from './configuration.mjs'
 import {workspace,seedCompany} from './seed-company.mjs'
 export {check,documentInput,workspace}
-import {createHash,createHmac,randomBytes,randomUUID,createPrivateKey,X509Certificate,generateKeyPairSync} from 'node:crypto'
+import {createHash,createHmac,randomBytes,randomUUID,createPrivateKey,X509Certificate} from 'node:crypto'
 import {spawnSync} from 'node:child_process'
 import {existsSync,readFileSync,mkdirSync,readdirSync} from 'node:fs'
 import {join} from 'node:path'
@@ -11,6 +13,8 @@ import {connect} from './sql.mjs'
 import {serviceKeys,webhookTransport} from './connectors.mjs'
 import {teamSignals} from './team-signals.mjs'
 import {productSchema,startSales} from './suite.mjs'
+import {installDesk} from './desk-queue.mjs'
+import {makeInventory,normalized} from './market/inventory.mjs'
 import {newPasswordVerifier} from './core.mjs'
 const schema=JSON.parse(readFileSync(new URL('schema.json',import.meta.url)))
 const random=()=>randomBytes(32).toString('hex')
@@ -24,25 +28,35 @@ const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}
 export function site(origin){
   const u=URL.parse(origin)
   check(u?.protocol==='https:'&&u.origin===origin&&!u.username&&!u.password&&u.hostname!=='0.0.0.0','Expected exact HTTPS origin')
-  check(['127.0.0.1','localhost'].includes(u.hostname)||/^(?:[a-z\d][a-z\d-]{0,62}\.)+[a-z]{2,63}$/.test(u.hostname),'Set the full company host name or localhost')
+  check(publicIPv4(u.hostname)&&!u.port||['127.0.0.1','localhost'].includes(u.hostname)||/^(?:[a-z\d][a-z\d-]{0,62}\.)+[a-z]{2,63}$/.test(u.hostname),'Set the full company host name or localhost')
   return u
 }
 export const local=u=>['127.0.0.1','localhost'].includes(u.hostname)
 export function certificate(){
-  const key=generateKeyPairSync('ec',{namedCurve:'prime256v1'}).privateKey.export({type:'pkcs8',format:'pem'})
-  for(const file of ['/dev/stdin','-']){
-    const result=spawnSync('openssl',['req','-new','-x509','-key',file,'-subj','/CN=localhost','-sha256','-days','30',
-      '-addext','subjectAltName=DNS:localhost,IP:127.0.0.1','-addext','basicConstraints=critical,CA:FALSE',
-      '-addext','keyUsage=critical,digitalSignature','-addext','extendedKeyUsage=serverAuth'],{input:key,timeout:10000})
-    if(result.status===0&&result.stdout?.length)return {key,cert:result.stdout.toString('ascii')}
-  }
+  // A subprocess pipe may be a socket on Linux. Avoid opening /dev/stdin
+  // as a file, and never write an unencrypted key into the working directory.
+  const result=spawnSync('openssl',['req','-config',join(import.meta.dirname,'localhost.cnf'),
+    '-newkey','ec','-pkeyopt','ec_paramgen_curve:prime256v1','-pkeyopt','ec_param_enc:named_curve','-nodes','-x509','-sha256','-days','30',
+    '-addext','subjectAltName=DNS:localhost,IP:127.0.0.1','-addext','basicConstraints=critical,CA:FALSE',
+    '-addext','keyUsage=critical,digitalSignature','-addext','extendedKeyUsage=serverAuth'],
+    {timeout:10000,maxBuffer:16384,stdio:['ignore','pipe','pipe']})
+  try{
+    if(result.status===0&&result.stdout?.length){
+      const privateKey=createPrivateKey(result.stdout)
+      const cert=new X509Certificate(result.stdout)
+      if(privateKey.asymmetricKeyType==='ec'&&privateKey.asymmetricKeyDetails?.namedCurve==='prime256v1'&&
+        cert.checkPrivateKey(privateKey)&&cert.checkHost('localhost')&&cert.checkIP('127.0.0.1')&&!cert.ca)
+        return {key:privateKey.export({type:'pkcs8',format:'pem'}),cert:cert.toString()}
+    }
+  }catch{/* No key material or provider output in error messages. */}
+  finally{result.stdout?.fill(0);result.stderr?.fill(0)}
   throw Object.assign(new Error('Local TLS needs openssl or a supplied certificate'),{safe:true})
 }
 export function verifyCertificate(u,tls){
   check(tls?.cert&&tls?.key,'Provide the company TLS certificate and key before starting this installation')
   const cert=new X509Certificate(tls.cert)
   const valid=cert.checkPrivateKey(createPrivateKey(tls.key))&&cert.validFromDate<=Date.now()&&cert.validToDate>Date.now()&&
-    (u.hostname==='127.0.0.1'?cert.checkIP(u.hostname):cert.checkHost(u.hostname,{subject:'never'}))
+    (u.hostname==='127.0.0.1'||publicIPv4(u.hostname)?cert.checkIP(u.hostname):cert.checkHost(u.hostname,{subject:'never'}))
   check(valid,'TLS certificate, name, time or private key mismatch')
   return cert
 }
@@ -58,6 +72,7 @@ export function status(dir,root){
     const c=parse(box.unwrap('settings',read(join(dir,'settings.bos'))))
     check(c.id===id&&c.format===1,'Wrong installation')
     site(c.origin);connections(c.connectors);checkHybrid(c.strictHybrid)
+    if(c.packages!==undefined)normalized(c.packages)
     return c
   }finally{box.close()}
 }
@@ -93,18 +108,39 @@ function linkEditor(dir,root,c,env){
   box.close()
   const digest=()=>createHash('sha256').update(read(file)).digest('base64url')
   let stamp=digest()
+  // One revision fences package changes, TLS renewal and connector rotation.
+  // Changes are written as one sealed file before refreshing in-memory state.
+  function edit(patch){
+    const base=stamp
+    const buffer=sealTo(recipient,scope,JSON.stringify({...c,...patch}))
+    return ()=>{
+      check(base===stamp&&digest()===base,'Settings changed externally')
+      save(file,buffer,true)
+      stamp=createHash('sha256').update(buffer).digest('base64url')
+      Object.assign(c,patch)
+    }
+  }
   return {
+    selection(next){return edit({packages:normalized(next),packageTag:randomUUID()})},
+    binding(id,fields){
+      const serviceBindings={...c.serviceBindings}
+      if(fields)serviceBindings[id]=fields
+      else delete serviceBindings[id]
+      return edit({serviceBindings})
+    },
     revision:()=>stamp,
+    replaceTLS(tls){
+      verifyCertificate(site(c.origin),tls)
+      if(tls.cert===c.tls?.cert&&tls.key===c.tls?.key)return
+      edit({tls})()
+    },
     prepare(clear,patch){
       const next={...c.connectors}
       for(const k of clear)delete next[k]
       connections(Object.assign(next,patch))
-      const buffer=sealTo(recipient,scope,JSON.stringify({...c,connectors:next}))
+      const commit=edit({connectors:next})
       return ()=>{
-        check(digest()===stamp,'Settings changed externally')
-        save(file,buffer,true)
-        stamp=createHash('sha256').update(buffer).digest('base64url')
-        c.connectors=next
+        commit()
         for(const key of clear)delete env[key]
         Object.assign(env,{TEAM_GOOGLE_DOMAIN:c.email.split('@')[1]},next)
         env.BOS_WEBHOOK_FETCH=webhookTransport(next)
@@ -139,15 +175,25 @@ export function open(dir,root){
       check(statements.length===3,'Missing native workspace schema')
       db.handle.transaction(()=>db.handle.exec(statements.join(';\n')+';')).immediate()
     }else check(current.length===2,'Incomplete native workspace schema')
-    db.handle.transaction(()=>{currentTables(db.handle);productSchema(db.handle)}).immediate()
+    db.handle.transaction(()=>{currentTables(db.handle);productSchema(db.handle);installDesk(db.handle)}).immediate()
     store=new Store(join(dir,'objects'),objectKey,c.id)
+    // Keep the existing browser profile partition on upgrade. It identifies
+    // storage, never a membership allowed to use an unattended connector.
+    const stamp=(purpose,id)=>createHmac('sha256',Buffer.from(c.service.ASTRA_DATA_KEY,'hex'))
+      .update(JSON.stringify(['bos/grant/1',c.id,purpose,id])).digest('hex')
     const env={
       LEADGEN_OWNER_EMAIL:c.email,LEADGEN_SITE_ORIGIN:c.origin,LEADGEN_PUBLIC_INTAKE_URL:c.origin+'/v1/leads',ASTRA_TEAM_GATEWAY:'8.0.0',
       TEAM_GOOGLE_DOMAIN:c.email.split('@')[1],TEAM_GOOGLE_OWNER_EMAIL:c.email,DB:db,BUCKET:store,
       ...c.service,...c.connectors,...serviceKeys(c),ASTRA_CHAT:teamSignals(),BOS_WEBHOOK_FETCH:webhookTransport(c.connectors),
-      BOS_AGENT_STAMP:(role,id)=>createHmac('sha256',Buffer.from(c.service.ASTRA_DATA_KEY,'hex')).update(JSON.stringify(['bos/grant/1',c.id,role,id])).digest('hex'),
+      BOS_UNBOUNDED:key=>unbounded(env,workspace,key),
+      BOS_AIO_PARTITION:id=>stamp('external-storage/aio/v1',id),
+      BOS_AGENT_STAMP:(member,id)=>unbounded(env,workspace,member)?stamp(member,id):null,
     }
-    return {env,c,dir,settings:linkEditor(dir,root,c,env),close(){try{db.close()}finally{store.close()}}}
+    const inventory=makeInventory(c)
+    env.BOS_INSTALLED=inventory.apps
+    env.BOS_SERVICE_IDS=inventory.catalog
+    env.BOS_PACKAGE_TAG=()=>c.packageTag
+    return {env,c,dir,inventory,settings:linkEditor(dir,root,c,env),close(){try{db.close()}finally{store.close()}}}
   }catch(e){store?.close();db.close();throw e}finally{objectKey.fill(0)}
 }
 export async function init(dir,root,input,id=randomUUID()){
@@ -168,6 +214,7 @@ export async function init(dir,root,input,id=randomUUID()){
   verifyCertificate(u,tls)
   const c={id,format:1,schema:schema.version,email,origin:u.origin,tls,strictHybrid:input.strictHybrid??!local(u),created:new Date().toISOString(),
     files:random(),db:random(),connectors:connections(input.connectors),service:{ASTRA_DATA_KEY:random(),TEAM_GOOGLE_KEY:random(),TEAM_ICLOUD_KEY:random()}}
+  if(input.packages!==undefined)c.packages=normalized(input.packages)
   const credential=await newPasswordVerifier(input.password),subject='bos.'+randomUUID()
   mkdirSync(dir,{recursive:true,mode:0o700})
   guard(dir,true)

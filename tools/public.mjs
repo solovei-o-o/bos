@@ -13,13 +13,24 @@ const dest=join(realpathSync(dirname(output)),basename(output))
 assert.ok(!existsSync(dest)&&!dest.startsWith(repo+'/')&&!repo.startsWith(dest+'/'))
 const clean={PATH:'/usr/bin:/bin:/usr/sbin:/sbin',HOME:'/var/empty',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',GIT_TERMINAL_PROMPT:'0',
   GIT_AUTHOR_NAME:'bOS contributors',GIT_AUTHOR_EMAIL:'source@bos.invalid',GIT_COMMITTER_NAME:'bOS contributors',GIT_COMMITTER_EMAIL:'source@bos.invalid'}
-const run=(cwd,...args)=>execFileSync('git',['-c','core.hooksPath=/dev/null','-c','commit.gpgSign=false','-c','core.fsmonitor=false',...args],
+const run=(cwd,...args)=>execFileSync('git',['-c','core.hooksPath=/dev/null','-c','commit.gpgSign=false','-c','core.fsmonitor=false',
+  '-c','maintenance.auto=false','-c','gc.auto=0','-c','pack.threads=1',...args],
   {env:clean,cwd,encoding:'utf8',maxBuffer:1024*1024*16}).trim()
 const head=run(repo,'rev-parse','--verify','HEAD')
+// A one-commit template is exported for the installer, documentation and
+// offline handoff. Give all copies the same UTC release day. Avoid automatic
+// background repacking as the temporary repository is checked and renamed.
+const day=Math.floor(Number(run(repo,'show','-s','--format=%ct',head))/86400)*86400
+assert(Number.isSafeInteger(day)&&day>0)
+clean.GIT_AUTHOR_DATE=clean.GIT_COMMITTER_DATE='@'+day+' +0000'
 assert.equal(run(repo,'status','--porcelain','--untracked-files=all'),'','Commit the reviewed work first')
-const allowed=/^(?:\.codex\/hooks\.json$|app\/|docs\/|engine\/|macOS\/|plugins\/|site\/|tools\/|(?:\.gitignore|AGENTS\.md|INSTALL-WITH-CHATGPT\.md|README\.md|LICENSE|NOTICE)$)/
+const allowed=/^(?:\.agents\/skills\/bos-launch\/(?:SKILL\.md|agents\/openai\.yaml)$|\.codex\/hooks\.json$|app\/|docs\/|engine\/|macOS\/|plugins\/|site\/|tools\/|(?:\.gitignore|AGENTS\.md|QWEN\.md|HERMES\.md|INSTALL-WITH-CHATGPT\.md|README\.md|LICENSE|NOTICE)$)/
 const blocked=/(?:^|\/)(?:\.env[^/]*|\.git|\.cache|node_modules|data-dir|\.wrangler|\.dev\.vars.*|dist|built|out|build|backup|logs|coverage)(?:\/|$)|\.(?:pem|p8|p12|mobileprovision|dmg|app|tar|zip|gz|sqlite.*|db.*|key|lock|log|map|bin|bundle|age)$/i
 const scan=[
+  // A local conversation identifier or a signed-in plugin is not a distributable fixture.
+  /\b01[a-f0-9]{6}-[a-f0-9]{4}-7[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\b/i,
+  /\bplugin_asdk_app_[a-f0-9]{32}\b/i,
+  /#bos-live=[0-9a-f]{32}\b/i,
   /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/,
   /\bappgprj_[0-9a-f]{24,}\b/,
   /-----BEGIN [^-]{0,30}PRIVATE KEY-----(?:\s|\\[nr])*[a-zA-Z0-9+/=]{12,}/,

@@ -4,6 +4,12 @@ import {dayOffset} from './team.ts'
 
 export const languages=['uk','ru','en','he'] as const
 export type Language=typeof languages[number]
+const stamps=new Map<string,Intl.DateTimeFormat>()
+export function timelineStamp(locale:Language,timeZone?:string){
+  const key=locale+'/'+(timeZone??'')
+  if(!stamps.has(key))stamps.set(key,new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeStyle:'short',timeZone}))
+  return stamps.get(key)!.format
+}
 export function words(lang:Language){
   return (uk:string,ru:string,en:string,he:string)=>({uk,ru,en,he})[lang]
 }
@@ -23,6 +29,7 @@ export type Direction={
   business?:'garage'|'adu';topic?:import('./assistant.ts').Topic;late?:boolean;spot?:Stop;tool?:Tool;job?:string;minutes?:number;talent?:Talent;deadline?:string;slots?:Slot[]
 }
 export type Notebook={
+  orbit?:{seat:string;step:number;quiet:boolean;anchors?:import('./orbit-rooms.ts').Anchors}
   homeView?:string
   home?:import('./workspace-agent.ts').Widget[]
   clearedAt?:string;instruction?:{request:Direction;signature:string};awaitingDate?:boolean

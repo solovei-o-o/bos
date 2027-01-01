@@ -5,7 +5,7 @@ import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {sign,generateKeyPairSync} from 'node:crypto'
 import {supported as portable} from '../../tools/verify-kit.mjs'
-import {inventory,fingerprint,inspect,input,supported} from '../verify.mjs'
+import {inventory,fingerprint,inspect,input,supported,verifiedFiles} from '../verify.mjs'
 
 process.umask(0o077)
 
@@ -29,6 +29,22 @@ function synthetic(t){
   set()
   return {root,proof,set,pin:fingerprint(der)}
 }
+
+test('Portable copies are limited to the exact proof and cannot absorb later files or edits',t=>{
+  const {root,pin}=synthetic(t)
+  const {names,read,status}=verifiedFiles(pin,root)
+  assert.equal(status.files,2)
+  assert.deepEqual(names,['TEST','package.json','PROOF.json'])
+  const copy=read('TEST')
+  writeFileSync(join(root,'private'),'TEST foreign file')
+  assert.throws(()=>read('private'))
+  assert.throws(()=>read('../private'))
+  const proof=read('PROOF.json')
+  writeFileSync(join(root,'PROOF.json'),'TEST different')
+  assert.deepEqual(read('PROOF.json'),proof)
+  writeFileSync(join(root,'TEST'),Buffer.alloc(copy.length,1))
+  assert.throws(()=>read('TEST'))
+})
 
 test('A pinned release requires an exact key. Only an omitted pin permits a labeled integrity-only check',t=>{
   const {root,pin}=synthetic(t)

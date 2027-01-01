@@ -66,7 +66,7 @@ dotInbox|Мої запити|My requests|Мои запросы|הבקשות של
 thread|Написати повідомлення|Write a message|Написать сообщение|כתיבת הודעה
 openDot|Відкрити Dot|Open Dot|Открыть Dot|פתיחת Dot
 paste|Додати відповідь|Add a reply|Добавить ответ|הוספת תשובה
-pasteHint|Встав відповідь із ChatGPT|Paste the reply from ChatGPT|Вставь ответ из ChatGPT|הדבקת תשובה מ־ChatGPT
+pasteHint|Текст приватної відповіді|Private reply|Текст личного ответа|תשובה פרטית
 privateHint|Запит бачиш тільки ти|Visible only to you|Запрос видишь только ты|רק לך יש גישה לבקשה
 context|Додати робочий контекст|Include work context|Добавить рабочий контекст|הוספת הקשר עבודה
 draft|Переглянути чернетку|Review draft|Проверить черновик|בדיקת טיוטה

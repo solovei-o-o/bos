@@ -1,6 +1,6 @@
 import {z} from 'zod'
 import {verifyAgent,agentProof,readPairCode,type Protocol} from './agent-proof.ts'
-import {areas,choices,clients,type Activity,type Area,type Client,type Control,type Grant} from '../../lib/frontier.ts'
+import {areas,choices,clients,type Activity,type Receipt,type Area,type Client,type Control,type Grant} from '../../lib/frontier.ts'
 import {kyivDay} from '../../lib/team.ts'
 import {resolveLinkedCredential,type AccountEnvironment} from '../accounts.ts'
 import {passwordSessionByDigest,passwordSessionDigest} from '../password-auth.ts'
@@ -42,7 +42,16 @@ const boundTo=(env:TeamEnv,row:Row)=>JSON.parse(unpack(env,address(env,row),row.
 const configured=(env:TeamEnv)=>env.ASTRA_TEAM_GATEWAY==='8.0.0'&&!!env.BOS_AGENT_STAMP&&hasKey(env)
 export const isRoot=(t:Team,env:TeamEnv)=>t.owner&&t.actor.authMethod==='chatgpt'&&
   !!env.BOS_OWNER_PIN?.(t.actor.userId,t.actor.email?.toLowerCase()??'')
-async function permitted(t:Team,area:Area){return allowedReport(t,area)}
+function installed(env:TeamEnv,...ids:string[]){
+  const apps=env.BOS_INSTALLED?.()
+  return !apps||ids.some(id=>apps.includes(id))
+}
+function enabled(env:TeamEnv,area:Area){
+  if(area==='work')return installed(env,'plan')
+  if(area==='sales')return installed(env,'leads','calls')
+  return installed(env,'traffic','insights','campaigns')
+}
+async function permitted(t:Team,env:TeamEnv,area:Area){return enabled(env,area)&&allowedReport(t,area)}
 async function lock(t:Team,env:TeamEnv):Promise<Control['blocked']>{
   if(t.actor.mobileGrant||!configured(env))return 'session'
   if(t.owner&&(!t.actor.email||t.actor.email.toLowerCase()!==env.LEADGEN_OWNER_EMAIL?.toLowerCase()))return 'pin'
@@ -62,7 +71,7 @@ async function store(req:Request,t:Team,env:TeamEnv,seat:string){
     const sso=teamDigest(req),session=sso??passwordSessionDigest(req)
     if(!session)throw forbidden()
     if(new Set(p.areas).size!==p.areas.length)throw invalid()
-    for(const name of p.areas)if(!await permitted(t,name))throw forbidden()
+    for(const name of p.areas)if(!await permitted(t,env,name))throw forbidden()
     const {client,publicKey,protocol}=p.code
     const row={id:subject(publicKey,protocol),seat,created:now,expires:now+p.minutes*60000}
     const bound:Bound={protocol,issuer:new URL(req.url).origin,session,sso:!!sso,profile:t.revision,client,stamp:await identify(t,env),
@@ -104,7 +113,7 @@ async function status(t:Team,env:TeamEnv,seat:string):Promise<Control>{
     t.db.prepare(`SELECT id,client,action,area,at,decision,reviewed FROM ym_frontier_events WHERE seat=? AND action!='status' AND at>=?
       ORDER BY (action!='read' AND decision IS NULL AND at>=?) DESC,at DESC LIMIT 40`)
       .bind(seat,now-30*86400000,now-86400000).all<Activity>(),
-    lock(t,env),Promise.all(areas.map(a=>permitted(t,a)))
+    lock(t,env),Promise.all(areas.map(a=>permitted(t,env,a)))
   ])
   const grants:Grant[]=rows.results.map(row=>{
     const {id,created,expires,uses}=row
@@ -121,7 +130,9 @@ export async function nativePulse(t:Team,env:TeamEnv,wanted:string|null){
   if(!configured(env)||t.actor.mobileGrant)throw forbidden()
   if(wanted!==null&&wanted!=='sales')throw invalid()
   const now=new Date(),day=kyivDay(now)
-  const [control,work,money]=await Promise.all([status(t,env,seatOf(t)),myCounts(t,day),requestSummary(t)])
+  const [control,work,money]=await Promise.all([status(t,env,seatOf(t)),
+    enabled(env,'work')?myCounts(t,day):{open:0,due:0,late:0,blocked:0,doneDueToday:0},
+    installed(env,'finance')?requestSummary(t):null])
   const visible=control.areas.filter(a=>a==='sales')
   if(wanted&&!visible.includes(wanted))throw forbidden()
   const report=visible.length?await salesSummary(t,now):null
@@ -140,6 +151,29 @@ export async function frontierPulse(t:Team,env:TeamEnv){
   return {...row??{count:0,last:null},pinned:isRoot(t,env)}
 }
 
+// One bounded scan for both the 30-day history and the current sessions. A
+// read by an older grant for the same client must never verify a new grant.
+async function withReadTimes(t:Team,seat:string,view:Control):Promise<Control>{
+  const active=Array.from({length:5},(_,i)=>view.grants[i]?.id??null)
+  const rows=await t.db.prepare(`SELECT client,area,max(at) AS at,
+    CASE WHEN grant_id IN (?,?,?,?,?) THEN grant_id END AS current_grant
+    FROM ym_frontier_events WHERE seat=? AND action='read' AND at>=? AND at<=?
+    GROUP BY client,area,current_grant ORDER BY at DESC,client,area`)
+    .bind(...active,seat,view.at-30*86400000,view.at).all<Receipt&{current_grant:string|null}>()
+  const reads:Receipt[]=[],matches=new Map<string,Receipt>()
+  for(const {client,area,at,current_grant} of rows.results){
+    if(!clients.includes(client)||!view.areas.includes(area))continue
+    if(!reads.some(r=>r.client===client&&r.area===area))reads.push({client,area,at})
+    if(current_grant&&!matches.has(current_grant))matches.set(current_grant,{client,area,at})
+  }
+  const grants=view.grants.map(g=>{
+    const seen=matches.get(g.id)
+    const valid=seen&&seen.client===g.client&&seen.at>=g.created&&g.areas.includes(seen.area)
+    return {...g,lastRead:valid?{area:seen.area,at:seen.at}:null}
+  })
+  return {...view,reads,grants}
+}
+
 export async function frontier(req:Request,t:Team,env:TeamEnv){
   if(!configured(env))throw unavailable()
   const seat=seatOf(t),url=new URL(req.url),part=url.searchParams.get('part')
@@ -149,10 +183,13 @@ export async function frontier(req:Request,t:Team,env:TeamEnv){
     const area=url.searchParams.get('area')
     if((area!=='sales'&&area!=='traffic')||url.searchParams.getAll('area').length!==1||
       url.searchParams.getAll('part').length!==1||[...url.searchParams.keys()].some(k=>k!=='part'&&k!=='area'))throw invalid()
+    if(!enabled(env,area))throw forbidden()
     result=await reportFor(t,area)
   }
   else if(req.method==='GET'&&part==='pulse'){
     result=await frontierPulse(t,env)
+  }else if(req.method==='GET'&&url.search==='?part=desk'){
+    result=await withReadTimes(t,seat,await status(t,env,seat))
   }else if(req.method==='GET'&&!url.search){
     result=await status(t,env,seat)
   }else throw invalid()
@@ -179,8 +216,8 @@ async function fromGrant(env:Installed,row:Row,b:Bound){
   return t
 }
 
-async function resolveCall(t:Team,row:Row,b:Bound,p:Frame){
-  if(!b.areas.includes(p.area)||!await permitted(t,p.area))throw forbidden()
+async function resolveCall(t:Team,row:Row,b:Bound,p:Frame,env:TeamEnv){
+  if(!b.areas.includes(p.area)||!await permitted(t,env,p.area))throw forbidden()
   if(p.action==='read'){
     const at=new Date()
     return p.area==='work'?{area:p.area,day:kyivDay(at),counts:await myCounts(t,kyivDay(at))}:reportFor(t,p.area,at)
@@ -198,7 +235,8 @@ async function resolveCall(t:Team,row:Row,b:Bound,p:Frame){
   return {area:p.area,id:p.id,review:'pending'}
 }
 
-export async function frontierTool(req:Request,env:Installed){
+type Seen=(t:Team,receipt:Pick<Activity,'client'|'area'|'at'> & {review:boolean})=>void
+export async function frontierTool(req:Request,env:Installed,seen?:Seen){
   // Require a short-lived signed proof. Browser cookies, model tokens
   // and caller-supplied identities cannot authorize this endpoint.
   if(!configured(env)||req.headers.has('cookie')||req.method!=='POST'||req.headers.get('content-type')!=='application/json')return no()
@@ -221,9 +259,9 @@ export async function frontierTool(req:Request,env:Installed){
       .bind(now,id,row.uses,now,now-300,p.id).run()
     if(used.meta.changes!==1)return json({code:'wait_or_replay'},429)
     const t=await fromGrant(env,row,b)
-    const data=await resolveCall(t,row,b,p)
+    const data=await resolveCall(t,row,b,p,env)
     await t.validate()
-    if(await lock(t,env))return no()
+    if(await lock(t,env)||!enabled(env,p.area))return no()
     const finished=Date.now()
     // Record receipt lookups for replay protection too. They do not create
     // extra review requests or appear as new user-facing activity.
@@ -234,7 +272,13 @@ export async function frontierTool(req:Request,env:Installed){
         .bind(p.id,row.seat,id,b.client,p.action,p.area,finished,id,row.seat,finished,...fence.values),
       audit(t,'frontier.'+p.action,p.id,{area:p.area,client:b.client})
     ])
-    return result.meta.changes===1?json(data):no()
+    if(result.meta.changes!==1)return no()
+    // A confirmed request is durable before observers learn its visible verb.
+    // The local view has no authority over the outcome of this operation.
+    if(seen&&p.action!=='status'){
+      try{seen(t,{at:finished,area:p.area,client:b.client,review:p.action!=='read'})}catch{}
+    }
+    return json(data)
   }catch{return no()}
 }
 

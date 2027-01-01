@@ -35,6 +35,7 @@ test('Company → Tracker → external site → CRM. Private desktop, mobile, RT
     await p.locator('input[name=login]').fill(a.input.email)
     await p.locator('input[name=password]').fill(a.input.password)
     await p.locator('.sign-in-submit').click()
+    await p.locator('[data-webdesk=thread] .wd-logo').click()
     await p.locator('.ym[data-page=overview] .ym-page-heading').waitFor()
     await p.locator('.ym-home-agent').waitFor({state:'attached'})
     await fit()

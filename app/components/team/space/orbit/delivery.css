@@ -1,0 +1,14 @@
+:is(.orb-window,.cw-lens) .wd-delivery{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px;color:#bbbbce;font-size:12px}
+:is(.orb-window,.cw-lens) .wd-delivery button{padding:4px 6px;min-height:32px;color:#d1bdff;border-radius:8px}
+:is(.orb-window,.cw-lens) .wd-delivery button:hover{background:#b3aeff20}
+:is(.orb-window,.cw-lens) .wd-delivery [role=status]{display:inline-flex;align-items:center;gap:7px}
+:is(.orb-window,.cw-lens) .wd-delivery:is([data-delivery=interrupted],[data-delivery=queued]){color:#ffcca3}
+:is(.orb-window,.cw-lens) .wd-delivery[data-delivery=processing]{color:#87eed3}
+:is(.orb-window,.cw-lens) .wd-delivery:is([data-delivery=queued],[data-delivery=processing]) [role=status]::before{
+ content:"";border-radius:50%;background:currentColor;box-shadow:0 0 9px currentColor;width:6px;height:6px}
+:is(.orb-window,.cw-lens) .wd-delivery button[data-stop-model]{background:#efe8ff0a;border:1px solid #efebff40;padding-inline:10px}
+:is(.orb-window,.cw-lens) .wd-delivery button[data-stop-model]:hover{background:#fbbf8a22;color:#ffd2af}
+@media (prefers-reduced-motion:no-preference){
+ :is(.orb-window,.cw-lens) .wd-delivery[data-delivery=processing] [role=status]::before{animation:orb-working 1.6s ease-in-out infinite alternate}
+}
+@keyframes orb-working{to{opacity:.55;transform:scale(.75)}}

@@ -19,6 +19,9 @@ test('An authenticated offline snapshot restores all files, refuses a live write
   const i=open(dir,root)
   i.env.DB.handle.prepare("INSERT INTO lg_password_sessions VALUES('TEST SESSION','leadgen-sites-v1','owner','TEST',0)").run()
   const cert=i.c.tls.cert
+  i.settings.selection({format:'bos.pack/1',modules:[],apps:['plan'],connectors:['bookstack']})()
+  i.settings.binding('bookstack',{server:'TEST',accessKey:randomBytes(24).toString('hex')})()
+  i.env.DB.handle.prepare("INSERT INTO bos_link_checks VALUES('bookstack','TEST','2026','{}')").run()
   i.env.DB.handle.exec(`
     INSERT INTO ym_frontier_grants (id,seat,bound,created,expires) VALUES('TEST','OWNER','PRIVATE',1,9999999999999);
     INSERT INTO ym_native_inbox VALUES ('demo','bot','current',1,1,'BOT-SECRET'),('demo','line:room','ref',1,1,'HISTORY');
@@ -66,6 +69,10 @@ test('An authenticated offline snapshot restores all files, refuses a live write
   const saved=open(dest,newMaster)
   assert.equal(saved.env.DB.handle.prepare('SELECT count(*) n FROM lg_password_sessions').get().n,0)
   assert.deepEqual(saved.c.connectors,{})
+  assert.equal(saved.c.serviceBindings,undefined)
+  assert.deepEqual(saved.inventory.state().connectors,['bookstack'])
+  assert.ok(saved.inventory.allows('plan')&&!saved.inventory.allows('teams'))
+  assert.equal(saved.env.DB.handle.prepare('SELECT count(*) n FROM bos_link_checks').get().n,0)
   assert.notEqual(saved.c.tls.cert,cert)
   for(const tbl of ['lg_astra_connections','lg_team_google','lg_intake_keys'])assert.equal(saved.env.DB.handle.prepare('SELECT count(*) n FROM '+tbl).get().n,0)
   const db=saved.env.DB.handle

@@ -1,8 +1,9 @@
 'use client'
+import {useChatClock} from './clock'
 import {draftsAllowNavigation} from '../../draft-guard'
 import {Fragment,useContext,useEffect,useEffectEvent,useLayoutEffect,useRef,useState} from 'react'
 import {Link2,Archive,ArchiveRestore,ArrowDown,AtSign,Bell,BellOff,Bookmark,Info,LockKeyhole,Pin,PinOff,Search,Trash2,X,ChartNoAxesColumn,CalendarClock} from 'lucide-react'
-import {kyivDay,type Room} from '../../../lib/team'
+import {type Room} from '../../../lib/team'
 import {canPost,chatTarget,type ChatTarget,highlightLimit,type Conversation,type Timeline,type ChatLine,type Reaction} from '../../../lib/messenger'
 import {ui} from '../../i18n/interface'
 import {WorkMenuButton} from '../../work-menu/context'
@@ -11,7 +12,7 @@ import {useFeedback} from '../feedback'
 import {t} from '../astra-text'
 import {useMessenger} from '../messenger-state'
 import {Modal,openLink,send,State,useAction,useLoad} from '../tools'
-import {Avatar,chats,display,direct,notifyInbox,previewText,roomPath,separator,useInboxRefresh,writing} from './common'
+import {Avatar,chats,display,direct,notifyInbox,previewText,roomPath,useInboxRefresh,writing} from './common'
 import {SpaceInfo,manageLabel,roomDetail,say} from './spaces'
 import {SendLater,timeTitle} from './send-later'
 import {NewPoll,pollName} from './poll'
@@ -24,7 +25,6 @@ import {sourceKey,type ChatSource} from '../../../lib/chat-sources'
 import {SearchResults,type Filter} from './search'
 
 type Props={sources:ChatSource[];link?:(to:ChatTarget)=>void;external:OpenSource;source:string;open:(to?:ChatTarget)=>void;start?:{id:string};rows:Conversation[];onPost:(to:{room:Room;at:string},id:string)=>void;onContact:(to:NonNullable<ChatLine['contact']>,id:string)=>void}
-const sameDay=(a:string,b:string)=>kyivDay(new Date(a))===kyivDay(new Date(b))
 type Position={id?:string;cursor?:string;placement?:'start'|'end'}
 
 // Only move the message list. scrollIntoView also scrolls a card or the
@@ -48,6 +48,7 @@ function visibleBottom(scroll:HTMLElement){
 }
 
 export function ConversationView({sources,link,external,source,start,rows,onContact,onPost,open}:Props){
+  const {sameDay,separator}=useChatClock()
   const {outbox,prepare,live}=useMessenger()
   const {cue,notify}=useFeedback()
   const editor=useContext(WorkspacePages).find(p=>p.id==='plan')

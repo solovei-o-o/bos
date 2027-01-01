@@ -9,6 +9,7 @@ import {tmpdir} from 'node:os'
 import {inspect} from '../engine/verify.mjs'
 import {sceneBytes} from '../site/prepare.mjs'
 import {download,version,publicPaths} from '../site/src/worker.mjs'
+import {workspaceVersion} from '../app/lib/workspace-version.mjs'
 
 process.umask(0o077)
 const repo=realpathSync(resolve(import.meta.dirname,'..'))
@@ -60,10 +61,10 @@ assert.equal(process.arch,'arm64')
 assert.equal(process.platform,'darwin')
 assert.equal(process.versions.node,'24.24.0')
 exec('bash',['tools/node-mac.sh','--verify',process.execPath])
-assert.equal(version,JSON.parse(read(join(engine,'package.json'))).version)
+assert.equal(workspaceVersion,JSON.parse(read(join(engine,'package.json'))).version)
 assert.equal(git('branch','--show-current'),'main')
 const sha=ensureClean()
-const name='Workspace-bOS-'+version
+const name='Workspace-bOS-'+workspaceVersion
 const app='Workspace bOS.app'
 const scratch=mkdtempSync(join(tmpdir(),'bos-package-'))
 const delivery=mkdtempSync(join(parent,'.bos-build-'))
@@ -143,7 +144,16 @@ try{
   write(join(site,'release.js'),'window.bosLocal='+JSON.stringify(metadata)+'\n')
   const pack=name+'-server.tar.gz'
   const pin=read(join(server,'release-key.sha256')).trim()
-  for(const f of [pack,'server.sha256','release-key.sha256'])copyFileSync(join(server,f),join(company,f))
+  const agents=JSON.parse(read(join(server,'agents.json')))
+  assert.equal(agents.version,workspaceVersion)
+  assert.deepEqual(agents.files.map(x=>x.agent).sort(),['codex','hermes','openclaw','qwencode'])
+  for(const entry of agents.files){
+    assert.equal(entry.file,'bOS-'+workspaceVersion+'-'+entry.agent+'.tar.gz')
+    assert.equal(digest(join(server,entry.file)),entry.sha256)
+    assert.equal(lstatSync(join(server,entry.file)).size,entry.bytes)
+  }
+  for(const f of [pack,'server.sha256','release-key.sha256','agents.json','agents.sha256',...agents.files.map(x=>x.file)])
+    copyFileSync(join(server,f),join(company,f))
   assert.equal(read(join(company,'server.sha256')).trim(),digest(join(company,pack))+'  '+pack)
   exec('/usr/bin/tar',['-xzf',join(company,pack),'-C',scratch])
   const extracted=join(scratch,name)
@@ -164,7 +174,7 @@ try{
   copyFileSync(join(extracted,'README.md'),join(delivery,'README.md'))
   copyFileSync(join(repo,'INSTALL-WITH-CHATGPT.md'),join(delivery,'INSTALL-WITH-CHATGPT.md'))
   const guides=folder(join(delivery,'docs'))
-  const included=['INFINITY.md','MANAGED.md','DEVELOPMENT.md']
+  const included=['INFINITY.md','MANAGED.md','DEVELOPMENT.md','AGENT-DEVELOPMENT.md']
   for(const name of included)copyFileSync(join(repo,'docs',name),join(guides,name))
   for(const name of included)guideLinks(delivery,'docs/'+name)
   guideLinks(delivery,'README.md')
@@ -172,10 +182,11 @@ try{
   const bundle=join(developer,'bOS.bundle')
   git('bundle','create',bundle,'refs/heads/main','HEAD')
   git('bundle','verify',bundle)
-  const kit=join(developer,'bOS-'+version+'-source.tar.gz')
-  git('archive','--format=tar.gz','--prefix=bOS-'+version+'/','--output='+kit,sha)
+  const kit=join(developer,'bOS-'+workspaceVersion+'-source.tar.gz')
+  git('archive','--format=tar.gz','--prefix=bOS-'+workspaceVersion+'/','--output='+kit,sha)
   copyFileSync(join(repo,'docs/DEVELOPMENT.md'),join(developer,'DEVELOPMENT.md'))
   copyFileSync(join(repo,'docs/PRODUCT.md'),join(developer,'PRODUCT.md'))
+  copyFileSync(join(repo,'docs/AGENT-DEVELOPMENT.md'),join(developer,'AGENT-DEVELOPMENT.md'))
   // Toolchain is intentionally private to the developer delivery.
   const walletHome=folder(join(developer,'toolchains'))
   const upstream=join(process.env.ASTRA_TOOLS||join(repo,'.cache/toolchains'),'wallet-4.11.2/twc.tar.xz')
@@ -184,13 +195,13 @@ try{
   copyFileSync(upstream,join(vendor,'twc.tar.xz'))
   copyFileSync(join(source,'Contents/Resources/WalletCore-LICENSE.txt'),join(vendor,'LICENSE'))
   write(join(developer,'SOURCE_COMMIT'),sha+'\n')
-  for(const file of ['DEVELOPMENT.md','PRODUCT.md'])guideLinks(developer,file)
+  for(const file of ['DEVELOPMENT.md','PRODUCT.md','AGENT-DEVELOPMENT.md'])guideLinks(developer,file)
   sums(developer)
   assert.equal(sha,ensureClean())
-  record(join(delivery,'BUILD.json'),{version,channel:'local',commit:sha,node:process.versions.node,
-    macOS:{...metadata.mac,build,path:'Website/'+metadata.mac.href,arch:'arm64',minimum:'14.0',signature:'ad hoc',notarized:false},
+  record(join(delivery,'BUILD.json'),{version:workspaceVersion,channel:'local',commit:sha,node:process.versions.node,
+    macOS:{version,...metadata.mac,build,path:'Website/'+metadata.mac.href,arch:'arm64',minimum:'14.0',signature:'ad hoc',notarized:false},
     demo:{path:'Mac/'+rehearsal,standalone:true,network:'loopback',data:'synthetic'},
-    server:{file:'Company/'+pack,sha256:digest(join(company,pack)),pin,algorithm:'ML-DSA-65'},
+    agents,server:{file:'Company/'+pack,sha256:digest(join(company,pack)),pin,algorithm:'ML-DSA-65'},
     developer:{source:digest(kit),history:digest(bundle)},website:'Website/index.html'})
   sums(delivery)
   assert.ok(!existsSync(target))

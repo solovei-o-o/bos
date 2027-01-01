@@ -612,3 +612,14 @@
 .buyer-kpis.buyer-acquisition>div:nth-child(4) dd{color:light-dark(#116b50,#7de1bd)}
 @media(min-width:1001px){.buyer-kpis.buyer-acquisition{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:1000px){.buyer-kpis.buyer-acquisition{grid-template-columns:repeat(2,minmax(0,1fr))}.buyer-kpis.buyer-acquisition>div:last-child{grid-column:1/-1}}
+
+.buyer-coverage { display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; }
+.buyer-coverage :is(a,button.buyer-text-action) { display:inline-flex; align-items:center; min-height:30px; white-space:normal; text-align:start; line-height:1.4; max-width:100%; overflow-wrap:anywhere; }
+.buyer-coverage .buyer-text-action>svg { flex-shrink:0; }
+.buyer-date-presets { flex-wrap:wrap; max-width:100%; }
+.buyer-date-presets button { white-space:nowrap; padding-inline:clamp(6px,.65vw,11px); }
+.buyer-tracker .buyer-report-kpis svg { flex-shrink:0; }
+@media(min-width:681px) {
+  .buyer-tracker .buyer-report-kpis dt { min-height:2.68em; line-height:1.34; align-items:flex-start; }
+  .buyer-tracker .buyer-report-kpis dt svg { margin-block-start:.1em; }
+}

@@ -1,0 +1,66 @@
+.cloud-world :is(.orb-tools,.orb-seal){
+  position:absolute;z-index:4;bottom:var(--lift-bottom);display:flex;align-items:center;
+  gap:1px;padding:4px;background:linear-gradient(145deg,#161b35f5,#0b1229ef);
+  border:1px solid var(--edge);border-radius:18px;backdrop-filter:blur(16px);
+  box-shadow:inset 0 1px 2px #e6ebff0c,0 8px 26px #02061769
+}
+.cloud-world .orb-tools{right:18px}
+.cloud-world[data-panorama] .cw-scene[data-platforms]~.orb-tools{display:none}
+.cloud-world .orb-seal{left:18px}
+.cloud-world :is(.orb-seal,.orb-tools) button{
+  position:relative;color:#cbd4f5;min-width:37px;min-height:37px;
+  padding:6px;border-radius:12px;line-height:1;font-size:12px;font-style:normal
+}
+.cloud-world :is(.orb-seal,.orb-tools) button:hover{color:white;background:#7c94d436}
+.cloud-world :is(.orb-seal,.orb-tools) button[aria-pressed=true]{color:#8cf3df}
+.cloud-world .orb-seal .orb-level{padding:0 6px;gap:6px;color:#dce1ff;font-variant-numeric:tabular-nums}
+.orb-level b{
+  width:29px;height:29px;position:relative;display:grid;place-items:center;isolation:isolate;
+  border-radius:50%;font-weight:680;line-height:1;font-size:14px;color:#f8f6ff;
+  background:conic-gradient(#84eee3 0deg,#af90ff var(--ratio),#706c9c var(--ratio))
+}
+.orb-level b::before{content:'';position:absolute;inset:2px;z-index:-1;background:linear-gradient(120deg,#4a416c,#161531);border-radius:50%}
+.cloud-world .orb-level span{display:inline-flex;align-items:center;gap:3px}
+.cloud-world .orb-level svg{width:14px;height:14px;color:#c6adff}
+.cloud-world :is(.orb-seal,.orb-tools) em{
+  pointer-events:none;position:absolute;bottom:calc(100% + 13px);padding:8px 12px;
+  max-width:min(330px,90vw);border:1px solid var(--edge);border-radius:12px;
+  background:#0b1228fa;box-shadow:0 6px 21px #01051975;
+  color:#e7edff;white-space:nowrap;line-height:1.35;font-style:normal;visibility:hidden
+}
+.orb-tools em{right:0}.orb-seal em{left:0}
+.cloud-world :is(.orb-seal,.orb-tools) button:is(:hover,:focus-visible) em{visibility:visible}
+.cloud-world[data-room] :is(.orb-seal,.orb-tools){bottom:calc(var(--lift-bottom) + var(--panel-height,226px) + 10px)}
+.cloud-world[data-room] .orb-level span{display:none}
+@media(min-width:847px){
+ .cloud-world[data-room][data-folded] :is(.orb-seal,.orb-tools){bottom:var(--lift-bottom)}
+}
+@media(max-width:846px){
+ .cloud-world .orb-level span{display:none}
+ .cloud-world .orb-seal{left:9px}
+ .cloud-world .orb-tools{right:9px}
+ .cloud-world :is(.orb-seal,.orb-tools) button{min-width:33px;padding:5px}
+}
+@media(max-width:740px){
+ .cloud-world:not([data-room]) :is(.orb-seal,.orb-tools){bottom:calc(var(--lift-bottom) + 58px)}
+}
+@media(max-height:500px){
+ .cloud-world :is(.orb-seal,.orb-tools) button{min-height:30px;min-width:30px;padding:4px}
+}
+
+/* The thread toolbar already contains the composer and global search. */
+@media(max-width:1270px){
+  .cloud-world:is([data-studio=split],[data-studio=mini]) .orb-level span{display:none}
+  .cloud-world:is([data-studio=split],[data-studio=mini]) .orb-seal{left:10px}
+  .cloud-world:is([data-studio=split],[data-studio=mini]) .orb-tools{right:10px}
+}
+
+/* A narrow side scene has no spare corners next to the numbered objects. */
+.cloud-world[data-room][data-studio] .cw-hud{align-items:center;gap:6px;inset:8px 10px auto}
+.cloud-world[data-room][data-studio] .cw-hud>:is(.orb-seal,.orb-tools){
+  position:relative;inset:auto;flex:none;padding:3px;border-radius:15px
+}
+.cloud-world .cw-hud>:is(.orb-seal,.orb-tools) button{padding:5px;min-width:31px;min-height:31px}
+.cloud-world .cw-hud>:is(.orb-seal,.orb-tools) em{bottom:auto;top:calc(100% + 10px)}
+.cloud-world[data-studio] .cw-scene[data-app-pads]~.cw-hud>.orb-tools{display:none}
+.cloud-world[data-room][data-studio] .cw-hud .cw-back{flex:none}

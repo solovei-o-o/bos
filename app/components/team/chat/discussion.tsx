@@ -1,15 +1,17 @@
 'use client'
+import {useChatClock} from './clock'
 import {useState} from 'react'
 import {Reply,CornerLeftUp} from 'lucide-react'
 import {targetPath,iconFor,type ChatDiscussion,type ChatLine,type ChatTarget} from '../../../lib/messenger'
 import {ui} from '../../i18n/interface'
 import {t} from '../astra-text'
 import {useMessenger} from '../messenger-state'
-import {Modal,Pagination,stamp,State,useLoad} from '../tools'
+import {Modal,Pagination,State,useLoad} from '../tools'
 import {chats,pretty,previewText,useInboxRefresh} from './common'
 
 type Props={id:string;to:ChatTarget;close:()=>void;jump:(id:string)=>void;reply:(message:ChatLine)=>void}
 export function Discussion({id,to,close,jump,reply}:Props){
+  const {stamp}=useChatClock()
   const {live}=useMessenger()
   const [pages,set]=useState([0])
   const after=pages.at(-1)!

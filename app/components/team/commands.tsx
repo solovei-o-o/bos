@@ -1,4 +1,7 @@
 'use client'
+import {useDraftField} from '../useDraftField'
+import {rankApp} from './catalog-names'
+import {appQuery} from '../../lib/discovery'
 import {ownerActions} from '../../lib/owner-actions'
 import {currentLocale} from '../i18n/core'
 import {createLinks} from '../../lib/workspace-agent'
@@ -25,7 +28,7 @@ const icons:Record<string,LucideIcon>={
   'core-client-handoffs':ArrowRight,'core-finance':CircleDollarSign,'core-modules':Layers3,'core-materials':Files,
   ads:Activity,delivery:FolderKanban,money:Wallet,people:UsersRound,tools:Settings2,insights:ChartNoAxesCombined,
   channels:Network,campaigns:Megaphone,traffic:Radio,library:Library,quality:CheckCheck,spend:Wallet,
-  projects:FolderKanban,partners:BriefcaseBusiness,jobs:MapPin,sources:Network,assistant:Sparkles,studio:Workflow,intake:UserPlus,
+  accessMap:ShieldCheck,agentHub:Sparkles,erp:Layers3,processStudio:Network,projects:FolderKanban,partners:BriefcaseBusiness,jobs:MapPin,sources:Network,assistant:Sparkles,studio:Workflow,intake:UserPlus,
 }
 export const icon=(id:string)=>icons[id]??Workflow
 export type CommandMode='search'|'add'|'pins'|'owner'
@@ -55,8 +58,8 @@ export function Commands({mode,pages,shortcuts,actions,pins,clickUpLists,onAlert
   onAlerts:(mode:'list'|'settings')=>void;onOpen:(href:string)=>void;onClose:()=>void;onSave:(value:string[])=>void
 }){
   const dialog=useRef<HTMLDialogElement>(null)
-  const search=useRef<HTMLInputElement>(null)
   const [selected,select]=useState(0),[value,write]=useState('')
+  const search=useDraftField<HTMLInputElement>(value)
   const [saved,setSaved]=useState(()=>pins.filter(id=>pages.some(p=>p.id===id)))
   const [result,setResult]=useState<{query:string;options:Option[];failed:boolean}>()
   const id=useId()
@@ -84,7 +87,8 @@ export function Commands({mode,pages,shortcuts,actions,pins,clickUpLists,onAlert
   const matches=(words:string)=>query.split(/\s+/).every(part=>normalize(words).includes(part))
   const ordered=groups.flatMap(group=>pages.filter(p=>p.group===group&&p.id!=='overview'&&!p.contextual))
   const list=customize?ordered:query?pages.filter(p=>!['salesSources','deskLeads'].includes(p.id)):shortcuts
-  const sections=list.filter(p=>matches([ui(p.name),p.name,p.id,p.tags,ui(groupLabels[p.group])].join(' ')))
+  const terms=appQuery(query)
+  const sections=list.filter(p=>rankApp(terms,p,ui(groupLabels[p.group]),ui(p.name))||matches([ui(p.name),p.name,p.id,p.tags,ui(groupLabels[p.group])].join(' ')))
     .map(p=>({id:p.id,name:ui(p.name),hint:ui(groupLabels[p.group]),href:p.href,glyph:icon(p.id)}))
   const add=actions.filter(a=>matches(ui(a.name)+' '+ui(a.hint))).map(a=>({...a,id:'new-'+a.id,name:ui(a.name),hint:ui('Створити'),glyph:Plus}))
   const found=lookup&&result?.query===query?result.options:[]
@@ -131,7 +135,7 @@ export function Commands({mode,pages,shortcuts,actions,pins,clickUpLists,onAlert
     if(event.nativeEvent.isComposing)return
     if(event.key==='Escape'){event.preventDefault();onClose();return}
     if(!rows.length)return
-    if(event.key==='Enter'){event.preventDefault();choose(rows[active]);return}
+    if(event.key==='Enter'){event.preventDefault();if(event.currentTarget.value===value)choose(rows[active]);return}
     if(!['ArrowUp','ArrowDown'].includes(event.key))return
     event.preventDefault()
     const next=(active+(event.key==='ArrowUp'?-1:1)+rows.length)%rows.length
@@ -146,7 +150,7 @@ export function Commands({mode,pages,shortcuts,actions,pins,clickUpLists,onAlert
       <Search size={19}/>
       <input type="text" inputMode="search" ref={search} autoComplete="off" aria-label={ui(title)}
         placeholder={ui(customize?'Знайти розділ':mode==='add'?'Створити…':'Знайти дію, завдання, заявку…')}
-        maxLength={100} value={value} onChange={e=>{write(e.target.value);select(0)}} onKeyDown={keydown}/>
+        maxLength={100} onChange={e=>{write(e.target.value);select(0)}} onKeyDown={keydown}/>
       <button type="button" className="ym-icon" aria-label={ui('Закрити')} onClick={onClose}><X size={18}/></button>
     </div>
     <div className="ya-results" key={query}>

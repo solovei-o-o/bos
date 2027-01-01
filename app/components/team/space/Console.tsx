@@ -1,7 +1,9 @@
+import {deskFetch} from '../../../lib/desk-fetch'
 'use client'
 import {useEffect,useRef,useState} from 'react'
 import {ArrowUpRight,CalendarDays,ChartNoAxesColumn,ClipboardCheck,Inbox,Wallet,Check,ChevronRight,Code2,LoaderCircle,MessagesSquare,Monitor,ShieldCheck,X} from 'lucide-react'
 import {words} from '../../../lib/journey'
+import {queueChanged} from '../../../lib/workspace-sync'
 import {serverSeat,showSidecar} from '../../../lib/server-seat'
 import type {Page} from '../../../lib/team-navigation'
 import {ui} from '../../i18n/interface'
@@ -109,10 +111,13 @@ export function Console({desk,pages,talk,move,disabled,working,open,explore}:Pro
     if(page)move(page)
     try{
       if(!forced&&serverSeat){
-        const r=await fetch('/api/act',{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',
+        const r=await deskFetch('/api/act',{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',
           headers:{'X-bOS':'7','Content-Type':'application/json'},signal:AbortSignal.any([controller.signal,AbortSignal.timeout(16000)]),
           body:JSON.stringify({action:'ask',text,context:false,op:saved.requestId??crypto.randomUUID()})})
-        if(!r.ok||!Number.isSafeInteger((await r.json() as {seq?:number}).seq))throw Error()
+        if(!r.ok)throw Error()
+        const {seq,repeated,notified}=await r.json() as {seq?:number;repeated?:boolean;notified?:boolean}
+        if(!Number.isSafeInteger(seq))throw Error()
+        queueChanged(seq,!repeated&&!notified)
         if(!controller.signal.aborted){saved.sent();showSidecar('dot')}
         return
       }

@@ -33,6 +33,10 @@ test('New local installation opens inside one window and keeps protected documen
     await p.locator('input[name=login]').fill(a.input.email)
     await p.locator('input[name=password]').fill(a.input.password)
     await p.locator('.sign-in-submit').click()
+    // A clean server opens the agent desktop first. Follow its Classic switch
+    // and still exercise the entire original office with the same session.
+    await p.locator('.wd-logo').waitFor()
+    await p.locator('.wd-logo').click()
     await p.locator('.ym[data-page=overview] .ym-page-heading').waitFor()
     await p.locator('.ym-home-agent').waitFor({state:'attached'})
     await snap('home');await fit()

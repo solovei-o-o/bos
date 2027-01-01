@@ -69,6 +69,7 @@ export function initialize(storage){
     currentTables(db)
     db.exec('INSERT INTO bos_edge_schema VALUES(2)')
   })()
+  db.exec('CREATE TABLE IF NOT EXISTS bos_edge_finance_work(seat TEXT NOT NULL,kind TEXT NOT NULL,id TEXT NOT NULL,revision INTEGER NOT NULL,box TEXT NOT NULL,updated INTEGER NOT NULL,PRIMARY KEY(seat,kind,id))')
   db.exec('CREATE TABLE IF NOT EXISTS bos_edge_draft(seat TEXT NOT NULL,file TEXT NOT NULL,stamp TEXT NOT NULL,box TEXT NOT NULL,PRIMARY KEY(seat,file))')
   db.exec('CREATE TABLE IF NOT EXISTS bos_edge_lock(seat TEXT PRIMARY KEY,version TEXT NOT NULL,verifier TEXT NOT NULL,salt TEXT NOT NULL)')
   return {DB,signals:teamSignals({timeout:10000,replaceOldest:true})}
@@ -101,6 +102,22 @@ function updatePeople(db,roster,owner,at){
     if(role==='affiliate')db.prepare(`INSERT INTO lg_buyer_channel_members SELECT DISTINCT workspace_id,channel_id,? FROM lg_buyer_channel_sources WHERE workspace_id=?`).run(p.id,w)
   }
 }
+// Resolve the connection against the latest signed roster on every use.
+// The workspace id, account and role are bound at authorization.
+export function dotAccess(state,bindings){
+  const root=Buffer.from(bindings.BOS_INSTANCE,'base64')
+  requireState(root.length===32)
+  function resolve(user){
+    const row=state.DB.handle.prepare('SELECT tenant,seq,roster FROM bos_edge_grants WHERE singleton=1').get()
+    if(!row)return
+    for(const [id,role] of JSON.parse(row.roster)){
+      const handle=hmac(root,'bOS Company 7',row.tenant,'dot/focus/'+id+'/'+role).toString('hex')
+      if(user===handle)return {id,role,seq:row.seq}
+    }
+  }
+  return {resolve,key:hmac(root,'bOS workspace event storage v1',bindings.BOS_DOT_OFFICE),
+    reviewKey:hmac(root,'bOS workspace read checks v1',bindings.BOS_DOT_OFFICE)}
+}
 export function seat(state,bindings,msg){
   const {DB,signals}=state,db=DB.handle
   const p=msg.roster.find(r=>r.id===msg.actor),owner=msg.roster.find(r=>r.role==='owner')
@@ -126,6 +143,7 @@ export function seat(state,bindings,msg){
     TEAM_ICLOUD_KEY:key('caldav'),CORP_VAULT_KEY_V1:key('vault'),LEADGEN_MAIL_TOKEN_KEY:key('mail','base64url'),
     LEADGEN_EVENTS_SECRET:key('events'),ASTRA_CHAT:signals,BOS_SITES_SEAT:true,
     BOS_SITES_SESSION:key('grant/seat/'+p.id+'/'+p.role+'/'+msg.origin),
+    BOS_AIO_PARTITION:id=>hmac(root,'bOS stamp',msg.tenant,'external-storage/aio/v1',id).toString('hex'),
     BOS_AGENT_STAMP:(role,id)=>hmac(root,'bOS stamp',msg.tenant,role,id).toString('hex'),
   }
   const headers=new Headers(msg.headers)

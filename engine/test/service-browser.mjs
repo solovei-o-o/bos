@@ -34,8 +34,8 @@ export async function fixture(t,opts={}){
     '--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--autoplay-policy=no-user-gesture-required']}:null)})
   const issues=[]
   t.after(async()=>{await browser.close()})
-  const page=async(mobile=false)=>{
-    const context=await browser.newContext({viewport:mobile?{width:393,height:835}:{width:1384,height:928},
+  const page=async(mobile=false,shared)=>{
+    const context=shared??await browser.newContext({viewport:mobile?{width:393,height:835}:{width:1384,height:928},
       ...(mobile?{hasTouch:true,isMobile:true}:{}),locale:'uk-UA',timezoneId:mobile?opts.mobileTimezone??opts.timezone:opts.timezone,ignoreHTTPSErrors:true})
     const p=await context.newPage()
     p.setDefaultTimeout(10000)

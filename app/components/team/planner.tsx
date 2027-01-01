@@ -131,7 +131,8 @@ function Upcoming({desk,go,today}:{desk:Desk;go:Go;today:string}){
 }
 export function Overview({desk,go}:{desk:Desk;go:Go}){
   const today=kyivDay(),from=sunday(today),to=dayOffset(from,6)
-  const query=useLoad<Plan>(planPath(from,to,1,{focus:'upcoming'}),15000)
+  const has=(id:string)=>!desk.installed||desk.installed.includes(id)
+  const query=useLoad<Plan>(has('plan')?planPath(from,to,1,{focus:'upcoming'}):null,15000)
   const [edit,setEdit]=useState<Entry|'task'|null>(null)
   const plan=query.data,report=plan?.report
   const tasks=plan?.entries.filter(isTask)??[]
@@ -150,8 +151,8 @@ export function Overview({desk,go}:{desk:Desk;go:Go}){
   ] as const
   const holdRows=useHomePress()
   return <div className="ym-stack ym-home" onPointerDownCapture={holdRows}>
-    <TodayContacts today={today}/>
-    <HomeAgent slot={(id,ctx)=>{
+    {has('service')&&<TodayContacts today={today}/>}
+    <HomeAgent team={desk.role==='owner'} slot={(id,ctx)=>{
       switch(id){
         case 'work':return ctx?.s.board.work&&plan?<OnHome id={ctx.s.board.work} key={ctx.s.board.work} plan={plan}/>:null
         case 'garage':return <TeamGoal desk={desk}/>
@@ -160,7 +161,7 @@ export function Overview({desk,go}:{desk:Desk;go:Go}){
         case 'plan':return <Workday plan={plan}/>
         case 'department':return <DaySummary desk={desk}/>
         case 'calendar':return <Upcoming desk={desk} go={go} today={today}/>
-        case 'stats':return <div className="ym-stats">{stats.map(({title,number,icon:Icon,caption,page})=><button key={title} onClick={()=>page==='plan'&&Icon===Clock3?openLink('/crm?view=plan&status=overdue'):
+        case 'stats':return <div className="ym-stats">{stats.filter(row=>has(row.page)).map(({title,number,icon:Icon,caption,page})=><button key={title} onClick={()=>page==='plan'&&Icon===Clock3?openLink('/crm?view=plan&status=overdue'):
         page==='finance'&&review?openLink('/crm?view=finance&filter=review'):go(page)}>
       <div className="ym-between"><span>{title}</span><Icon size={18}/></div><strong><bdi dir="ltr">{number}</bdi></strong><small>{caption}</small></button>)}</div>
         case 'week':return <section className="ym-card ym-progress">
@@ -181,7 +182,7 @@ export function Overview({desk,go}:{desk:Desk;go:Go}){
         </section>
       }
     }}/>
-    <State query={query}/>
+    {has('plan')&&<State query={query}/>}
     {edit&&plan&&<PlanEditor entry={edit} plan={plan} close={()=>setEdit(null)}/>}
   </div>
 }

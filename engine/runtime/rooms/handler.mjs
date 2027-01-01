@@ -8,6 +8,7 @@ import {customerSlots,teamContext} from '../core.mjs'
 import {waitForUpdate} from './updates.mjs'
 import {signals,quality,agenda} from './signals.mjs'
 import {myBrief,updateBrief,discardExpiredBriefs} from './brief.mjs'
+import {canUse} from '../market/policy.mjs'
 import {terminal,simulateOrders} from './trading.mjs'
 import {live,trimLive,rings,mode,stop} from './live.mjs'
 import {templateView,templateChange} from './templates.mjs'
@@ -134,6 +135,13 @@ export async function customerApi(req,env,workspace){
   requireThat(b&&typeof b==='object'&&!Array.isArray(b)&&typeof b.action==='string'&&b.action.length<=32)
   requireThat(path.endsWith('/upload')===(b.action==='upload'),405,'invalid_route')
   const ctx=fromSite?{db,workspace,env,person:'visit/'+req.headers.get('cf-connecting-ip')}:await staffContext(req,env,workspace)
+  if(b.action==='market')permit(canUse(env,'trading'))
+  if(!fromSite&&b.action!=='market'&&!canUse(env,'service')){
+    // A still open tab can retire its call indicator after uninstall without
+    // disclosing any previous counts or keeping a stale incoming-call alert.
+    if(b.action==='signals')return Response.json({rooms:0,unread:0,unclaimed:0,due:0,signing:0,call:null})
+    return Response.json({code:'package_inactive'},{status:404,headers:{'Cache-Control':'private, no-store'}})
+  }
   if(fromSite)rate(ctx,'access',900,60000)
   if(b.action==='greeting'||b.action==='sendGreeting'){
     permit(!fromSite&&ctx.staff&&!ctx.staff.mobileGrant&&path==='/api/bos/clients')

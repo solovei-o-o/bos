@@ -74,7 +74,7 @@ export function AgentBar(p:Props){
   }}>
     {(help||listening||p.hint)&&<div className="ba-tip" role="status">{listening?w('Слухаю…','Слушаю…','Listening…','בהאזנה…'):help?tip:p.hint}</div>}
     <textarea name="message" rows={1} dir="auto" maxLength={900} autoComplete="off" ref={p.field} placeholder={p.prompt} aria-label={p.prompt}
-      value={p.value} readOnly={p.working} onFocus={p.warm} onChange={e=>{show(false);p.set(e.currentTarget.value)}}
+      readOnly={p.working} onFocus={p.warm} onChange={e=>{show(false);p.set(e.currentTarget.value)}}
       onKeyDown={e=>{
         if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing&&(e.metaKey||e.ctrlKey||!matchMedia('(pointer:coarse)').matches)){
           e.preventDefault();e.currentTarget.form?.requestSubmit()

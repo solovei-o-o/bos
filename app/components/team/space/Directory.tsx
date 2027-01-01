@@ -1,3 +1,4 @@
+import {useDraftField} from '../../useDraftField'
 import {useEffect,useRef,useState} from 'react'
 import {ArrowUpRight,Search,X} from 'lucide-react'
 import {groups,groupLabels,type Page} from '../../../lib/team-navigation'
@@ -8,6 +9,7 @@ import {ui} from '../../i18n/interface'
 export function Directory({pages,active,badges,onClose,onOpen}:{pages:Page[];active?:string;badges:Record<string,number>;onClose:()=>void;onOpen:(page:Page)=>void}){
   const dialog=useRef<HTMLDialogElement>(null)
   const [term,setTerm]=useState('')
+  const input=useDraftField<HTMLInputElement>(term)
   const w=words(useI18n().locale)
   const title=w('Усі розділи','Все разделы','All sections','כל המחלקות')
   useEffect(()=>{
@@ -22,8 +24,8 @@ export function Directory({pages,active,badges,onClose,onOpen}:{pages:Page[];act
   return <dialog className="b3-finder" ref={dialog} aria-label={title} onCancel={onClose} onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}>
     <div>
       <header><strong>{title}</strong><button type="button" onClick={onClose} aria-label={ui('Закрити')}><X/></button></header>
-      <label><Search/><input type="search" autoComplete="off" value={term} onChange={e=>setTerm(e.currentTarget.value)}
-        onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing&&shown.length)choose(shown[0])}}
+      <label><Search/><input type="search" autoComplete="off" ref={input} onChange={e=>setTerm(e.currentTarget.value)}
+        onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing&&term===e.currentTarget.value&&shown.length)choose(shown[0])}}
         placeholder={w('Знайти, що відкрити','Найти раздел','Find a section','חיפוש מחלקה')}/></label>
       <div className="b3-results">{groups.map(g=>{
         const subset=shown.filter(p=>p.group===g)

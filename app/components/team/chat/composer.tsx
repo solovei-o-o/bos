@@ -1,4 +1,5 @@
 'use client'
+import {useDraftField} from '../../useDraftField'
 import {keepComposerFocus} from '../visual-viewport'
 import {useEffect,useLayoutEffect,useRef,useState,useSyncExternalStore,type FormEvent,type RefObject} from 'react'
 import {Check,CloudCheck,FilePenLine,Link2,LoaderCircle,ListTodo,Paperclip,Reply,Send,Smile,X} from 'lucide-react'
@@ -40,6 +41,7 @@ export function Composer({field,row,editing,last,edit,sent,blocked,audience}:Par
   const link=post?.link??taskFromText(raw)
   const suffix=link?(raw===link?'':'\n')+link:''
   const value=link?raw.slice(0,-suffix.length):raw
+  useDraftField(value,JSON.stringify([id,editing?.id]),field)
   const disabled=!!blocked||busy||note.state==='sending'
   const attachment=editing?undefined:note.file
   const ready=!!(raw.trim()||attachment)&&(editing||note.state!=='unconfirmed')&&!disabled&&!recording&&!note.other&&(!editing||raw.trim()!==editing.body||JSON.stringify(names??[])!==JSON.stringify(original??[]))
@@ -80,7 +82,7 @@ export function Composer({field,row,editing,last,edit,sent,blocked,audience}:Par
   }
   async function submit(e:FormEvent){
     e.preventDefault()
-    if(!ready||lock.current)return
+    if(!ready||lock.current||field.current?.value!==value)return
     lock.current=true;tags.close();wait(true);fail('');palette(false)
     async function verifyLink(body:string){
       const source=roomFromText(body)
@@ -161,7 +163,7 @@ export function Composer({field,row,editing,last,edit,sent,blocked,audience}:Par
           onClick={()=>upload.current?.click()}><Paperclip size={20}/></button></>}
       <div className="im-input">
         <textarea dir="auto" ref={field} placeholder={ui('Написати в {0}',display(row))} aria-label={t('imWrite')}
-          value={value} readOnly={disabled||recording} maxLength={(group?4000:8000)-(link?link.length+1:0)} rows={1}
+          readOnly={disabled||recording} maxLength={(group?4000:8000)-(link?link.length+1:0)} rows={1}
           onPaste={e=>{if(e.clipboardData.files.length&&!editing&&!recording){e.preventDefault();stage(e.clipboardData.files[0])}}}
           {...tags.props}
           onChange={e=>{update(e.target.value);tags.scan(e.currentTarget)}}

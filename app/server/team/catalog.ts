@@ -19,18 +19,25 @@ export async function deskRights(t:Team,env:TeamEnv){
     ['owner','admin','sales_head','manager'].includes(t.actor.appRole)&&t.actor.membershipRole!=='desk_supervisor'
       ? inboxStatus(t.db,{workspaceId:t.workspace,actor:t.actor,role:'manager',isTest:false}).catch(()=>null)
       : null])
-  return {garageInbox:!!visitors?.available,visitors:visitors?.available?visitors:undefined,
+  const scope={garageInbox:!!visitors?.available,visitors:visitors?.available?visitors:undefined,
     reviewScope,personal,buying,wallets:t.finance,buyer:t.buyer&&(t.full||personal||buying.length>0),
     tracker:canOpenAioTracker(t.actor,env.AIO_BUYER_PILOT_PRINCIPAL),owner:t.owner,full:t.full,monitor:t.monitor}
+  const installed=env.BOS_INSTALLED?.()
+  if(!installed)return {...scope,installed:undefined}
+  // Do not hand a member the inventory of other roles.
+  const allowed=destinations(t.actor,{...scope,installed:[...installed],review:!!reviewScope})
+  return {...scope,installed:allowed.filter(p=>installed.includes(p.id)).map(p=>p.id)}
 }
-export async function homeLayout(t:Team,book:Pick<Notebook,'home'|'homeView'>={}):Promise<Layout>{
-  const requested=canSeeIntake(t)?t.buyer?await buyingProjects(t):t.actor.projectIds:[]
+export async function homeLayout(t:Team,book:Pick<Notebook,'home'|'homeView'>={},env?:TeamEnv):Promise<Layout>{
+  const enabled=env?.BOS_INSTALLED?.()
+  const has=(...ids:string[])=>!enabled||ids.some(id=>enabled.includes(id))
+  const requested=has('leads','adLeads')&&canSeeIntake(t)?t.buyer?await buyingProjects(t):t.actor.projectIds:[]
   const garage=requested.includes(crmProjects.garage),adu=requested.includes(crmProjects.adu)
   const department=!t.full&&!t.monitor&&(['manager','tech','worker','finance','affiliate_manager'].includes(t.actor.appRole)||
     t.buyer&&requested.length>0)
-  const pinned=book.homeView&&(await visibleViews(t)).find(v=>v.id===book.homeView&&v.layout==='dashboard')?.id
+  const pinned=has('plan')&&book.homeView&&(await visibleViews(t)).find(v=>v.id===book.homeView&&v.layout==='dashboard')?.id
   const allowed:Record<Widget,boolean>={garage:false,leads:garage,adu,
-    team:canMonitor(t.actor),plan:true,stats:true,week:true,deadlines:true,department,calendar:true,work:!!pinned}
+    team:has('staff')&&canMonitor(t.actor),plan:has('plan'),stats:has('plan','finance','chat'),week:has('plan'),deadlines:has('plan'),department:department&&has('leads','adLeads','plan','finance','jobs'),calendar:has('calendar'),work:!!pinned}
   const available=widgets.filter(k=>allowed[k])
   const prominent:Widget=t.monitor?'team':t.position==='adu'?'adu':allowed.garage?'garage':department?'department':'plan'
   const standard=[...new Set<Widget>([prominent,'plan','stats','deadlines','calendar','week','department'])].filter(k=>allowed[k])
@@ -43,7 +50,7 @@ export async function catalog(t:Team,env:TeamEnv){
   return {pages,create:createLinks(pages,google.connected.includes('mail'))}
 }
 export async function workspaceTools(t:Team,env:TeamEnv,book:Notebook){
-  const [{pages,create},board]=await Promise.all([catalog(t,env),homeLayout(t,book)])
+  const [{pages,create},board]=await Promise.all([catalog(t,env),homeLayout(t,book,env)])
   const businesses:Business[]=[]
   if(board.available.includes('leads'))businesses.push('garage')
   if(board.available.includes('adu'))businesses.push('adu')

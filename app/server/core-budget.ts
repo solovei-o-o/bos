@@ -85,6 +85,9 @@ export async function mutateBudget(db:D1Database,a:Actor,input:unknown){
   const previous=await receipt();
   if(previous){await a.validate(db);return {...previous,replayed:true};}
   const id=c.action==='create'?crypto.randomUUID():c.id;
+  // ERP forecasts are versioned by their source workflow. Avoid two editors
+  // changing the same approved series from different authorization paths.
+  if(/^erp-[0-9a-f-]{36}-\d{4}-\d{2}-[A-Z]{3}$/.test(id))fail(409,'budget_erp_managed');
   const version=c.action==='create'?0:c.version;
   const current=c.action==='create'?null:await lookupVersion(db,w,id,version);
   if(c.action!=='create'&&!current)fail(404,'budget_unavailable');

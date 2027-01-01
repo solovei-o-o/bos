@@ -22,7 +22,7 @@ async function resolve(s:Snapshot,t:Team,env:TeamEnv){
     !job.protected&&s.journal.driving===job.id&&s.timer?.focus===job.id
   const empty={mode:v.state.mode,stage:v.state.stage,signal:v.signal,day:v.day,active:false,tool:'manual' as PilotJob}
   if(!job||!live)return empty
-  const [layout,tools]=await Promise.all([homeLayout(t),catalog(t,env)])
+  const [layout,tools]=await Promise.all([homeLayout(t,{},env),catalog(t,env)])
   const parsed=jobFor(job)
   let tool=parsed.kind
   const business=parsed.explicit?parsed.business:!layout.available.includes('leads')&&layout.available.includes('adu')?'adu' as const:'garage' as const

@@ -31,3 +31,5 @@ __pycache__/
 /site/public/spatial.js
 
 /site/public/demo/
+*.tgz
+.bos-npm-*/

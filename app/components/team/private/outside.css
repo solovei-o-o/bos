@@ -18,6 +18,27 @@
 .ym .bo .bo-card[data-large] iframe{height:100%}
 .ym .bo .bo-shelf button,.ym .bo .bo-shelf a{min-height:39px}
 .ym .bo .bo-shelf a{color:var(--accent)}
+.ym .bo p.bo-workflow{font-weight:570;color:var(--ink);overflow-wrap:anywhere}
+.ym .bo .bo-hub>span{font-size:13px;color:var(--muted)}
+.ym .bo .bo-hub>bdi{flex-wrap:wrap}
+.ym .bo-placement{display:grid;min-width:0;width:min(100%,790px);gap:14px}
+.ym .bo-placement>.bo-card{padding:clamp(18px,3cqw,30px);gap:21px}
+.ym .bo-placement [data-test-link]{font-size:12px;border-radius:20px;padding:4px 10px;background:color-mix(in srgb,#eca63a 15%,transparent);color:var(--ink)}
+.ym .bo-placement :is(form,label){display:grid;gap:10px;min-width:0;font-size:14px}
+.ym .bo-placement form p{margin-bottom:6px;overflow-wrap:anywhere}
+.ym .bo-placement .bo-create{display:flex;flex-wrap:wrap;gap:10px}
+.ym .bo-placement input:not([type=checkbox]){background:var(--inset);color:var(--ink);border:1px solid var(--edge);font-size:16px;border-radius:12px;padding:10px 12px;width:100%;min-width:0;height:44px;flex:1 1 270px}
+.ym .bo .bo-placement button.bo-generate{background:var(--accent);color:var(--panel);font-weight:620}
+.ym .bo .bo-placement button.bo-generate:disabled{background:var(--inset);color:var(--muted)}
+.ym .bo-placement>button{justify-self:start}
+.ym .bo-placement :is(.bo-hub,details){border-block-start:1px solid var(--edge);padding-block-start:16px}
+.ym .bo-placement summary,.ym .bo-placement .bo-qa{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+.ym .bo-placement summary{list-style:none;min-height:32px}
+.ym .bo-placement summary::-webkit-details-marker{display:none}
+.ym .bo-placement details form{padding:12px 0 0}
+.ym .bo-placement :is(button,input,summary):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.ym .bo-placement [role=alert]{color:var(--ink);font-weight:570}
+.ym .bo .bo-shelf a[data-aio-signin]{border-color:var(--accent);font-weight:600;background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .ym .bo .bo-example{border-radius:14px;background:linear-gradient(119deg,#202f50,#20283f 55%,#453453);color:#fcfcff;padding:23px;display:grid;gap:15px;overflow-wrap:anywhere;min-width:0;align-content:center}
 .ym .bo .bo-example h3{font-size:clamp(23px,4.4cqw,39px);color:white}
 .ym .bo .bo-example b{font-size:13px;font-weight:560;color:#bccaf6}

@@ -23,7 +23,7 @@ export const docs=[
   ['license','LICENSE','en','Apache License 2.0'],
   ['notice','NOTICE','en','Copyright and notices']
 ]
-export function markdown(file,text,root){
+export function markdown(file,text,root,catalog=docs){
   // Accept only the small document subset used by the release. Escape raw
   // HTML, inline source and link labels. Relative paths cannot escape the list.
   const inline=line=>{
@@ -37,7 +37,7 @@ export function markdown(file,text,root){
       else if(/^https:\/\/[a-z0-9.-]+\//i.test(href))out+='<a rel="noopener noreferrer" href="'+escape(href)+'">'+escape(label)+'</a>'
       else{
         const target=posix.normalize(posix.join(posix.dirname(file),href.split('#')[0]))
-        const found=docs.find(([,name])=>name===target)
+        const found=catalog.find(([,name])=>name===target)
         out+=found?'<a href="'+root+found[0]+'/">'+escape(label)+'</a>':escape(label)+' <code dir="ltr">'+escape(target)+'</code>'
       }
     }

@@ -1,8 +1,9 @@
-// Owner-issued links for a single NEW buyer or finance seat. Receiving a
+// Owner-issued links for a single new buyer, finance or project coordination seat. Receiving a
 // link alone never signs anyone in. The two paths need either the exact
 // verified OpenAI address or a separate, explicit owner check.
-import {buyerChannels,containsCredential,newPasswordVerifier,requireFreshLogin,federation,
+import {crewHome,buyerChannels,containsCredential,newPasswordVerifier,requireFreshLogin,federation,
   beginFederated,finishFederated,initialOpenAIKey} from './core.mjs'
+import {claimStatus,watchClaim} from './invite-watch.mjs'
 import {employee} from './work/events.mjs'
 import {digest,token,isToken,uid,isId,one,permit,rate,requireThat,validates,single} from './rooms/base.mjs'
 import {logOperation} from './suite.mjs'
@@ -29,7 +30,8 @@ function options(db,w){
     JOIN lg_teams t ON t.workspace_id=b.workspace_id AND t.id=s.team_id
     WHERE b.workspace_id=? AND s.active=1 AND t.active=1 AND p.active=1 ORDER BY p.name,b.channel_id`).all(w)
   const tracks=rows.filter(r=>buyerChannels.some(c=>c.id===r.track)).map(r=>({...r,label:buyerChannels.find(c=>c.id===r.track).name}))
-  return [...tracks,{track:'finance',label:'bOS Finance',project:null,source:null,title:''}]
+  return [...tracks,{track:'finance',label:'bOS Finance',project:null,source:null,title:''},
+    {track:'assistant',label:'Project Manager',project:null,source:null,title:''}]
 }
 const findScope=(db,w,row)=>options(db,w).find(x=>x.track===row.track&&x.project===row.project&&x.source===row.source)
 const mayIssue=(db,w,login,env)=>{
@@ -47,7 +49,7 @@ function resolve(db,w,hash){
 function issue(db,w,env,row,loginKey){
   const now=Date.now(),at=new Date(now).toISOString()
   const {login,creator,track,name,id}=row
-  const role=track==='finance'?'finance':'affiliate'
+  const role=track==='finance'?'finance':track==='assistant'?'project_manager':'affiliate'
   const actorId='member/'+id
   requireThat(findScope(db,w,row)&&row.expires>now&&!row.used,409,'invite_unavailable')
   requireThat(db.prepare('SELECT 1 FROM lg_owner_chatgpt_identity WHERE workspace_id=? AND subject=?').get(w,creator),409,'invite_unavailable')
@@ -71,7 +73,7 @@ function issue(db,w,env,row,loginKey){
       .run(w,id,login,row.salt,row.verifier,row.version)
   }
   logOperation(db,{workspaceId:w,appRole:role,userId:actorId,label:name},'bos.invite.join')
-  return {home:role==='finance'?'/crm?view=finance&show=ledger':'/crm?view=aio',member:id}
+  return {home:crewHome(role==='project_manager'?'assistant':role),member:id}
 }
 export function finishCrew(req,env,w){
   const db=env.DB.handle
@@ -101,6 +103,10 @@ export async function joinCrew(req,env,w){
   const db=env.DB.handle,url=new URL(req.url)
   permit(!env.BOS_LOCAL_REHEARSAL&&req.method==='POST'&&req.headers.get('origin')===url.origin&&!url.search)
   const b=await req.json().catch(()=>null)
+  if(b?.action==='watch'){
+    requireThat(validates(b,['action','ticket'])&&isToken(b.ticket))
+    return answer({state:claimStatus(db,w,b.ticket)})
+  }
   requireThat(validates(b,['action','token','login','password'])&&isToken(b.token))
   const row=resolve(db,w,digest(b.token))
   rate({db,person:row.id},'join',12)
@@ -115,7 +121,8 @@ export async function joinCrew(req,env,w){
   requireThat(b.action==='claim'&&typeof b.password==='string'&&b.password.length>=16&&b.password.length<=128&&b.password.trim().length>=16,422,'password_length')
   permit(row.login===b.login)
   const credentials=await newPasswordVerifier(b.password)
-  return db.transaction(()=>answer(claim(db,w,row,credentials))).immediate()
+  const receipt=db.transaction(()=>claim(db,w,row,credentials)).immediate()
+  return answer({...receipt,ticket:watchClaim(db,w,receipt)})
 }
 
 export async function crewApi(req,env){

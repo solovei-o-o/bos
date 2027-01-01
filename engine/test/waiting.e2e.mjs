@@ -60,7 +60,22 @@ test('Local chat can recover the oldest waiting case, reply once and return to t
     await p.locator('.bs-waiting summary').click()
     await choose(second)
     const draft='TEST · נוכל לדבר מחר'
-    await fill(p,'message',draft)
+    // A reply may arrive while WebKit is between an edit and its input
+    // event. The live feed must not restore the older controlled value.
+    const input=bs(p,'message')
+    await input.fill('TEST')
+    await input.evaluate((el,v)=>{
+      const set=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set
+      set.call(el,v)
+      el.setSelectionRange(6,10)
+    },draft)
+    await click(p,'target')
+    await p.locator('[data-bs=target][aria-expanded=true]').waitFor()
+    assert.equal(await input.inputValue(),draft)
+    assert.deepEqual(await input.evaluate(el=>[el.selectionStart,el.selectionEnd]),[6,10])
+    await input.evaluate((el,v)=>el.dispatchEvent(new InputEvent('input',{bubbles:true,data:v,inputType:'insertText'})),draft)
+    await click(p,'target')
+    await p.locator('[data-bs=target][aria-expanded=false]').waitFor()
     assert.equal(await bs(p,'message').inputValue(),draft)
     await second('message',{text:'DEMO · באיזו שעה?'})
     await bs(p,'thread').getByText('DEMO · באיזו שעה?',{exact:true}).waitFor()

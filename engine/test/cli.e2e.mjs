@@ -3,9 +3,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {spawn,spawnSync} from 'node:child_process'
-import {randomBytes,X509Certificate} from 'node:crypto'
+import {randomBytes,X509Certificate,createPrivateKey} from 'node:crypto'
 import {fileURLToPath,pathToFileURL} from 'node:url'
-import {mkdtempSync,readFileSync,readdirSync,statSync,rmSync,existsSync,chmodSync} from 'node:fs'
+import {mkdtempSync,writeFileSync,readFileSync,readdirSync,statSync,rmSync,existsSync,chmodSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join,resolve} from 'node:path'
 import {once} from 'node:events'
@@ -31,6 +31,9 @@ test('Offline installer, actual service, rotation, private backup and recovery o
   net.close()
   await once(net,'close')
   let tls=certificate()
+  // macOS LibreSSL otherwise encodes explicit parameters, rejected by browsers.
+  const spki=new X509Certificate(tls.cert).publicKey.export({format:'der',type:'spki'})
+  assert.ok(spki.includes(Buffer.from('06082a8648ce3d030107','hex')),'P-256 named parameters')
   const input={origin,tls,strictHybrid:true,email:'bos-test@tenant.example',company:'TEST Internal Deployment',
     password:randomBytes(24).toString('base64url'),charter:'TEST policy '+randomBytes(16).toString('hex')}
   const protectedFields=[input.email,input.company,input.password,input.charter,tls.key,'TEST_CLIENT_SECRET','TEST_SLACK_KEY']
@@ -103,6 +106,11 @@ test('Offline installer, actual service, rotation, private backup and recovery o
   checkFiles(dir)
   await start()
   assert.equal((await send('/_health')).data.ready,true)
+  assert.deepEqual(JSON.parse(run(['check-web'])),{
+    origin,listener:'loopback',ready:true,work:302,app:200,codeMatches:true,anonymousCompany:401
+  })
+  run(['connection'],undefined,1,{BOS_ORIGIN:'https://wrong.example.org'})
+  run(['check-web'],undefined,1,{BOS_ORIGIN:'https://wrong.example.org'})
   const login=()=>send('/api/leadgen/auth/login',null,{login:input.email,password:input.password})
   const user=await login()
   assert.equal(user.code,200)
@@ -114,6 +122,7 @@ test('Offline installer, actual service, rotation, private backup and recovery o
   run(['doctor'],undefined,1)
   checkFiles(dir)
   await stop()
+  run(['check-web'],undefined,1)
   run(['configure'],{clear:['TEAM_GOOGLE_CLIENT_ID','TEAM_GOOGLE_CLIENT_SECRET']})
   run(['rotate'],undefined,0,{BOS_NEXT_MASTER_FILE:next})
   run(['doctor'],undefined,1)
@@ -151,4 +160,113 @@ test('Offline installer, actual service, rotation, private backup and recovery o
   run(['renew-local'])
   assert.notEqual(JSON.parse(run(['doctor'])).certificateSHA256,cutover.certificateSHA256)
   checkFiles(dir)
+})
+
+// In an offline guest the public-looking name below only ever reaches the
+// local test socket. Certificate validation, SNI and the office Host still run.
+test('Company HTTPS name, direct web access and fresh authority after recovery',{timeout:140000},async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'bos-web-only-'))
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const generated=spawnSync(node,['--input-type=module','-e',
+    'import {certificate} from '+JSON.stringify(pathToFileURL(join(base,'runtime/instance.mjs')).href)+';certificate()'],
+    {cwd:dir,env:{PATH:'/usr/bin:/bin:/usr/local/bin',HOME:dir},timeout:8000})
+  assert.equal(generated.status,0)
+  assert.deepEqual(readdirSync(dir),[],'No unsealed locally generated key files')
+  const net=createServer()
+  net.listen(0,'127.0.0.1')
+  await once(net,'listening')
+  const port=net.address().port
+  net.close()
+  await once(net,'close')
+  const launch=join(base,'launch.mjs'),key=join(dir,'tls.key'),cert=join(dir,'tls.pem')
+  const backup=join(dir,'clean.bos'),cred={email:'admin@office.example.org',password:randomBytes(24).toString('hex')}
+  const env={PATH:'/usr/bin:/bin:/usr/local/bin',HOME:dir,BOS_HOME:join(dir,'tenant'),
+    BOS_RECOVERY_FILE:join(dir,'reserve'),BOS_TLS_CERT_FILE:cert,BOS_TLS_KEY_FILE:key,
+    BOS_BIND:'127.0.0.1',BOS_PORT:String(port),BOS_ORIGIN:'https://office.example.org',
+    ...(process.env.BOS_TEST_PIN?{BOS_RELEASE_PIN:process.env.BOS_TEST_PIN}:{})}
+  // Only for the disposable, networkless Linux guest with this synthetic
+  // interface and names in /etc/hosts. Ordinary tests bind solely to loopback.
+  const isolated=process.env.BOS_LINUX_INTERNAL_PROBE==='yes'
+  if(isolated)Object.assign(env,{BOS_BIND:'192.168.170.26',BOS_PORT:'443',NODE_EXTRA_CA_CERTS:cert})
+  function newPair(host){
+    const made=spawnSync('openssl',['req','-config',join(base,'runtime/localhost.cnf'),'-newkey','ec',
+      '-pkeyopt','ec_paramgen_curve:prime256v1','-pkeyopt','ec_param_enc:named_curve','-nodes','-x509','-days','2','-sha256','-subj','/CN='+host,
+      '-addext','subjectAltName=DNS:'+host,'-addext','extendedKeyUsage=serverAuth'],{env,cwd:dir,timeout:10000})
+    assert.equal(made.status,0)
+    try{
+      writeFileSync(key,createPrivateKey(made.stdout).export({format:'pem',type:'pkcs8'}),{mode:0o600})
+      writeFileSync(cert,new X509Certificate(made.stdout).toString(),{mode:0o600})
+    }finally{made.stdout.fill(0)}
+  }
+  function cmd(args,body,ok=true,settings=env){
+    const r=spawnSync(node,[launch,...args],{env:settings,cwd:dir,input:body?JSON.stringify(body):'',encoding:'utf8',timeout:30000})
+    assert.equal(r.status,ok?0:1,args[0]+' did not respect its preconditions')
+    assert.ok(![cred.password,'PRIVATE KEY'].some(word=>(r.stdout+r.stderr).includes(word)))
+    return r.stdout
+  }
+  async function visit(previous){
+    const {hostname}=new URL(env.BOS_ORIGIN)
+    const p=spawn(node,[launch,'start'],{env,cwd:dir,stdio:['ignore','pipe','pipe']})
+    const done=once(p,'exit')
+    try{
+      await new Promise((ok,fail)=>{
+        const id=setTimeout(()=>fail(Error('No web office ready signal')),14000)
+        p.stdout.on('data',d=>{if(d.includes('/crm')){clearTimeout(id);ok()}})
+        p.once('exit',()=>{clearTimeout(id);fail(Error('Unexpected server exit'))})
+      })
+      assert.deepEqual(JSON.parse(cmd(['connection'])),{version:1,origin:env.BOS_ORIGIN,pin:'public'})
+      if(isolated){
+        const info=JSON.parse(cmd(['check-web']))
+        assert.deepEqual(info,{origin:env.BOS_ORIGIN,listener:'lan',ready:true,work:302,app:200,codeMatches:true,anonymousCompany:401})
+        console.log('Isolated LAN • port 443, correct build, login required and client configuration available while running')
+      }
+      const call=(path,cookie,body,host=hostname)=>new Promise((ok,fail)=>{
+        const req=request({hostname:env.BOS_BIND,port:+env.BOS_PORT,servername:hostname,path,agent:false,ca:readFileSync(cert),
+          ecdhCurve:'X25519MLKEM768',method:body?'POST':'GET',headers:{host,origin:env.BOS_ORIGIN,
+          'content-type':'application/json',...cookie?{cookie}:{}}},res=>{
+          res.resume()
+          res.on('end',()=>ok({status:res.statusCode,location:res.headers.location,cookie:res.headers['set-cookie']?.[0]?.split(';')[0]}))
+        })
+        req.on('error',fail).setTimeout(6000,()=>req.destroy(Error('timeout')))
+        req.end(body?JSON.stringify(body):null)
+      })
+      assert.equal((await call('/_health')).status,200)
+      const entry=await call('/work')
+      assert.equal(entry.status,302)
+      assert.equal(entry.location,'/crm?view=space&mode=cloud&scene=orbit&desk=thread')
+      assert.equal((await call(entry.location)).status,200)
+      assert.equal((await call('/api/bos/company',previous)).status,401)
+      const signed=await call('/api/leadgen/auth/login',null,{login:cred.email,password:cred.password})
+      assert.equal(signed.status,200)
+      assert.ok(signed.cookie)
+      assert.equal((await call('/api/bos/company',signed.cookie)).status,200)
+      assert.ok((await call('/api/bos/company',signed.cookie,null,'wrong.example.org')).status>=400)
+      return signed.cookie
+    }finally{
+      if(p.exitCode===null)p.kill('SIGTERM')
+      await done
+    }
+  }
+  newPair('office.example.org')
+  cmd(['init'],{company:'TEST web only',...cred})
+  const one=JSON.parse(cmd(['doctor']))
+  assert.ok(one.integrity&&one.strictHybrid)
+  assert.equal(one.listener,isolated?'lan':'loopback')
+  assert.deepEqual(JSON.parse(cmd(['connection'])),{version:1,origin:env.BOS_ORIGIN,pin:'public'})
+  const cookie=await visit()
+  cmd(['recovery-key',env.BOS_RECOVERY_FILE])
+  cmd(['backup',backup])
+  cmd(['verify-backup',backup])
+  env.BOS_HOME=join(dir,'restored')
+  cmd(['restore',backup])
+  cmd(['doctor'],null,false,{...env,BOS_TLS_CERT_FILE:'',BOS_TLS_KEY_FILE:''})
+  assert.ok(JSON.parse(cmd(['doctor'])).integrity)
+  env.BOS_ORIGIN='https://restore.example.org'
+  cmd(['doctor'],null,false)
+  newPair('restore.example.org')
+  cmd(['configure'],{origin:env.BOS_ORIGIN})
+  const two=JSON.parse(cmd(['doctor']))
+  assert.equal(two.origin,env.BOS_ORIGIN)
+  assert.notEqual(two.certificateSHA256,one.certificateSHA256)
+  await visit(cookie)
 })

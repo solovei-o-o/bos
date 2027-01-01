@@ -6,6 +6,7 @@ import {ArrowDown,ArrowLeft,ArrowRight,ArrowUp,ChevronRight,Compass,Crosshair,Lo
 import {fraction,place,type Point} from '../../lib/orbit-layout'
 import {groupLabels,groups,type Page} from '../../lib/team-navigation'
 import {WorkspacePages} from './panel'
+import {serverSeat} from '../../lib/server-seat'
 import {type Stop} from '../../lib/orbit'
 import {ui} from '../i18n/interface'
 import {t} from './astra-text'
@@ -145,6 +146,11 @@ export function RoamingPilot({url,open,rtl,hidden}:Props){
     if(drag.current)preference({fixed:e.type==='pointerup'?locationFor(e,old.grab):old.last,folded:pos.folded})
   }
   function arrows(e:KeyboardEvent<HTMLButtonElement>){
+    if(serverSeat&&(e.key==='ContextMenu'||e.shiftKey&&e.key==='F10')){
+      e.preventDefault()
+      if(!menu)tap(true,e.currentTarget,true)
+      return
+    }
     if(!e.key.startsWith('Arrow')||active||!ref.current)return
     e.preventDefault()
     const delta=e.shiftKey?80:24,rect=viewport(),size=dimensions(ref.current)
@@ -155,10 +161,11 @@ export function RoamingPilot({url,open,rtl,hidden}:Props){
     if(e.key==='ArrowDown')p.y+=delta
     move(fraction(p,rect,size))
   }
-  function tap(keyboard:boolean,pet:HTMLButtonElement){
+  function tap(keyboard:boolean,pet:HTMLButtonElement,context=false){
     if(!keyboard&&drag.current){drag.current=false;return}
     if(folded){preference({...pos,folded:false});return}
     if(active){active.aim.element.scrollIntoView({block:'center',inline:'nearest'});return}
+    if(serverSeat&&!context&&!menu){jump('talk');return}
     if(!menu){
       const r=pet.getBoundingClientRect()
       anchor({x:r.left+r.width/2,y:r.top+r.height/2,perch:state.perch})
@@ -192,7 +199,7 @@ export function RoamingPilot({url,open,rtl,hidden}:Props){
   }
   const section=active?.trip.section&&pages.find(p=>p.id===active.trip.section)
   const text=active?(section?ui(section.name):active.trip.sectionTitle??names()[at(active.trip)]):data?.pilot.name
-  const hint=folded?t('orRestore'):active?t('orHere'):t('orPilotMenu')
+  const hint=folded?t('orRestore'):active?t('orHere'):serverSeat&&!menu?t('orChat'):t('orPilotMenu')
   const title=menu==='tools'?t('orDesk'):menu==='move'?t('orFly'):menu==='choose'?t('orFind'):text
   const current=active?.trip.index
   const pilot=data&&<div ref={ref} className="or-fly" hidden={hidden||intro} data-aim={!!active}
@@ -200,7 +207,13 @@ export function RoamingPilot({url,open,rtl,hidden}:Props){
     data-ready={!!state.ready} data-above={!!state.above} data-left={!!state.left} data-quiet={quiet}
     style={{transform:`translate3d(${state.x}px,${state.y}px,0)`}}>
     <button type="button" className="or-pet" aria-label={hint+' · '+data.pilot.name}
-      title={active||folded?hint:t('orDrag')} aria-expanded={panel}
+      title={active||folded?hint:serverSeat?hint+' · '+t('orPilotMenu')+' (⇧ F10) · '+t('orDrag'):t('orDrag')} aria-expanded={panel}
+      onContextMenu={e=>{
+        if(!serverSeat)return
+        e.preventDefault()
+        e.stopPropagation()
+        if(!menu)tap(true,e.currentTarget,true)
+      }}
       onClick={e=>tap(e.detail===0,e.currentTarget)} onPointerDown={down} onPointerMove={follow}
       onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish} onKeyDown={arrows}>
       {folded?<Sparkles size={17}/>:<Pilot pilot={data.pilot} badge={data.badge} level={data.progress.level}

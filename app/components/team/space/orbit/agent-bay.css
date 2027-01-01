@@ -1,0 +1,43 @@
+.cloud-world .orb-window[data-window=agents]{
+  width:min(984px,calc(100vw - 32px));--panel-height:clamp(210px,min(53vh,44vw),446px)
+}
+.orb-window .orb-lab[data-graphic=agents]{height:var(--panel-height);container-type:inline-size}
+.orb-lab [data-dock-client]{
+  gap:6px;max-width:22cqw;min-height:32px;padding:7px 12px;line-height:1;
+  font-size:clamp(12px,1.66cqw,15px);border-radius:24px
+}
+.orb-lab [data-dock-client] span{overflow:hidden;text-overflow:ellipsis}
+.orb-lab [data-dock-client] bdi{
+  display:grid;place-items:center;min-width:19px;height:19px;font-size:12px;background:#95fbe0;
+  color:#112234;border-radius:20px;font-variant-numeric:tabular-nums
+}
+.orb-foot.orb-agents{gap:13px;min-height:135px;padding:18px 26px 26px}
+.orb-agents .orb-agent-row,.orb-agents .orb-agent-grant{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;color:#cdd7ec
+}
+.orb-agent-row [data-session-total]{
+  display:flex;align-items:center;column-gap:13px;flex-wrap:wrap;row-gap:5px;flex:1
+}
+.orb-agent-row h2{color:#f3f5ff;letter-spacing:-.02em}
+.orb-agent-row [data-session-total] b{color:#91f5ca;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.orb-agent-row [data-session-total] b svg{width:17px}
+.orb-agent-row [data-agent-setup],.orb-agent-row .orb-agent-refresh{margin-inline-start:auto}
+.orb-window .orb-agent-refresh{color:#cdd7ec;border:1px solid var(--rim);border-radius:13px;min-width:36px}
+.orb-agent-refresh:hover{background:#d6e5ff16}
+.orb-agent-grant{border-top:1px solid var(--rim);padding-top:12px}
+.orb-agent-grant b{color:var(--tone)}
+.orb-agent-grant span:last-child{margin-inline-start:auto}
+@media(max-height:650px){
+  .cloud-world .orb-window[data-window=agents]{--panel-height:min(49vh,44vw)}
+  .orb-foot.orb-agents{padding:10px 18px 18px;gap:9px}
+}
+@media(max-width:710px){
+  .orb-lab [data-dock-client]{padding:6px;gap:3px}
+  .orb-foot.orb-agents{padding:12px}
+  .orb-agents .orb-agent-row{gap:8px;font-size:13px}
+  .orb-agents .orb-agent-row h2{font-size:19px}
+}
+@media(max-width:520px){
+  .orb-agent-row h2+span{display:none}
+  .orb-window .orb-lab[data-graphic=agents]{height:min(45vh,205px)}
+}

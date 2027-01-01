@@ -8,9 +8,15 @@ import worker,{publicPaths,version,download} from '../src/worker.mjs'
 
 test('The local portal build uses the same patched runtime floor as the office',()=>{
   const files=['package.json','package-lock.json'].map(path=>JSON.parse(readFileSync(new URL('../'+path,import.meta.url))))
+  const office=JSON.parse(readFileSync(new URL('../../engine/package.json',import.meta.url)))
+  // The R2 channel still publishes the independently notarized Mac release.
+  assert.equal(version,'8.0.0')
+  assert.equal(download,'/downloads/Workspace-bOS-'+version+'-macOS-arm64.dmg')
+  assert.equal(files[1].version,office.version)
   for(const pkg of [files[0],files[1].packages['']]){
     assert.equal(pkg.engines.node,'^24.24.0 || >=26.15.1')
-    assert.equal(pkg.version,version)
+    assert.equal(pkg.version,office.version)
+    assert.equal(pkg.engines.node,office.engines.node)
   }
 })
 

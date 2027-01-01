@@ -14,7 +14,7 @@ native_runtime
 cp ../macOS/{work-chat,paired,mirror}.mjs "$assets/"
 # In the application the installer sits beside the native helpers.
 sed "s|from '../plugins/app-server.mjs'|from './Plugins/app-server.mjs'|" ../macOS/codex-transport.mjs > "$assets/codex-transport.mjs"
-cp ../macOS/frontier-mcp.mjs "$assets/"
+node company-connector.mjs "$(cd "$assets" && pwd)/frontier-mcp.mjs"
 mkdir -p "$assets/Plugins"
 cp -R ../plugins/{app-server.mjs,guide.md,setup.mjs,marketplace} "$assets/Plugins/"
 cp src/demo.mjs "$workspace/mac/"

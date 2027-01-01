@@ -28,7 +28,19 @@ function exact(value:number){
 }
 
 export async function readGrowth(db:D1Database,a:ResolvedSiteActor,input:unknown={}){
-  requireGrowthRead(a);await a.validate(db);
+  requireGrowthRead(a);
+  return growth(db,a,input);
+}
+
+// Only the managed Worker supplies this seat after checking its signed roster.
+// Return the monetary projection, never the source catalog or plan documents.
+export async function assistantGrowth(db:D1Database,a:ResolvedSiteActor,seat:string|undefined,from:string,to:string){
+  if(!seat||seat!==a.membershipId||a.appRole!=='worker'||a.membershipRole!=='project_manager'||a.mobileGrant)
+    throw new RequestDenied(403,'growth_forbidden','Financial reporting access required.');
+  return (await growth(db,a,{from,to})).money;
+}
+async function growth(db:D1Database,a:ResolvedSiteActor,input:unknown){
+  await a.validate(db);
   const f=filters.parse(input),w=a.workspaceId;
   const lower=f.from+'T00:00:00.000Z',upper=day(Date.parse(f.to+'T00:00:00Z')+86400000)+'T00:00:00.000Z';
   const where=(alias:string)=>key(alias+'.project_id',f.projectId)+key(alias+'.source_id',f.sourceId);

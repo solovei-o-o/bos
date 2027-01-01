@@ -1,4 +1,5 @@
 'use client'
+import {officeMail} from '../../lib/server-seat'
 import {useEffect,useState,type ReactNode} from 'react'
 import {Activity,ArrowUpRight,Blocks,Bot,CalendarDays,ChartNoAxesCombined,Check,CircleUserRound,ClipboardList,Clock3,Inbox,KeyRound,Mail,MessagesSquare,PanelRightOpen,PhoneCall,Plug,Route,ShieldCheck,Sparkles,Wallet,Workflow,X,type LucideIcon} from 'lucide-react'
 import {clientName,entry,periods,type Area,type Control,type Activity as Item} from '../../lib/frontier'
@@ -40,22 +41,32 @@ function destination(d:Desk,i:Item){
 }
 type Project=Exclude<Area,'work'>
 function Flow({d,data,home,visit,updated,report}:{d:Desk;data:Control;home:RecordSource;visit:Visit;updated:()=>void;report:(area:Project)=>void}){
-  const w=text(),action=useAction(updated),phone=usePhoneDock()
-  async function choose(i:Item,decision:'opened'|'dismissed'){
-    const area=decision==='opened'&&i.action==='intake'&&i.area!=='work'&&data.areas.includes(i.area)?i.area:null
-    const href=!area&&decision==='opened'?destination(d,i):undefined
-    if(decision==='opened'&&!href&&!area)return
-    // A review belongs to the user's own dataset. Do not take the user to
-    // a similarly named project in a secondary CRM that was open earlier.
-    const here=location.href
-    const other=href&&i.area!=='work'&&(documentSource()??home)!==home
-    if(other&&(phone.busy||!canNavigate()))return
-    if(!await action.run(()=>send(entry,{action:'review',id:i.id,decision})))return
-    if(location.href!==here)return
-    if(area){report(area);return}
+  const phone=usePhoneDock()
+  return <AgentInbox data={data} updated={updated} resolve={i=>{
+    if(i.action==='intake'&&i.area!=='work'&&data.areas.includes(i.area)){
+      const area=i.area
+      return {open:()=>report(area)}
+    }
+    const href=destination(d,i)
     if(!href)return
-    if(other)location.assign(recordUrl(href,home))
-    else visit(href)
+    // A review belongs to the user's own dataset. A similarly named project
+    // in a secondary CRM must not silently become the destination.
+    const other=i.area!=='work'&&(documentSource()??home)!==home
+    return {ready:()=>!other||!phone.busy&&canNavigate(),
+      open:()=>{if(other)location.assign(recordUrl(href,home));else visit(href)}}
+  }}/>
+}
+type ReviewTarget={open:()=>void;ready?:()=>boolean}
+export function AgentInbox({data,updated,resolve,when}:{
+  data:Control;updated:()=>void;resolve:(i:Item)=>ReviewTarget|undefined;when?:(at:number)=>ReactNode
+}){
+  const w=text(),action=useAction(updated)
+  async function choose(i:Item,decision:'opened'|'dismissed'){
+    const target=decision==='opened'?resolve(i):undefined
+    if(decision==='opened'&&(!target||target.ready&&!target.ready()))return
+    const here=location.href
+    if(!await action.run(()=>send(entry,{action:'review',id:i.id,decision})))return
+    if(here===location.href)target?.open()
   }
   return <section className="bf-flow" aria-live="polite">
     {action.feedback}
@@ -67,11 +78,11 @@ function Flow({d,data,home,visit,updated,report}:{d:Desk;data:Control;home:Recor
         'כאן מוצגות פעולות הסוכנים ב־30 הימים האחרונים. שיחות פרטיות נשארות ביישום שלך.')}</p></div>}
     {data.events.map(i=>{
       const expired=i.at<data.at-86400000,review=i.action!=='read'&&!i.decision&&!expired
-      const target=i.action==='intake'?data.areas.includes(i.area):destination(d,i),Icon=i.action==='read'?ShieldCheck:i.action==='tasks'?ClipboardList:i.action==='callbacks'?PhoneCall:ChartNoAxesCombined
+      const target=review&&resolve(i),Icon=i.action==='read'?ShieldCheck:i.action==='tasks'?ClipboardList:i.action==='callbacks'?PhoneCall:ChartNoAxesCombined
       return <article className="bf-row" key={i.id} data-ready={review}>
         <span className="bf-mark"><Icon size={18}/></span>
         <div><small>{clientName[i.client]} · {nameOf(i.area)}</small>
-          <h3>{titleOf(i)}</h3><small>{timeline(i)} Kyiv</small>
+          <h3>{titleOf(i)}</h3><small>{when?when(i.at):timeline(i)+' Kyiv'}</small>
           {review?<div className="bf-actions">
             {target&&<button disabled={action.busy} className="ym-btn ym-primary" onClick={()=>choose(i,'opened')}>
               <PanelRightOpen size={15}/>{w('Відкрити','Открыть','Open','פתיחה')}</button>}
@@ -102,10 +113,10 @@ function Apps({d,visit,pick}:{d:Desk;visit:Visit;pick:(part:Part)=>void}){
     {name:'Codex · Claude Code',subtitle:w('Доступ на час сесії','Доступ на время сессии','Session access','גישה זמנית'),run:()=>pick('agents'),icon:Bot},
     {name:'bOS',subtitle:w('Задачі й спринти','Задачи и спринты','Tasks and sprints','משימות וספרינטים'),href:'/crm?view=plan',icon:ClipboardList},
     {name:w('Дзвінки','Звонки','Calls','שיחות'),subtitle:'bOS CRM',href:l.calls??l.callbacks,icon:PhoneCall},
-    {name:'Gmail',icon:Mail,href:l.mail,...google('mail')},
+    officeMail?{name:'bOS Mail',icon:Mail,href:'/crm?view=mail',subtitle:w('Пошта компанії','Почта компании','Company mail','דואר ארגוני')}:{name:'Gmail',icon:Mail,href:l.mail,...google('mail')},
     {name:'Google Docs',icon:ClipboardList,href:'/crm?view=docs',...google('docs')},
     {name:'Google Calendar',icon:CalendarDays,href:l.calendarSetup,...google('calendar')},
-    {name:'Google Admin',icon:CircleUserRound,href:l.directory,...google('directory')},
+    officeMail?{name:w('Поштові адреси','Почтовые адреса','Email addresses','כתובות דוא״ל'),icon:CircleUserRound,href:d.full?'/crm?view=mail&pane=addresses':undefined,subtitle:'bOS Mail'}:{name:'Google Admin',icon:CircleUserRound,href:l.directory,...google('directory')},
     {name:'Telegram',icon:MessagesSquare,href:d.frontierStatus?chatLink({telegram:true}):undefined,subtitle:w('Діалоги через бота','Чаты через бота','Bot conversations','שיחות דרך בוט')},
     {name:'Slack',icon:MessagesSquare,href:d.slack?chatLink({slack:true}):undefined,subtitle:w('Канали та гілки','Каналы и ветки','Channels and threads','ערוצים ושרשורים')},
     {name:'ClickUp',icon:Workflow,href:l.clickup?l.clickup+'&focus=clickup':undefined,subtitle:w('Переглянути списки','Просмотреть списки','Browse lists','צפייה ברשימות')},
@@ -116,7 +127,7 @@ function Apps({d,visit,pick}:{d:Desk;visit:Visit;pick:(part:Part)=>void}){
     {name:w('Інтеграції','Интеграции','Integrations','חיבורים'),icon:Plug,href:l.integrations,subtitle:'CRM · API'}
   ]
   return <div className="bf-grid">
-    {nativeGoogle&&<a className="bf-app" href="/app-google">
+    {nativeGoogle&&!officeMail&&<a className="bf-app" href="/app-google">
       <span className="bf-mark"><Mail size={19}/></span>
       <span><b>Google · ChatGPT</b><small>Gmail · Calendar · Drive <kbd dir="ltr">⌘8</kbd></small></span>
       <ArrowUpRight size={14}/></a>}
@@ -126,54 +137,65 @@ function Apps({d,visit,pick}:{d:Desk;visit:Visit;pick:(part:Part)=>void}){
       <span><b>{a.name}</b><small data-status={a.status}>{a.subtitle}</small></span>
       <ArrowUpRight size={14}/></button>)}</div>
 }
-function LinkAgent({data,visit,updated}:{data:Control;visit:Visit;updated:()=>void}){
+export function LinkAgent({data,visit,updated,client,dayOnly=false,receipt,when}:{
+  data:Control;visit:Visit;updated:()=>void;client?:keyof typeof clientName;dayOnly?:boolean
+  receipt?:(grant:Control['grants'][number])=>ReactNode;when?:(at:number)=>ReactNode
+}){
   const w=text(),action=useAction(updated)
-  const [code,codeInput]=useState(''),[selected,select]=useState<Area[]>([]),[minutes,time]=useState<number>(15)
+  const [code,codeInput]=useState(''),[selected,select]=useState<Area[]>([]),[minutes,time]=useState<number>(dayOnly?5:15)
   const [allowReview,review]=useState(false)
-  const match=/^BOS[12]\.(codex|claude|mcp)\.[\w-]{43}$/.exec(code)
+  const parsed=/^BOS[12]\.(codex|claude|openclaw|hermes|qwencode|mcp)\.[\w-]{43}$/.exec(code)
+  const match=parsed&&(!client||parsed[1]===client)?parsed:null
   const allow=async()=>{
-    if(!match||!selected.length)return
+    if(!match||!selected.length||selected.some(a=>!data.areas.includes(a)||dayOnly&&a!=='work')||dayOnly&&allowReview)return
     if(await action.run(()=>send(entry,{action:'allow',code,areas:selected,allowReview,minutes}),
       w('Доступ надано','Доступ предоставлен','Access granted','הגישה אושרה'))){codeInput('');select([]);review(false)}
   }
   return <div className="bf-agents">
     {action.feedback}
-    {data.grants.map(g=><article className="bf-row" key={g.id}>
+    {data.grants.filter(g=>!client||client===g.client).map(g=><article className="bf-row" key={g.id}>
       <span className="bf-mark"><Bot size={18}/></span><div>
-      <h3>{clientName[g.client]} · {w('до','до','until','עד')} {clockText(g.expires)} Kyiv</h3>
+      <h3>{clientName[g.client]} · {w('до','до','until','עד')} {when?when(g.expires):clockText(g.expires)+' Kyiv'}</h3>
       <small>{g.areas.map(nameOf).join(' · ')} · {g.uses}/90 · <bdi dir="ltr">{g.protocol==='BOS2'?'Ed25519 + ML-DSA-65':'BOS1 · Ed25519'}</bdi></small>
+      {receipt?.(g)}
       {g.allowReview&&<p>{w('Може запросити перевірку','Может запросить проверку','May request reviews','יכול לבקש בדיקה')}</p>}
       </div>
       <button className="ym-btn bf-revoke" disabled={action.busy} onClick={()=>void action.run(()=>send(entry,{action:'close',id:g.id}),
         w('Доступ відкликано','Доступ отозван','Access revoked','הגישה בוטלה'))}>
         {w('Відкликати','Отозвать','Revoke','ביטול')}</button>
     </article>)}
-    <div className="bf-intro"><h3><Sparkles size={17}/>bOS · ChatGPT</h3>
+    {!client&&<div className="bf-intro"><h3><Sparkles size={17}/>bOS · MCP</h3>
       <p>{w('Відкрий робочий чат, з’єднай свого агента й вибери, що саме йому показати. Дозвіл діє лише протягом обраного часу.',
         'Открой рабочий чат и выбери, что показать агенту на время сеанса.',
         'Open a work chat, pair your agent and choose which summaries it may read for this session.',
         'יש לפתוח שיחת עבודה ולבחור אילו סיכומים לשתף עם הסוכן ולכמה זמן.')}</p>
-    </div>
-    <section><h3>Codex · Claude Code <span className="bf-chip" dir="ltr">MCP</span></h3>
-      {data.ready?<><p>{w('На Mac у меню bOS додай свого агента. У його чаті попроси виконати bos_pair і встав свій код нижче.',
-        'На Mac в меню bOS добавь своего агента. В его чате попроси выполнить bos_pair и вставь свой код ниже.',
-        'Add your agent in the Mac bOS menu. Ask it to run bos_pair in a new session and paste your code below.',
-        'בתפריט bOS ב־Mac יש להוסיף סוכן, לבקש ממנו להריץ bos_pair בשיחה חדשה ולהדביק כאן את הקוד.')}</p>
+    </div>}
+    <section><h3>{client?w('Дозвіл на цей сеанс','Доступ на этот сеанс','Session permission','הרשאה למפגש זה'):'Codex · OpenClaw · Hermes · Qwen Code · Claude Code'} <span className="bf-chip" dir="ltr">MCP</span></h3>
+      {!data.areas.some(a=>!dayOnly||a==='work')?<p data-no-grant>{w('Немає доступних звітів. Перевірте склад офісу й свою роль.',
+        'Нет доступных отчётов. Проверьте состав офиса и свою роль.','No reports available. Check office setup and your role.',
+        'אין דוחות זמינים. בדקו את הרכב המשרד ואת התפקיד שלכם.')}</p>:data.ready?<>{!client&&<p>{w('Запусти bos_pair у своєму агенті. Не закриваючи його, введи код і вибери дозволи.',
+        'Запусти bos_pair в своём агенте. Не закрывая его, введи код и выбери разрешения.',
+        'Run bos_pair in your agent. Keep that session open, enter its code and choose permissions.',
+        'יש להריץ bos_pair בסוכן שלך, להשאיר את ההפעלה פתוחה, להזין את הקוד ולבחור הרשאות.')}</p>}
         <input aria-label={w('Код агента','Код агента','Agent code','קוד סוכן')} placeholder="BOS2.…" value={code} dir="ltr" autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck={false}
           maxLength={62} onChange={e=>codeInput(e.target.value.trim())}/>
         {match&&<small dir="ltr">{code.startsWith('BOS2.')?'Ed25519 + ML-DSA-65':'BOS1 · Ed25519'}</small>}
-        {code&&!match&&<p role="alert">{w('Встав повний код із bos_pair','Вставь полный код из bos_pair','Paste the complete bos_pair code','יש להדביק את הקוד המלא')}</p>}
-        {match&&<p className="bf-sensitive">{w('Надавай доступ лише коду, який особисто запросив на своєму Mac. Назву програми вказує сам агент.',
-          'Разрешай только тот код, который сам запросил на своём Mac. Название программы указывает сам агент.',
-          'Only accept a code you requested on your own Mac. The client name is self-reported.',
-          'יש לאשר רק קוד שביקשת בעצמך ב־Mac שלך. שם היישום נמסר על ידי הסוכן.')}</p>}
+        {code&&!match&&<p role="alert">{parsed&&client?w('Потрібен код від','Нужен код от','Use a code from','יש להשתמש בקוד של')+' '+clientName[client]:w('Встав повний код із bos_pair','Вставь полный код из bos_pair','Paste the complete bos_pair code','יש להדביק את הקוד המלא')}</p>}
+        {match&&<p className="bf-sensitive">{w('Підтверджуй лише код, який запросив особисто. Назву програми вказує сам агент.',
+          'Подтверждай только код, который запросил лично. Название программы указывает сам агент.',
+          'Only accept a code you requested yourself. The client name is self-reported.',
+          'יש לאשר רק קוד שביקשת בעצמך. שם היישום נמסר על ידי הסוכן.')}</p>}
         <fieldset><legend>{w('Які зведення можна прочитати','Какие сводки можно прочитать','Which summaries may it read?','אילו סיכומים ניתנים לקריאה?')}</legend>
-          <div className="bf-actions">{data.areas.map(a=>
+          <div className="bf-actions">{data.areas.filter(a=>!dayOnly||a==='work').map(a=>
             <button className="ym-btn" data-scope={a} aria-pressed={selected.includes(a)} key={a} onClick={()=>select(selected.includes(a)?selected.filter(c=>c!==a):[...selected,a])}>
               {selected.includes(a)&&<Check size={15}/>}{nameOf(a)}</button>)}</div>
         </fieldset>
+        {dayOnly?<p data-day-only>{w('Локальний режим показує тільки кількість твоїх завдань.',
+          'Локальный режим показывает только количество твоих задач.',
+          'This local session can read only your task counts.',
+          'מצב מקומי מציג רק כמה משימות יש לך.')}</p>:
         <label className="bf-check"><input type="checkbox" checked={allowReview} onChange={e=>review(e.target.checked)}/>
-          {w('Може надсилати мені запити на перевірку','Может отправлять мне запросы на проверку','Allow requests for my review','לאפשר לשלוח לי בקשות לבדיקה')}</label>
+          {w('Може надсилати мені запити на перевірку','Может отправлять мне запросы на проверку','Allow requests for my review','לאפשר לשלוח לי בקשות לבדיקה')}</label>}
         <div className="bf-actions"><Clock3 size={16}/>{periods.map(v=>
           <button className="ym-btn" key={v} aria-pressed={minutes===v} onClick={()=>time(v)}>{v} {w('хв','мин','min','דק׳')}</button>)}
           <button className="ym-btn ym-primary bf-grant" disabled={action.busy||!match||!selected.length} onClick={()=>void allow()}>

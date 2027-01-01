@@ -87,6 +87,14 @@ export async function query(ctx,kind,opts={}){
   }))
   return {list,more:rows.length>limit}
 }
+// Count open private requests independently of the visible history page.
+// The same scope as query('brief') is used even for an office owner.
+export async function waiting(ctx){
+  allow(ctx.p)
+  const row=await ctx.db.prepare("SELECT COUNT(*) AS n FROM bos_item WHERE kind='brief' AND active=1 AND scope=? AND seq<=?")
+    .bind(ctx.p.id,ctx.s.seq).first()
+  return row.n
+}
 export async function view(ctx){
   const {s,p}=ctx
   allow(p)
@@ -96,7 +104,8 @@ export async function view(ctx){
   ])
   const inv=p.role==='owner'?Object.fromEntries(roles.map(r=>[r,s.invites[r]?.until||0])):undefined
   return {seq:s.seq,me:visible(p),prefs:p.prefs||{},people:s.people.map(m=>({...visible(m),active:m.active})),invites:inv,
-    briefs:brief.list,events:events.list,hasArchive:history,more:{brief:brief.more,event:events.more}}
+    briefs:brief.list,waiting:brief.more?await waiting(ctx):brief.list.filter(q=>q.status==='open').length,
+    events:events.list,hasArchive:history,more:{brief:brief.more,event:events.more}}
 }
 // Only older installations can have correspondence in this store. Keep
 // the original room boundaries. Archive text is never part of a work summary.

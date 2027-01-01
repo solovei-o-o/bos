@@ -1,5 +1,7 @@
 # bOS
 
+For development, read [the agent guide](docs/AGENT-DEVELOPMENT.md). Use a separate source checkout and synthetic tenant. For a company installation, follow [the server guide](engine/instructions/local-company.md) and keep the signed distribution read-only.
+
 bOS дає людям і їхнім помічникам одне вікно для спільної роботи. Базова одиниця, або «атом» за задумом Олександра Солов’я, — людина і її ШІ. Клієнт, фахівець, керівник та власник зберігають окремі повноваження навіть у спільній розмові.
 
 - Починайте з результату для людини. Покажіть те, що змінилося, в тому ж діалозі. Підтримуйте рух від пояснення й варіантів через підтвердження до виконання, перевірки та відгуку.

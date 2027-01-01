@@ -8,10 +8,10 @@ Run from `engine` on a private build machine with Node 24.24.0, npm and OpenSSL.
 npm ci --ignore-scripts --no-audit --no-fund
 node pack.mjs
 node --test --test-concurrency=1 test/*.test.mjs test/cli.e2e.mjs test/desktop-service.e2e.mjs
-BOS_TEST_DISTRIBUTION="$PWD/node_modules/release/Workspace-bOS-8.0.0" node --test test/cli.e2e.mjs
+BOS_TEST_DISTRIBUTION="$PWD/node_modules/release/Workspace-bOS-10.4.0" node --test test/cli.e2e.mjs
 node --test --test-concurrency=1 test/passkey.e2e.mjs test/voice.e2e.mjs
 for BOS_BROWSER in webkit chromium; do
-  BOS_BROWSER="$BOS_BROWSER" node --test --test-concurrency=1 test/{lab,tour,agenda,desktop,access,atoms,connections,dispatch,service,suite,terminal,viewport,team-conversation,booking,spatial,templates,studio,composer,together,style,waiting,browse,care,contact,scenes,showcase,playback,locker}.e2e.mjs test/live.e2e.mjs
+  BOS_BROWSER="$BOS_BROWSER" node --test --test-concurrency=1 test/{lab,tour,agenda,desktop,desktop-flows,access,atoms,connections,dispatch,service,suite,terminal,viewport,team-conversation,booking,spatial,templates,studio,composer,together,style,waiting,browse,care,contact,scenes,showcase,playback,locker}.e2e.mjs test/live.e2e.mjs
 done
 ```
 
@@ -102,3 +102,13 @@ grep 'BOS LINUX PASS' run.log
 ```
 
 The guest exercises the exact distributor tarball under UID 1000 with the Compose environment, Docker entry point and health probe. The image layer checks do not exercise the Docker daemon. On the target host also run the Compose validation, build, startup and recovery checks in [the deployment runbook](../DEPLOY-WITH-AGENT.md).
+
+## Office packages and external connectors
+
+`node --test test/market-{install,services}.test.mjs test/market-cli.e2e.mjs ../site/cloud/collection.test.mjs ../site/install/test/links.test.mjs` checks the catalog and server with synthetic fixtures. For browser tests use the documented Chromium and WebKit setup with `test/market.e2e.mjs`, `test/market-isolated.e2e.mjs` and `../site/install/test/packages.e2e.mjs`.
+
+To rehearse a real provider on the build Mac, verify an official [Gitea binary](https://docs.gitea.com/installation/install-from-binary/) against its upstream release digest and set `BOS_TEST_GITEA` to its absolute path and `BOS_TEST_GITEA_SHA256` to that expected digest. Run `node --test test/market-gitea.mjs`. Version 29.0.0 was used for this release. The rehearsal uses a temporary empty home, synthetic private repository, two differently scoped tokens and a local HTTPS listener. The test transport maps only that service to loopback with an ephemeral certificate. Production transport settings are unchanged. No installed account, real provider credentials or external repository are used.
+
+## Compose and Kubernetes image check
+
+On a disposable Linux Docker host with the pinned Node base image available, set `BOS_LAB_DISPOSABLE=yes`, `BOS_RELEASE_PIN` and `BOS_ARCHIVE_SHA256` from the reviewed build. Export all three. From the repository root run `bash engine/test/enterprise/compose-lab.sh /absolute/path/to/the-server.tar.gz`. The test extracts the signed payload with a private umask and runs its real entrypoint under two unprivileged user IDs without mounting any secrets or publishing ports. A mismatched fingerprint must be refused. The untagged image stays in the test daemon cache. Test the Compose health check, TLS, a test company and recovery separately as described in the deployment guide.

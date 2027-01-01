@@ -1,3 +1,4 @@
+import {nativeRooms,pinnedRoom} from '../../lib/orbit-rooms.ts'
 import {savePrivate} from './private-records.ts'
 import {commandName,createRequest} from '../../lib/prepared.ts'
 import {assistantLog} from './assistant-log.ts'
@@ -15,7 +16,7 @@ import {privateSummary} from './daily.ts'
 import {briefing} from './briefing.ts'
 import {current,direct,pending,shifted,showDirection} from './directions.ts'
 import {converse,guideSteps,modelFor,validDay} from './coach.ts'
-import {notebook,personalKey,privateRow,workbench} from './expedition.ts'
+import {notebook,personalKey,privateRow,workbench,milestones} from './expedition.ts'
 
 const common={nonce:z.uuid(),revision:z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),lang:z.enum(languages)}
 export const command=z.discriminatedUnion('action',[
@@ -38,25 +39,31 @@ async function snapshot(t:Team){
   const [work,pet]=await Promise.all([workbench(t,book.goal?.ids??[]),companion(new Request('https://astra.invalid'),t)])
   return {book,revision,work,pet}
 }
+function growth(t:Team,book:Notebook,work:Pick<Snapshot['work'],'day'|'evidence'>,lang:Language){
+  return {
+    member:t.key,skills:talentCards(lang,work.evidence,book.talents),
+    quest:expedition(lang,who(t),work.day,work.evidence,book)
+  }
+}
 async function response(t:Team,env:TeamEnv,s:Snapshot,lang:Language){
   const {book,revision,work,pet}=s
   const {missing,done,next,finished,blocked,needsSync}=current(book,work)
   const goal=book.goal
-  const cards=talentCards(lang,work.evidence,book.talents)
+  const progress=growth(t,book,work,lang),cards=progress.skills
   const openSlots=missing?[]:work.bookings.filter(row=>work.tasks.some(j=>j.id===row.job&&j.status!=='done'))
   const slot=openSlots.find(row=>row.ends>now())??openSlots[0]
   const booking=slot?{id:slot.id,day:kyivDay(new Date(slot.starts)),label:describeSlot(slot)}:null
   const canSchedule=!booking&&!!goal&&!missing&&!finished&&!blocked&&!goal.paused&&['pace','focus'].every(id=>cards.some(a=>a.id===id&&a.active))
-  const [history,board]=await Promise.all([assistantLog(t,book,lang),homeLayout(t,book)])
+  const [history,board]=await Promise.all([assistantLog(t,book,lang),homeLayout(t,book,env)])
   const latest=history.messages.findLast(item=>item.who==='me')
   const currentRequest=book.thread.findLast(item=>item.who==='me')
   const request=latest&&currentRequest&&latest.time===currentRequest.time&&latest.text===currentRequest.text?pending(s):undefined,kind=request?.kind
   const instruction=request?.kind==='department'?await department(t,work,lang,request,env):kind==='briefing'?await briefing(t,work,lang):
     kind==='review'?{kind:'locate' as const,spot:'next' as const,job:null,lines:await privateSummary(t,lang),
       label:words(lang)('Покажи наступний крок','Покажи следующий шаг','Show my next step','הראה לי את הצעד הבא')}:request?showDirection(s,lang):null
-  return {revision,board,language:lang,position:t.position,member:t.key,name:t.name,department:t.department,role:t.actor.appRole,
+  return {revision,board,language:lang,position:t.position,name:t.name,department:t.department,role:t.actor.appRole,
     engine:modelFor(env),pet,day:work.day,evidence:work.evidence,total:work.total,tasks:work.tasks,
-    skills:cards,quest:expedition(lang,who(t),work.day,work.evidence,book),...history,log:book.log,
+    ...progress,...history,log:book.log,
     instruction,draft:book.proposal,goal:goal?{...goal,canSchedule,booking,missing,done,next:next?.id??null,finished,blocked}:null,
     needsSync,canPlan:work.hasRoot}
 }
@@ -150,7 +157,7 @@ class Transaction{
       WHERE ${privateRow} AND revision=? AND focus=? AND ${this.allowed}`)
       .bind(this.at,...personalKey(this.t),pet.revision,pet.focus.task,...this.token))
   }
-  async save(c:JourneyCommand,hash:string){
+  async save(c:JourneyCommand|OrbitStep,hash:string){
     const {workspace,db,fence}=this.t
     const {book,revision}=this.state
     const key=personalKey(this.t)
@@ -340,10 +347,73 @@ async function prior(t:Team,nonce:string,hash:string){
   if(hit&&hit.digest!==hash)throw conflict()
   return !!hit
 }
-export async function journey(t:Team,env:TeamEnv,c:z.output<typeof command>|Language){
-  if(typeof c==='string')return response(t,env,await snapshot(t),c)
+// Orientation is a private bookmark, not an accepted work policy or a
+// completed task. Reuse the per-member fence, encrypted notebook and nonce
+// ledger without going through the conversational planner or awarding XP.
+const landing={nonce:common.nonce,revision:common.revision}
+export const orbitCommand=z.discriminatedUnion('action',[
+  z.object({...landing,action:z.literal('orbit'),step:z.number().int().min(0).max(5),quiet:z.boolean()}).strict(),
+  z.object({...landing,action:z.literal('orbit-link'),fingerprint:z.string().regex(/^[0-9a-f]{64}$/),
+    room:z.enum(nativeRooms).nullable()}).strict()
+])
+type OrbitStep=z.output<typeof orbitCommand>
+export async function orientation(t:Team,c?:OrbitStep){
+  if(c?.action==='orbit-link'&&!t.owner)throw forbidden()
+  const seat=t.actor.appRole+'/'+t.position
+  async function position(){
+    const {book,revision}=await notebook(t)
+    const guide=book.orbit?.seat===seat?book.orbit:undefined
+    return {revision,step:guide?.step??0,quiet:guide?.quiet??false,...(t.owner?{anchors:guide?.anchors??{}}:{})}
+  }
+  if(!c)return position()
   const hash=sha(JSON.stringify(c))
-  const read=async()=>response(t,env,await snapshot(t),c.lang)
+  if(await prior(t,c.nonce,hash))return position()
+  const state=await snapshot(t)
+  if(state.revision!==c.revision){
+    if(await prior(t,c.nonce,hash))return position()
+    throw conflict()
+  }
+  const guide=state.book.orbit?.seat===seat?state.book.orbit:{seat,step:0,quiet:false}
+  if(c.action==='orbit'){
+    guide.step=Math.max(guide.step,c.step)
+    guide.quiet=c.quiet||guide.step===5
+  }else{
+    // At most one native thread per room and one room per thread.
+    // The fingerprint is distinct from the key used to read phase events.
+    const links={...guide.anchors}
+    const old=pinnedRoom(links,c.fingerprint)
+    if(old)delete links[old]
+    if(c.room)links[c.room]=c.fingerprint
+    guide.anchors=links
+  }
+  state.book.orbit=guide
+  if(!await new Transaction(t,state).save(c,hash)&&!await prior(t,c.nonce,hash))throw conflict()
+  return position()
+}
+
+type Command=z.output<typeof command>
+const forMastery=(c:Command)=>c.action==='toggle'||c.action==='claim'||c.action==='equip'
+
+export async function mastery(t:Team,env:TeamEnv,c:Command|Language){
+  if(typeof c!=='string'&&!forMastery(c))throw invalid()
+  const lang=typeof c==='string'?c:c.lang
+  const read=async()=>{
+    const [{book,revision},work]=await Promise.all([notebook(t),milestones(t)])
+    return {...growth(t,book,work,lang),revision,pet:work.pet}
+  }
+  return typeof c==='string'?read():changeJourney(t,env,c,read)
+}
+export type MasteryView=Awaited<ReturnType<typeof mastery>>
+
+export async function journey(t:Team,env:TeamEnv,c:Command|Language){
+  if(typeof c==='string')return response(t,env,await snapshot(t),c)
+  return changeJourney(t,env,c,async state=>response(t,env,state??await snapshot(t),c.lang))
+}
+
+// The response projection does not change validation, task credit, nonce
+// replay or membership checks. Both screens use the same command transaction.
+async function changeJourney<R>(t:Team,env:TeamEnv,c:Command,read:(state?:Snapshot)=>Promise<R>){
+  const hash=sha(JSON.stringify(c))
   if(await prior(t,c.nonce,hash))return read()
   const state=await snapshot(t)
   if(c.revision!==state.revision){
@@ -371,7 +441,7 @@ export async function journey(t:Team,env:TeamEnv,c:z.output<typeof command>|Lang
     case 'dashboard':{
       if(c.homeView===null)delete book.homeView
       else if(c.homeView)book.homeView=c.homeView
-      const layout=await homeLayout(t,book)
+      const layout=await homeLayout(t,book,env)
       if(c.homeView&&!layout.work)throw forbidden()
       if(c.widgets){
         if(c.widgets.length!==new Set(c.widgets).size)throw invalid()
@@ -383,7 +453,7 @@ export async function journey(t:Team,env:TeamEnv,c:z.output<typeof command>|Lang
     case 'forget':book.clearedAt=tx.at;book.proposal=null;book.thread=[];book.asking=false;break
     case 'dismiss':book.proposal=null;book.asking=false;break
     case 'accept':createPlan(tx,c,c.automatic,c.lang);break
-    case 'sync':if(!advance(tx))return response(t,env,state,c.lang);break
+    case 'sync':if(!advance(tx))return read(state);break
     case 'toggle':setTalent(tx,c.talent,c.enabled);break
     case 'apply':{
       perform(tx)
@@ -425,7 +495,7 @@ export async function journey(t:Team,env:TeamEnv,c:z.output<typeof command>|Lang
       event(book,'released')
       break
   }
-  if(c.action!=='talk'&&c.action!=='sync'&&c.action!=='dashboard'){delete book.instruction;delete book.awaitingDate;delete book.datePrompt}
+  if(!forMastery(c)&&c.action!=='talk'&&c.action!=='sync'&&c.action!=='dashboard'){delete book.instruction;delete book.awaitingDate;delete book.datePrompt}
   if(kyivDay()!==work.day)throw conflict()
   if(!await tx.save(c,hash)&&!await prior(t,c.nonce,hash))throw conflict()
   return read()

@@ -242,7 +242,7 @@ export default function Space(props:Props&{live?:string}){
     </header>
     {props.codex&&<Signal source={track} area={panel?ui(panel.name):here.name} task={crew.next?.status} showTasks={()=>go('plan')} busy={responding}/>}
     <Presence state={crew} open={open} talk={talk} shrink={()=>expand(false)}>
-      <Mission pages={pages} stops={stops} alerts={signals} read={props.readAlert} api={api} ready={status} busy={thinking||acting}
+      <Mission pages={pages} stops={stops} alerts={signals} read={props.readAlert} api={api} ready={status} busy={thinking||acting} pulse={pulse}
         levelUp={()=>open('/crm?view=profile&pane=tree')} selected={current} collapse={()=>expand(false)}
         route={i=>{pick(i);api.current?.select(i);control('guide')}}/>
     </Presence>
@@ -263,7 +263,7 @@ export default function Space(props:Props&{live?:string}){
           {status==='opening'&&<div className="b3-loader" role="status"><Rotate3D/>{ui('Завантаження…')}</div>}
           {stops.map((s,i)=><button type="button" key={i} data-seat={i} data-beacon={seats[i]||undefined} data-dest={s.id} {...shortcuts('place-'+s.id,s.name)} style={colour(i)}
             onClick={()=>activate(i)} title={s.name} aria-label={s.name} aria-pressed={i===current}>
-            <s.icon/><span>{s.name}</span>{!!s.count&&<b>{s.count>99?'99+':s.count}</b>}
+            <s.icon/><span>{s.name}</span>{!!s.count&&<b>{s.count}</b>}
           </button>)}
         </div>
       </div>

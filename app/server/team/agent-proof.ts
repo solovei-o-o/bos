@@ -7,7 +7,7 @@ import {z} from 'zod'
 import {fixedBytes as bytes} from '../../lib/fixed-bytes.ts'
 import type {Client} from '../../lib/frontier.ts'
 
-export const pairCode=/^BOS[12]\.(codex|claude|mcp)\.([A-Za-z0-9_-]{43})$/
+export const pairCode=/^BOS[12]\.(codex|claude|openclaw|hermes|qwencode|mcp)\.([A-Za-z0-9_-]{43})$/
 export const agentProof=z.object({
   ed:z.string().length(43),ml:z.string().length(2632),signature:z.string().length(4412)
 }).strict()

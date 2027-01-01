@@ -1,7 +1,10 @@
 import {createSubmission} from '../lib/submission.ts'
 
 export const company=document.querySelector('meta[name=application-name]').content
-export const rolePath={dot:'/dot',tasks:'/tasks',chat:'/chat',costs:'/finance',space:'/space',team:'/team',settings:'/settings'}
+const officeSeat=document.documentElement?.dataset?.bosSeat==='office'
+export const rolePath={dot:officeSeat?'/crm?view=dot':'/dot',tasks:'/tasks',chat:'/chat',costs:'/finance',space:'/space',team:officeSeat?'/crm?view=workspace-team':'/team',settings:'/settings'}
+export const seatRoute=()=>officeSeat?(new URLSearchParams(location.search).get('view')==='workspace-team'?'team':'dot'):
+  Object.keys(rolePath).find(k=>rolePath[k]===location.pathname)
 export const language=()=>{const l=(navigator.language||'uk').split('-')[0];return ['uk','ru','he','en'].includes(l)?l:'uk'}
 export function lang(l){
   document.documentElement.lang=l

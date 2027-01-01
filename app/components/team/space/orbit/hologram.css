@@ -1,0 +1,64 @@
+/* A cutaway in the dialog reveals the same WebGL drawing surface.
+   Actual measured viewport and hit targets share CSS pixels. */
+.cloud-world .orb-window:has(.orb-lab){
+  width:min(820px,calc(100vw - 32px));background:transparent;backdrop-filter:none;
+  box-shadow:0 36px 135px #010817d0;animation:none!important;overflow:clip;
+  max-height:calc(100dvh - 26px)
+}
+.cloud-world .orb-window:has(.orb-lab)::backdrop{background:#050a200f;backdrop-filter:none}
+.cloud-world .orb-window:has(.orb-lab)>:not(.orb-lab){
+  background:linear-gradient(117deg,#18213b,#151932 61%,#161d3c);
+  position:relative;z-index:2
+}
+.cloud-world .orb-window:has(.orb-lab) .orb-head{height:59px}
+.cloud-world:has(.orb-lab)>.cw-scene> :not(canvas),.cloud-world:has(.orb-lab)>:not(.cw-scene,.orb-window){opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+.cloud-world .orb-window:has(.orb-lab){box-shadow:0 0 0 120vmax #0106199c,0 20px 72px #02061cd9}
+.cloud-world:has(.orb-lab)::after,.cloud-world:has(.orb-lab)>.cw-scene::after{display:none!important}
+.orb-perspective{display:flex;align-items:center;padding:3px;border-radius:14px;background:#090e22ad;border:1px solid #b1b8ff29}
+.cloud-world .orb-perspective button{min-width:34px;width:34px;min-height:28px;height:28px;border-radius:10px;padding:3px;color:#acb9d1}
+.cloud-world .orb-perspective button[aria-pressed=true]{color:#e6e5ff;background:#8175cc55}
+.orb-lab{position:relative;isolation:isolate;width:100%;height:clamp(170px,min(46vh,57vw),455px);overflow:clip}
+.orb-lab [data-orb-point]{
+  position:absolute;top:0;left:0;white-space:nowrap;touch-action:manipulation;
+  box-shadow:0 4px 12px #07072766;
+  background:#10182eee;border:1px solid color-mix(in srgb,var(--tone) 42%,transparent);
+  color:#e7eeff;line-height:1;letter-spacing:-.01em;font-size:15px;
+  min-height:34px;border-radius:15px;font-weight:650;font-variant-numeric:tabular-nums
+}
+.orb-lab [data-orb-point]:hover,.orb-lab [data-orb-point][aria-pressed=true]{
+  background:#18253f;border-color:var(--tone);color:var(--tone);
+  box-shadow:0 0 22px color-mix(in srgb,var(--tone) 28%,transparent),0 4px 10px #0707277a
+}
+.orb-window .orb-foot{padding:18px 22px;display:grid;gap:12px;border-top:1px solid var(--rim);overflow:auto;overscroll-behavior:contain}
+.orb-window:has(.orb-lab)[open]{display:flex;flex-direction:column}
+.orb-window:has(.orb-lab)>*{flex:none}
+.orb-window:has(.orb-lab)>.orb-foot{flex:1 1 auto;min-height:90px;background:linear-gradient(126deg,#192341,#101531)}
+.orb-line{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.orb-line bdi{flex-shrink:0;font-variant-numeric:tabular-nums}
+.cloud-world .orb-line h2{font-size:20px;line-height:1.26}
+@media(max-height:600px){
+ .orb-lab{height:clamp(132px,35dvh,230px)}
+ .orb-window .orb-foot{padding:11px 16px;gap:7px}
+}
+@media(max-width:500px){
+ .cloud-world .orb-window:has(.orb-lab){width:calc(100vw - 14px)}
+ .orb-head{gap:7px}.orb-head>svg{display:none}
+ .orb-perspective button{width:30px}
+ .orb-lab [data-orb-point]{font-size:13px;padding:4px 7px;min-width:29px;min-height:28px}
+}
+
+.orb-lab{cursor:grab;touch-action:pan-y;user-select:none}
+.orb-lab[data-drag=turn]{cursor:grabbing}
+.orb-lab[data-drag=select]{cursor:pointer}
+.orb-lab button{cursor:pointer}
+
+.orb-lab button.orb-chart-assistant{
+  position:absolute;visibility:hidden;left:0;top:0;z-index:1;cursor:pointer;min-height:0;
+  border-radius:50%;border:1px solid transparent;background:none;
+  padding:0;box-shadow:none;transition:none;touch-action:manipulation
+}
+.orb-lab button.orb-chart-assistant[data-ready]:enabled{visibility:visible}
+.orb-lab button.orb-chart-assistant[data-ready]:is(:focus-visible,:hover){
+  background:#cbdeff10;border-color:#96ebff8c;outline:1px solid #b1dbff36;outline-offset:3px;
+  box-shadow:0 0 16px #588dff60
+}

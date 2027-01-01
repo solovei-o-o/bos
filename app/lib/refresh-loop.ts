@@ -17,8 +17,8 @@ type Read=(signal:AbortSignal)=>Promise<unknown>
 // Each background tick waits for the prior read to finish. Focus and visibility
 // are passive hints. Only an explicit invalidation can queue a trailing read.
 export function watchReads(read:Read,interval:number|(()=>number),options:Options={}){
-  let stopped=false,suspended=false,queued=false,timer:number|undefined,active:AbortController|undefined
-  const paused=()=>suspended||(!options.background&&document.hidden)
+  let stopped=false,suspended=false,signingOut=false,queued=false,timer:number|undefined,active:AbortController|undefined
+  const paused=()=>suspended||signingOut||(!options.background&&document.hidden)
   function schedule(ms:number){
     window.clearTimeout(timer)
     if(!stopped&&!paused())timer=window.setTimeout(run,ms)
@@ -65,6 +65,10 @@ export function watchReads(read:Read,interval:number|(()=>number),options:Option
   // Page-cache restoration does not always produce visibilitychange.
   // Ignore the initial pageshow: the mount already started its read.
   const off=[
+    // The final write can wake a long-poll just as logout revokes the
+    // session. Stop all synthetic reads first. A failed logout reopens them.
+    listen('ym:logout',()=>{signingOut=true;pause()}),
+    listen('ym:logout-cancelled',()=>{signingOut=false;wake()}),
     listen('visibilitychange',wake),
     listen('pagehide',()=>{suspended=true;wake()}),
     listen('pageshow',()=>{if(suspended){suspended=false;wake()}}),

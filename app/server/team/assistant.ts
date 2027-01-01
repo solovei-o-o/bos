@@ -20,7 +20,7 @@ import {assignmentReference,knownIntent} from '../core-chat-facts.ts'
 import {RequestDenied} from '../identity.ts'
 import type {DecisionEnvironment} from '../owner-decisions.ts'
 import {context,forbidden,json,input,invalid,type TeamEnv} from './access.ts'
-import {command,journey} from './journey.ts'
+import {command,journey,mastery,orbitCommand,orientation} from './journey.ts'
 
 // One authenticated edge. The earlier endpoints are wire adapters for
 // installed builds and receipts, never alternative assistants or identities.
@@ -32,6 +32,7 @@ export async function handleAssistant(req:Request,db:D1Database,actor:ResolvedSi
   const url=new URL(req.url)
   const action=url.pathname==='/api/core/chat'?'record':url.pathname==='/api/core/chat/balance'?'balance':
     url.pathname===assistantPath?url.searchParams.get('operation')??'conversation':'conversation'
+  const operationsCount=url.searchParams.getAll('operation').length
   url.searchParams.delete('operation')
   try{
     if(action==='balance'){
@@ -51,8 +52,24 @@ export async function handleAssistant(req:Request,db:D1Database,actor:ResolvedSi
       if(req.method!=='POST')throw new RequestDenied(405,'core_method','Use POST.')
       return json(await cancelMyAiosJob(db,actor,await req.json()))
     }
-    if(!['conversation','history','leads','tools','studio','autopilot','usage','owner','context','work'].includes(action))throw invalid()
+    if(!['conversation','history','leads','tools','studio','autopilot','usage','owner','context','work','orbit','mastery'].includes(action))throw invalid()
     const team=await context(db,actor,env)
+    if(action==='mastery'){
+      if(operationsCount!==1)throw invalid()
+      if(req.method==='GET'){
+        if([...url.searchParams.keys()].some(field=>field!=='lang')||url.searchParams.getAll('lang').length>1)throw invalid()
+      }else if(req.method!=='POST'||url.search)throw invalid()
+      const c=req.method==='GET'?z.enum(languages).parse(url.searchParams.get('lang')??'uk'):await input(req,command)
+      const result=await mastery(team,env,c)
+      await team.validate()
+      return json(result)
+    }
+    if(action==='orbit'){
+      if(url.search||!['GET','POST'].includes(req.method))throw invalid()
+      const progress=await orientation(team,req.method==='POST'?await input(req,orbitCommand):undefined)
+      await team.validate()
+      return json(progress)
+    }
     if(action==='work'){
       const result=await operations(req,url,team,env)
       await team.validate()

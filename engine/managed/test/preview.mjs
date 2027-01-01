@@ -5,13 +5,13 @@ import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {serveRequests} from '../../runtime/http-lifecycle.mjs'
 import {pages} from '../../edge/build.mjs'
-import {fixture} from '../../edge/test/harness.mjs'
+import {credentials,fixture} from '../../edge/test/harness.mjs'
 import {once} from 'node:events'
 import {compile} from '../../../tools/managed.mjs'
 import {host,fake} from './harness.mjs'
 // Tests run over isolated loopback ports, without the Sites auth layer. There
 // is no impersonation route, development origin or client-selected identity.
-export async function preview({seed=false,assign=false,enter=false,port=0}={}){
+export async function preview({seed=false,assign=false,enter=false,port=0,central=false,dot=false,outboundService}={}){
  const dir=mkdtempSync(join(tmpdir(),'bos-office-'))
  const urls={},servers=[]
  let box,closing
@@ -26,8 +26,18 @@ export async function preview({seed=false,assign=false,enter=false,port=0}={}){
  }
  const dispose=()=>closing??=close()
  try{
-  pages(dir)
-  box=await fixture({assets:join(dir,'files'),client:(await compile()).assets})
+  await pages(dir,dot)
+  const inbox=central?{
+    serviceBindings:{AIO_DESTINATION_0:{name:'hub',entrypoint:'DestinationStatus'}},
+    services:[{name:'hub',compatibilityDate:'2026-12-18',modules:[{type:'ESModule',path:'mock.mjs',contents:`
+      import {WorkerEntrypoint} from 'cloudflare:workers'
+      export class DestinationStatus extends WorkerEntrypoint {
+        read(){return {company:'Studio',label:'Studio',mode:'central',destinationId:'002',language:'auto',campaign:null,totals:{received:0,lastReceived:null}}}
+      }
+      export default {fetch(){return new Response(null,{status:404})}}` }]}]
+  }:{}
+  box=await fixture({outboundService,bindings:dot?{...credentials(),BOS_DOT_OFFICE:'fixture'}:credentials(),assets:join(dir,'files'),client:(await compile()).assets,...inbox})
+  if(central||dot)await box.pin()
   const handler=box.worker
   if(seed||assign||enter)await box.act('owner','enroll')
   if(seed||assign){

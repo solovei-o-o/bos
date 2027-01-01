@@ -11,7 +11,7 @@ import {Reports,Budgets,Journal} from './Reports'
 import Liquidity from './Liquidity'
 import './ledger.css'
 
-export default function Ledger(){
+export default function Ledger({delegated=false}:{delegated?:boolean}){
   const {locale}=useI18n(),t=words(locale)
   const options=new URL(location.href).searchParams
   const [currency,switchCurrency]=useState(()=>currencies.find(c=>options.get('currency')===c)??'USD')
@@ -25,7 +25,7 @@ export default function Ledger(){
   const custom=periodView&&period==='range'
   const from=custom?startDay:periodView&&period==='month'?now.slice(0,7)+'-01':day(1-(Number(period)||30))
   const to=custom?endDay:now,valid=!!from&&!!to&&from<=to&&to<=now
-  const query=useLoad<Book>(valid?endpoint+'?'+new URLSearchParams({currency,from,to,page:String(page),month,...section==='reports'?{interval}:{}}):null,25000)
+  const query=useLoad<Book>(valid?(delegated?endpoint+'-work':endpoint)+'?'+new URLSearchParams({currency,from,to,page:String(page),month,...section==='reports'?{interval}:{}}):null,25000)
   const d=query.data,f=printer(locale,currency),date=stamp(locale),labels=kinds(t)
   const start=(v:Draft)=>{notice('');edit(v)}
   const props:Props|undefined=d?{d,t,f,date,start}:undefined

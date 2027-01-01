@@ -1,15 +1,35 @@
 import {useEffect,useState} from 'react'
 import {roles,handlesTraffic} from '../../engine/managed/seats.mjs'
-import {ClipboardCheck,Settings,Plus,Link2,RotateCw,ShieldCheck,Search,X,Wallet,ListChecks,CalendarDays,ShieldAlert,LogOut,CircleHelp,Boxes,ExternalLink,Check} from 'lucide-react'
+import {Activity,ClipboardCheck,Settings,Plus,Link2,RotateCw,ShieldCheck,Search,X,Wallet,ListChecks,CalendarDays,ShieldAlert,LogOut,CircleHelp,Boxes,ExternalLink,Check} from 'lucide-react'
 import {useDesk,IconButton,Sheet,Send,Field,Toggle,Timeline,person,logos,external,fmt,Avatar,Face,today,day,Row,sum} from './shared'
 import {api,company} from './client.mjs'
 import {dotURL} from './conversation'
 import {edition,levelFor} from '../lib/astra'
+import {useWorkPulse} from '../lib/work-pulse'
+import {InstallWorkspace} from './InstallWorkspace'
 import {Pilot} from '../components/team/pilot'
+function MemberHistory({m,source}){
+ const {t,l,showActivity}=useDesk()
+ const actor=m.role==='owner'?'@owner':m.id
+ const point=source?.positions.get(actor)
+ const clock=point?new Date(point.at).toLocaleTimeString(l,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}):''
+ const place=point?.standards?t('Стандарти','Standards','Стандарты','נהלים'):point&&{
+   finance:t('Фінанси','Finance','Финансы','כספים'),plan:t('План','Plan','План','תכנון'),
+   traffic:t('Трафік','Traffic','Трафик','תנועה'),sales:'CRM',dot:'Dot',workspace:'bOS'
+ }[point.place]
+ const label=t('Дії у 3D','3D activity','Действия в 3D','פעילות בתלת ממד')
+ const title=[m.name,label,place,clock].filter(Boolean).join(' · ')
+ return <button type="button" className="person-log" onClick={()=>showActivity(60,actor)}
+  data-recent={!!point} title={title} aria-label={title}>
+   <Activity size={15}/><span>{place||label}</span>
+   {point&&<time dir="ltr" dateTime={new Date(point.at).toISOString()} className="voice-when">{clock}</time>}
+ </button>
+}
 export function Team(){
- const {s,w,t,l,show,changeRoom,apiRead,copy,notice,notifyError,loadMore}=useDesk()
+ const {s,w,t,l,show,changeRoom,visible,apiRead,copy,notice,notifyError,loadMore}=useDesk()
  const [verified,set]=useState(null),[copying,wait]=useState('')
  const owner=s.me.role==='owner',others=roles
+ const {data:activity}=useWorkPulse(!!(s.suite&&visible&&owner),s.me.id,owner)
  const copyInvite=async role=>{
    wait(role)
    try{
@@ -24,6 +44,7 @@ export function Team(){
    <header className="section-head"><div><h2>{company}</h2><p>{w('members')} · {s.people.filter(p=>p.active).length}</p></div><span className="mini-label"><ShieldCheck size={16}/>ChatGPT</span></header>
    <div className="collection">
     {s.people.filter(m=>m.active).map(m=><div className="member-row" key={m.id}><Avatar m={m} size={44}/><span className="grow"><b>{m.name}</b><small>{w(m.role)} · {day(m.since,l,true)}</small></span>
+     {s.suite&&owner&&<MemberHistory m={m} source={activity}/>}
      {m.id!==s.me.id?<div className="chips">
       <button onClick={()=>changeRoom(m.id)}>{w('write')}</button>
       {owner&&<IconButton label={w('task')} onClick={()=>show('task',{assignee:m.id})}><ListChecks size={18}/></IconButton>}
@@ -31,6 +52,7 @@ export function Team(){
      </div>:<IconButton label={w('profile')} onClick={()=>show('settings')}><Settings size={20}/></IconButton>}
     </div>)}
    </div>
+   {s.suite&&<InstallWorkspace/>}
    {owner&&others.some(role=>!s.people.some(m=>m.role===role&&m.active))&&<>
     <h3>{w('invite')}</h3>
     <p>{t('У Sites → Поділитися додай email акаунта ChatGPT з правом перегляду. Якщо під час входу запрошення закрилося, відкрий посилання ще раз. Для повного відкликання прибери доступ і в Sites.',
@@ -54,7 +76,7 @@ export function Team(){
     })}</div>
    </>}
    {s.hasArchive&&<button data-bos="archive" className="subtle" onClick={()=>show('archive')}>{t('Архів перших повідомлень','Early message archive','Архив первых сообщений','ארכיון הודעות ראשונות')}</button>}
-   <div className="line wrap"><h3>{w('timeline')}</h3>{owner&&<button className="subtle" onClick={check}><ShieldCheck size={16}/>{t('Перевірити журнал','Verify log','Проверить журнал','אימות היומן')}</button>}</div>
+   <div className="line wrap"><h3>{t('Журнал доступу й дій','Access and action log','Журнал доступа и действий','יומן גישה ופעולות')}</h3>{owner&&<button className="subtle" onClick={check}><ShieldCheck size={16}/>{t('Перевірити журнал','Verify log','Проверить журнал','אימות היומן')}</button>}</div>
    {verified&&<p role="status" className="minor"><Check size={16}/>{t('Підтверджено цілісність записів','Verified records','Подтверждена целостность записей','רשומות שאומתו')} · {verified.from}–{verified.to}</p>}
    <p className="minor">{t('Журнал показує дії в bOS і натискання ярликів. Вміст сайтів і приватні розмови сюди не потрапляють.',
     'The log shows workspace actions and shortcut clicks. It excludes external page content and private conversations.',
@@ -91,11 +113,12 @@ export function Preferences(){
  </Sheet>
 }
 export function QuickMenu({mode}){
- const {s,w,t,l,go,show,launch,close,prepare}=useDesk()
+ const {s,w,t,l,go,show,launch,close,prepare,showActivity}=useDesk()
  const [q,set]=useState('')
  const menu=[
    ...[['suite','bOS Core',Boxes,()=>go('suite')],['day',t('Мій день','My day','Мой день','היום שלי'),CalendarDays,()=>go('day')]],
-   ['today',w('session'),CalendarDays,()=>show('daily')],
+   ...(s.suite?[['activity',s.me.role==='owner'?t('Дії команди','Team activity','Действия команды','פעילות הצוות'):t('Мої дії','My activity','Мои действия','הפעילות שלי'),Activity,()=>showActivity()]]:[]),
+   ['today',t('Що змінилося','What’s new','Что изменилось','מה השתנה'),CalendarDays,()=>show('daily')],
    ['task',w('task'),ListChecks,()=>show('task')],['cost',w('newExpense'),Wallet,()=>show('cost')],
    ['message',w('message'),Plus,()=>show('share')],
    ...['dot','chat','tasks','costs','space','team','settings'].map(k=>[k,w(k),logos[k],()=>go(k)]),
@@ -153,10 +176,16 @@ export function Utility({type,o}){
  return <Sheet title="Dot · ChatGPT"><div className="stack help">
    <Face size={77} lit/>
    <p>{t('Напиши запит унизу. За бажанням додай робочий контекст. Запит зберігається в особистій гілці.','Write a question and optionally include work context. It stays in your private thread.','Напиши запрос и при желании добавь рабочий контекст. Он останется в личной ветке.','יש לכתוב בקשה ואפשר להוסיף הקשר. הבקשה תשמר בשיחה הפרטית.')}</p>
-   <p>{t('Вибери «Відкрити Dot» і передай команду. Під’єднаний Dot або Codex поверне чернетку сюди. Створення завдання й надсилання колегам завжди підтверджуєш ти.',
-     'Choose Open Dot and share the instruction. Connected Dot or Codex can return a draft here. You confirm any assignment or message.',
-     'Выбери «Открыть Dot» и передай команду. Подключённый Dot или Codex вернёт черновик сюда. Задачи и сообщения подтверждаешь ты.',
-     'פתחו את Dot והעבירו את ההוראה. Dot או Codex יכולים להחזיר טיוטה לכאן. יצירת משימה או הודעה דורשת אישור.')}</p>
+   <p>{t(
+     'Команда /test перевіряє твій плагін. Команда /focus звіряє завдання, витрати та чергу на сервері без звернення до ШІ. Введи /activity для журналу за годину або /activity 8h для робочого дня.',
+     'Use /test to check the plugin. Use /focus to check tasks, expenses and the queue on the server without an AI request. Type /activity for the last hour or /activity 8h for a workday.',
+     'Команда /test проверяет плагин. Команда /focus сверяет задачи, расходы и очередь на сервере без запроса к ИИ. Введи /activity для журнала за час или /activity 8h за рабочий день.',
+     'הפקודה /test בודקת את התוסף. הפקודה /focus בודקת משימות, הוצאות ותור בשרת ללא פנייה למודל. הפקודה /activity מציגה פעילות בשעה האחרונה ו־/activity 8h בשמונה שעות.')}</p>
+   <p>{t(
+     'Після дозволу на приватні відповіді ввімкни Dot для вибраного запиту та залиш цю вкладку відкритою. ChatGPT отримає тільки його текст. Завдання й повідомлення колегам підтверджуєш ти.',
+     'After authorizing private replies, select Dot for a question and keep this tab open. ChatGPT receives only that text. You confirm tasks and messages to teammates.',
+     'После разрешения личных ответов выбери Dot для запроса и оставь вкладку открытой. ChatGPT получит только текст запроса. Задачи и сообщения коллегам подтверждаешь ты.',
+     'לאחר אישור לתשובות פרטיות בחרו Dot לבקשה והשאירו לשונית זו פתוחה. ChatGPT מקבל רק את הטקסט שנבחר. משימות והודעות לצוות מחייבות אישור שלכם.')}</p>
    <p className="scope"><ShieldCheck size={16}/>{t('Можливості Dot залежать від твого плану ChatGPT.','Dot availability depends on your ChatGPT plan.','Доступ к Dot зависит от твоего плана ChatGPT.','זמינות Dot תלויה בתוכנית ChatGPT שלך.')}</p>
    <div className="details"><div><span>{w('search')}</span><kbd>⌘ / Ctrl K</kbd></div><div><span>Dot</span><kbd>⌘ / Ctrl J</kbd></div><div><span>{w('actions')}</span><kbd>/</kbd></div></div>
    <a className="cta" href={dotURL} rel="noreferrer noopener" target="_blank">{w('openDot')}<ExternalLink size={17}/></a>

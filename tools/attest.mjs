@@ -3,6 +3,7 @@
 import {readFileSync,writeFileSync} from 'node:fs'
 import {join,basename} from 'node:path'
 import {generateKeyPairSync,sign} from 'node:crypto'
+import {fileSha256} from './file-digest.mjs'
 import assert from 'node:assert/strict'
 import {fingerprint,signedBytes,describe,tree,verifyDelivery,supported} from './verify-kit.mjs'
 
@@ -22,7 +23,7 @@ const files=tree(folder)
 assert.equal(files.length,index.size+1)
 for(const [name] of files){
   if(name==='SHA256SUMS')continue
-  assert.equal(fingerprint(readFileSync(join(folder,name))),index.get(name))
+  assert.equal(fileSha256(join(folder,name)),index.get(name))
 }
 const meta=JSON.parse(readFileSync(join(folder,'BUILD.json'),'utf8'))
 const release=meta.version,commit=meta.commit

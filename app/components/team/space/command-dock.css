@@ -1,0 +1,37 @@
+.cloud-world .cw-camera{background:#12172ee8;box-shadow:0 12px 40px #03051058,inset 0 1px 0 #ffffff08}
+.cloud-world .cd-actions{display:flex;align-items:center;gap:3px;margin-inline-start:5px;padding-inline-start:8px;
+  border-inline-start:1px solid var(--edge)}
+.cloud-world .cd-actions button{color:#d7deee;gap:11px;font-size:13px;font-weight:560}
+.cloud-world .cd-actions .cd-ask{background:#bdafff;color:#191534;padding-inline:12px;border-radius:12px}
+.cloud-world .cd-actions .cd-ask:hover{background:#ded6ff;color:#191534}
+.cd-actions kbd{font-weight:500;line-height:1.45;font-family:inherit;font-size:11px;opacity:.76;white-space:nowrap;letter-spacing:.02em}
+.cloud-world dialog.cd-picker{
+  position:fixed;inset:0;margin:auto;max-height:calc(100dvh - 26px);max-width:calc(100vw - 22px);width:455px;
+  padding:0;border:1px solid #beb6ff40;border-radius:22px;background:#141829;color:#f2f2ff;box-shadow:0 35px 100px #02061c78;
+  text-align:start;overflow:hidden;user-select:none
+}
+.cd-picker::backdrop{background:#03062174;backdrop-filter:blur(4px)}
+.cd-picker>div{display:flex;flex-direction:column;max-height:calc(100dvh - 28px)}
+.cd-picker label{display:flex;gap:10px;align-items:center;padding:11px 12px 11px 18px;border-bottom:1px solid var(--edge)}
+.cd-picker label svg{color:#b9b1ff}
+.cloud-world .cd-picker label input{font-size:16px;flex:1;min-width:0;background:transparent;outline:0;border:0}
+.cd-picker label:focus-within{box-shadow:inset 0 -2px #b4a1ff}
+.cd-picker input::placeholder{color:var(--muted)}
+.cd-picker [role=listbox]{min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;gap:3px;padding:8px;}
+.cloud-world .cd-picker [role=option]{color:#e2e8ff;justify-content:start;padding:11px 13px;gap:13px;text-align:start}
+.cd-picker [role=option] span{flex:1}
+.cd-picker [role=option] bdi{font-size:12px;color:#cad3e9;font-variant-numeric:tabular-nums}
+.cloud-world .cd-picker [aria-selected=true]{background:#363257}
+.cd-picker [aria-selected=true] svg{color:#d1c7ff}
+.cd-picker p,.cd-picker footer{margin:0;padding:14px 18px;font-size:12px;color:var(--muted)}
+.cd-picker footer{display:flex;align-items:center;gap:5px;border-top:1px solid var(--edge)}
+.cd-picker footer svg{width:13px;height:13px}
+.cd-picker footer svg:last-child{margin-inline-start:10px}
+@media(max-width:620px){
+ .cd-actions kbd{display:none}
+ .cloud-world .cd-actions,.cloud-world .cd-actions button{gap:4px;padding-inline:6px;margin:0}
+}
+@media(max-width:450px),(max-height:440px){
+ .cloud-world .cd-actions span,.cloud-world .cd-actions kbd,.cd-picker footer{display:none}
+ .cloud-world .cw-camera{gap:0;max-width:100%}
+}

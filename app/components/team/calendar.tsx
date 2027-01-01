@@ -1,4 +1,5 @@
 'use client'
+import {inspect as inspectObject} from '../../lib/scene-actions'
 import {ContactAgenda,useFollowUps} from '../service/Agenda'
 import {useI18n} from '../i18n'
 import {DeviceCalendar} from './device-calendar'
@@ -31,6 +32,7 @@ export default function Calendar({desk}:{desk:Desk}){
   const w=words(useI18n().locale)
   const [change,changeGoogle]=useState<Google['rows'][number]>()
   const [entry,edit]=useState<Plan['entries'][number]>()
+  function inspectDay(value:string){if(value!==selected)inspectObject('appointment');pick(value)}
   const from=weekOf(selected),to=dayOffset(from,6)
   const contacts=useFollowUps(from,to)
   const days=Array.from({length:7},(_,i)=>dayOffset(from,i))
@@ -72,9 +74,9 @@ export default function Calendar({desk}:{desk:Desk}){
   }
   return <div className="ym-stack">
     <div className="ym-between ym-wrap">
-      <div className="ym-row"><button className="ym-icon" aria-label={ui("Попередній тиждень")} onClick={()=>pick(dayOffset(selected,-7))}><ChevronLeft size={17}/></button>
-        <button className="ym-btn" onClick={()=>pick(kyivDay())}>{ui("Сьогодні")}</button>
-        <button className="ym-icon" aria-label={ui("Наступний тиждень")} onClick={()=>pick(dayOffset(selected,7))}><ChevronRight size={17}/></button>
+      <div className="ym-row"><button className="ym-icon" aria-label={ui("Попередній тиждень")} onClick={()=>inspectDay(dayOffset(selected,-7))}><ChevronLeft size={17}/></button>
+        <button className="ym-btn" onClick={()=>inspectDay(kyivDay())}>{ui("Сьогодні")}</button>
+        <button className="ym-icon" aria-label={ui("Наступний тиждень")} onClick={()=>inspectDay(dayOffset(selected,7))}><ChevronRight size={17}/></button>
       </div>
       <div className="ym-row ym-wrap">
         <button className="ym-btn" onClick={()=>show('task')} disabled={!plan.data}><ClipboardPlus size={16}/>{ui("Завдання")}</button>
@@ -86,7 +88,7 @@ export default function Calendar({desk}:{desk:Desk}){
       <div className="ym-between ym-wrap"><h2>{dateText(from)} – {dateText(to,true)}</h2><small>{ui("Час за Києвом")}</small></div>
       <div className="ym-week">{days.map((d,i)=>{
         const n=contacts.count(d)+onDay(d).length+deadlines.filter(e=>e.endDate===d).length
-        return <button key={d} aria-pressed={selected===d} onClick={()=>pick(d)} aria-label={dateText(d)+ui(', подій ')+n}><span>{ui(weekNames[i])}</span>
+        return <button key={d} aria-pressed={selected===d} onClick={()=>inspectDay(d)} aria-label={dateText(d)+ui(', подій ')+n}><span>{ui(weekNames[i])}</span>
           <b>{Number(d.slice(-2))}</b><i data-active={!!n}/></button>
       })}</div>
       <State query={local}/><State query={plan}/>{google&&<State query={remote}/>}{apple.connected?.selected&&<State query={apple.feed}/>}

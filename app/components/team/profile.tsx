@@ -10,7 +10,8 @@ import {openMessenger} from './messenger-state'
 import {t as copy} from './astra-text'
 import {useEffect,useRef,useState} from 'react'
 import {ArrowUpRight,Check,CheckCircle2,Circle,Clock3,GraduationCap,Link2,Orbit,Palette,Save,Sparkles,Timer,TimerOff,Trophy} from 'lucide-react'
-import {hulls,paint,edition,spectra,type Companion} from '../../lib/astra'
+import {surfaceEdition} from '../../lib/surface-release'
+import {hulls,paint,spectra,type Companion} from '../../lib/astra'
 import {roomNames} from '../../lib/team'
 import type {CompanionState} from '../../server/team/astra'
 import {ui} from '../i18n/interface'
@@ -70,7 +71,7 @@ function Card({state}:{state:CompanionState}){
   const {pilot,progress}=state
   return <><section className="ax-space ax-portrait">
     <OrbitField/>
-    <div className="ax-spec"><span><Orbit size={16}/>{ui('Мій міньйон')}</span><bdi dir="ltr">{edition}</bdi></div>
+    <div className="ax-spec"><span><Orbit size={16}/>{ui('Мій міньйон')}</span><bdi dir="ltr">{surfaceEdition}</bdi></div>
     <div className="ax-hangar">
       <button className="ax-wave" aria-label={ui('Привітатися з міньйоном')} onClick={()=>{
         window.clearTimeout(timer.current);smile(true);cue('saved');timer.current=window.setTimeout(()=>smile(false),1400)

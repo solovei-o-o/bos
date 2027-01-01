@@ -161,7 +161,7 @@ export async function direct(team:Team,s:State,lang:Language,raw:string,intent:I
           'Для главной сохрани представление как дашборд.','Save this view as a dashboard to pin it to Home.',
           'שמרו תצוגה כלוח מחוונים כדי להצמיד אותה לדף הבית.'))
         book.homeView=view.id
-        const board=await homeLayout(team,book)
+        const board=await homeLayout(team,book,env)
         if(!board.work)return denied()
         book.home=['work',...board.visible.filter(k=>k!=='work')]
         return say(t('Закріпив на головній','Закрепил на главной','Pinned to home','הוצמד לדף הבית')+' · '+view.name)
@@ -170,7 +170,7 @@ export async function direct(team:Team,s:State,lang:Language,raw:string,intent:I
         {kind:'department',panel:'plan',workView:view?{saved:view.id}:workspace.target})
     }
     if(change){
-      const layout=await homeLayout(team,book)
+      const layout=await homeLayout(team,book,env)
       const next=applyLayout(layout,change)
       if(!next)return denied()
       if(change.op==='reset')delete book.home

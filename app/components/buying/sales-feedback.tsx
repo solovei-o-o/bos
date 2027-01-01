@@ -53,7 +53,7 @@ export function SalesFeedback({params, version}: {params:string; version:number}
         <ul>{feedback.recent.map(row=><li key={row.eventId}>
           <div><strong>{row.campaign || row.project}</strong><small>{row.project} · <time dateTime={row.at}>{stamp.format(new Date(row.at))} UTC</time></small></div>
           <span className="buyer-status" data-state={row.status === 'confirmed'||row.status==='sold' ? 'Active' : ''}>{statuses[row.status] ?? row.status.replaceAll('_',' ')}</span>
-          <button className="buyer-text-action" aria-label={'View comments and qualification for lead '+row.leadId} type="button" onClick={()=>setOpen(row)}>Comments <ArrowUpRight size={14} aria-hidden="true"/></button>
+          <button className="buyer-text-action" aria-label={ui('View comments and qualification for lead {0}',row.leadId)} type="button" onClick={()=>setOpen(row)}>{ui("Comments ")}<ArrowUpRight size={14} aria-hidden="true"/></button>
         </li>)}</ul>
       </details>}
     </>}

@@ -7,11 +7,11 @@ export type Group = (typeof groups)[number]
 export const groupLabels: Record<Group,string> = {
   personal:'Моя робота', sales:'Продажі', ads:'Трафік', delivery:'Проєкти', money:'Фінанси', people:'Команда й доступ', tools:'Інструменти',
 }
-export const personal=['overview','plan','calendar','chat','mail','docs','finance','wallets','flexcard','staff','directory','resources','review','profile','studio'] as const
+export const personal=['overview','plan','calendar','chat','mail','docs','finance','wallets','flexcard','staff','directory','resources','review','profile','studio','erp','processStudio','accessMap','agentHub'] as const
 export type PersonalView = (typeof personal)[number]
 type Panel='team'|'admin'|'manager'|'owner'|'operations'|'tech'|'core'|'buyer'|'access'
 export type Page = {id:string; name:string; group:Group; panel:Panel; tab:string; href:string; tags:string; parent?:string; contextual?:boolean}
-export type DeskScope={buyer:boolean;wallets:boolean;owner:boolean;full?:boolean;monitor?:boolean;buying:string[];tracker?:boolean;review?:boolean;garageInbox?:boolean}
+export type DeskScope={installed?:string[];buyer:boolean;wallets:boolean;owner:boolean;full?:boolean;monitor?:boolean;buying:string[];tracker?:boolean;review?:boolean;garageInbox?:boolean}
 
 // This list is the single source for navigation, command actions and deep
 // links. Data still comes from the underlying role- and project-scoped APIs.
@@ -24,8 +24,10 @@ export function destinations(session:Session,desk:DeskScope){
   const pm=monitoring(session)
   const buyer=desk.buyer&&(full||role==='affiliate'||role==='buying_head')
   const areas=allowedAreas(role)
+  const installed=desk.installed&&new Set(desk.installed)
   const items:Page[]=[]
   const add=(group:Group,id:string,name:string,panel:Panel='team',tab=id,tags='')=>{
+    if(installed&&id!=='space'&&!installed.has(id))return
     if(session.managed&&['trading','access','accounts','rights'].includes(id))return
     const href=panel==='team'?id==='overview'?'/crm':'/crm?view='+id:panel==='access'?'/access':
       panel==='buyer'?'/buyer?view='+tab:'/'+panel+'?tab='+tab
@@ -35,8 +37,29 @@ export function destinations(session:Session,desk:DeskScope){
     if(areas.includes(area))add(group,'core-'+area,name,'core',area,tags)
   }
   add('personal','overview','Мій день')
+  // Only hosts that explicitly advertise the ERP service may offer these apps.
+  if(installed){
+    add('people','accessMap','Карта доступу','team','accessMap','IAM права ролі категорії дозволи учасники пристрої політика browsers users groups permissions access authentication devices sessions')
+    add('people','agentHub','Агенти Core','team','agentHub','AI OpenRouter agents провайдер оркестрація модель субагенти памʼять модуль')
+    add('delivery','erp','ERP · Операції','team','erp','registry ledger MDM GRC procurement HR planning workflows процеси довідники проводки головна книга контрагенти закупівлі кадри')
+    add('delivery','processStudio','Studio · Конструктор','team','processStudio','організація воронки симуляція архітектура команди права ролі process designer scenarios organization permissions builder funnels')
+  }
   add('tools','locker','Робочі паролі','team','locker','сховище сейф пароль passwords vault credentials логін доступ пароли כספת')
-  if(buyer){
+  const assistant=session.managed&&session.workspaceAssistant&&role==='worker'&&session.membershipRole==='project_manager'
+  if(assistant){
+    add('sales','crm','CRM · Заявки')
+    add('ads','traffic','Трафік')
+    add('delivery','projects','Проєкти')
+    add('money','cash','Рух коштів')
+    add('money','wallets','Гаманці')
+    add('money','flexcard','FlexCard')
+    add('money','core-finance','Платежі й облік')
+    add('money','core-budget','Бюджет')
+    add('money','core-growth','Фінансовий результат')
+    add('people','team','Команда')
+    add('tools','development','Розробка')
+  }
+  if(buyer||assistant){
     add('ads','aio','AIO','team','aio','app.aio.tech tracker campaigns трекер кампанії джерела источники קמפיינים')
     add('ads','adspower','AdsPower','team','adspower','www.adspower.com профілі браузер рекламні платформи profiles פרופילים')
   }
@@ -50,7 +73,8 @@ export function destinations(session:Session,desk:DeskScope){
   add('personal','calendar','Календар','team','calendar','Google Meet iCloud Apple')
   add('personal','chat','Чат','team','chat','general messenger повідомлення копілот асистент міньйон Dot Astra copilot chat RPG')
   add('personal','docs','Google Docs','team','docs','документи протоколи документація Google Drive meeting notes')
-  add('personal','mail','Пошта','team','mail','gmail листи')
+  const mailService=typeof document!=='undefined'&&document.documentElement?.dataset?.bosMail==='1'
+  add('personal','mail','Пошта','team','mail',mailService?'bOS Mail листи адреси пошта inbox aliases':'gmail листи')
   add('personal','profile','Мій профіль','team','profile','астра міньйон копілот профіль входи акаунти прив’язати Google ChatGPT astra accounts minion copilot')
   core('personal','inbox','Вхідні дії')
   core('personal','updates','Сповіщення')
@@ -113,7 +137,7 @@ export function destinations(session:Session,desk:DeskScope){
   core('delivery','goals','Цілі')
   core('delivery','planning','Плани й звіти')
   core('delivery','node-work','Документи й нотатки')
-  add('money','finance','Фінансові запити','team','finance','approval витрати погодження')
+  add('money','finance',assistant?'Фінанси':'Фінансові запити','team','finance','approval витрати погодження')
   if(session.managed&&session.flexCard&&(owner||role==='finance'))add('money','flexcard','FlexCard','team','flexcard','cards картки BIN баланси транзакції')
   if(desk.wallets&&(full||role==='finance'))add('money','wallets','Гаманці','team','wallets','TRC20 TRON USDT')
   core('money','finance','Платежі й облік')
@@ -121,7 +145,7 @@ export function destinations(session:Session,desk:DeskScope){
   core('money','growth','Фінансовий результат')
   if(full){
     add('people','staff','Команда')
-    add('people','directory','Google Admin','team','directory','workspace aliases аліаси')
+    if(!mailService)add('people','directory','Google Admin','team','directory','workspace aliases аліаси')
   }
   if(owner){
     add('people','rights','Ролі та доступи','owner','members')
@@ -189,10 +213,29 @@ export function canonicalWorkspaceUrl(input:URL,pages?:readonly Page[]){
 export function menuPages(pages:Page[]){return pages.filter(p=>!p.parent&&!p.contextual)}
 export function canMonitor(session:Session){return fullWorkspace(session)||monitoring(session)||buyingLead(session)}
 
+// Keep the first three destinations and chat within thumb reach. Only pages
+// already exposed to this seat can be promoted. Custom pins stay in order.
+export function officeFavorites(session:Session,pages:Page[],pins:string[]){
+  const role=session.appRole
+  const main=role==='owner'?['aio','finance','adspower','plan']:
+    role==='affiliate'||role==='buying_head'?['aio','adspower','plan']:
+    role==='finance'?['finance','plan']:['plan','calendar']
+  return [...new Set(['overview',...pins,...main,'chat'])].flatMap(id=>
+    pages.filter(p=>p.id===id&&!p.contextual&&(!p.parent||pins.includes(id))))
+}
+
 export function availablePins(pages:Page[],saved:string[]=[]){
   const valid=new Set(pages.filter(p=>!p.contextual).map(p=>p.id))
   const pins=saved.map(id=>id==='core-telephony'&&valid.has('numbers')?'numbers':id)
   return [...new Set(pins)].filter(id=>valid.has(id))
+}
+// Fixed workspace launchers and personal pins follow the same rules in
+// Classic, in the thread rail and on the 3D application shelf.
+export function launchers(pages:Page[],office:boolean,saved:string[]=[]){
+  const officeMap=office&&pages.some(p=>p.id==='space')
+  const permanent=office?pages.filter(p=>p.id==='aio'||p.id==='adspower'):[]
+  const configurable=pages.filter(p=>!permanent.includes(p)&&(!officeMap||p.id!=='space'))
+  return {officeMap,permanent,configurable,pins:availablePins(configurable,saved)}
 }
 export function favorites(session:Session,pages:Page[],saved:string[]=[]){
   const byRole:Partial<Record<NonNullable<Session['appRole']>,string[]>>={

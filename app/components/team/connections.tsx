@@ -1,32 +1,30 @@
 'use client'
 import {useEffect,useRef,useState,type FormEvent} from 'react'
 import {ArrowLeft,Check,ChevronRight,ChevronDown,ShieldCheck,AlertCircle,Copy,KeyRound,LockKeyhole,Plug,Search,Settings2,X} from 'lucide-react'
+import {RouteCard,type RouteState} from './DestinationCard'
 import {Passphrase} from './server-panel'
-import {serverSeat} from '../../lib/server-seat'
+import {CareBadge,ServerCare} from './server-care'
+import {serverSeat,localSeat,serverCare as showCare} from '../../lib/server-seat'
 import {words} from '../../lib/journey'
 import {useI18n} from '../i18n'
 import {State,send,useLoad} from './tools'
 
+import {reading,ProviderScope,type Metric} from './store/receipts'
 const path='/api/bos/connectors'
 type Field={name:string;label:string;kind:string;optional:boolean}
-type Provider={id:string;verifiable:boolean;checked?:{at:string;resources:string[]};configured:boolean;fields:Field[];automatic:boolean;callback:string|null}
-type Setup={revision:string;providers:Provider[]}
-export const links:Record<string,string>={
-  github:'GitHub',cloudflare:'Cloudflare · Workers · D1 · DNS',dynadot:'Dynadot',
-  browser:'Custom URL',google:'Google Workspace',sharedMail:'Microsoft 365 · Outlook',slack:'Slack',apple:'Sign in with Apple',openai:'Sign in with ChatGPT',
-  model:'OpenAI API',wallet:'WalletConnect',watch:'TronGrid',calls:'WebRTC · TURN',whatsapp:'WhatsApp Business',
-  phone:'SIP · WebRTC',telnyx:'Telnyx',shift:'Shift routing',monitor:'Phone telemetry',recordings:'VoiceMOM',clickup:'ClickUp',
-  conversions:'Meta & Google Ads',webhooks:'Webhooks',push:'Web Push',
-}
+type Provider={id:string;internal?:boolean;verifiable:boolean;checked?:{at:string;resources:string[];metric?:Metric;prior?:{at:string;metric:Metric}};configured:boolean;fields:Field[];automatic:boolean;callback:string|null}
+export type Setup={revision:string;providers:Provider[];destinations?:RouteState[]}
+import {links} from '../../lib/connector-names'
+export {links}
 
 export function Connections({refresh,requested,clear}:{refresh:()=>void;requested?:boolean;clear?:()=>void}){
   const tr=words(useI18n().locale)
   const [open,set]=useState(false)
   return <>
     <button type="button" className="ym-btn bc-edit-links" data-bos="connectors" onClick={()=>set(true)}>
-      <Settings2 size={16}/>{tr('Сервіси компанії','Сервисы компании','Company services','שירותי הארגון')}
+      <Settings2 size={16}/>{tr('Сервіси компанії','Сервисы компании','Company services','שירותי הארגון')}{showCare&&<CareBadge/>}
     </button>
-    {(open||requested)&&<Editor close={()=>{set(false);clear?.()}} refresh={refresh}/>}
+    {(open||requested)&&<ConnectionEditor close={()=>{set(false);clear?.()}} refresh={refresh}/>}
   </>
 }
 type Protection={
@@ -89,8 +87,8 @@ function ServerProtection(){
     <div id="bl-report" hidden={!show}>{show&&<SelfTest/>}</div>
   </section>
 }
-function Editor({close,refresh}:{close:()=>void;refresh:()=>void}){
-  const tr=words(useI18n().locale)
+export function ConnectionEditor({close,refresh,initial}:{close:()=>void;refresh:()=>void;initial?:string}){
+  const {locale}=useI18n(),tr=words(locale)
   const query=useLoad<Setup>(path,30000)
   const vault=useLoad<{configured:boolean}>(serverSeat?'/api/bos/step-up':null,60000)
   const dialog=useRef<HTMLDialogElement>(null)
@@ -132,6 +130,12 @@ function Editor({close,refresh}:{close:()=>void;refresh:()=>void}){
   const visit=(next:string)=>{if(pending.current)return
     warn('');say('');disconnect(false);mark(false);more(false);begin(current?.revision??'');select(next)
   }
+  const preselected=useRef(false)
+  useEffect(()=>{
+    if(!current||!initial||preselected.current)return
+    preselected.current=true
+    if(current.providers.some(p=>p.id===initial))visit(initial)
+  },[current,initial])
   const leave=()=>{if(!pending.current)close()}
   const done=tr('Налаштовано','Настроено','Configured','הוגדר')
   const verified=tr('Перевірено','Проверено','Verified','אומת')
@@ -193,7 +197,7 @@ function Editor({close,refresh}:{close:()=>void;refresh:()=>void}){
       form.reset()
       query.retry();refresh();search('');begin('');select('');disconnect(false)
       const test=result.providers.find(p=>p.id===id)?.checked
-      say(links[id]+' · '+(test?verified+' · '+test.resources.join(' · '):remove?tr('Від’єднано','Отключено','Disconnected','נותק'):tr('Збережено. Перевір роботу в сервісі.','Сохранено. Проверь работу в сервисе.','Saved. Verify access in the service.','נשמר. יש לבדוק גישה לשירות.')))
+      say(links[id]+' · '+(test?verified+' · '+(reading(locale,id,test.metric)||test.resources.join(' · ')):remove?tr('Від’єднано','Отключено','Disconnected','נותק'):tr('Збережено. Перевір роботу в сервісі.','Сохранено. Проверь работу в сервисе.','Saved. Verify access in the service.','נשמר. יש לבדוק גישה לשירות.')))
     }catch(e){
       const code=(e as {status?:number}).status
       if(code===401||code===403||code===409||code===424)query.revalidate()
@@ -207,6 +211,10 @@ function Editor({close,refresh}:{close:()=>void;refresh:()=>void}){
     }
   }
   const options=current?.providers.filter(p=>links[p.id]?.toLowerCase().includes(filter.trim().toLowerCase()))
+  const routes=current?.destinations?.filter(r=>{
+    const term=r.mode==='offline'?'':[r.label,r.company,r.campaign,r.language,r.id].filter(Boolean).join(' ')
+    return ('aio '+term).toLowerCase().includes(filter.trim().toLowerCase())
+  })
   return <dialog ref={dialog} className="bl-modal" aria-labelledby="bl-name" onCancel={e=>{e.preventDefault();leave()}}>
     <div className="bl-head">
       {provider&&<button aria-label={back} type="button" disabled={busy} onClick={()=>visit('')}><ArrowLeft size={19}/></button>}
@@ -217,21 +225,24 @@ function Editor({close,refresh}:{close:()=>void;refresh:()=>void}){
       <State query={query}/>
       {current&&!provider&&<>
         <p>{tr('Тут налаштовується доступ компанії. Кожен учасник окремо надає доступ до свого акаунта.','Здесь настраивается доступ компании. Каждый отдельно подключает свой аккаунт.','Configure the company connection here. Each person authorizes their own account.','כאן מגדירים חיבור ארגוני. כל משתתף מאשר גישה לחשבון שלו בנפרד.')}</p>
+        {!filter&&showCare&&<ServerCare/>}
         {!filter&&<ServerProtection/>}
         <label className="bl-search"><Search size={16}/><input type="search" value={filter} placeholder={tr('Знайти сервіс','Найти сервис','Find a service','חיפוש שירות')} onChange={e=>search(e.target.value)}/></label>
         {status&&<div className="bl-success" role="status"><Check size={16}/>{status}</div>}
+        {routes?.map((r,i)=><RouteCard key={r.mode==='offline'?i:r.id} route={r} jump/>)}
         {options?.map(p=><button type="button" className="bl-row" data-service={p.id} key={p.id} onClick={()=>visit(p.id)}>
           <Plug size={16}/><bdi>{links[p.id]}</bdi>
-          <small data-ready={p.verifiable?!!p.checked:p.configured}>{p.checked?verified:p.configured?done:setup}{p.automatic?' · Auto':''}</small><ChevronRight size={15}/>
+          <small data-ready={p.verifiable?!!p.checked:p.configured}>{p.checked?reading(locale,p.id,p.checked.metric)||verified:p.configured?done:setup}{p.automatic?' · Auto':''}</small><ChevronRight size={15}/>
         </button>)}
-        {!options?.length&&<p>{tr('Сервісів не знайдено','Ничего не найдено','No matching services','לא נמצאו שירותים')}</p>}
+        {!options?.length&&!routes?.length&&<p>{tr('Сервісів не знайдено','Ничего не найдено','No matching services','לא נמצאו שירותים')}</p>}
       </>}
       {current&&provider&&serverSeat&&!vault.data?.configured&&(vault.data?<Passphrase saved={()=>vault.retry()}/>:<State query={vault}/>)}
       {current&&provider&&(!serverSeat||vault.data?.configured)&&<form onSubmit={submit} key={id+remove} autoComplete="off" onInput={()=>warn('')}>
         <p className="bl-info"><LockKeyhole size={16}/>{agent}</p>
         {remove?<p>{tr('Від’єднати цей сервіс для всієї компанії? Історія збережеться.','Отключить этот сервис для всей компании? История сохранится.','Disconnect this service for everyone? History will remain.','לנתק את השירות לכל הארגון? ההיסטוריה תישמר.')}</p>:<>
           {provider.configured&&<p>{tr('Збереження замінить попередні налаштування сервісу.','Новые настройки заменят предыдущие.','Saving replaces the current connection.','השמירה תחליף את החיבור הקיים.')}</p>}
-          {provider.checked&&<p className="bl-info"><Check size={16}/>{verified} · {provider.checked.resources.join(' · ')} · {new Date(provider.checked.at).toLocaleString()}</p>}
+          <ProviderScope id={id} internal={provider.internal}/>
+          {provider.checked&&<p className="bl-info" data-service-verified={id}><Check size={16}/><span>{reading(locale,id,provider.checked.metric)||provider.checked.resources.join(' · ')}<br/>{verified} · <time dateTime={provider.checked.at}>{new Date(provider.checked.at).toLocaleString(locale)}</time></span></p>}
           {provider.verifiable&&provider.configured&&<button type="submit" className="ym-btn" data-bl="verify" formNoValidate disabled={busy}>{verify}</button>}
           {context[id]&&<p>{context[id]}</p>}
           {provider.callback&&<div className="bl-return"><span>Redirect URI</span><bdi dir="ltr">{provider.callback}</bdi>

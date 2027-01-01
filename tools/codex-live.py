@@ -280,7 +280,7 @@ def attach(origin,sid):
                 s.sendall((sid+'\n').encode())
                 key = s.makefile('rb').read(32).decode()
                 if key==channel(sid):
-                    return origin+'/crm?view=plan&companion=codex#bos-live='+key
+                    return origin+'/crm?view=space&mode=cloud#bos-live='+key
         except (ConnectionRefusedError,FileNotFoundError):
             if i==0:
                 subprocess.Popen([sys.executable,'-I',str(Path(__file__).resolve()),'serve'],

@@ -13,9 +13,9 @@ type Result={id:string;link?:string;demo?:boolean;code?:string;expires?:number;t
 const describe=(s:Scope)=>[s.label,s.title].filter(Boolean).join(' · ')
 const scopeKey=(s:Pick<Scope,'project'|'track'|'source'>)=>JSON.stringify([s.track,s.project,s.source])
 
-export default function Crew({update}:{update:()=>void}){
+export default function Crew({update,returnToDesk}:{update:()=>void;returnToDesk?:()=>void}){
   const {locale}=useI18n(),t=words(locale)
-  const [open,toggle]=useState(false),[busy,set]=useState(false),lock=useRef(false)
+  const [open,toggle]=useState(!!returnToDesk),[busy,set]=useState(false),lock=useRef(false)
   const query=useLoad<List>(open?endpoint:null,8500),d=query.data
   const [option,pick]=useState(''),[result,show]=useState<Result>(),[note,notify]=useState(''),[err,error]=useState('')
   const [copied,mark]=useState(false)
@@ -57,8 +57,8 @@ export default function Crew({update}:{update:()=>void}){
     }finally{set(false);lock.current=false;query.revalidate()}
   }
   return <>
-    <button className="ym-btn" data-bos="invite" type="button" onClick={()=>{clear();toggle(true);query.retry()}}><UserPlus size={16}/>{title}</button>
-    {open&&<Modal title={title} busy={busy} onClose={()=>{clear();toggle(false)}}>
+    {!returnToDesk&&<button className="ym-btn" data-bos="invite" type="button" onClick={()=>{clear();toggle(true);query.retry()}}><UserPlus size={16}/>{title}</button>}
+    {open&&<Modal title={title} busy={busy} onClose={()=>{clear();toggle(false);returnToDesk?.()}}>
       <section className="bc-crew">
         <State query={query}/>
         {d&&<>
@@ -82,7 +82,10 @@ export default function Crew({update}:{update:()=>void}){
               </select>
             </label>
             <label className="bc-confirm"><input type="checkbox" data-crew-accept checked={consent} required onChange={e=>confirm(e.target.checked)}/>
-              {selected?.track==='finance'?t('Надаю доступ до всіх фінансових записів, зарплат і погодження чужих заявок.',
+              {selected?.track==='assistant'?t('Надаю доступ до командної роботи й контролю завдань у ролі менеджера проєкту.',
+                'Даю доступ к командной работе и контролю задач в роли менеджера проекта.',
+                'Allow team work and task tracking as project manager.',
+                'מתן גישה לעבודת הצוות ולמעקב אחר משימות כמנהל פרויקט.'):selected?.track==='finance'?t('Надаю доступ до всіх фінансових записів, зарплат і погодження чужих заявок.',
                 'Даю доступ ко всем финансовым записям, зарплатам и согласованию чужих заявок.',
                 'Allow all finance records, payroll and review of requests by others.',
                 'מתן גישה לכל הרישומים הכספיים, לשכר ולאישור בקשות של אחרים.'):

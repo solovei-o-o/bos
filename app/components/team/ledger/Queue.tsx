@@ -89,7 +89,7 @@ export function Match({d,t,f,date,start}:Props){
         return <div key={r.id+r.account} className="bosfin-row">
           <div><bdi>{r.ref}</bdi><small>{name(d.accounts,r.account)} · {date(r.day)}</small></div><bdi>{f(r.delta)}</bdi>
           <div className="bosfin-actions">
-            {bank&&<small>{bank.bankId}</small>}<button className="ym-btn" onClick={()=>start({kind:'match',movement:r,bank})}>{kinds(t).match}</button>
+            {bank&&<small>{bank.bankId}</small>}{!d.delegated&&<button className="ym-btn" onClick={()=>start({kind:'match',movement:r,bank})}>{kinds(t).match}</button>}
           </div>
         </div>
       })}

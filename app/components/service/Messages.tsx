@@ -1,3 +1,4 @@
+import {useDraftField} from '../useDraftField'
 import {inDemo} from './common'
 import type {Parked} from './conversation-drafts'
 import {observed,ServiceFeed} from './Signal'
@@ -38,7 +39,7 @@ export default function Messages({d,send,run,show,loading,warn,draft,active,pick
   const {w,c,title,date,stages}=useTerms(),guest=d.self.side==='client'
   const [text,set]=useState(''),[quote,reply]=useState<Timeline>(),[target,choose]=useState<Topic>(),[menu,open]=useState(false)
   const [history,older]=useState<{messages:Timeline[];more:boolean}>()
-  const scroll=useRef<HTMLDivElement>(null),editor=useRef<HTMLTextAreaElement>(null)
+  const scroll=useRef<HTMLDivElement>(null)
   const stick=useRef(true),read=useRef(0),request=useRef<{id:string;key:string}|undefined>(undefined)
   // Keep the already loaded boundary when the newest server window advances.
   const overlap=history?.messages.some(e=>e.seq===d.events[0]?.seq)
@@ -54,6 +55,7 @@ export default function Messages({d,send,run,show,loading,warn,draft,active,pick
   const dictionary=describe(w)
   const vault=useContext(ServiceFeed)?.drafts
   const scope=guest?undefined:d.self.composer
+  const editor=useDraftField<HTMLTextAreaElement>(text,scope)
   const current=useRef<(Parked&{scope?:string})|undefined>(undefined)
   const [restoring,pending]=useState(false)
   const [restored,remind]=useState<false|'plain'|'partial'>(false)
@@ -140,13 +142,13 @@ export default function Messages({d,send,run,show,loading,warn,draft,active,pick
       read.current=tail
       void send('read',{seq:tail}).then(()=>{if(!guest)observed()}).catch(()=>{if(read.current===tail)read.current=0})
     }
-    const watcher=new IntersectionObserver(entries=>{visible=!!entries[0]?.isIntersecting;mark()},{root:scroll.current})
+    const watcher=new IntersectionObserver(entries=>{visible=!!entries.at(-1)?.isIntersecting;mark()},{root:scroll.current})
     watcher.observe(last);document.addEventListener('visibilitychange',mark)
     return ()=>{watcher.disconnect();document.removeEventListener('visibilitychange',mark)}
   },[active,tail,send])
   const submit=async(e?:FormEvent)=>{
     e?.preventDefault()
-    if(!text.trim()||loading||restoring||d.case.disabled)return
+    if(!text.trim()||loading||restoring||d.case.disabled||editor.current?.value!==text)return
     const args={text:text.trim(),reply:quote?.seq,target},key=JSON.stringify(args)
     if(request.current?.key!==key)request.current={key,id:crypto.randomUUID()}
     const id=request.current.id
@@ -221,7 +223,7 @@ export default function Messages({d,send,run,show,loading,warn,draft,active,pick
       <div className="bs-entry">
         <button type="button" className="bs-icon" data-bs="attach" title={title.documents} aria-label={title.documents} onClick={()=>show('documents')}><Paperclip size={17}/></button>
         {!guest&&<button type="button" className="bs-icon" data-bs="target" aria-expanded={menu} aria-label={w('Додати кнопку','Добавить кнопку','Add a button','הוספת כפתור')} onClick={()=>open(v=>!v)}><MousePointer2 size={17}/></button>}
-        <textarea ref={editor} value={text} rows={1} maxLength={4000} data-bs="message" dir="auto" disabled={loading||restoring||d.case.disabled}
+        <textarea ref={editor} rows={1} maxLength={4000} data-bs="message" dir="auto" disabled={loading||restoring||d.case.disabled}
           onChange={e=>{set(e.target.value);remind(false);if(scope)vault?.remove(scope)}} placeholder={w('Повідомлення…','Сообщение…','Message…','הודעה…')} onKeyDown={e=>{
             if(e.key==='Enter'&&!e.nativeEvent.isComposing&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();void submit()}
           }}/>

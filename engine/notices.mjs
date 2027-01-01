@@ -1,5 +1,6 @@
 import {statSync,writeFileSync,copyFileSync,mkdirSync,readFileSync,existsSync,readdirSync} from 'node:fs'
 import {resolve,join} from 'node:path'
+import {workspaceVersion} from '../app/lib/workspace-version.mjs'
 const base=import.meta.dirname
 process.chdir(base)
 const read=p=>readFileSync(p,'utf8')
@@ -26,6 +27,13 @@ const template=read('../app/node_modules/react-remove-scroll/LICENSE').trim()
 for(const p of pkgs){
   const name=p.name+' '+p.version
   const licenses=p.docs.sort().map(f=>join(p.path,f)).filter(f=>statSync(f).isFile()).map(read)
+  // node-redis omits LICENSE from its scoped package (upstream
+  // redis/node-redis@522bf7a9851651e877e932107106326587433756).
+  if(!licenses.length&&name==='@redis/client 6.4.0')licenses.push(read('licenses/node-redis-6.4.0.txt'))
+  if(!licenses.length&&['pg-types','pgpass'].includes(p.name)){
+    const terms=read(join(p.path,'README.md')).match(/^Copyright \(c\)[\s\S]*?SOFTWARE\./mu)?.[0]
+    if(terms?.includes('Permission is hereby granted'))licenses.push(terms)
+  }
   if(!licenses.length&&p.name==='saxes')licenses.push(read('licenses/saxes.txt'))
   if(!licenses.length&&copyright[p.name]&&p.license==='MIT'){
     licenses.push(template.replace('2017 Anton Korzunov',copyright[p.name]))
@@ -48,7 +56,12 @@ for(const file of readdirSync(ics,{recursive:true}).sort()){
 if(!Object.keys(sources).length)throw Error('Missing calendar sources')
 sources.LICENSE=read(join(ical.path,'LICENSE'))
 writeFileSync(target+'ical-source.json',JSON.stringify(sources)+'\n')
-const preamble=['Workspace bOS 6.4','Portions © 2025 Reown, Inc. All Rights Reserved',
+for(const face of ['manrope','heebo']){
+  const license=read('../site/launch/assets/'+face+'-license.txt')
+  if(!license.includes('SIL Open Font License'))throw Error('Missing font license')
+  at(face+' web font',license)
+}
+const preamble=['Workspace bOS '+workspaceVersion,'Portions © 2025 Reown, Inc. All Rights Reserved',
   'Original calendar library source and license (MPL 2.0): /licenses/ical-source.json',
   'https://github.com/kewisch/ical.js/tree/v'+ical.version,
   'The following third-party notices apply to the respective components included in this application.'].join('\n')

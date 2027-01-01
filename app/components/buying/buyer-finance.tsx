@@ -164,7 +164,7 @@ export function BuyerFinancePanel({ deviceZone, onSpendChanged, onFormState }: {
       <div className="buyer-finance-period"><CalendarDays size={19} aria-hidden="true"/>
         <label className="buyer-time-zone">{t('trZonePick')}
           <select value={timeZone} disabled={!!formState} onChange={e=>chooseZone(e.target.value)}>
-            <option value={financeTimeZone}>Los Angeles</option>
+            <option value={financeTimeZone}>{ui("Los Angeles")}</option>
             {deviceZone!==financeTimeZone&&<option value={deviceZone}>{t('trDeviceZone')} · {deviceZone.replaceAll('_',' ')}</option>}
           </select>
         </label>

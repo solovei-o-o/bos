@@ -120,7 +120,7 @@ export function BuyerLeads({
         {desk.projects.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
       </SelectFilter>
       <SelectFilter label="Source" value={source} onChange={onSourceChange}>
-        <option value="">All sources</option>
+        <option value="">{ui("All sources")}</option>
         {desk.campaigns.map(c=><option key={c.id} value={c.id}>{c.name}{project?'':' · '+c.project}</option>)}
       </SelectFilter>
       <SelectFilter label={ui("Status")} value={status} onChange={value => onStatusChange(value as BuyingLeadStatus | '')}>
@@ -133,21 +133,21 @@ export function BuyerLeads({
         {funnel && !selectedFunnel && <option value={funnel}>{ui("Selected funnel")}</option>}
       </SelectFilter>
       <SelectFilter label="Geo (ZIP)" value={geo} onChange={onGeoChange}>
-        <option value="">All ZIP codes</option>
+        <option value="">{ui("All ZIP codes")}</option>
         {zipOptions.map(zip => <option key={zip} value={zip}>{zip}</option>)}
-        {(hasUnknownGeo || geo === 'unknown') && <option value="unknown">No ZIP recorded</option>}
+        {(hasUnknownGeo || geo === 'unknown') && <option value="unknown">{ui("No ZIP recorded")}</option>}
       </SelectFilter>
       {desk.projects.some(p=>p.id===aduPartnerDesk&&(!project||project===p.id))&&
         <SelectFilter label="Group B coverage" value={area} onChange={onAreaChange}>
-          <option value="">All areas</option>
-          <option value="covered">In area</option>
-          <option value="outside">Outside area</option>
-          <option value="missing">ZIP missing</option>
+          <option value="">{ui("All areas")}</option>
+          <option value="covered">{ui("In area")}</option>
+          <option value="outside">{ui("Outside area")}</option>
+          <option value="missing">{ui("ZIP missing")}</option>
         </SelectFilter>}
       <SelectFilter label="Sort by ZIP" value={zipSort} onChange={onZipSort}>
-        <option value="">Newest first</option>
-        <option value="asc">Low to high</option>
-        <option value="desc">High to low</option>
+        <option value="">{ui("Newest first")}</option>
+        <option value="asc">{ui("Low to high")}</option>
+        <option value="desc">{ui("High to low")}</option>
       </SelectFilter>
       <div className="buyer-lead-period">
         <SelectFilter label="Date range · Local time" value={customDates ? 'custom' : period} onChange={value => {
@@ -156,7 +156,7 @@ export function BuyerLeads({
           onPeriodChange(value as BuyingPeriod);
         }}>
           {buyingPeriods.map(value => <option key={value} value={value}>{buyingPeriodLabels[value]}</option>)}
-          {customDates && <option value="custom">Custom dates</option>}
+          {customDates && <option value="custom">{ui("Custom dates")}</option>}
         </SelectFilter>
         <label className="buyer-lead-filter">
           <span>{ui("From")}</span>
@@ -169,11 +169,11 @@ export function BuyerLeads({
             onChange={event => setDateDraft(draft => ({ ...draft, to: event.target.value }))}/>
         </label>
         <div className="buyer-lead-filter-actions">
-          <button className="buyer-utility" type="submit" disabled={invalidDates || !dateDirty}>Apply dates</button>
+          <button className="buyer-utility" type="submit" disabled={invalidDates || !dateDirty}>{ui("Apply dates")}</button>
           <button className="buyer-utility" type="button" onClick={() => {
             setDateDraft({ from: '', to: '' });
             onReset();
-          }}>Clear filters</button>
+          }}>{ui("Clear filters")}</button>
         </div>
         <div className="buyer-lead-total" aria-busy={loading}>
           <span>{ui("Total leads")}</span>
@@ -211,7 +211,7 @@ export function BuyerLeads({
             </th>
             <td>{row.project}<small>{funnelNames.get(row.funnel) ?? 'Untracked'} · {row.campaign}</small></td>
             <td>{row.zipArea?<span className="buyer-zip" data-area={row.zipArea}>
-              {row.geo&&<bdi>{row.geo} · </bdi>}{row.zipArea==='outside'?'Outside area':row.zipArea==='covered'?'In area':row.zipArea==='missing'?'ZIP missing':'Check ZIP'}
+              {row.geo&&<bdi>{row.geo} · </bdi>}{row.zipArea==='outside'?ui("Outside area"):row.zipArea==='covered'?'In area':row.zipArea==='missing'?'ZIP missing':'Check ZIP'}
             </span>:row.geo || <span className="buyer-lead-muted">—</span>}</td>
             <td><div className="buyer-lead-badges" data-status={row.status}>
               <Badge value={row.status}>{statusLabel(row.status)}</Badge>

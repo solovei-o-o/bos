@@ -1,5 +1,7 @@
 import type {XYZ,Art} from './kit'
 
+// The object shelf and its accessible list always page together.
+export const shelfSize=5
 export type SceneName='core'|'workspace'
 export type Shape='nucleus'|'sales'|'traffic'|'trading'|'office'|'links'|'access'|'notes'|'agenda'|'ledger'|'tasks'|'focus'|'team'|'agent'
 export type Mount={tip:XYZ;center:XYZ;dock:XYZ;footprint:number}
@@ -9,6 +11,9 @@ export type World={
   at:number
   slope:number
   paint:(seconds:number,delta:number,selected:number,still:boolean,yaw:number,pulse?:string)=>void
+  // Only for the walk-in lens, not compact or classic layouts. Anchors are
+  // world points: the HTML hit targets and 3D models share a projection.
+  deck?:(depth:number,seat:number,dt:number,still:boolean,time:number,controls:boolean,hall:number)=>import('three').Vector3[]
 }
 export type Assembly=(art:Art,shapes:Shape[])=>World
 // Matching DOM and materials keep the same location identifiable in 2D and 3D.

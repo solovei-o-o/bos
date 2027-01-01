@@ -83,7 +83,6 @@ export default function AdsPanel({wide,widen}:{wide:boolean;widen:(on:boolean)=>
     display.current.src=source
     connected(true)
     widen(true)
-    display.current.focus()
   }
   const live=cloud||preview
   return <section className="bo-ads" data-live={live}>

@@ -1,0 +1,27 @@
+.check-trail{--success:var(--mint);max-width:100%;margin:0 0 .1rem;border-radius:17px;border:1px solid var(--edge);background:var(--surface);text-align:start;font-size:.81rem;overflow:hidden}
+.check-trail header,.check-trail .check-head,.check-content footer,.check-content footer button,.check-content li span{display:flex;align-items:center;gap:7px;min-width:0}
+.check-trail header{padding:0 8px;min-height:44px}
+.check-trail .check-head{flex:1;padding:10px 6px;min-height:42px}
+.check-head>svg:first-child,.check-trail .check-head span{color:var(--lilac)}
+.check-trail .check-head strong{font-weight:620;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-inline-end:auto}
+.check-head small{font-size:.77rem;line-height:1.55;border-radius:7px;background:var(--raised);color:var(--soft);padding:0 .4rem}
+.check-head span{font-size:.77rem}
+.check-trail header>.icon{height:30px;width:30px}
+.check-trail:not([data-stage=verified]):not([data-stage=failed]) .check-head>svg:first-child{animation:check-spin .85s linear infinite}
+@keyframes check-spin{to{transform:rotate(360deg)}}
+.check-trail[data-stage=verified] .check-head>:is(svg:first-child,span){color:var(--success)}
+.check-trail[data-stage=failed] .check-head>:is(svg:first-child,span){color:var(--sun)}
+.check-content{padding:0 14px 8px;display:grid;gap:7px;container-type:inline-size}
+.check-content :is(ol,dl){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;list-style:none;padding:0;margin:0}
+.check-content ol{padding:8px 0;border-block-start:1px solid var(--edge)}
+.check-content li span{gap:4px;font-size:.76rem}
+.check-content li svg{color:var(--success)}
+.check-content time,.check-content dt,.check-content footer{color:var(--muted);font-size:.74rem;line-height:1.6;font-variant-numeric:tabular-nums}
+.check-content time{display:inline-block}
+.check-content dl>div{border:1px solid var(--edge);padding:.32rem .6rem;border-radius:11px;display:flex;flex-direction:column;justify-content:space-between}
+.check-content dd{margin:0;font-size:1.11rem;font-weight:595;font-variant-numeric:tabular-nums}
+.check-content footer{justify-content:space-between;flex-wrap:wrap}
+.check-content footer button{font-size:.8rem;color:var(--lilac);padding:6px;border-radius:9px}
+.check-content footer button:hover{background:var(--hover)}
+@container(max-width:425px){.check-content :is(ol,dl){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.check-head>svg:first-child{animation:none!important}}

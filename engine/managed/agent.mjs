@@ -1,5 +1,5 @@
 import {check,Problem,record,uuid,exact,uid} from './secure.mjs'
-import {allow,account,item,load,query} from './store.mjs'
+import {allow,account,item,load,query,waiting} from './store.mjs'
 import {mutate} from './operations.mjs'
 
 import {version} from './seats.mjs'
@@ -33,6 +33,11 @@ export async function invoke(ctx,name,input,via){
     return ctx.office(ctx,'/api/bos/summary?'+new URLSearchParams(input))
   }
   if(name==='bos_dot_inbox'){
+    if(via==='webmcp'&&input?.countOnly===true){
+      exact(input,['countOnly'])
+      const count=await waiting(ctx)
+      return {pending:count,more:false}
+    }
     exact(input,['id'])
     const rows=input.id===undefined?await query(ctx,'brief',{active:true,limit:15}):{list:[await item(ctx,uid(input.id),'brief')],more:false}
     const questions=rows.list.filter(q=>q.status==='open').map(q=>({id:q.id,question:q.text,at:q.at,shareContext:q.context}))

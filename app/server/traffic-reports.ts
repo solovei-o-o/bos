@@ -234,7 +234,17 @@ async function preview(db: D1Database, scope: Scope, cabinet: string, input: Tra
     balanceAfterMinor:current.balanceMinor-(old ? delta(old) : 0)+delta({ ...input,spendMinor }) };
 }
 
-async function mutateReport(db: D1Database, scope: Scope, input: Action) {
+// The managed finance route can reconcile another person's published version.
+// It must not return buyer drafts, history, account names or the publisher's identity.
+export async function reconcilePublished(db:D1Database,actor:Actor,seat:string|undefined,body:unknown){
+  if(!seat||actor.membershipId!==seat||actor.appRole!=='worker'||actor.membershipRole!=='project_manager'||actor.mobileGrant)throw auth();
+  const parsed=actionSchema.safeParse(body);
+  if(!parsed.success||parsed.data.action!=='review')throw auth();
+  await actor.validate(db);
+  await mutateReport(db,{actor,fence:membershipFence(actor)},parsed.data,true);
+}
+
+async function mutateReport(db: D1Database, scope: Scope, input: Action, delegatedReview=false) {
   const { actor, buyer, fence } = scope;
   const workspace = actor.workspaceId;
   const { action, expectedId, requestId, reportId } = input;
@@ -254,7 +264,8 @@ async function mutateReport(db: D1Database, scope: Scope, input: Action) {
   if (!cabinet || !latest && (action !== 'draft' || !buyer)) throw auth();
   const expected = action === 'review' ? doc.published?.id : latest?.id;
   if ((expected ?? null) !== expectedId) throw conflict();
-  if (action === 'review' && (!canReview(actor) || !doc.published)) throw auth();
+  if (delegatedReview && (action!=='review'||doc.published?.actorId===actor.userId)) throw auth();
+  if (action === 'review' && ((!delegatedReview&&!canReview(actor)) || !doc.published)) throw auth();
   if (action === 'review' && doc.pending) throw conflict('A change is in progress. Refresh after the editor submits or cancels it.');
   if (action === 'review' && doc.reviewed) return { event: null, document: doc };
   if (action === 'edit' && (!doc.published || doc.pending)) throw conflict();

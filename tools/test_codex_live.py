@@ -12,7 +12,8 @@ spec = spec_from_file_location('adapter',Path(__file__).with_name('codex-live.py
 live = module_from_spec(spec)
 spec.loader.exec_module(live)
 origin = 'https://office.example.test'
-sid = '01a27512-ffff-7000-8000-000000000001'
+# Synthetic UUIDv7 at 2000-01-01 UTC. The adapter resolves the directory from that timestamp.
+sid = '00dc6acf-ac00-7000-8000-000000000001'
 other = sid[:-1]+'2'
 
 def row(kind, action, when=None):
@@ -25,7 +26,7 @@ class Bridge(unittest.TestCase):
         d=tempfile.TemporaryDirectory()
         self.addCleanup(d.cleanup)
         self.root=Path(d.name).resolve()
-        folder=self.root/'2026/12/14'
+        folder=self.root/'2000/01/01'
         folder.mkdir(parents=True)
         self.path=folder/('rollout-test-'+sid+'.jsonl')
         self.path.write_bytes(row('event_msg','user_message'))
@@ -57,7 +58,7 @@ class Bridge(unittest.TestCase):
                     second=live.attach(origin,other)
                     self.assertNotEqual(first,second)
                     for url,thread in [(first,sid),(second,other)]:
-                        self.assertEqual(url,origin+'/crm?view=plan&companion=codex#bos-live='+live.channel(thread))
+                        self.assertEqual(url,origin+'/crm?view=space&mode=cloud#bos-live='+live.channel(thread))
                         self.assertNotIn(thread,url)
                     self.push(row('event_msg','exec_command_begin'))
                     self.push(row('event_msg','exec_approval_request'),self.second)

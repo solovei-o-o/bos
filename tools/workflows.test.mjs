@@ -551,3 +551,28 @@ test('The shared byte limit handles fragmented Unicode and cancels overflow with
  assert.equal(endless.locked,false)
  await assert.rejects(boundedJson(new Response(null),100,fail),/overflow/)
 })
+
+test('Logout suspends follow reads until a cancelled sign-out and carries no trailing hints',async t=>{
+  const {window,fire,delays,cleanup}=browser(t)
+  const checks=[]
+  const loop=watchReads(async signal=>{
+    checks.push(signal)
+    await new Promise(resolve=>signal.addEventListener('abort',resolve,{once:true}))
+  },5000,{focus:true,refreshEvent:'work'})
+  cleanup.push(()=>loop.stop())
+  window.emit('work')
+  window.emit('ym:logout')
+  assert.equal(checks[0].aborted,true)
+  window.emit('work');window.emit('focus');loop.refresh()
+  await settled()
+  assert.equal(checks.length,1)
+  assert.deepEqual(delays(),[])
+  window.emit('ym:logout-cancelled')
+  assert.deepEqual(delays(),[32])
+  const active=fire()
+  assert.equal(checks.length,2)
+  loop.stop()
+  await active
+  assert.equal(window.count('ym:logout'),0)
+  assert.equal(window.count('ym:logout-cancelled'),0)
+})

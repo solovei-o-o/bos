@@ -11,6 +11,9 @@ import { membershipFence, type ResolvedSiteActor } from '../accounts.ts';
 import { RequestDenied, type IdentityEnvironment } from '../identity.ts';
 
 export type TeamEnv = IdentityEnvironment & {
+  BOS_UNBOUNDED?:(member:string)=>boolean;
+  BOS_INSTALLED?:()=>readonly string[];
+  workspaceAssistantSeat?:string;
   AIO_BUYER_PILOT_PRINCIPAL?:string; DB?:D1Database; BUCKET?:R2Bucket; TEAM_GOOGLE_CLIENT_ID?:string; TEAM_GOOGLE_CLIENT_SECRET?:string;
   BOS_BOT_MANAGER?:{
     step:(action:'reserve'|'status')=>Promise<{stage:'available'|'verify'|'create'|'ready'|'expired'|'held'|'unavailable';until?:number;url?:string;handle?:string;id?:number}>
@@ -95,7 +98,9 @@ export async function context(db:D1Database,actor:ResolvedSiteActor,env:TeamEnv=
     if(!await db.prepare('SELECT 1 WHERE '+fence.sql).bind(...fence.values).first())throw forbidden();
   };
   const spaces=new Map<string,Space>()
-  return bindRecords({db,actor,key,workspace,...scope,owner,revision,fence,validate,endChecks,spaces,name:owner?'Founder':actor.label},env);
+  const assistantFinance=!!env.workspaceAssistantSeat&&env.workspaceAssistantSeat===actor.membershipId&&
+    actor.appRole==='worker'&&actor.membershipRole==='project_manager'&&!actor.mobileGrant
+  return bindRecords({db,actor,key,workspace,assistantFinance,...scope,owner,revision,fence,validate,endChecks,spaces,name:owner?'Founder':actor.label},env);
 }
 export type Team=Awaited<ReturnType<typeof context>>;
 export function audit(t:Team,action:string,target:string,data:Record<string,unknown>={},changes=1){

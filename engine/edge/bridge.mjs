@@ -107,7 +107,8 @@ export async function toOffice(req,env,ctx,request=fetch){
   }
   const msg={v:Number(officeProtocol),version,host:env.BOS_EDGE_HOST,origin:u.origin,target:path+u.search,method,headers,
     until:Date.now()+30000,id:crypto.randomUUID(),tenant:await ctx.key.tag('office','tenant'),company:env.BOS_COMPANY,
-    roster,actor:actor.id,seq:ctx.s.seq,hash:await hash(bytes)}
+    roster,actor:actor.id,seq:ctx.s.seq,hash:await hash(bytes),
+    feed:1,...(ctx.notice&&path==='/api/bos/activity-sync'?{notice:ctx.notice}:{})}
   const payload=base(enc.encode(JSON.stringify(msg)))
   const mac=base(new Uint8Array(await crypto.subtle.sign('HMAC',await secret(env.BOS_EDGE_LINK,'sign'),enc.encode('office/1/'+payload))))
   const r=await request(env.BOS_EDGE_HOST+'/v1/office',{method:'POST',redirect:'manual',
@@ -116,7 +117,7 @@ export async function toOffice(req,env,ctx,request=fetch){
   if(callback(path))return finishGrant(r,u)
   if(r.status>=300&&r.status<400&&r.status!==304)return deny(502)
   const out=new Headers()
-  for(const k of ['content-type','content-security-policy','content-range','accept-ranges','content-disposition','permissions-policy','x-frame-options','cross-origin-resource-policy','x-content-type-options','referrer-policy','etag','retry-after','cache-control','x-bos-version','x-bos-release','x-bos-protocol','x-bos-verified','x-bos-revision','x-bos-if-current']){
+  for(const k of ['content-type','content-security-policy','content-range','accept-ranges','content-disposition','permissions-policy','x-frame-options','cross-origin-resource-policy','x-content-type-options','referrer-policy','etag','retry-after','cache-control','x-bos-version','x-bos-release','x-bos-web-release','x-bos-protocol','x-bos-verified','x-bos-revision','x-bos-if-current']){
     if(r.headers.has(k))out.set(k,r.headers.get(k))
   }
   if(r.ok&&guestRoute(path))await writeVisit(r,ctx,u.origin,out)

@@ -11,6 +11,8 @@ crate-type = ["cdylib"]
 [features]
 # Only for local synthetic negative tests. The release builder rejects this export.
 test-origin = []
+# A separate affiliate artifact has exactly one fixed TLS origin.
+affiliate = []
 
 [dependencies]
 rustls = { version = "0.23", default-features = false, features = ["std", "ring", "tls12"] }

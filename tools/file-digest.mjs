@@ -15,3 +15,7 @@ export function fileSha256(path){
     }
   }finally{closeSync(fd)}
 }
+
+// Hash the exact bytes embedded in a self-contained HTML page. Both the
+// installer and the guided tour allow only these inline scripts and styles.
+export const inlineCspHash=content=>"'sha256-"+createHash('sha256').update(content).digest('base64')+"'"

@@ -32,16 +32,17 @@ const iso=(time:number)=>new Date(time).toISOString()
 const addressUrl='https://tronscan.org/#/transaction/'
 const assetMoney=(asset:WalletData['asset'],amount:string)=>asset.decimals===null?'—':formatAsset(amount,asset.decimals,asset.symbol)
 
-export default function Finance({view,desk,reports,payables,ledger}:{ledger?:boolean;view:'finance'|'wallets';desk:Desk;reports:boolean;payables?:boolean}){
+export default function Finance({view,desk,reports,payables,ledger,delegated=false}:{delegated?:boolean;ledger?:boolean;view:'finance'|'wallets';desk:Desk;reports:boolean;payables?:boolean}){
   const allowed=desk.full||desk.role==='finance'
   return <div className="ym-stack">
-    {view==='wallets'?<Wallets/>:ledger&&(desk.owner||desk.role==='finance')?<Ledger/>:payables?<Payables finance={allowed}/>:allowed&&reports?<FinanceReports full={desk.full}/>:<>{['buying_head','affiliate'].includes(desk.role)&&<BuyerFinance/>}<RequestsPanel desk={desk}/></>}
+    {view==='wallets'?<Wallets/>:ledger&&(desk.owner||desk.role==='finance')?<Ledger/>:payables?<Payables finance={allowed}/>:allowed&&reports?<FinanceReports full={desk.full}/>:<>{['buying_head','affiliate'].includes(desk.role)&&<BuyerFinance/>}<RequestsPanel desk={desk} delegated={delegated}/></>}
   </div>
 }
-function RequestsPanel({desk}:{desk:Desk}){
+function RequestsPanel({desk,delegated}:{desk:Desk;delegated:boolean}){
+  const [revision,revise]=useState<Expense>()
   const [page,setPage]=useState(1),[filter,setFilter]=useState(()=>{
     const filter=new URLSearchParams(location.search).get('filter')||''
-    return ['all','mine','unpaid','matched','pending','approved','declined','cancelled',...desk.approver?['review']:[]].includes(filter)?filter:'all'
+    return ['all','mine','unpaid','matched','pending','approved','declined','cancelled',...(desk.approver||delegated)?['review']:[]].includes(filter)?filter:'all'
   })
   const [create,setCreate]=useState(()=>new URLSearchParams(location.search).get('create')==='expense'),[decision,setDecision]=useState<{item:Expense;state:'approved'|'declined'|'cancelled'}>()
   const [match,setMatch]=useState<Expense>(),[undo,setUndo]=useState<Expense>()
@@ -72,7 +73,7 @@ function RequestsPanel({desk}:{desk:Desk}){
     <div className="ym-between ym-wrap">
       <select aria-label={ui("Відбір запитів")} value={filter} onChange={e=>{all();setFilter(e.target.value);setPage(1)}}>
         <option value="all">{ui("Усі доступні запити")}</option><option value="mine">{ui("Мої запити")}</option>
-        {desk.approver&&<option value="review">{ui("Очікують мого рішення")}</option>}
+        {(desk.approver||delegated)&&<option value="review">{ui("Очікують мого рішення")}</option>}
         <option value="unpaid">{ui("Погоджено · без звірки")}</option><option value="matched">{ui("Звірено з переказом")}</option>
         {Object.entries(decisionLabels).map(([id,name])=><option value={id} key={id}>{ui(name)}</option>)}
       </select>
@@ -99,9 +100,10 @@ function RequestsPanel({desk}:{desk:Desk}){
         <button className="ym-btn ym-primary" onClick={()=>{action.clear();setDecision({item,state:'approved'})}}><Check size={16}/>{ui("Погодити")}</button>
         <button className="ym-btn" onClick={()=>{action.clear();setDecision({item,state:'declined'})}}><X size={16}/>{ui("Відхилити")}</button>
       </div>}
+      {delegated&&item.state==='pending'&&item.mine&&<button className="ym-btn" data-request-edit onClick={()=>revise(item)}>{ui('Редагувати')}</button>}
       {item.state==='pending'&&item.mine&&<button className="ym-link" onClick={()=>{action.clear();setDecision({item,state:'cancelled'})}}>{ui("Скасувати запит")}</button>}
       {item.state==='approved'&&<div className="ym-between ym-wrap"><small>{item.matchedAt?ui('Звірено з переказом · ')+stamp(item.matchedAt):ui('Оплата не підтверджена')}</small>
-        {(desk.wallets||item.mine)&&(!item.matchedAt||item.stage)&&<button type="button" data-ap-open={item.id} className="ym-btn" onClick={()=>openLink(caseLink(item.id))}>
+        {(desk.wallets||delegated||item.mine)&&(!item.matchedAt||item.stage)&&<button type="button" data-ap-open={item.id} className="ym-btn" onClick={()=>openLink(caseLink(item.id))}>
           <ShieldCheck size={15}/>{item.stage?stageNames()[item.stage as Phase]:documents()}</button>}
         {!item.stage&&(item.transfer?<div className="ym-row ym-wrap">
           <a className="ym-link" href={addressUrl+item.transfer.split('-')[0]} target="_blank" rel="noreferrer">TronScan · {compact(item.transfer.split('-')[0])}<ArrowUpRight size={14}/></a>
@@ -109,6 +111,7 @@ function RequestsPanel({desk}:{desk:Desk}){
           desk.wallets&&!item.mine&&item.currency==='USDT'&&<button className="ym-btn" onClick={()=>setMatch(item)}><Link2 size={16}/>{ui("Звірити з переказом")}</button>)}</div>}
     </section>)}
     <Pagination page={page} more={!!query.data?.more} onPage={setPage}/>
+    {revision&&<CreateRequest item={revision} close={()=>revise(undefined)} complete={()=>revise(undefined)}/>}
     {create&&<CreateRequest close={()=>setCreate(false)} complete={()=>{all();setPage(1);setFilter('all');setCreate(false)}}/>}
     {decision&&<Modal title={{approved:ui('Погодити запит'),declined:ui('Відхилити запит'),cancelled:ui('Скасувати запит')}[decision.state]} onClose={()=>setDecision(undefined)} busy={action.busy}>
       <form className="ym-form" onSubmit={decide}>
@@ -135,27 +138,27 @@ function RequestsPanel({desk}:{desk:Desk}){
     </Modal>}
   </>
 }
-function CreateRequest({complete,close}:{complete:()=>void;close:()=>void}){
+function CreateRequest({complete,close,item}:{item?:Expense;complete:()=>void;close:()=>void}){
   const brief=usePrepared('finance')
-  const [id]=useState(uid),[currency,setCurrency]=useState<Currency>(brief?.currency??'USDT'),[amount,setAmount]=useState(brief?.amount??'')
+  const [id]=useState(uid),[currency,setCurrency]=useState<Currency>(item?.currency??brief?.currency??'USDT'),[amount,setAmount]=useState(item?formatAsset(item.amount,item.currency==='USDT'?6:2,'').replace(/\s/g,'').replace(',','.'):brief?.amount??'')
   const action=useAction()
   const value=units(amount,currency)
   const submit=(e:FormEvent<HTMLFormElement>)=>{
     e.preventDefault()
     const data=new FormData(e.currentTarget)
-    void action.run(async()=>{await send(team+'finance',{action:'request',id,amount,currency,category:f(data,'category'),
+    void action.run(async()=>{await send(team+'finance',{...(item?{action:'revise',id:item.id,revision:item.revision}:{action:'request',id}),amount,currency,category:f(data,'category'),
       purpose:f(data,'purpose'),due:f(data,'due')});complete()},'','sent')
   }
   return <Modal hint="finance" title={ui("Запит на витрати")} onClose={close} busy={action.busy}><form className="ym-form" data-orbit-form="finance" onSubmit={submit}>
-    <label>{ui("Мета витрати")}<textarea name="purpose" defaultValue={brief?.title} required maxLength={800} placeholder={ui("Що потрібно оплатити й навіщо")} rows={3}/></label>
+    <label>{ui("Мета витрати")}<textarea name="purpose" defaultValue={item?.purpose??brief?.title} required maxLength={800} placeholder={ui("Що потрібно оплатити й навіщо")} rows={3}/></label>
     <div className="ym-pair">
       <label>{ui("Сума")}<input name="amount" required inputMode="decimal" placeholder="0,00" value={amount} onChange={e=>setAmount(e.target.value)}/></label>
       <label>{ui("Валюта")}<select value={currency} onChange={e=>setCurrency(e.target.value as Currency)}>{currencies.map(c=><option key={c} value={c}>{ui(c)}</option>)}</select></label>
     </div>
     {amount&&(!value||value==='0')&&<small>{ui("Введіть додатну суму, до ")}{currency==='USDT'?6:2}{ui(" знаків після коми.")}</small>}
     <div className="ym-pair">
-      <label>{ui("Категорія")}<select name="category">{categories.map(c=><option key={c}>{c}</option>)}</select></label>
-      <label>{ui("Потрібно до")}<input type="date" name="due" required defaultValue={brief?.day??kyivDay()}/></label>
+      <label>{ui("Категорія")}<select name="category" defaultValue={item?.category}>{categories.map(c=><option key={c}>{c}</option>)}</select></label>
+      <label>{ui("Потрібно до")}<input type="date" name="due" required defaultValue={item?.due??brief?.day??kyivDay()}/></label>
     </div>
     {action.feedback}<button className="ym-btn ym-primary" disabled={!value||value==='0'||action.busy}>{ui("На погодження")}</button>
   </form></Modal>

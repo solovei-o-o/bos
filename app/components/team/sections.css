@@ -9,6 +9,9 @@
 .ym.ya .ym-sections button[aria-current]::after{content:"";position:absolute;bottom:0;inset-inline:12px;height:3px;
   background:currentColor;border-radius:5px}
 .ym.ya .ym-sections button:focus-visible{outline-offset:-3px}
+.ym.ya .ym-sections[data-expanded]{flex-wrap:wrap}
+.ym.ya .ym-sections [data-bos=more-finance]{display:inline-flex;gap:6px;align-items:center}
+.ym.ya .ym-sections [data-bos=more-finance][aria-expanded=true] svg{transform:rotate(180deg)}
 
 .ym.ya .ym-objective,.ym.ya .ym-watch{position:relative;container-type:inline-size;text-align:start}
 .ym.ya .ym-objective{background:radial-gradient(ellipse at 95% -45%,color-mix(in srgb,var(--green) 13%,transparent),transparent 68%),var(--panel);

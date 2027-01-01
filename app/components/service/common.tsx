@@ -1,3 +1,4 @@
+import {serviceRequest} from '../../lib/scene-actions'
 import {watchReads} from '../../lib/refresh-loop.ts'
 import {createContext,useCallback,useContext,useEffect,useMemo,useRef,useState,type ReactNode} from 'react'
 import {Check,ChevronLeft,Copy as CopyIcon,LoaderCircle,X} from 'lucide-react'
@@ -141,11 +142,13 @@ export function useTask(send:Send,refresh:()=>void,conflict=refresh){
   const run=useCallback<Run>(async <T,>(action:string,body?:Input)=>{
     if(busy.current)return
     busy.current=true;wait(true);warn('')
+    const finish=serviceRequest(action)
     try{
       const value=await send<T>(action,body)
       refresh()
+      finish?.(true)
       return value
-    }catch(e){warn(errorMessage(w,e));if((e as {status:number}).status===409)conflict()}
+    }catch(e){finish?.(false);warn(errorMessage(w,e));if((e as {status:number}).status===409)conflict()}
     finally{wait(false);busy.current=false}
   },[send,w,refresh,conflict])
   return {run,error,warn,loading}

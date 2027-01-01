@@ -1,4 +1,5 @@
 'use client'
+import {useDraftField} from '../useDraftField'
 import {draftsAllowNavigation} from '../draft-guard'
 import {lazy,Suspense,useCallback,useContext,useEffect,useRef,useState} from 'react'
 import {ClipboardCheck,ArrowDown,ArrowUp,ArrowUpRight,Check,CheckCircle2,ChevronDown,ChevronRight,Circle,Clock,FilePen,Link2Off,ListChecks,
@@ -211,7 +212,7 @@ export function Dialogue(ctx:PilotUI&{visible:boolean;home?:boolean;pilotOnly?:b
   const [editor,review]=useState<Draft>()
   const {notify}=useFeedback()
   const scroll=useRef<HTMLDivElement>(null)
-  const input=useRef<HTMLTextAreaElement>(null)
+  const input=useDraftField<HTMLTextAreaElement>(entry,intent)
   const mode=intent==='revise'&&!s.draft?'talk':intent
   const chatBar=!greeting&&!external&&mode==='talk'
   const [barPanel,panel]=useState<'quick'|'privacy'>()
@@ -288,7 +289,7 @@ export function Dialogue(ctx:PilotUI&{visible:boolean;home?:boolean;pilotOnly?:b
     input.current?.focus()
   }
   async function sendText(text:string,request:Intent,quick=false){
-    if(!text.trim()||text.trim().length>900||busy||!quick&&destinationChanged)return
+    if(!text.trim()||text.trim().length>900||busy||!quick&&(destinationChanged||input.current?.value!==text))return
     panel(undefined)
     if(!quick&&request==='talk'&&(!external||text.trim().startsWith('/'))&&waitingRequest(text)){
       if(localCommand('/waiting'))saved.sent()
@@ -511,7 +512,7 @@ export function Dialogue(ctx:PilotUI&{visible:boolean;home?:boolean;pilotOnly?:b
           submit={()=>void sendText(entry,mode)}/>:<form onSubmit={e=>{e.preventDefault();void sendText(entry,mode)}}>
           <textarea name={greeting?'nickname':'message'} ref={input} maxLength={900} dir="auto" rows={2} readOnly={busy}
             aria-label={t(greeting?'homeWrite':'write')} placeholder={t(mode==='revise'?'revise':mode==='plan'?'newGoal':greeting?'homeWrite':home?'homePrompt':'write')}
-            value={entry} onFocus={agent.warm} onChange={e=>{if(!entry)agent.warm();set(e.target.value)}}
+            onFocus={agent.warm} onChange={e=>{if(!entry)agent.warm();set(e.target.value)}}
             onKeyDown={e=>{
               if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing&&(e.metaKey||e.ctrlKey||!matchMedia('(pointer:coarse)').matches)){
                 e.preventDefault();e.currentTarget.form?.requestSubmit()

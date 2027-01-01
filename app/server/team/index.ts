@@ -35,6 +35,7 @@ import {alerts} from './alerts.ts';
 import {configuredLists} from '../clickup.ts';
 import {workViews} from './work-views.ts';
 import {workItems,workTime} from './work-items.ts';
+import {workflows} from './workflows.ts'
 import {taskDetails} from './task-details.ts';
 import {reviewRoster} from './acceptance.ts';
 import {garageChatStaffFence} from '../garage-chat-access.ts'
@@ -63,18 +64,20 @@ import { directory,mail } from './workspace.ts';
 
 async function desk(t:Team,env:TeamEnv){
   const {db,workspace,key}=t;
+  const enabled=env.BOS_INSTALLED?.()
+  const has=(id:string)=>!enabled||enabled.includes(id)
   const [rooms,finance,google,rights,preferences,direct,meetings,frontierStatus]=await Promise.all([
-    channels(t),requestSummary(t),connections(t,env),
+    has('chat')?channels(t):[],has('finance')?requestSummary(t):null,connections(t,env),
     deskRights(t,env),getPreferences(t),
-    t.actor.ownerMailboxKey?readCommsUnread(db,t.actor):undefined,
-    db.prepare(`SELECT id,title,starts,ends,link FROM lg_team_meetings
+    has('chat')&&t.actor.ownerMailboxKey?readCommsUnread(db,t.actor):undefined,
+    !has('calendar')?{results:[]}:db.prepare(`SELECT id,title,starts,ends,link FROM lg_team_meetings
       WHERE workspace_id=? AND ends>? AND (member_id=? OR EXISTS(SELECT 1 FROM json_each(guests) WHERE value=?))
       ORDER BY starts ASC LIMIT 4`).bind(workspace,new Date().toISOString(),key,key)
       .all<{id:string;title:string;starts:string;ends:string;link:string|null}>(),
     frontierPulse(t,env),
   ]);
   // Resolve the same list allowlist as planning. Search never queries upstream or exposes importer configuration.
-  const clickUpLists=t.actor.appRole==='owner'||t.actor.appRole==='admin'?
+  const clickUpLists=has('plan')&&(t.actor.appRole==='owner'||t.actor.appRole==='admin')?
     configuredLists(env.LEADGEN_CLICKUP_CONFIG,workspace).map(({listId,name})=>({listId,name})):[];
   // A count for navigation only. Claiming and reading contact details are
   // separate operations and both revalidate the current project assignment.
@@ -103,7 +106,7 @@ async function desk(t:Team,env:TeamEnv){
     const page=visibleTool(key,pages)
     if(page)toolLinks[key]=page.href
   }
-  return {...result,...slackConfigured(env)&&!t.actor.mobileGrant?{slack:true}:null,toolLinks,chatEvents:!!env.ASTRA_CHAT,dmUnread:direct?.chat}
+  return {...result,...slackConfigured(env)&&!t.actor.mobileGrant?{slack:true}:null,toolLinks,chatEvents:has('chat')&&!!env.ASTRA_CHAT,dmUnread:direct?.chat}
 }
 import {spatial} from './spatial.ts'
 export type Desk=Awaited<ReturnType<typeof desk>>;
@@ -113,6 +116,8 @@ export async function handleTeam(req:Request,db:D1Database,actor:ResolvedSiteAct
   if(path==='login-keys')return json(await manageKeys(req,env,actor))
   if(path==='identity')return json(await identity(req,db,actor,env));
   const t=await context(db,actor,env);
+  // Only the internal AP forms. Never grant the wallet, payment order, period or team permissions.
+  if(t.assistantFinance&&(path==='payables'||path==='ap-document'))t.finance=true
   if(['desk','window','guide','chat-watch','chat-file','messenger','messages','spaces','poll','outbox','folders','chat-sources','portrait','timeline'].includes(path))
     await loadSpaces(t,path==='spaces'&&req.method==='POST')
   let data:unknown;
@@ -141,6 +146,7 @@ export async function handleTeam(req:Request,db:D1Database,actor:ResolvedSiteAct
     case 'work-views':data=await workViews(req,t);break;
     case 'work-items':data=await workItems(req,t);break;
     case 'work-time':data=await workTime(req,t);break;
+    case 'workflows':data=await workflows(req,t,env);break;
     case 'task':data=await taskDetails(req,t);break;
     case 'find':data=await findRecords(req,t);break;
     case 'review-roster':data=await reviewRoster(req,t);break;

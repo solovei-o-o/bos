@@ -90,7 +90,7 @@ export function Entry({d,t,f,date,draft,close,done}:Props&{draft:Draft;close:()=
     try{
       if(!confirm){review(fields(new FormData(event.currentTarget)));return}
       lock(true)
-      await request.submit(endpoint,confirm)
+      await request.submit(d.delegated?endpoint+'-work':endpoint,confirm)
       done()
     }catch(e){error(message(e,t));review(undefined)}
     finally{lock(false)}

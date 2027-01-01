@@ -1,3 +1,4 @@
+import {followWorkspace} from '../../../lib/workspace-sync'
 import {watchReads} from '../../../lib/refresh-loop.ts'
 import {useEffect,useEffectEvent,useLayoutEffect,useMemo,useRef,useState,type CSSProperties} from 'react'
 import {ArrowLeft,ArrowRight,Radio,Sparkles,CalendarDays,ShieldCheck,ChevronDown,History,List,Pause,Play,RefreshCw,Rotate3D,StepBack,StepForward,Users,X} from 'lucide-react'
@@ -26,6 +27,7 @@ export function Playback({close,scene,motion}:{close:()=>void;scene:SceneName;mo
   const [page,paginate]=useState<{range?:{from:number;end:number};person?:string;cursors:number[]}>({cursors:[]})
   const [mode,choose]=useState<'auto'|'sample'|'log'>(serverSeat?'log':'auto')
   const [live,follow]=useState(serverSeat),[privacy,explain]=useState(false)
+  useEffect(()=>live&&serverSeat?followWorkspace():undefined,[live])
   const [date,query]=useState(''),[who,filter]=useState(''),[index,seek]=useState(0)
   const [speed,tempo]=useState(1),[playing,play]=useState(false),[list,show]=useState(false)
   const [quiet,reduce]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)

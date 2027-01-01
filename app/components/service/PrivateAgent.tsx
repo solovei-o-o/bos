@@ -1,3 +1,5 @@
+import {useDraftField} from '../useDraftField'
+import {clientName} from '../../lib/frontier'
 import {useContext,useCallback,useEffect,useRef,useState} from 'react'
 import {ArrowRight,BookCheck,ChevronDown,LoaderCircle,Send,Sparkles,X} from 'lucide-react'
 import {api,jsonBody} from '../api'
@@ -25,12 +27,13 @@ export function PrivateAgent({active,d,share,propose,run,loading,warn}:Props){
   const [job,start]=useState<Job>()
   const [manual,pick]=useState<Personal>()
   const [prompt,set]=useState(''),[code,change]=useState('')
+  const question=useDraftField<HTMLTextAreaElement>(prompt)
   const [preview,review]=useState<{job:Job;code:string;device:string|null}>()
   const [busy,wait]=useState(false),lock=useRef(false)
   const {data:link}=usePolling(links,18000,active&&!guest&&!d.case.disabled)
   const engines=link?.engines.filter((p):p is 'codex'|'claude'=>p!=='research')??[]
   const provider=manual??engines[0]??'mcp'
-  const valid=provider==='mcp'?/^BOS[12]\.(codex|claude|mcp)\.[A-Za-z0-9_-]{43}$/.test(code.trim()):!!link?.device&&engines.includes(provider)
+  const valid=provider==='mcp'?/^BOS[12]\.(codex|claude|openclaw|hermes|qwencode|mcp)\.[A-Za-z0-9_-]{43}$/.test(code.trim()):!!link?.device&&engines.includes(provider)
   const native=job&&job.provider!=='mcp'?job:undefined
   const [finished,end]=useState<Turn>()
   const read=useCallback((signal:AbortSignal)=>api<Turn>(agentPath+'?view=draft&id='+native?.id,{signal}),[native?.id])
@@ -53,7 +56,7 @@ export function PrivateAgent({active,d,share,propose,run,loading,warn}:Props){
     'עזרה בניסוח שאלה ושתי אפשרויות להמשך. נא להשיב בשלוש שורות ללא מספור.')
   const robot=useContext(ServiceFeed)?.pilot??companionFor(d.case.id)
   const recipient=provider==='mcp'?'MCP':providerName[provider]
-  const name=brief?({codex:'Codex',claude:'Claude Code',mcp:'MCP'})[brief.client]:native?providerName[native.provider as 'codex'|'claude']:recipient
+  const name=brief?clientName[brief.client]:native?providerName[native.provider as 'codex'|'claude']:recipient
   async function ask(){
     if(!preview||lock.current||loading)return
     lock.current=true;wait(true)
@@ -129,7 +132,7 @@ export function PrivateAgent({active,d,share,propose,run,loading,warn}:Props){
       <div className="bs-row"><button type="button" disabled={busy} onClick={()=>review(undefined)}>{c.edit}</button>
         <button className="bs-primary" type="button" disabled={busy||loading} data-bs="agent-approve" onClick={()=>void ask()}><Send size={14}/>{c.send}</button></div>
     </div>:<>
-      <textarea data-bs="agent-question" aria-label={w('Запит до асистента','Вопрос ассистенту','Ask my assistant','שאלה לעוזר')} dir="auto" value={prompt} onChange={e=>set(e.target.value)} maxLength={900}
+      <textarea data-bs="agent-question" aria-label={w('Запит до асистента','Вопрос ассистенту','Ask my assistant','שאלה לעוזר')} dir="auto" ref={question} onChange={e=>set(e.target.value)} maxLength={900}
         placeholder={w('Що хочеш з’ясувати?','Что хочешь выяснить?','What do you want to work out?','מה נרצה לברר?')}/>
       <div className="bs-row">
         {!prompt&&<button type="button" className="bs-text" data-bs="suggest" onClick={()=>set(suggest)}><Sparkles size={14}/>{w('Запропонувати кроки','Предложить шаги','Suggest steps','הצעת צעדים')}</button>}

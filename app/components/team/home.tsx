@@ -14,6 +14,8 @@ import {t} from './astra-text'
 import {Intake} from './intake'
 import {MyDay} from './guide'
 import {Dialogue} from './journey-chat'
+import {DayActivity} from './DayActivity'
+import {serverSeat} from '../../lib/server-seat'
 import './home.css'
 
 function Customize({ctx,close}:{ctx:PilotUI;close:()=>void}){
@@ -49,7 +51,7 @@ function Customize({ctx,close}:{ctx:PilotUI;close:()=>void}){
 }
 
 type Slots=(key:Widget,ctx?:PilotUI)=>ReactNode
-function Dashboard({ctx,slot}:{ctx:PilotUI;slot:Slots}){
+function Dashboard({ctx,slot,team}:{ctx:PilotUI;slot:Slots;team:boolean}){
   const [edit,customize]=useState(false),[closed,setClosed]=useState('')
   const {s}=ctx
   const {layout,planLayout}=useMessenger()
@@ -77,7 +79,8 @@ function Dashboard({ctx,slot}:{ctx:PilotUI;slot:Slots}){
       <div className="ym-home-agent">
         <div className="aj" data-pane="talk">
           <MyDay/>
-          <Dialogue {...ctx} visible home customize={()=>customize(true)}/>
+          {serverSeat?<DayActivity team={team} member={s.member} customize={()=>customize(true)}/>:
+            <Dialogue {...ctx} visible home customize={()=>customize(true)}/>}
         </div>
       </div>
       {report?<div className="ym-card ym-live-card" role="region" tabIndex={-1} aria-label={t('leadDays')} data-home-result>
@@ -88,11 +91,11 @@ function Dashboard({ctx,slot}:{ctx:PilotUI;slot:Slots}){
     {edit&&<Customize ctx={ctx} close={()=>customize(false)}/>}
   </>
 }
-export function HomeAgent({slot}:{slot:Slots}){
+export function HomeAgent({slot,team}:{slot:Slots;team:boolean}){
   const query=useLoad<Journey>({path:assistantPath,language:currentLocale()},20000)
   if(!query.data)return <><State query={query}/>{query.error&&<>
     <MyDay/><div className="ym-home-grid">{(['plan','stats','deadlines','calendar'] as const).map(id=>
       <div key={id} data-home-widget={id}>{slot(id)}</div>)}</div>
   </>}</>
-  return <Workspace snapshot={query.data} pane={null} key={query.data.member} home={ctx=><Dashboard ctx={ctx} slot={slot}/>}/>
+  return <Workspace snapshot={query.data} pane={null} key={query.data.member} home={ctx=><Dashboard ctx={ctx} slot={slot} team={team}/>}/>
 }

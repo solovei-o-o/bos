@@ -1,9 +1,15 @@
+import {workerPath} from './x/wire.mjs'
+import edition from '../package.json' with {type:'json'}
+import {endpoint} from './listener.mjs'
 import {company} from './configuration.mjs'
 import {transport} from './transport.mjs'
 import {serveRequests} from './http-lifecycle.mjs'
 import {protectionView} from './protection.mjs'
+import {officePackages} from './market/inventory.mjs'
 import {ownerLinks} from './owner-links.mjs'
 import {applicationPolicy,policy} from './browser-policy.mjs'
+import {officeAccess} from './identity/gateway.mjs'
+import {inactive} from './market/policy.mjs'
 export {applicationPolicy}
 import {lockerApi} from './work/locker.mjs'
 import {workApi,planEvent,trimWork,crmWrite} from './work/events.mjs'
@@ -11,6 +17,9 @@ import {serveWorkerOrder,serveClientPortal,runClickUpSync,drainEventQueue,drainG
 import {signedBrief} from './rooms/brief.mjs'
 import {customerApi,maintain,trimCalls} from './rooms/handler.mjs'
 import {studio} from './studio.mjs'
+import {localWorker} from './local-model.mjs'
+import {localDesk,notifyAgent} from './local-desk.mjs'
+
 import {crewApi,joinCrew,finishCrew} from './crew.mjs'
 import {inspect,schemaRoot} from './finance/structure.mjs'
 import {financeApi} from './finance/index.mjs'
@@ -24,8 +33,9 @@ import {assetName,assetDigest} from './asset-index.mjs'
 import {Readable} from 'node:stream'
 import {pipeline} from 'node:stream/promises'
 import {check,local,site,verifyCertificate,workspace} from './instance.mjs'
-import {frontierTool,trimFrontier,trimGoogleRequests,syncTelegram,handleOfficeApi,reviewActor,handleUsability,observeWorkflow,isMeasuredWrite,withTabSession,handleSiteApi,resolveSiteActor,loginCallback,calendarFeed,deliverLater,watchWallets,drainAlerts,refreshCalendars} from './core.mjs'
+import {deskAddress,frontierTool,trimFrontier,trimGoogleRequests,syncTelegram,handleOfficeApi,reviewActor,handleUsability,observeWorkflow,isMeasuredWrite,withTabSession,handleSiteApi,resolveSiteActor,loginCallback,calendarFeed,deliverLater,watchWallets,drainAlerts,refreshCalendars} from './core.mjs'
 
+export {deskAddress}
 const base=fileURLToPath(new URL('../web/',import.meta.url))
 const accept=new Set(['accept','accept-language','content-type','content-length','cookie','origin','range','referer','sec-fetch-site','sec-fetch-mode','sec-fetch-dest','x-crm-tab','x-bos-if-current','x-astra-panel','x-garage-call','x-ym-history-line','user-agent'])
 const scopedLinks=new Map([['/api/worker-order',/^Bearer job_[a-f0-9]{64}$/],['/api/core/client-portal',/^Bearer hnd_[a-f0-9]{64}$/]])
@@ -40,7 +50,7 @@ const fail=(code,name='unavailable')=>Response.json({code:name},{status:code})
 // Only entries whose bytes passed the build digest check can opt into
 // public caching. Never infer that privilege from a URL or route headers.
 const publicFiles=new WeakMap()
-export function resources(){
+export function resources(hasCare=()=>false){
   const files=new Map()
   const {index,entry,routes}=JSON.parse(readFileSync(new URL('web.json',import.meta.url),'utf8'))
   function variant(name,id){
@@ -69,10 +79,10 @@ export function resources(){
     const path=first?'/signin.css':route==='staff'?'/app.css':'/service.css'
     const css=files.get(path).id,full=files.get('/app.css').id
     const pending=first?' data-office-sheet="/app.css?v='+version(full)+'" data-office-hash="sha384-'+full+'"':''
-    return `<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"><meta name="theme-color" content="#10131c"><title>Workspace bOS</title><link rel="icon" href="/ym-notify/mark.svg"><link rel="manifest" href="/ym-notify/manifest.json"><link rel="stylesheet" href="${path}?v=${version(css)}" integrity="sha384-${css}"${pending}>${hints[route]??''}</head><body><div id="root"></div><script type="module" src="${entry}" integrity="sha384-${script}"></script></body></html>`
+    return `<!doctype html><html lang="uk" data-bos-local="1"${hasCare()?' data-bos-care="1"':''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"><meta name="theme-color" content="#10131c"><title>Workspace bOS</title><link rel="icon" href="/ym-notify/mark.svg"><link rel="manifest" href="/ym-notify/manifest.json"><link rel="stylesheet" href="${path}?v=${version(css)}" integrity="sha384-${css}"${pending}>${hints[route]??''}</head><body><div id="root"></div><script type="module" src="${entry}" integrity="sha384-${script}"></script></body></html>`
   }
   return function asset(path,request){
-    if(path==='/')return new Response(null,{status:302,headers:{Location:'/crm'}})
+    if(path==='/'||path==='/work'||path==='/work/')return new Response(null,{status:302,headers:{Location:deskAddress,'Cache-Control':'no-store'}})
     if(/^\/(?:crm|admin|manager|buyer|tech|access|operations|owner|core|visit|client|work-order)\/?$/.test(path)){
       const page=new URL(request.url).pathname.replace(/\/$/,'')
       // /client can carry a private dispatch fragment. Let the client
@@ -107,9 +117,10 @@ export function resources(){
 
 export function router(instance){
   const {env}=instance
-  const asset=resources()
+  const asset=resources(()=>!!instance.care)
   return async req=>{
     const u=new URL(req.url),path=u.pathname
+    if(path===workerPath)return instance.relay?.(req)??fail(404)
     if(['GET','HEAD'].includes(req.method)){
       if(path==='/app-login'||path.startsWith('/team-auth/')){
         const handoff=nativeReturn(req,env)
@@ -127,14 +138,23 @@ export function router(instance){
     if(path==='/api/team/frontier-tool'){
       if(req.method!=='POST'||req.headers.has('cookie')||u.search!=='?account=crm'||
          req.headers.get('origin')!==u.origin||Number(req.headers.get('content-length')||0)>8192)return fail(403)
-      return frontierTool(req,env)
+      return frontierTool(req,env,(t,event)=>notifyAgent(env.DB.handle,t,event))
     }
     if(path==='/api/worker-order')return serveWorkerOrder(req,env.DB)
     if(path==='/api/core/client-portal')return serveClientPortal(req,env.DB)
     if(path==='/api/bos/visit'||path==='/api/bos/client'||path==='/api/bos/client/upload')return customerApi(req,env,workspace)
     if(!allowed.test(path)||blocked.test(path))return fail(404)
-    return withTabSession(req,async request=>{
-      if(path==='/api/bos/clients'||path==='/api/bos/clients/upload')return customerApi(request,env,workspace)
+    return withTabSession(req,request=>officeAccess(request,instance,async()=>{
+      // This service also supports a neutral signal poll from an older tab.
+      // Its handler applies per-action installation and role checks together.
+      if(path==='/api/bos/clients')return customerApi(request,env,workspace)
+      if(inactive(instance.inventory,path,request.method)){
+        const actor=await resolveSiteActor(request,env)
+        await actor.validate(env.DB)
+        return Response.json({code:'package_inactive'},{status:404,headers:{'Cache-Control':'private, no-store'}})
+      }
+      if(path.startsWith('/api/bos/desk/')||path==='/api/bos/priorities'||path==='/api/bos/workspace-activity')return localDesk(request,instance)
+      if(path==='/api/bos/clients/upload')return customerApi(request,env,workspace)
       if(path==='/api/bos/locker')return lockerApi(request,env)
       if(path==='/api/bos/crew')return crewApi(request,env)
       if([schemaRoot,schemaRoot+'.js',schemaRoot+'.json'].includes(path))return inspect(request,env)
@@ -142,8 +162,21 @@ export function router(instance){
       if(path==='/api/bos/work')return workApi(request,env)
       if(path==='/api/bos/company')return company(request,env)
       if(path==='/api/bos/development')return (await import('./lab/handler.mjs')).development(request,instance)
+      if(path==='/api/bos/readiness'){
+        const actor=await resolveSiteActor(request,env)
+        await actor.validate(env.DB)
+        if(actor.appRole!=='owner'||actor.mobileGrant)return fail(403,'owner_required')
+        if(request.method!=='GET')return fail(405,'invalid_method')
+        if(new URL(request.url).search)return fail(400,'invalid_query')
+        const {readiness}=await import('./readiness.mjs')
+        await actor.validate(env.DB)
+        return Response.json(readiness(instance),{headers:{'Cache-Control':'private, no-store'}})
+      }
+      if(path==='/api/bos/care')return (await import('./care/service.mjs')).careView(request,instance)
       if(path==='/api/bos/protection')return protectionView(request,instance)
+      if(path==='/api/bos/packages')return officePackages(request,instance)
       if(path==='/api/bos/connectors')return ownerLinks(request,instance)
+      if(path==='/api/bos/enterprise')return (await import('./erp/api.mjs')).enterprise(request,instance)
       if(path==='/api/bos/studio')return studio(request,env)
       if(path==='/api/bos/core')return productHome(request,env)
       if(path==='/api/leadgen/buying/campaigns')return marketingLinks(request,env)
@@ -155,10 +188,13 @@ export function router(instance){
       }
       if(path.startsWith('/api/usability/'))return await handleUsability(request,env)??fail(404)
       const crm=crmWrite(path,request)
-      const plan=path==='/api/core/planning'&&request.method==='POST'?request.clone():null
+      const kind=path==='/api/team/workflows'?'flow':path==='/api/team/task'?'step':path==='/api/core/planning'?'plan':null
+      const plan=kind&&request.method==='POST'?request.clone():null
       const response=await handleSiteApi(request,env)
       if(crm&&response.ok)await crm(env).catch(()=>{})
-      if(plan&&response.status===201)await planEvent(plan,env).catch(()=>{})
+      if(plan&&response.ok&&(
+        kind==='step'||kind==='plan'&&response.status===201||kind==='flow'&&!(await response.clone().json()).replayed
+      ))await planEvent(plan,env,kind).catch(()=>{})
       if(path==='/api/team/login-keys'&&request.method==='GET'&&response.ok&&local(u)&&req.headers.get('user-agent')?.includes(marker))
         return Response.json({enabled:false})
       if(path==='/api/team/auth/start')return nativeStart(req,response,env)
@@ -169,10 +205,10 @@ export function router(instance){
       }
       if(isMeasuredWrite(request))await observeWorkflow(request,env,response.status).catch(()=>{})
       return response
-    })
+    }))
   }
 }
-const limitFor=path=>path==='/api/bos/development'?8192:path.startsWith('/api/bos/crew')?2048:path==='/api/bos/locker'?8192:path==='/api/bos/brief'?24576:path==='/api/team/frontier-tool'?8192:['/api/team/chat-file','/api/team/ap-document','/api/bos/client/upload','/api/bos/clients/upload'].includes(path)?7*1024*1024:131072
+const limitFor=path=>path==='/api/bos/packages'?8192:path==='/api/bos/care'?128:path==='/api/bos/desk/follow'?256:path==='/api/bos/development'?8192:path.startsWith('/api/bos/crew')?2048:path==='/api/bos/locker'?8192:path==='/api/bos/brief'?24576:path==='/api/team/frontier-tool'?8192:['/api/team/chat-file','/api/team/ap-document','/api/bos/client/upload','/api/bos/clients/upload'].includes(path)?7*1024*1024:131072
 const singletonHeaders=['host','authorization','cookie','origin','content-type','content-encoding','sec-fetch-site',
   'x-crm-tab','x-bos-if-current','x-astra-panel','x-garage-call','x-ym-history-line']
 // Reserve the declared body or, for chunked requests, the route ceiling.
@@ -216,7 +252,8 @@ async function run(req,origin,route,reserve,res){
       (headers.has('origin')&&headers.get('origin')!==origin.origin)||typeof token!=='string'||!link.test(token))return fail(404,'unavailable')
     headers.set('authorization',token)
   }
-  const provider=providers.has(u.pathname)
+  const compute=u.pathname===workerPath
+  const provider=compute||providers.has(u.pathname)
   if(provider&&!mutating)return fail(405)
   if(mutating){
     const ingress=u.pathname==='/v1/leads'||u.pathname==='/v1/visits'
@@ -226,7 +263,7 @@ async function run(req,origin,route,reserve,res){
           headers.has('sec-fetch-site')||headers.has('x-crm-tab'))return fail(403,'server_only')
       const credential=req.headers.authorization
       if(provider){
-        const pattern=u.pathname.endsWith('/telnyx-provider')?/^Bearer [a-f0-9]{64}$/:/^Bearer [A-Za-z0-9_-]{32,128}$/
+        const pattern=compute||u.pathname.endsWith('/telnyx-provider')?/^Bearer [a-f0-9]{64}$/:/^Bearer [A-Za-z0-9_-]{32,128}$/
         if(typeof credential!=='string'||!pattern.test(credential))return fail(401,'provider_required')
       }else if(typeof credential!=='string'||!/^Bearer cdk_[0-9a-f]{64}$/.test(credential))return fail(401,'source_required')
       headers.set('authorization',credential)
@@ -250,7 +287,7 @@ async function run(req,origin,route,reserve,res){
       }
       if(!req.complete||known&&size!==capacity)return fail(400)
       const body=bytes.subarray(0,size)
-      if(!['/api/bos/client','/api/bos/clients'].includes(u.pathname))return await route(new Request(u,{method,headers,body}))
+      if(![workerPath,'/api/bos/client','/api/bos/clients','/api/bos/desk/follow'].includes(u.pathname))return await route(new Request(u,{method,headers,body}))
       return await cancellable(route,u,{method,headers,body},res)
     }finally{
       bytes?.fill(0,0,size)
@@ -258,7 +295,7 @@ async function run(req,origin,route,reserve,res){
     }
   }
   if(req.headers['transfer-encoding']||Number(req.headers['content-length'])>0)return fail(400)
-  if(u.pathname==='/api/team/chat-watch')return cancellable(route,u,{method,headers},res)
+  if(u.pathname==='/api/team/chat-watch'||u.pathname==='/api/bos/agents'&&u.searchParams.get('view')==='updates')return cancellable(route,u,{method,headers},res)
   return route(new Request(u,{method,headers}))
 }
 export function makeServer(instance,route=router(instance)){
@@ -296,6 +333,7 @@ export function makeServer(instance,route=router(instance)){
       const cookies=out.headers.getSetCookie()
       if(cookies.length)h['Set-Cookie']=cookies
       if(!req.readableEnded&&(req.headers['transfer-encoding']||Number(req.headers['content-length'])>0))h.Connection='close'
+      h['X-bOS-Web-Release']=edition.version
       res.writeHead(out.status,h)
       if(req.method==='HEAD'||!out.body){await out.body?.cancel();res.end()}
       else if(bytes)res.end(bytes)
@@ -338,12 +376,65 @@ export function clocks(env){
   start('telegram',60000,()=>syncTelegram(env,workspace))
   return async()=>{for(const job of jobs)clearInterval(job);await Promise.allSettled(busy)}
 }
+// All listening sockets of an office share one clock, queue, model and
+// cluster connection. A second listener must never replay startup recovery
+// over in-flight work. The original owner waits for every request on close.
+const offices=new WeakMap()
+async function attach(group,instance,address,route){
+  if(group.closing)throw new Error('Office is closing')
+  const {server,cert,u,stop}=makeServer(instance,route)
+  const ready=new Promise((ok,fail)=>{
+    server.once('error',fail)
+    server.listen({host:address.host,port:address.port},()=>{server.off('error',fail);ok()})
+  })
+  let closing
+  function detach(){
+    return closing??=ready.then(()=>stop(),()=>{}).finally(()=>group.sockets.delete(detach))
+  }
+  group.sockets.add(detach)
+  try{
+    await ready
+    if(group.closing)throw new Error('Office is closing')
+    return {server,cert,u,stop:detach}
+  }catch(error){await detach();throw error}
+}
+async function initialize(group,instance,address,settings){
+  if(process.env.BOS_CLUSTER_DIR){
+    const {connectCluster}=await import('./cluster/index.mjs')
+    instance.cluster=group.cluster=await connectCluster(instance)
+  }
+  instance.agent=group.model=localWorker(settings.model)
+  const {createRunner}=await import('./agents/jobs.mjs')
+  instance.coreAgents=group.runner=createRunner(instance)
+  instance.relay=settings.relay
+  const socket=await attach(group,instance,address,settings.route)
+  if(!settings.disableJobs)group.end=clocks(instance.env)
+  return socket
+}
+async function shutdown(group,instance){
+  try{
+    const cleanup=[...group.sockets,group.end,()=>group.runner?.stop(),()=>group.model?.stop()]
+    const done=await Promise.allSettled(cleanup.map(async close=>close?.()))
+    const error=done.find(row=>row.status==='rejected')
+    if(error)throw error.reason
+  }finally{
+    try{await group.cluster?.close()}finally{
+      if(instance.cluster===group.cluster)delete instance.cluster
+      offices.delete(instance)
+    }
+  }
+}
 export async function listen(instance,settings={}){
-  const {server,cert,u,stop}=makeServer(instance,settings.route)
-  const host=settings.bind??'127.0.0.1',port=Number(settings.port??(u.port||443))
-  check(['127.0.0.1','0.0.0.0'].includes(host)&&Number.isInteger(port)&&port>=0&&port<=65535,'Invalid bind address or port')
-  check(host==='127.0.0.1'||!local(u),'Local-only TLS needs a loopback listener')
-  await new Promise((ok,fail)=>{server.once('error',fail);server.listen({host,port},()=>{server.off('error',fail);ok()})})
-  const end=settings.disableJobs?async()=>{}:clocks(instance.env)
-  return {server,cert,u,stop:()=>stop(end)}
+  const address=endpoint(site(instance.c.origin),settings)
+  const active=offices.get(instance)
+  if(active){
+    await active.ready
+    if(settings.model||settings.relay)throw new Error('Extra listeners cannot replace the office model')
+    return attach(active,instance,address,settings.route)
+  }
+  const group={sockets:new Set()}
+  offices.set(instance,group)
+  function stop(){return group.closing??=shutdown(group,instance)}
+  group.ready=initialize(group,instance,address,settings)
+  try{return {...await group.ready,stop}}catch(error){await stop();throw error}
 }

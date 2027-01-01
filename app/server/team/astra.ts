@@ -25,14 +25,28 @@ const row='workspace_id=? AND member_id=? AND identity=?'
 function style({name,skin,color}:Companion):Companion{return {name,skin,color}}
 
 // One definition of task ownership and earned points for the planner and Dot.
-export function personalProgress(t:Team,nodeIds:string[]){
-  const {workspace,db,actor}=t
+export function personalTasks(t:Team,nodeIds:string[]){
+  const {workspace,actor}=t
   const personal=personalPlanningScope(actor)
   const tasks=`e.workspace_id=? AND e.kind='task' AND e.node_id IN (SELECT value FROM json_each(?)) AND (${personal.sql})`
   const args=[workspace,JSON.stringify(nodeIds),...personal.args]
-  const count=db.prepare(`SELECT COUNT(*) total,COUNT(CASE WHEN (${xpSQL})>0 THEN 1 END) done,COALESCE(sum(${xpSQL}),0) xp
+  return {tasks,args}
+}
+export function personalProgress(t:Team,nodeIds:string[]){
+  const {tasks,args}=personalTasks(t,nodeIds)
+  const count=t.db.prepare(`SELECT COUNT(*) total,COUNT(CASE WHEN (${xpSQL})>0 THEN 1 END) done,COALESCE(sum(${xpSQL}),0) xp
        FROM lg_core_plan_entries e ${joinGrade} WHERE ${tasks}`).bind(...args)
   return {tasks,args,count}
+}
+
+// No focus timer or suggestions in the personal award case.
+export function styleQuery(t:Team){
+  return t.db.prepare('SELECT name,skin,color,revision FROM lg_astra_companions WHERE '+row)
+    .bind(t.workspace,t.key,who(t))
+}
+export function personalStyle(t:Team,stored:unknown){
+  const value=stored as (Companion&{revision:number})|undefined
+  return {pilot:style(value??companionFor(who(t))),revision:value?.revision??0}
 }
 
 // The lightweight Dot window uses the same style and earned badge as the

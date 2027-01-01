@@ -56,6 +56,11 @@ test('Only the owner can receive recent stages from a bound device in this offic
   assert.deepEqual(await (await changed).json(),{phase:'finished',at:next})
   assert.equal((await f.call('buyer',url,read)).status,403)
   assert.deepEqual(await f.request('owner',url,read),{phase:'finished',at:next})
+  const last={phase:'finished',at:next}
+  assert.deepEqual(await f.request('owner',url,{...read,trail:1}),{current:last,frames:[{phase:'acting',at},last]})
+  assert.deepEqual(await f.request('owner',url,{...read,after:at,trail:1}),{current:last,frames:[last]})
+  for(const trail of [true,'all',0])assert.equal((await f.call('owner',url,{...read,trail})).status,400)
+  assert.equal((await f.call('finance',url,{...read,trail:1})).status,403)
 })
 test('Stage read without a registered publisher times out without inventing activity',async()=>{
   const room=relay()

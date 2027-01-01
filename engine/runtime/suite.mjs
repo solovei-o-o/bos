@@ -1,5 +1,10 @@
+import edition from '../package.json' with {type:'json'}
+import {canUse} from './market/policy.mjs'
 import {leadBrief} from './lead-brief.mjs'
 import {crewSchema} from './crew.mjs'
+import {agentSchema} from './agents/schema.mjs'
+import {accessSchema} from './identity/schema.mjs'
+import {enterpriseSchema} from './erp/schema.mjs'
 import {financeSchema} from './finance/schema.mjs'
 import {pulse} from './finance/read.mjs'
 import {funnelSchema} from './funnels.mjs'
@@ -20,6 +25,9 @@ const now=()=>new Date().toISOString()
 export function productSchema(db){
   roomSchema(db)
   financeSchema(db)
+  enterpriseSchema(db)
+  accessSchema(db)
+  agentSchema(db)
   crewSchema(db)
   workSchema(db)
   lockerSchema(db)
@@ -86,7 +94,7 @@ export async function productHome(req,env){
   const doc=()=>db.prepare('SELECT at,revision,content FROM bos_documents ORDER BY revision DESC LIMIT 1').get()
   const snapshot=()=>{
     const row=doc(),d=JSON.parse(row.content)
-    return {owner,demo:env.BOS_LOCAL_REHEARSAL||undefined,company:d.company,release:'8.0.0',brand:getBrand(db),
+    return {owner,demo:env.BOS_LOCAL_REHEARSAL||undefined,company:d.company,release:edition.version,brand:getBrand(db),
       documentRevision:row.revision,updatedAt:row.at,standards:['charter','policies','principles'].filter(key=>d[key]?.trim()).length}
   }
   if(req.method==='GET'){
@@ -94,6 +102,7 @@ export async function productHome(req,env){
     if(search==='?identity')return Response.json(snapshot())
     if(search==='?lead-brief'){
       if(!owner||actor.mobileGrant)return fail(403,'owner_only')
+      if(!canUse(env,'leads'))return fail(404,'package_inactive')
       return Response.json(leadBrief(db,workspace),{headers:{'Cache-Control':'private, no-store'}})
     }
     // The spatial map uses only aggregates, never audit rows or provider names.
@@ -125,7 +134,7 @@ export async function productHome(req,env){
       intake:!!db.prepare('SELECT 1 FROM lg_intake_keys WHERE workspace_id=? AND active=1 LIMIT 1').get(workspace),
     }
     if(compact)return Response.json({...snapshot(),counts,configured:Object.values(configs).filter(Boolean).length})
-    return Response.json({...snapshot(),counts,activity,finance:owner&&!actor.mobileGrant?pulse(db,workspace):undefined,configs:owner?configs:undefined})
+    return Response.json({...snapshot(),counts,activity,finance:owner&&!actor.mobileGrant&&canUse(env,'finance')?pulse(db,workspace):undefined,configs:owner?configs:undefined})
   }
   if(!owner||req.method!=='POST')return fail(403,'owner_required')
   const body=await req.json().catch(()=>null)
@@ -139,6 +148,7 @@ export async function productHome(req,env){
         DO UPDATE SET revision=revision+1,tone=excluded.tone,mark=excluded.mark`).run(body.tone,body.mark)
       logOperation(db,actor,'bos.identity')
     }else if(body.action==='prepare'){
+      if(!canUse(env,'projects','leads','campaigns'))return fail(404,'package_inactive')
       if(!startSales(db,workspace,snapshot().company,now()))return fail(409,'already_prepared')
       logOperation(db,actor,'bos.setup')
     }else return fail(422,'invalid_settings')

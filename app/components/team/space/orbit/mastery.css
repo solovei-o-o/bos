@@ -1,0 +1,114 @@
+.cloud-world .orb-window[data-window=mastery]{width:min(786px,calc(100vw - 30px))}
+.orb-progress,.orb-choice,.orb-rank{display:flex;align-items:center;gap:12px}
+.orb-progress{padding:0 20px 14px;justify-content:space-between;border-bottom:1px solid var(--rim)}
+.orb-rank{font-size:13px;font-weight:600;min-width:0;white-space:nowrap;flex:1}
+.orb-rank bdi{font-variant-numeric:tabular-nums;color:#c5cfee}
+.orb-rank progress{appearance:none;min-width:22px;width:33%;height:6px;border:0;border-radius:4px;overflow:hidden;background:#69729e3b;accent-color:var(--shine)}
+.orb-rank progress::-webkit-progress-bar{background:#69729e3b}
+.orb-rank progress::-webkit-progress-value{background:linear-gradient(90deg,#ac98ff,#73f7d8);border-radius:8px}
+.orb-choice{gap:4px;flex-shrink:0}
+.cloud-world .orb-choice button{padding:7px 10px;font-size:13px;min-height:32px;gap:5px;color:#bcc8ee}
+.cloud-world .orb-choice button svg{width:15px;height:15px}
+.cloud-world .orb-choice [aria-pressed=true]{color:white;background:#8375c545;border-color:var(--rim)}
+.orb-require{font-size:13px;color:var(--dim);flex-wrap:wrap}
+.orb-require span{flex:1 1 32%;min-width:0}
+.orb-require bdi,.orb-saved,.orb-require>svg{color:var(--shine)}
+.orb-lab[data-graphic=talents]{height:clamp(195px,min(46vh,57vw),438px)}
+.cloud-world .orb-lab .orb-skill{
+  max-width:min(26%,164px);min-height:34px;font-size:13px;gap:7px;line-height:1.15;padding:6px 9px;
+  font-weight:600;white-space:normal;overflow-wrap:anywhere;border-radius:16px
+}
+.orb-skill[data-state=locked]{color:#a7b3d3}
+.orb-skill[data-state=ready]{color:var(--tone)}
+.cloud-world .orb-skill svg:last-child{width:13px;height:13px;color:var(--tone)}
+.orb-skill:first-letter{color:white}
+.orb-lab [data-skill][data-state=on]{background:color-mix(in srgb,var(--tone) 23%,#101630)}
+.orb-medals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cloud-world .orb-medals button{min-width:0;flex-direction:column;background:#8e91d31a;border:1px solid #d5d7ff21;padding:12px 4px;overflow-wrap:anywhere;font-size:12px}
+.orb-medals button svg{color:#abbbfa}
+.orb-medals button[data-rare] svg,.orb-bounty{color:#ffd691}
+.orb-medals button[aria-pressed=true]{border-color:#b7aaff;box-shadow:0 2px 15px #ae8dff30}
+.orb-window .orb-bounty{display:flex;align-items:center;gap:7px;color:#ffe4a3}
+@media(max-width:600px){
+ .cloud-world .orb-window[data-window=mastery]{width:calc(100vw - 12px)}
+ .orb-rank progress{display:none}
+ .orb-progress{padding:0 10px 8px;gap:5px}.orb-rank{flex-direction:column;align-items:flex-start;font-size:12px;gap:3px}
+ .cloud-world .orb-choice button{padding:7px;font-size:12px}
+ .cloud-world .orb-skill svg:first-child{display:none}
+ .cloud-world .orb-lab .orb-skill{font-size:12px;padding:5px;max-width:28%;min-height:34px;gap:3px}
+ .orb-medals{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:720px),(max-height:690px){
+ .cloud-world .orb-lab .orb-skill{max-width:23%;padding:5px 7px;font-size:12px;min-height:29px;gap:4px}
+ .cloud-world .orb-lab .orb-skill svg:first-child{display:none}
+}
+@media(max-height:619px){
+ .orb-lab[data-graphic=talents]{height:clamp(137px,37vh,275px)}
+ .cloud-world .orb-lab .orb-skill{font-size:12px;min-height:28px;padding-block:4px}
+ .orb-window .orb-progress{padding-bottom:7px}
+}
+@media(max-width:369px),(max-height:438px){
+ .cloud-world .orb-lab .orb-skill svg{display:none}
+ .cloud-world .orb-lab .orb-skill{font-size:11px;line-height:1.03;padding:3px 4px}
+}
+.orb-window .orb-medals button{position:relative}
+.cloud-world .orb-medals button>svg:not(.orb-starmap){width:14px;height:14px;position:absolute;inset-inline-end:7px;top:7px}
+.cloud-world .orb-medals button .orb-starmap{width:43px;height:43px;filter:drop-shadow(0 1px 5px currentColor)}
+.cloud-world .orb-medals button:disabled .orb-starmap{filter:grayscale(.4);opacity:.83}
+.cloud-world .orb-medals button[aria-pressed=true]:enabled{background:#453c79}
+.cloud-world .orb-medals button[aria-pressed=true] svg:not(.orb-starmap){color:#90f4ce}
+
+.orb-lab[data-graphic=portrait]{height:clamp(170px,min(50vh,70vw),466px)}
+.cloud-world .orb-pilot-tag,.cloud-world .orb-lab .orb-greet{
+  position:absolute;display:flex;align-items:center;gap:8px;
+  color:#e4e6ff;background:#172038cb;box-shadow:0 6px 21px #01051942;
+  border:1px solid #929eff38;font:550 14px/1.26 system-ui,sans-serif;
+  padding:7px 12px;border-radius:20px;bottom:15px;min-height:37px
+}
+.cloud-world .orb-pilot-tag{left:16px;max-width:45%;pointer-events:none}
+.orb-pilot-tag bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cloud-world .orb-lab .orb-greet{right:16px;left:auto;top:auto;cursor:pointer}
+.cloud-world .orb-window .orb-pilot-tag .orb-starmap{width:24px;height:24px;min-width:24px}
+.cloud-world .orb-lab .orb-greet:hover{color:white;background:#2c3468;border-color:#aab3ff}
+.cloud-world .orb-lab .orb-greet svg{width:17px;color:#ffdb95}
+.orb-fitting,.orb-paint{display:flex;align-items:center;justify-content:center;gap:6px}
+.orb-fitting{flex-wrap:wrap;justify-content:space-between;padding:6px 2px;gap:10px}
+.cloud-world .orb-paint button{
+  display:grid;place-items:center;position:relative;min-width:36px;width:36px;height:36px;min-height:36px;
+  color:#132044;background:linear-gradient(148deg,var(--first),var(--second),var(--third));
+  border:2px solid #18203a;border-radius:50%;box-shadow:0 0 0 1px #a4baff27
+}
+.cloud-world .orb-paint button:is([aria-pressed=true],:hover){box-shadow:0 0 0 1px var(--second),0 0 14px color-mix(in srgb,var(--second) 38%, transparent)}
+@media(max-width:725px){
+ .orb-progress{flex-wrap:wrap;row-gap:6px;column-gap:5px}
+ .orb-progress .orb-rank{min-width:100px}
+ .cloud-world .orb-progress .orb-choice button{padding-inline:7px}
+ .orb-rank progress{max-width:54px}
+ .orb-fitting{justify-content:center;gap:7px 15px}
+}
+@media(max-width:511px){
+ .orb-progress .orb-choice>button:not([aria-pressed=true]) span{display:none}
+ .cloud-world .orb-lab .orb-greet,.cloud-world .orb-pilot-tag{bottom:7px;min-height:31px;font-size:12px;padding:3px 8px}
+}
+
+.cloud-world .orb-choice button[data-reward-ready]{color:#ffdc95;position:relative}
+.orb-choice [data-reward-ready]::after{
+  content:'';position:absolute;right:2px;top:3px;width:6px;height:6px;border-radius:50%;
+  background:#ffe3a3;box-shadow:0 0 11px #ffae46
+}
+.orb-lab:has([data-try-award]){height:clamp(174px,35dvh,385px);flex:none}
+.orb-medal-name{display:grid;position:absolute;top:17px;left:19px;max-width:37%;gap:3px;pointer-events:none}
+.orb-medal-name small{font-weight:620;font-size:12px;color:#a6e2fc}
+.orb-medal-name bdi{font-size:clamp(14px,1.3vw,19px);font-weight:660;letter-spacing:-.02em;color:#eef6ff}
+.cloud-world .orb-lab :is(.orb-medal-prev,.orb-medal-next){
+  position:absolute;top:50%;transform:translateY(-50%);border-radius:50%;
+  border:1px solid var(--rim);background:#121c3dbd;width:37px;height:37px
+}
+.orb-medal-prev{left:16px}
+.orb-medal-next{right:16px}
+@media(max-width:620px){
+  .orb-medal-name{top:8px;left:10px;max-width:29%}
+  .orb-medal-name bdi{font-size:12px}
+  .orb-medal-prev{left:6px}
+  .orb-medal-next{right:6px}
+}

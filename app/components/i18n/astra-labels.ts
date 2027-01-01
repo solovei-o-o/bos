@@ -174,6 +174,10 @@ export const astraLabels:Labels = {
 
   "На основі цієї": {"ru":"На основе этой","en":"Use as template","he":"שימוש כתבנית"},
 
+  "Карта доступу": {"ru":"Карта доступа","en":"Access map","he":"מפת גישה"},
+  "Агенти Core": {"ru":"Агенты Core","en":"Core agents","he":"סוכני Core"},
+  "ERP · Операції": {"ru":"ERP · Операции","en":"ERP · Operations","he":"ERP · תפעול"},
+  "Studio · Конструктор": {"ru":"Studio · Конструктор","en":"Studio · Builder","he":"Studio · עורך תהליכים"},
   "Студія воронок": {"ru":"Студия воронок","en":"Funnel studio","he":"סטודיו משפכים"},
 
   "Контроль виконання": {"ru":"Контроль выполнения","en":"Track progress","he":"מעקב ביצוע"},

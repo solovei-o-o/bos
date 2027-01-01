@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
 import {fixture} from './harness.mjs'
-import {newer} from '../../../app/lib/release-window.ts'
+import {workspaceVersion} from '../../../app/lib/workspace-version.mjs'
+import {newer,releaseWindow} from '../../../app/lib/release-window.ts'
 import {version,supportsOffice} from '../../managed/seats.mjs'
 
 test('Infinity · 4 ChatGPT seats, assistant can coordinate without inheriting administration or account data',async t=>{
@@ -27,7 +28,12 @@ test('Infinity · 4 ChatGPT seats, assistant can coordinate without inheriting a
     assert.equal(session.appRole,role)
     assert.equal(session.managed,true)
     assert.equal(session.chatgptLinked,true)
-    assert.equal((await request(name,'/api/bos/core?identity')).release,version)
+    const response=await f.call(name,'/api/bos/core?identity')
+    assert.equal(response.status,200)
+    assert.equal(response.headers.get('x-bos-version'),version)
+    assert.equal(response.headers.get('x-bos-release'),version)
+    assert.equal(response.headers.get('x-bos-web-release'),workspaceVersion)
+    assert.equal((await response.json()).release,workspaceVersion)
   }
   assert.equal((await request('assistant','/api/leadgen/session?device=1')).membershipRole,'project_manager')
   await act('owner','task',{title:'QA coordination',assignee:a.id,due:'2026-12-24'})
@@ -65,4 +71,30 @@ test('Infinity · compatible stable releases can advance independently without a
   for(const candidate of [undefined,'8.0.0','7.7.7','bogus','9.0.0-beta.1','https://invalid','8.9.0\n']){
     assert.equal(newer(candidate,'8.0.0'),false)
   }
+})
+
+test('The web release is separate from signed bridge compatibility and survives legacy responses',()=>{
+  let updates=0
+  const stop=releaseWindow.listen(()=>updates++)
+  const see=(web,legacy=version,status=200)=>releaseWindow.observe(new Response(null,{status,headers:{
+    'x-bos-release':legacy,...(web===undefined?{}:{'x-bos-web-release':web})}}))
+  see(workspaceVersion,'99.0.0')
+  see(undefined,'99.0.0')
+  // Derive a future version from the actual web build, including the 9 → 10 transition.
+  const [major,minor,patch]=workspaceVersion.split('.').map(Number)
+  const future=[major,minor,patch+1].join('.')
+  assert.equal(newer('10.0.0','9.9.9'),true)
+  assert.equal(newer('9.9.9','10.0.0'),false)
+  see(future,version,403)
+  see(future+'-alpha')
+  assert.equal(releaseWindow.get(),'')
+  see(future)
+  see(future)
+  see(undefined)
+  assert.equal(releaseWindow.get(),future)
+  assert.equal(updates,1)
+  see(workspaceVersion)
+  assert.equal(releaseWindow.get(),'')
+  assert.equal(updates,2)
+  stop()
 })

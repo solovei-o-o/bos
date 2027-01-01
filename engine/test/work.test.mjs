@@ -1,4 +1,6 @@
 import test from 'node:test'
+import {createHmac} from 'node:crypto'
+import {identify} from '../dist/runtime/work/events.mjs'
 import assert from 'node:assert/strict'
 import {id,rooms} from './rooms.mjs'
 export function call(a,person,path='work'){
@@ -22,6 +24,14 @@ test('Replay ties events to the current seat, limits sources and hides customer 
   await agent('message',{room,text:'TEST customer privacy'})
   const partition=(await buying('outside',{app:'aio'})).profile
   assert.match(partition,/^[0-9a-f]{64}$/)
+  const {c,env}=a.current
+  const w=a.db.prepare('SELECT workspace_id w FROM lg_members WHERE id=?').get(buyer.member).w
+  const subject=identify({membershipId:buyer.member,userId:buyer.uid,workspaceId:w})
+  const handle='external-storage/aio/v1'
+  const previous=createHmac('sha256',Buffer.from(c.service.ASTRA_DATA_KEY,'hex'))
+    .update(JSON.stringify(['bos/grant/1',c.id,handle,subject])).digest('hex')
+  assert.equal(partition,previous,'the previous device profile remains usable')
+  assert.equal(env.BOS_AGENT_STAMP(handle,subject),null,'storage labels do not mint grants')
   assert.equal((await buying('outside',{app:'aio'})).profile,partition)
   const alternate=call(a,await member('buying_head','Kit'))
   assert.notEqual((await alternate('outside',{app:'aio'})).profile,partition)

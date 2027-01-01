@@ -79,7 +79,7 @@ export function Together({desk,place,close,open,failed}:{
             <Users/>{w('Особисті повідомлення','Личные сообщения','Direct messages','הודעות פרטיות')}</button>
           {rooms.map(r=><button key={r.id} className="b3-convo" type="button" data-talk={r.id} onClick={()=>openMessenger({room:r.id})}>
             <Hash/><span><bdi>{r.space?.title??ui(roomLabel(r.id))}</bdi></span>
-            {r.unread>0&&<b>{r.unread>99?'99+':r.unread}</b>}<ChevronRight/>
+            {r.unread>0&&<b>{r.unread}</b>}<ChevronRight/>
           </button>)}
         </>:<>
           {!desk.meetings.length&&<p>{w('Запланованих зустрічей немає.','Нет предстоящих встреч.',

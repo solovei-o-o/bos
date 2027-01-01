@@ -1,3 +1,4 @@
+import {assistantAccess} from '../runtime/work/events.mjs'
 import {Buffer} from 'node:buffer'
 import {randomBytes,createDecipheriv,createCipheriv} from 'node:crypto'
 import {containsCredential,resolveSiteActor} from '../runtime/core.mjs'
@@ -9,19 +10,31 @@ import installed from 'bos:files'
 
 const files=Object.fromEntries(Object.entries(catalogue).filter(([id])=>Object.hasOwn(installed,id)))
 const release=hash(JSON.stringify(installed))
+// Finance may propose changes to the four ledger views only. In particular
+// the catalogue key "finance" is server code and must never be exposed here.
+const views=Object.fromEntries(Object.entries(files).filter(([id,path])=>
+  ['liquidity','payments','reports','core'].includes(id)&&path.startsWith('app/components/team/ledger/')))
+const assistantViews=Object.fromEntries(Object.entries(files).filter(([id])=>
+  ['chat','agent','layout','space','playback'].includes(id)||Object.hasOwn(views,id)))
+const revision=set=>hash(JSON.stringify(Object.keys(set).map(id=>[id,installed[id]])))
+const viewsRelease=revision(views),assistantRelease=revision(assistantViews)
 // Stage a separate, encrypted snapshot. Never accept a path from a model,
 // execute proposed code, install a package or give the Worker a Git token.
 export async function development(req,{env,context}){
   const actor=await resolveSiteActor(req,env)
-  permit(actor.appRole==='owner'&&context.p.role==='owner')
+  const owner=actor.appRole==='owner'&&context.p.role==='owner'
+  const assistant=assistantAccess(env,actor)
+  permit(owner||assistant||(actor.appRole==='finance'&&context.p.role==='finance'))
   await actor.validate(env.DB)
   const db=env.DB.handle,seat=context.p.id
-  if(req.method==='GET')return Response.json({files,release,server:true})
+  const allowed=owner?files:assistant?assistantViews:views
+  if(req.method==='GET')return Response.json({files:allowed,release:owner?release:assistant?assistantRelease:viewsRelease,server:true})
   permit(req.method==='POST')
   rate({db,person:seat},'dev.review',60)
   const b=await req.json()
-  requireThat(b&&typeof b.file==='string'&&Object.hasOwn(files,b.file))
-  const {file}=b,path=files[file],text=installed[file]
+  requireThat(b&&typeof b.file==='string')
+  permit(Object.hasOwn(allowed,b.file))
+  const {file}=b,path=allowed[file],text=installed[file]
   requireThat(safeText(text)&&!containsCredential(text),422,'privacy')
   const base=hash(path+'\n'+text),snapshot={id:file,path,text,receipt:base}
   const key=Buffer.from(context.key('draft/'+seat+'/'+file),'hex')

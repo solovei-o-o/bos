@@ -1,16 +1,22 @@
 'use client'
 import Crew from './Crew'
 import ServerLab from './ServerLab'
-import {serverSeat} from '../../lib/server-seat'
+import ReleaseCheck from './ReleaseCheck'
+import {localSeat,serverSeat} from '../../lib/server-seat'
 import {SeatLink} from './server-panel'
 import Development from './Development'
-import {Code2} from 'lucide-react'
+import {productCatalog,type Product} from '../../lib/product-suite'
+import {productFlows} from '../../lib/product-flows'
+import {Code2,Wallet,BriefcaseBusiness,ChevronDown,Boxes} from 'lucide-react'
 import {CoreFinance} from './ledger/pulse'
 import {kinds,type Pulse} from './ledger/model'
+import {PackageButton} from './store/PackageButton'
+import {labels} from './store/labels'
+import {selectable,serviceIds} from '../../lib/package-catalog'
 import {Connections,links} from './connections'
 import {useEffect,useRef,useState} from 'react'
 import {Box,Activity,ChartCandlestick,ArrowUpRight,Check,ChevronRight,ClipboardList,Contact,FileText,Globe2,KeyRound,Layers3,LockKeyhole,Network,Palette,Plug,ShieldCheck,SlidersHorizontal,UsersRound,Workflow} from 'lucide-react'
-import {edition,release} from '../../lib/astra'
+import {surfaceEdition,surfaceVersion} from '../../lib/surface-release'
 import {requestFrontier} from '../../lib/frontier'
 import {chatLink} from './messenger-state'
 import {words} from '../../lib/journey'
@@ -39,7 +45,8 @@ export default function Suite(props:Props){
 }
 
 function Core({role,pages,open,go,data,refresh,showConnections,clearConnections}:Props & {data:Summary;refresh:()=>void}){
-  const tr=words(useI18n().locale)
+  const {locale}=useI18n()
+  const tr=words(locale)
   const connections=useRef<HTMLElement>(null)
   useEffect(()=>{
     if(new URL(location.href).searchParams.get('pane')==='connections'){
@@ -77,16 +84,26 @@ function Core({role,pages,open,go,data,refresh,showConnections,clearConnections}
     {name:'WalletConnect',id:'wallet',to:'wallets'},
     {name:'CRM API',id:'intake',to:'integrations'},
   ].filter(s=>can(s.to))
-  const modules=[
-    {name:'CRM',subtitle:'for Sales Teams',to:can('performance')?'performance':'leads',ids:['service','leads','shiftReview','calls'],icon:Contact,details:c?
+  const {apps,groups}=productCatalog(pages)
+  const flows=productFlows(locale,apps.map(a=>a.id))
+  const modules:Record<Product,{icon:typeof Box;details:string}>={
+    Workspace:{icon:Layers3,details:tr('План дня, цілі та документи','План дня, цели и документы','Daily plan, goals and documents','תכנון יומי, מטרות ומסמכים')},
+    CRM:{icon:Contact,details:c&&can('leads')?
       tr(`Заявки · ${c.leads}  /  Продажі · ${c.sold}`,`Заявки · ${c.leads}  /  Продажи · ${c.sold}`,`${c.leads} ${c.leads===1?'lead':'leads'} · ${c.sold} sold`,`${c.leads} פניות · ${c.sold} מכירות`):tr('Від заявки до продажу','От заявки к продаже','From inquiry to sale','מפנייה למכירה')},
-    {name:'Tracker',subtitle:'for Traffic Teams',to:'traffic',ids:['campaigns','quality','spend'],icon:Activity,details:c?
+    Tracker:{icon:Activity,details:c&&['campaigns','traffic','insights'].some(can)?
       tr(`Активні кампанії · ${c.campaigns}`,`Активных кампаний · ${c.campaigns}`,`${c.campaigns} active ${c.campaigns===1?'campaign':'campaigns'}`,`${c.campaigns} קמפיינים פעילים`):tr('Трафік і якість заявок','Трафик и качество заявок','Traffic and lead quality','תנועה ואיכות פניות')},
-    {name:'Trading',subtitle:'Practice accounts',to:'trading',ids:['trading','service'],icon:ChartCandlestick,
-      details:tr('221 інструмент · симуляція','221 инструмент · симуляция','221 instruments · simulation','221 נכסים · הדמיה')},
-    {name:'Workspace',subtitle:'for Business',to:'overview',ids:['chat','plan','finance'],icon:Layers3,details:tr('Спільний план і рішення','Общий план и решения','Team planning and decisions','תכנון והחלטות הצוות')},
-  ].filter(item=>can(item.to))
+    Finance:{icon:Wallet,details:can('wallets')?tr('Запити, облік і бюджет','Запросы, учёт и бюджет','Requests, accounts and budget','בקשות, חשבונות ותקציב'):pageName('finance')},
+    Trading:{icon:ChartCandlestick,details:tr('Навчальний симулятор','Учебный симулятор','Practice simulator','סימולטור לתרגול')},
+    Operations:{icon:BriefcaseBusiness,details:tr('Виконання та перевірка робіт','Выполнение и проверка работ','Delivery and review','ביצוע ובקרה')},
+    Team:{icon:UsersRound,details:tr('Спілкування й адаптація','Общение и адаптация','Conversations and onboarding','שיחות וקליטה')},
+    Core:{icon:Boxes,details:tr('Налаштування й доступ','Настройки и доступ','Settings and access','הגדרות וגישה')},
+  }
+  const packageText=labels(locale)
   const journal:Record<string,string>={
+    ...Object.fromEntries([...selectable,...serviceIds].flatMap(id=>[
+      ['bos.install.'+id,tr('Встановлено','Установлено','Installed','הותקן')+' · '+packageText.name(id)],
+      ['bos.uninstall.'+id,tr('Видалено з офісу','Удалено из офиса','Removed from office','הוסר מהמשרד')+' · '+packageText.name(id)],
+    ])),
     ...Object.fromEntries(Object.entries(links).flatMap(([id,name])=>[
       ['bos.link.save.'+id,tr('Підключення','Подключение','Configured','הוגדר')+' · '+name],
       ['bos.link.remove.'+id,tr('Від’єднання','Отключение','Disconnected','נותק')+' · '+name],
@@ -108,16 +125,16 @@ function Core({role,pages,open,go,data,refresh,showConnections,clearConnections}
     'bos.tracker.pause':tr('Пауза кампанії','Пауза кампании','Campaign paused','השהיית קמפיין'),
     'bos.tracker.resume':tr('Запуск кампанії','Запуск кампании','Campaign resumed','חידוש קמפיין'),
   }
-  const chip=(id:string)=>can(id)?<button key={id} type="button" onClick={()=>go(id)}>{pageName(id)}</button>:null
   return <>
     <header className="bc-identity">
       <i data-tone={value.tone} className="bc-mark">{value.mark||[...data.company][0]?.toUpperCase()}</i>
       <div><h2 dir="auto">{data.company}</h2><span><LockKeyhole size={14}/>{data.demo?tr('Тестові дані','Тестовые данные','Sample data','נתוני דוגמה'):!serverSeat&&['localhost','127.0.0.1'].includes(location.hostname)?
         tr('Зашифровано на цьому пристрої','Зашифровано на этом устройстве','Encrypted on this device','מוצפן במכשיר זה'):
-        tr('Сервер компанії','Сервер компании','Company server','שרת החברה')} · {data.release===release?edition:`v${data.release}`}</span></div>
+        tr('Сервер компанії','Сервер компании','Company server','שרת החברה')} · {data.release===surfaceVersion?surfaceEdition:`v${data.release}`}</span></div>
       {can('space')&&<button type="button" className="ym-btn bc-orbit" onClick={()=>open('/crm?view=space&scene=core')} data-bos="core-3d" aria-label="bOS Core 3D"><Box size={16}/>3D</button>}
       {role&&role!=='chat'&&(!serverSeat||owner)&&<button type="button" className="ym-btn" data-bos="development" onClick={()=>open('/crm?view=suite&pane=development')}><Code2 size={16}/>{tr('Розробка','Разработка','Development','פיתוח')}</button>}
-      {owner&&(serverSeat?<SeatLink team/>:<Crew update={refresh}/>)}
+      {owner&&localSeat&&<PackageButton updated={refresh}/>}
+      {owner&&(serverSeat?<SeatLink/>:<Crew update={refresh}/>)}
       {owner&&<button className="ym-btn" data-bos="visual" onClick={()=>set(draft?undefined:{...brand})}><Palette size={16}/>{tr('Стиль компанії','Стиль компании','Company brand','מיתוג החברה')}</button>}
     </header>
     {draft&&owner&&<form className="bc-config" onSubmit={e=>{e.preventDefault();void save()}}>
@@ -132,14 +149,32 @@ function Core({role,pages,open,go,data,refresh,showConnections,clearConnections}
       {invalid&&<p role="alert">{tr('Введи до трьох літер або цифр.','Введи до трёх букв или цифр.','Use up to three letters or digits.','עד שלוש אותיות או ספרות.')}</p>}
     </form>}
     {action.feedback}
-    {owner&&c&&!c.projects&&<button type="button" className="ym-btn ym-primary" disabled={action.busy} onClick={()=>void action.run(()=>send(endpoint,{action:'prepare',revision:brand.revision}))}><Network size={16}/>{tr('Підготувати CRM та джерела','Подготовить CRM и источники','Set up sales and traffic','הכנת מכירות ומקורות')}</button>}
-    <div className="bc-products">{modules.map(({icon:Icon,...m})=><article key={m.name} data-suite={m.name}>
-      <button type="button" onClick={()=>go(m.to)}><span><Icon size={22}/><ArrowUpRight size={17}/></span>
-        <strong dir="ltr">bOS {m.name}</strong><small dir="ltr">{m.subtitle}</small>
-        <em>{m.details}</em>
-      </button>
-      <div>{m.ids.map(chip)}</div>
-    </article>)}</div>
+    {owner&&c&&!c.projects&&['projects','leads','campaigns'].some(can)&&<button type="button" className="ym-btn ym-primary" disabled={action.busy} onClick={()=>void action.run(()=>send(endpoint,{action:'prepare',revision:brand.revision}))}><Network size={16}/>{tr('Підготувати CRM та джерела','Подготовить CRM и источники','Set up sales and traffic','הכנת מכירות ומקורות')}</button>}
+    <section className="bc-overview" data-product-map>
+      <header>
+        <h3>{tr('Мій доступ','Мой доступ','My access','הגישה שלי')}</h3>
+        <span>{tr('Модулі','Модули','Modules','מודולים')} <b>{groups.length}</b></span>
+        <span>{tr('Застосунки','Приложения','Apps','יישומים')} <b>{apps.length}</b></span>
+        <span>{tr('Робочі процеси','Рабочие процессы','Workflows','תהליכי עבודה')} <b>{flows.length}</b></span>
+      </header>
+      <div className="bc-products">{groups.map(({name,list,to})=>{
+        const {icon:Icon,details}=modules[name]
+        return <article key={name} data-suite={name}>
+          <button type="button" onClick={()=>go(to)} title={pageName(to)}>
+            <span><Icon size={22}/><ArrowUpRight size={17}/></span>
+            <strong dir="ltr">bOS {name}</strong>
+            <em>{list.length===1?pageName(to):details||pageName(to)}</em>
+          </button>
+          <details>
+            <summary>{tr('Застосунки','Приложения','Apps','יישומים')} · {list.length} <ChevronDown size={16}/></summary>
+            {list.map(p=><button type="button" key={p.id} data-suite-app={p.id} disabled={p.id==='suite'} onClick={()=>go(p.id)}>
+              {pageName(p.id)}{p.id==='suite'?<Check size={15}/>:<ArrowUpRight size={14}/>}
+            </button>)}
+          </details>
+        </article>
+      })}</div>
+    </section>
+    {localSeat&&owner&&<ReleaseCheck/>}
     {owner&&can('finance')&&<CoreFinance items={data.finance} open={open}/>}
     <div className="bc-work">
       <section className="bc-pane">

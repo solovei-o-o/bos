@@ -36,3 +36,9 @@
 .ym .bd-server .bd-added{border-inline-start:3px solid #27a782}
 .ym .bd-server h3{overflow-wrap:anywhere}
 .ym .bd-server .bc-pane>.ym-btn{margin:4px}
+.ym .bd-finance .bd-request{width:min(100%,680px);min-width:0}
+.ym .bd-finance .bd-request label{font-size:clamp(20px,3cqi,26px);font-weight:600;letter-spacing:-.02em}
+.ym .bd-request textarea{display:block;width:100%;margin-top:14px;padding:14px;resize:vertical;font:inherit;font-size:16px;background:var(--panel);color:var(--ink);border:1px solid var(--edge);border-radius:14px}
+.ym .bd-finance>details{border-block-start:1px solid var(--edge);margin-top:8px;min-width:0}
+.ym .bd-finance summary{cursor:pointer;padding:16px 0;font-weight:500}
+.ym .bd-finance .bd-row small{color:var(--muted)}

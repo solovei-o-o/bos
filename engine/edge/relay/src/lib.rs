@@ -46,6 +46,15 @@ fn start(seconds: u32, hostname: &'static str) -> i32 {
     })
 }
 
+#[cfg(feature="affiliate")]
+#[no_mangle]
+pub extern "C" fn affiliate_begin(seconds: u32) -> i32 {
+    let host = env!("BOS_AFFILIATE_TLS_HOST");
+    if !host.ends_with(".dataconect.com") { return -1; }
+    start(seconds, host)
+}
+
+#[cfg(not(feature="affiliate"))]
 #[no_mangle]
 pub extern "C" fn begin(seconds: u32) -> i32 { start(seconds, "flexcard.cards") }
 

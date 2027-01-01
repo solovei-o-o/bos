@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react'
-import {ArrowUpRight,KeyRound,MessageCircle,ShieldCheck,X,UsersRound} from 'lucide-react'
+import {Expand,Minimize2,KeyRound,MessageCircle,ShieldCheck,X,UsersRound} from 'lucide-react'
 import {words} from '../../lib/journey'
 import {serverSeat,showSidecar,officeDestination} from '../../lib/server-seat'
 import {useI18n} from '../i18n'
@@ -7,15 +7,17 @@ import {send} from './tools'
 import './server-panel.css'
 
 type Pane='dot'|'team'
-type Choice={pane:Pane;draft?:string}
+type Choice={pane:Pane;draft?:string;wide?:boolean}
 export function Sidecar({open}:{open:(href:string)=>unknown}){
   const {locale}=useI18n(),w=words(locale)
   const [pane,set]=useState<Pane>(),[active,show]=useState(false)
+  const [wide,expand]=useState(false)
+  const initial=useRef<string|undefined>(undefined)
   const ref=useRef<HTMLIFrameElement>(null),target=useRef<HTMLElement|null>(null)
   const address=useRef(open),pending=useRef<Choice|undefined>(undefined)
   address.current=open
   const post=(type:'bos:prepare'|'bos:suspend')=>{
-    ref.current?.contentWindow?.postMessage({type,draft:type==='bos:prepare'?pending.current?.draft:undefined},location.origin)
+    ref.current?.contentWindow?.postMessage({type,pane:pending.current?.pane??pane,locale,draft:type==='bos:prepare'?pending.current?.draft:undefined},location.origin)
   }
   const close=()=>{
     pending.current=undefined
@@ -27,9 +29,12 @@ export function Sidecar({open}:{open:(href:string)=>unknown}){
     function start(event:Event){
       if(!active)target.current=document.activeElement as HTMLElement
       const choice=(event as CustomEvent<Choice>).detail
+      if(!['dot','team'].includes(choice?.pane))return
       pending.current=choice
+      initial.current??=(choice.pane==='dot'?'/crm?view=dot':'/crm?view=workspace-team')+'&overlay=1&lang='+locale
+      expand(!!choice.wide)
       show(true);set(choice.pane)
-      if(pane===choice.pane)requestAnimationFrame(()=>{if(pending.current===choice)post('bos:prepare')})
+      if(ref.current)requestAnimationFrame(()=>{if(pending.current===choice)post('bos:prepare')})
     }
     const answer=(e:MessageEvent)=>{
       if(e.origin!==location.origin||e.source!==ref.current?.contentWindow||!e.data)return
@@ -60,22 +65,30 @@ export function Sidecar({open}:{open:(href:string)=>unknown}){
       window.removeEventListener('message',answer)
       document.removeEventListener('keydown',key,true)
     }
-  },[active,pane])
+  },[active,pane,locale])
+  useEffect(()=>{
+    // Keep the frame alive on language changes. Reloading it would lose the
+    // current draft and interrupt the user's selected private exchange.
+    if(active)ref.current?.contentWindow?.postMessage({type:'bos:locale',locale},location.origin)
+  },[locale,active])
   if(!pane)return null
+  const resize=wide?w('Повернути вікно','Вернуть окно','Restore panel','שחזור חלונית'):
+    w('На весь екран','На весь экран','Full screen','מסך מלא')
   const title=pane==='dot'?'Dot · ChatGPT':w('Команда','Команда','Team','צוות')
-  return <aside hidden={!active} className="bos-sidecar" data-pane={pane} aria-label={title} role="dialog">
+  return <aside hidden={!active} data-wide={wide} className="bos-sidecar" data-pane={pane} aria-label={title} role="dialog">
     <header>{pane==='dot'?<MessageCircle size={17}/>:<UsersRound size={17}/>}<b>{title}</b>
-      <a href={'/'+pane} target="_blank" rel="noopener noreferrer" title={w('На весь екран','На весь экран','Full screen','מסך מלא')}><ArrowUpRight size={17}/></a>
+      <button type="button" title={resize} aria-label={resize} aria-pressed={wide} data-bos="resize-chat"
+        onClick={()=>expand(v=>!v)}>{wide?<Minimize2 size={17}/>:<Expand size={17}/>}</button>
       <button type="button" onClick={close} data-bos="minimize" aria-label={w('Згорнути','Свернуть','Minimize','מזעור')}><X size={18}/></button>
     </header>
-    <iframe key={pane} ref={ref} title={title} allow="clipboard-write 'self'" src={'/'+pane+'?overlay=1&lang='+locale}/>
+    <iframe ref={ref} title={title} allow="clipboard-write 'self'" src={initial.current}/>
   </aside>
 }
-export function SeatLink({team=false}:{team?:boolean}){
+export function SeatLink(){
   const w=words(useI18n().locale)
-  return <button type="button" className="ym-btn bos-seat-link" aria-label={team?undefined:'Dot'} title={team?undefined:'Dot'} data-bos={team?'invite':'dot'} onClick={()=>showSidecar(team?'team':'dot')}>
-    {team?<UsersRound size={16}/>:<MessageCircle size={16}/>}
-    <span>{team?w('Команда й запрошення','Команда и приглашения','Team & invitations','צוות והזמנות'):'Dot'}</span>
+  return <button type="button" className="ym-btn bos-seat-link" data-bos="invite" onClick={()=>showSidecar('team')}>
+    <UsersRound size={16}/>
+    <span>{w('Команда й запрошення','Команда и приглашения','Team & invitations','צוות והזמנות')}</span>
   </button>
 }
 export function Passphrase({saved}:{saved:()=>void}){

@@ -123,8 +123,21 @@ export async function mutate(base,d,transport='web'){
       change.target=await confirm(ctx,d)
       if(change.brief)change.brief.applied.id=change.target
     }
-    try{return await commit(ctx,change,op,now)}catch(error){
+    let receipt
+    try{receipt=await commit(ctx,change,op,now)}catch(error){
       if(error.message!=='stale'||n===2)throw error
+      continue
     }
+    // A slow reader, expired grant or failed notification must never cause a
+    // second write. The D1 batch has committed at this point, including s.seq.
+    // Send the signed membership change even when no browser is open.
+    if(ctx.office&&['ask','reply','paste','closeBrief','rate','forget','join','revoke','enroll'].includes(change.action)){
+      const notice={type:change.action,seq:receipt.seq,at:now}
+      const hint=async()=>ctx.office({...ctx,notice},'/api/bos/activity-sync',{op:'changed',seq:receipt.seq})
+      const work=hint().catch(()=>{})
+      try{if(ctx.defer)ctx.defer(work);else await work}catch{}
+      if(change.action==='ask')receipt.notified=true
+    }
+    return receipt
   }
 }

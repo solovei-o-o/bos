@@ -39,7 +39,8 @@ export async function fixture({bindings=credentials(),storage,assets,source,clie
     const id=namespace.idFromName('office/1/'+await key.tag('office','tenant'))
     Object.assign(bindings,{BOS_MACHINE_ORIGIN:edgeHost,BOS_INTAKE_OFFICE:id.toString()})
     if(bindings.BOS_CODEX_DEVICE)bindings.BOS_CODEX_OFFICE=id.toString()
+    if(bindings.BOS_DOT_OFFICE==='fixture')bindings.BOS_DOT_OFFICE=id.toString()
     await mf.setOptions(opts())
   }
-  return {...local,mf,pin,worker,intercept:fn=>{intercept=fn},close:()=>mf.dispose(),request,call,bindings,source}
+  return {...local,mf,pin,worker,intercept:fn=>{intercept=fn},restart:()=>mf.setOptions(opts()),close:()=>mf.dispose(),request,call,bindings,source}
 }

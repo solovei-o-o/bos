@@ -67,6 +67,7 @@ function ReportAmounts({ value, previous }: { value: TrafficSnapshot; previous?:
 }
 
 type EditorProps = {
+  saveLabel?:string
   initial: TrafficReportInput
   sources: {id:string;name:string;project:string}[]
   funding: {id:string;name:string}[]
@@ -76,7 +77,7 @@ type EditorProps = {
   onSave: (input:TrafficReportInput)=>void
   close: ()=>void
 }
-function ReportEditor({initial,sources,funding,topups,editing,busy,onSave,close}:EditorProps) {
+export function ReportEditor({saveLabel,initial,sources,funding,topups,editing,busy,onSave,close}:EditorProps) {
   const [input,setInput] = useState(initial)
   const set = (patch:Partial<TrafficReportInput>)=>setInput(current=>({...current,...patch}))
   const field = (name:'topupMinor'|'feeMinor'|'setupMinor',label:string)=>(
@@ -115,7 +116,7 @@ function ReportEditor({initial,sources,funding,topups,editing,busy,onSave,close}
         lines:[...input.lines,{sourceId:sources[0].id,day:input.to,amountMinor:0}],
       })}>{t('trAdd')}</button>}
       {editing && <label>{t('trReason')}<textarea required maxLength={500} value={input.reason??''} onChange={e=>set({reason:e.target.value})}/></label>}
-      <div className="atr-actions"><button className="atr-primary" type="submit">{t('trPreview')}</button>
+      <div className="atr-actions"><button className="atr-primary" type="submit">{saveLabel??t('trPreview')}</button>
         <button type="button" onClick={close}>{editing?t('trCancel'):t('trClose')}</button></div>
     </fieldset>
   </form>

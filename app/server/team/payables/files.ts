@@ -12,7 +12,7 @@ const key={request:z.uuid(),id:z.uuid()}
 const add=z.object({...key,type:z.enum(formats),kind:z.enum(kinds),data:z.string().min(4).max(Math.ceil(maxFileBytes/3)*4),
   name:z.string().normalize('NFC').trim().min(1).max(134).refine(v=>!v.startsWith('.')&&!/[\\/<>:"|?*\p{Cc}\p{Cf}]/u.test(v))}).strict()
 const lookup=z.object(key).strict()
-type FileRow={id:string;kind:Support['kind'];stamp:string;location:string;digest:string;metadata:string;created_at:string}
+type FileRow={author:string;id:string;kind:Support['kind'];stamp:string;location:string;digest:string;metadata:string;created_at:string}
 const folder=(t:Team)=>'ap/v1/'+sign(t,'bucket',t.workspace)+'/'
 const scope=(t:Team,req:string,id:string,stamp:string)=>['finance/file',t.workspace,req,id,stamp]
 const source=(t:Team,id:string)=>t.db.prepare(`SELECT 1 FROM lg_team_requests r WHERE r.workspace_id=? AND r.id=?
@@ -23,7 +23,7 @@ function describe(t:Team,id:string,r:FileRow){
 export async function documents(t:Team,id:string){
   const {results}=await t.db.prepare('SELECT * FROM lg_ap_proof WHERE workspace_id=? AND request_id=? ORDER BY created_at,id')
     .bind(t.workspace,id).all<FileRow>()
-  return results.map(r=>describe(t,id,r))
+  return results.filter(r=>!t.assistantFinance||r.author===t.actor.userId).map(r=>describe(t,id,r))
 }
 export async function hasDocument(t:Team,request:string,id:string,kind:Support['kind']){
   const info=await t.db.prepare('SELECT kind FROM lg_ap_proof WHERE workspace_id=? AND request_id=? AND id=?')
@@ -40,7 +40,7 @@ export async function file(req:Request,t:Team,env:TeamEnv){
     if(!await source(t,request).first())throw unavailable()
     const row=await db.prepare('SELECT * FROM lg_ap_proof WHERE workspace_id=? AND request_id=? AND id=?')
       .bind(workspace,request,id).first<FileRow>()
-    if(!row||!row.location.startsWith(folder(t)))throw unavailable()
+    if(!row||t.assistantFinance&&row.author!==t.actor.userId||!row.location.startsWith(folder(t)))throw unavailable()
     if(!t.finance&&row.kind==='payment')throw forbidden()
     const f=describe(t,request,row)
     const object=await bucket.get(row.location)
@@ -75,7 +75,7 @@ export async function file(req:Request,t:Team,env:TeamEnv){
     if(!ok.meta.changes){
       const previous=await db.prepare('SELECT * FROM lg_ap_proof WHERE workspace_id=? AND request_id=? AND digest=?')
         .bind(workspace,p.request,digest).first<FileRow>()
-      if(!previous||previous.kind!==p.kind)throw conflict()
+      if(!previous||t.assistantFinance&&previous.author!==t.actor.userId||previous.kind!==p.kind)throw conflict()
       await bucket.delete(location)
       await t.validate()
       return json(describe(t,p.request,previous))

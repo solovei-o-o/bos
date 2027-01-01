@@ -6,7 +6,7 @@ import {asStaff,staffCase} from './reception.mjs'
 import {isFree} from './collaboration.mjs'
 import {isId,isToken,validates,one,permit,current,paragraph,requireThat,stamp,rate,available,mapsByDatabase} from './base.mjs'
 
-const tenants=mapsByDatabase(),duration=10*60000,clients=['codex','claude','mcp']
+const tenants=mapsByDatabase(),duration=10*60000,clients=['codex','claude','openclaw','hermes','qwencode','mcp']
 const safe=s=>!containsCredential(s)&&!/(?:[a-z][\w.+-]*:\/\/[^\s]*#join=|(?:^|[^\w-])[a-zA-Z0-9_-]{43,}(?:$|[^\w-]))/i.test(s)
 function keys(db){
   const cache=tenants(db)
@@ -57,6 +57,7 @@ async function checkAuthor(env,w,r){
   const auth=r.sso?await teamSessionByDigest(r.check,env):await passwordSessionByDigest(r.check,env.DB)
   const a=await resolveLinkedCredential(env,permit(auth))
   await a.validate(env.DB)
+  permit(env.BOS_UNBOUNDED?.(a.membershipId??'@owner')!==false)
   const ctx=asStaff(a,env,w,r.session)
   ctx.room=staffCase(ctx,r.room)
   permit(!isFree(ctx)&&mine(ctx,r)&&!ctx.room.suspended&&ctx.room.epoch===r.epoch)

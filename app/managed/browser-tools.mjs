@@ -1,36 +1,41 @@
-import {tools} from '../../engine/managed/tools.mjs'
-import {api} from './client.mjs'
+import {registerWorkspaceTools} from '../lib/work-tools.mjs'
 // Only the authenticated, visible page can open a form. No submit tool exists.
 const extra=[
  {name:'bos_open_view',description:'Navigate to a bOS panel in this tab. Does not approve, send or launch third-party sites.',inputSchema:{type:'object',additionalProperties:false,required:['view'],properties:{view:{type:'string',enum:['dot','chat','tasks','costs','space','team']}}}},
  {name:'bos_prepare',description:'Show an editable task, expense or team message on screen for the human. No publication or other state change.',inputSchema:{type:'object',additionalProperties:false,required:['type','title'],properties:{type:{type:'string',enum:['task','cost','message']},title:{type:'string',maxLength:155},due:{type:'string',format:'date'}}}}
 ]
 export function expose(current,signal){
-  const registry=document.modelContext
-  if(!registry?.registerTool)return
-  for(const tool of [...tools,...extra]){
-    const execute=async input=>{
-      if(signal.aborted)throw new Error('Session ended')
-      const ui=current.current
-      if(tool.name==='bos_open_view'){
-        if(!extra[0].inputSchema.properties.view.enum.includes(input.view)||ui.modal||ui.busy)throw Error('Unavailable')
-        ui.go(input.view)
-        return {view:input.view}
-      }
-      if(tool.name==='bos_prepare'){
-        if(!extra[1].inputSchema.properties.type.enum.includes(input.type)||typeof input.title!=='string'||!input.title.trim()||input.title.length>155||ui.modal||ui.busy)throw Error('Invalid draft or busy')
-        const date=typeof input.due==='string'&&/^20\d\d-\d\d-\d\d$/.test(input.due)?input.due:''
-        ui.show(input.type==='message'?'share':input.type,{title:input.title,due:date})
-        return {draft:true,submitted:false}
-      }
-      const result=await api('tool',{name:tool.name,input:input||{}},signal)
-      if(tool.name==='bos_dot_reply')await ui.refresh()
-      return result
-    }
-    try{
-      Promise.resolve(registry.registerTool({...tool,execute},{signal})).catch(()=>{})
-    }catch{}
+  const next=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+  const read=()=>{
+    const page=current.current
+    if(!page?.visible||signal.aborted)throw Error('Unavailable')
+    return page
   }
+  registerWorkspaceTools({signal,activity:current.current.s.suite,current:()=>{
+    const ui=current.current
+    return {user:ui.s.me,active:ui.visible,seq:ui.s.seq,updated:async()=>{await ui.refresh(false,true);await next()}}
+  },extras:[
+    {...extra[0],title:'bOS · Open a section',run:async input=>{
+      const ui=read()
+      if(!extra[0].inputSchema.properties.view.enum.includes(input.view)||ui.modal||ui.busy)throw Error('Unavailable')
+      ui.go(input.view)
+      if(!['dot','team'].includes(input.view))return {navigationStarted:true,view:input.view}
+      await next()
+      if(read().route!==input.view)throw Error('Navigation incomplete')
+      return {view:input.view}
+    }},
+    {...extra[1],title:'bOS · Prepare a draft',run:async input=>{
+      const ui=read()
+      if(!extra[1].inputSchema.properties.type.enum.includes(input.type)||typeof input.title!=='string'||!input.title.trim()||input.title.length>155||ui.modal||ui.busy)throw Error('Invalid draft or busy')
+      const date=typeof input.due==='string'&&/^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/.test(input.due)?input.due:''
+      if(input.due!==undefined&&!date)throw Error('Invalid date')
+      const type=input.type==='message'?'share':input.type
+      ui.show(type,{title:input.title,due:date})
+      await next()
+      if(read().modal?.type!==type)throw Error('Draft unavailable')
+      return {draft:true,submitted:false}
+    }}
+  ]})
 }
 let ctx
 export function chime(){

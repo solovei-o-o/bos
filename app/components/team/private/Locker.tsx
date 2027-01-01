@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState,type FormEvent} from 'react'
 import {CirclePlus,Eye,EyeOff,History,KeyRound,LockKeyhole,RefreshCw,ShieldCheck,Trash2,X} from 'lucide-react'
-import {words} from '../../../lib/journey'
+import {words,timelineStamp} from '../../../lib/journey'
 import {useI18n} from '../../i18n'
 import {Passphrase} from '../server-panel'
 import {serverSeat} from '../../../lib/server-seat'
@@ -114,7 +114,7 @@ export default function Locker({preferred}:{preferred?:string|null}){
   const {locale}=useI18n(),w=words(locale),text=verbs(w)
   const [info,save]=useState<LockerInfo>(),[failed,error]=useState(false),[revision,reload]=useState(0)
   const [step,edit]=useState<Step>()
-  const date=(n:number)=>new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeStyle:'short'}).format(n)
+  const date=timelineStamp(locale)
   const refresh=()=>reload(x=>x+1)
   const end=()=>{edit(undefined);refresh()}
   useEffect(()=>{

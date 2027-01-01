@@ -96,7 +96,7 @@ export function backup(dir,root,file,recovery){
     // The TLS key and credentials for external services stay in the source
     // installation or its dedicated secret store. Never resurrect a live
     // connection, even when data is restored on the same host.
-    const settings=bytes({...status(dir,root),tls:null,connectors:{}})
+    const settings=bytes({...status(dir,root),tls:null,connectors:{},serviceBindings:undefined})
     try{add('settings',settings)}finally{settings.fill(0)}
     for(const item of ['workspace.db',...objects.map(n=>'objects/'+n)]){
       const {fd:src,size}=openPrivate(join(dir,item))
@@ -155,7 +155,7 @@ function readArchive(file,recovery,destination){
     const c=parse('settings')
     check(c?.format===1&&typeof c.id==='string'&&c.id.length===36&&
       typeof c.files==='string'&&typeof c.db==='string'&&c.tls===null&&
-      c.connectors&&Object.keys(c.connectors).length===0,'Invalid archive settings')
+      c.serviceBindings===undefined&&c.connectors&&Object.keys(c.connectors).length===0,'Invalid archive settings')
     destination?.settings(c)
     let total=0,previous=''
     while(true){
@@ -202,6 +202,7 @@ export function restore(dir,root,file,recovery){
         // Rewrap under the destination master key. Neither the old nor the new
         // master key is part of the archive.
         c.connectors={}
+        delete c.serviceBindings
         c.tls=local(site(c.origin))?certificate():null
         write(dir,root,c,false)
         mkdirSync(join(dir,'objects'),{mode:0o700})
@@ -214,13 +215,25 @@ export function restore(dir,root,file,recovery){
     // reached their recipients after the snapshot was taken.
     db.transaction(()=>{
       db.prepare("UPDATE bos_practice_orders SET status='restored',updated=? WHERE status='open'").run(new Date().toISOString())
-      const purge=['bos_crew_invites','bos_invitations','bos_guest_sessions','bos_paper_quotes','lg_password_sessions','lg_team_sessions','lg_astra_windows','lg_team_login_state',
+      const purge=['bos_access_challenges','bos_access_proofs','bos_ai_sampling','bos_ai_watches',
+        'bos_link_checks','bos_crew_invites','bos_invitations','bos_guest_sessions','bos_paper_quotes','lg_password_sessions','lg_team_sessions','lg_astra_windows','lg_team_login_state',
         'lg_team_alert_devices','lg_mobile_dot_grants','lg_mobile_dot_pairing','lg_astra_connections','lg_astra_devices',
         'lg_intake_keys','lg_sales_telegram','lg_doorway_measurement_receipts','lg_staff_password_copies',
         'lg_team_google','lg_team_provider_state','lg_core_shared_mail_connections','lg_garage_campaign_credentials',
         'lg_bos_slack_grants','lg_bos_slack_writes','lg_bos_mirrors','lg_team_calendars','lg_team_grants','lg_team_icloud','lg_core_shared_mail_oauth',
         'platinum_tickets','bos_challenges','lg_bos_passkey_challenges','lg_bos_key_challenges','lg_bos_login_keys']
       for(const table of purge)if(db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name=?").get(table))db.exec('DELETE FROM '+table)
+      // Never restore trust in a previously approved workstation or revive
+      // external model grants. Retain the device rules and their tombstones:
+      // deleting the device could make an unrecognized browser less restricted.
+      const now=new Date().toISOString()
+      const retired=db.prepare("UPDATE bos_access_devices SET state='revoked' WHERE state!='revoked'").run()
+      if(retired.changes)db.prepare(`INSERT INTO bos_access_audit(workspace,member,action,target,ref,at,summary)
+        SELECT DISTINCT workspace,'@system','restore','all','*',?,? FROM bos_access_devices`)
+        .run(now,JSON.stringify({count:retired.changes}))
+      db.prepare(`UPDATE bos_ai_providers SET enabled=0,credential='',revision=revision+1,updated=?`).run(now)
+      db.prepare(`UPDATE bos_ai_assignments SET state='cancelled',revision=revision+1,updated=?,job=NULL
+        WHERE state IN ('waiting','running','review')`).run(now)
       db.exec("UPDATE lg_chat_outbox SET state='failed',lease=NULL,lease_until=NULL WHERE state IN ('queued','sending')")
       db.prepare("UPDATE lg_astra_turns SET state='cancelled',finished_at=? WHERE state IN ('waiting','running')").run(Date.now())
       db.prepare("UPDATE lg_dot_requests SET status='cancelled',claimed_by=NULL,claim_token_hash=NULL,lease_expires_at=NULL,updated_at=?,revision=revision+1 WHERE status IN ('queued','claimed')").run(new Date().toISOString())

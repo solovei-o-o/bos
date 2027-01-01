@@ -3,10 +3,10 @@ export {notifyInbox,useInboxRefresh} from './events'
 import {Blocks,Check,CheckCheck,DoorOpen,Globe2,Headphones,House,Landmark,Layers,Settings2,Users,Megaphone,Hash} from 'lucide-react'
 import {api} from '../../api'
 import {chatTarget,roomFromText,taskFromText,sharePath,type ChatTarget,type Conversation,type DialogList,type SharedPost} from '../../../lib/messenger'
-import {kyivDay,dayOffset,isSpace,roomLabel,type Room} from '../../../lib/team'
+import {isSpace,roomLabel,type Room} from '../../../lib/team'
 import {ui} from '../../i18n/interface'
 import {t} from '../astra-text'
-import {clockText,dateText,team} from '../tools'
+import {team} from '../tools'
 
 export const chats=team+'messenger'
 export const roomPath=(room:Room)=>team+'messages?room='+room
@@ -25,11 +25,6 @@ export function previewText(text:string){
 export const pretty=(name:string)=>name==='@owner'?'Founder':name
 export const display=(r:Conversation)=>'room' in r.to?(r.space?.title??ui(roomLabel(r.to.room))):pretty(r.label)
 export const writing=(row:Conversation)=>row.typing.map(pretty).join(', ')+' '+t(row.typing.length===1?'imTyping':'imMulti')
-export const when=(at:string)=>kyivDay(new Date(at))===kyivDay()?clockText(at):dateText(at)
-export const separator=(at:string)=>{
-  const day=kyivDay(new Date(at))
-  return day===kyivDay()?t('imNow'):day===dayOffset(kyivDay(),-1)?t('imYesterday'):dateText(at,true)
-}
 export const optionsFor=(to:ChatTarget)=>'room' in to?{room:to.room}:{recipient:to.peer,revision:to.revision}
 export function Counts({n}:{n:number}){
   return n>0?<span className="ym-count">{n>99?'99+':n}</span>:null

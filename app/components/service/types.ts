@@ -37,7 +37,7 @@ export type Version=Omit<DocumentInfo,'title'|'signedAt'>&{
   content:{company:string;customer:string;title:string;body:string;issuer:string;attachment:Reference|null;revision:number;issued:string}
   receipt:null|{payload:{signedBy:string;at:string;strokes:Stroke[];hash:string};signature:string;algorithm:string;publicKey:string}
 }
-export type Brief={id:string;client:'codex'|'claude'|'mcp';prompt:string;read:number|null;created:number;expires:number;answer:string|null}
+export type Brief={id:string;client:import('../../lib/frontier').Client;prompt:string;read:number|null;created:number;expires:number;answer:string|null}
 export type Appointment={id:string;revision:number;subject:string;slots:string[];minutes:number;starts:string|null;ends:string|null;available:boolean[]}
 export type Advice={id:string;revision:number;expires:number;body:{button:string;target:Topic;title:string;text:string}}
 export type Clock={zone:string|null;version:number;record:number;estimate:string[]}

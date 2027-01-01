@@ -1,4 +1,5 @@
 'use client'
+import {useChatClock} from './clock'
 import {watchReads} from '../../../lib/refresh-loop.ts'
 import {useEffect,useState} from 'react'
 import {ArrowUpRight,Check,Link2,Link2Off,MessagesSquare,Plus,Reply,Send,EyeOff,Eye,LockKeyhole} from 'lucide-react'
@@ -7,8 +8,8 @@ import {sourceKey,type ChatSource,type ChatSources,type OutsideLine} from '../..
 import type {SlackThread} from '../../../lib/slack'
 import {api,jsonBody} from '../../api'
 import type {Brief} from './telegram'
-import {clockText,Modal,send,team,useAction} from '../tools'
-import {display,when} from './common'
+import {Modal,send,team,useAction} from '../tools'
+import {display} from './common'
 import {say} from './spaces'
 import './sources.css'
 export const sourcePath=team+'chat-sources'
@@ -20,6 +21,7 @@ export const linkSource=(r:ChatSource,to:ChatTarget|null,hidden=false)=>send(sou
   {provider:r.provider,room:r.room,version:r.version,epoch:r.epoch,to,hidden})
 
 export function RemoteRow({row,active,open,manage}:{row:ChatSource;active:boolean;open:OpenSource;manage:()=>void}){
+  const {when}=useChatClock()
   const service=providerName(row)
   return <div className="im-row im-remote" data-current={active} data-provider={row.provider}>
     <button type="button" className="im-contact" aria-pressed={active} onClick={()=>open(row)}>
@@ -81,6 +83,7 @@ export function LinkSources({sources,rooms,picker:{to,from},close,add,open,load,
 }
 
 export function ExternalBubble({line:m,open}:{line:OutsideLine;open:OpenSource}){
+  const {clockText}=useChatClock()
   return <article className="im-foreign" data-mine={m.mine} data-provider={m.source.provider}>
     <button type="button" onClick={()=>open(m.source)}><bdi>{providerName(m.source)} · {m.source.name}</bdi><LockKeyhole size={12}/></button>
     <bdi>{m.author}</bdi><p dir="auto">{m.text}</p>

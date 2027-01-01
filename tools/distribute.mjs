@@ -37,7 +37,7 @@ const write=(f,v)=>writeFileSync(file(f),v,{flag:'wx',mode:0o600})
 const output=file('bOS-8.0.0'),web=file('web'),worker=file('worker'),template=file('template'),bundle=file('public.bundle')
 mkdirSync(dest,{mode:0o700})
 node('tools/public.mjs',template)
-git('-C',template,'bundle','create',bundle,'refs/heads/main')
+git('-C',template,'bundle','create',bundle,'refs/heads/main','HEAD')
 git('-C',template,'bundle','verify',bundle)
 run('/bin/bash',['tools/start-mac.sh','check'])
 // Reject unreviewed scene dependencies before building the disk image.

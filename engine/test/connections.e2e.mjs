@@ -1,7 +1,35 @@
 import {strict as assert} from 'node:assert'
 import {randomBytes} from 'node:crypto'
 import test from 'node:test'
+import {maintain} from '../dist/runtime/care/service.mjs'
+import {mkdtempSync,mkdirSync,writeFileSync,rmSync} from 'node:fs'
+import {join} from 'node:path'
+import {tmpdir} from 'node:os'
 import {fixture,snap,fits} from './service-browser.mjs'
+test('owner can run and observe a verified backup and a metadata-only release check',{timeout:55000},async t=>{
+  const {staff:p,issues,a}=await fixture(t,{config:false})
+  const home=mkdtempSync(join(tmpdir(),'bos-care-ui-')),keys=join(home,'keys')
+  mkdirSync(keys,{mode:0o700});writeFileSync(join(keys,'master'),a.root,{mode:0o600})
+  const care=maintain(a.current,{BOS_HOME:home},{schedule:false,notify:()=>{},channel:async()=>({version:'99.0.0',sameSchema:true})})
+  try{
+    await p.reload()
+    await p.locator('.ym .ym-page-heading').first().waitFor()
+    await p.keyboard.press('Escape')
+    await p.locator('[data-bos=suite]:visible,[data-bos=phone-suite]:visible').first().click()
+    await p.locator('[data-bos=connectors]').click()
+    await p.locator('[data-bl=care]').click()
+    await p.locator('[data-care=backup]').click()
+    await p.locator('#bl-care-report dd').filter({hasText:'1 / 7'}).waitFor()
+    await p.locator('[data-care=check]').click()
+    await p.locator('#bl-care-report dd').filter({hasText:'99.0.0'}).waitFor()
+    await snap(p,'backup-owner')
+    await fits(p)
+    assert.ok(care.view().verified)
+    await p.setViewportSize({width:390,height:795})
+    await fits(p)
+    assert.equal(issues.length,0)
+  }finally{await care.close();rmSync(home,{recursive:true,force:true})}
+})
 test('Owner can connect and remove a service in the workspace, even with the visual keyboard open',{timeout:65000},async t=>{
   const {staff:p,issues,a}=await fixture(t,{config:false})
   const one=s=>p.locator(s).first()

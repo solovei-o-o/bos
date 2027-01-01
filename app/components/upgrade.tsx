@@ -7,7 +7,7 @@ import {documentHasDrafts} from './draft-guard'
 // An update must never reload a draft, interrupt a call or reload a child
 // frame independently. Only a pristine tab returning from the background
 // can upgrade itself. The explicit action always rechecks mutable state.
-export function Upgrade({lang,available,blocked=false,embedded=false}:{lang:Language;available?:string;blocked?:boolean;embedded?:boolean}){
+export function Upgrade({lang,available,blocked=false,embedded=false,manual=false}:{lang:Language;available?:string;blocked?:boolean;embedded?:boolean;manual?:boolean}){
   const reported=useSyncExternalStore(releaseWindow.listen,releaseWindow.get,()=> '')
   const update=available??reported
   const edited=useRef(false),reload=useRef(false)
@@ -25,13 +25,13 @@ export function Upgrade({lang,available,blocked=false,embedded=false}:{lang:Lang
     location.reload()
   }
   useEffect(()=>{
-    if(!update||embedded)return
+    if(!update||embedded||manual)return
     const resume=()=>{
       if(!document.hidden&&!edited.current&&!document.querySelector('input:focus,textarea:focus,[contenteditable=true]:focus'))apply()
     }
     document.addEventListener('visibilitychange',resume)
     return ()=>document.removeEventListener('visibilitychange',resume)
-  },[update,blocked,embedded])
+  },[update,blocked,embedded,manual])
   if(!update||embedded)return null
   const text=w('Оновити bOS','Обновить bOS','Update bOS','עדכון bOS')
   const hint=w('Спершу збережи роботу й закрий відкритий редактор або панель.','Сначала сохрани работу и закрой редактор или панель.',

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="uk"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; font-src 'self' file:; style-src 'unsafe-inline'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>bOS X · Власний офіс</title>
+<link rel="icon" href="Website/logo.svg">
+<style>
+@font-face{font-family:Manrope;font-display:swap;font-weight:200 800;src:url('Website/manrope-cyrillic-wght-normal.woff2') format('woff2');unicode-range:U+0400-052F,U+2116}
+@font-face{font-family:Manrope;font-display:swap;font-weight:200 800;src:url('Website/manrope-latin-wght-normal.woff2') format('woff2');unicode-range:U+0000-024F,U+2000-209F,U+20AC,U+2190-21FF}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--base:#0a0c15;--line:#2a2e3f;--accent:#c6a9ff;--fg:#f6f7ff;--copy:#c4c5d6;--mint:#8be8c7}
+body{background:var(--base);color:var(--fg);font:500 17px/1.58 Manrope,Arial,sans-serif;margin:0}
+header,main,footer{width:min(1210px,91vw);margin-inline:auto}
+a{color:var(--accent);text-underline-offset:.2em;text-decoration-thickness:1px}
+a:hover{color:#f7ecff}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--mint);outline-offset:6px;border-radius:4px}
+header,footer,.brand{display:flex;align-items:center;gap:12px}
+header,footer{justify-content:space-between;font-size:15px}
+header{height:82px;border-bottom:1px solid var(--line)}
+.brand{font-size:26px;letter-spacing:-.05em;font-weight:800}
+.brand em{color:var(--accent);font-style:normal}
+header a{color:var(--fg);text-decoration:none;font-weight:700}
+header a span{color:var(--mint);padding-left:6px}
+.hero{display:grid;grid-template-columns:47% 53%;gap:0;align-items:center;padding:clamp(20px,3vw,40px) 0}
+.hero article{position:relative;z-index:1;padding:20px 10px 24px clamp(4px,1.8vw,22px)}
+.eyebrow{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--mint);font-weight:750}
+.eyebrow:before{content:'';height:8px;width:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 15px #8be8c773}
+h1,h2,p{margin:0}
+h1{font-size:clamp(49px,5vw,82px);font-weight:800;letter-spacing:-.058em;line-height:1.04;margin:22px 0}
+.hero p{color:var(--copy);max-width:455px;font-size:clamp(16px,1.4vw,20px)}
+.hero figure{margin:0;position:relative}
+figure img{display:block;width:103%;height:auto;max-width:94vw;mask-image:radial-gradient(ellipse 66% 64% at 50% 49%,black 65%,transparent 99%)}
+.action{display:inline-flex;align-items:center;justify-content:center;gap:32px;margin:29px 0 15px;padding:15px 25px;background:var(--accent);color:#160e28;border-radius:13px;font-size:17px;font-weight:800;text-decoration:none}
+.action:hover{background:#d7c1ff;color:#160e28}
+small{display:block;color:#a6adc3;font-size:14px}
+section{padding:30px 2% 12px;border-top:1px solid var(--line)}
+h2{font-size:clamp(26px,2.4vw,37px);letter-spacing:-.04em;line-height:1.15;margin-bottom:24px}
+ol{display:grid;grid-template-columns:1fr 1fr 1fr;padding:0;list-style:none;gap:42px}
+li{counter-increment:step;position:relative;padding-left:44px;font-size:16px;color:var(--copy)}
+li:before{content:counter(step);position:absolute;left:0;top:-3px;background:#1f1933;border:1px solid #443962;color:#ddcfff;border-radius:50%;width:30px;height:30px;text-align:center;line-height:29px;font-weight:700}
+b{color:var(--fg)}
+li b{display:block;margin-bottom:7px;line-height:1.45;font-size:18px}
+details{border-top:1px solid var(--line);padding:19px 0;scroll-margin-top:12px}
+details p{max-width:880px;color:var(--copy);margin:10px 0 6px}
+summary{display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;list-style:none;font-weight:700;font-size:18px}
+summary:after{content:'＋';color:var(--accent);font-size:22px}
+details[open] summary:after{content:'−'}
+summary::-webkit-details-marker{display:none}
+code,pre{font:500 14px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;color:#d9e3ff;word-break:break-word}
+pre{margin:15px 0 10px;background:#151725;border:1px solid #2f3344;border-radius:14px;padding:18px;white-space:pre-wrap;user-select:all;max-width:900px}
+.extra{margin-top:24px;padding-top:28px;border:none}
+footer{border-top:1px solid var(--line);margin-top:25px;padding:22px 0 38px;color:#a6adc3;flex-wrap:wrap}
+@media(max-width:940px){ol{grid-template-columns:1fr;gap:23px}.hero article{padding-left:0}.hero{grid-template-columns:53% 47%}.action{font-size:16px;gap:10px}li{max-width:680px}h1{font-size:48px}}
+@media(max-width:690px){header{height:72px;font-size:13px}.brand{font-size:21px;gap:7px}.brand img{width:30px}.hero{grid-template-columns:1fr;text-align:center;justify-items:center}.hero article{padding:18px 0 0}.eyebrow{justify-content:center}.hero img{max-width:min(82vw,370px);width:100%}h1{font-size:clamp(40px,10vw,62px)}body{font-size:16px}.action{margin:22px 0 11px}summary{font-size:16px}section{padding-inline:0}}
+</style></head>
+<body>
+<header><div class="brand"><img src="Website/logo.svg" alt="" width="39" height="39"><span>bOS <em>X</em></span></div>
+<a href="https://b10s.click/install/x/#uk" rel="noopener noreferrer">Онлайн-інсталятор <span>↗</span></a></header>
+<main>
+<div class="hero"><article>
+<div class="eyebrow">Локальний ШІ · Qwen 4B</div>
+<h1>Свій офіс<br>без інтернету</h1>
+<p>Програма й модель уже в комплекті. Власник створює офіс, а співробітники приєднуються у браузері.</p>
+<a class="action" href="#first">Як запустити офіс <span aria-hidden="true">↓</span></a>
+<small>Mac з Apple Silicon або Ubuntu 24.04 · 7 ГБ пам’яті</small>
+</article><figure><img src="Website/office-x.webp" width="1024" height="1024" alt="Помічник bOS за робочим столом у віртуальному офісі"></figure></div>
+<section id="first"><h2>Перший запуск на цьому комп’ютері</h2>
+<ol>
+<li><b>Відкрийте теку Company</b>Після перевірки комплекту запустіть <code>Open bOS.command</code>. На Ubuntu відкрийте термінал у цій теці й виконайте <code>bash "Open bOS.command"</code>.</li>
+<li><b>Створіть офіс</b>Звірте відбиток сертифіката з терміналом. У браузері введіть назву компанії, пошту власника та пароль від 16 символів. Дочекайтеся входу.</li>
+<li><b>Запитайте Qwen</b>У треді напишіть «Склади план першої наради з трьох пунктів». Залиште вікно запуску відкритим. Для зупинки натисніть <code>Ctrl+C</code>.</li>
+</ol></section>
+<section class="extra"><h2>Підключення та налаштування</h2>
+<details><summary>Перевірити комплект і повернутися в офіс</summary>
+<p>Отримайте підтвердження підпису архіву від адміністратора до першого запуску. Для локальної перевірки вже довіреної копії в теці <b>Company</b> виконайте</p>
+<pre>bash "Open bOS.command" --check</pre>
+<p>macOS може попередити про непідписаний сценарій. Якщо запуск заблоковано, передайте комплект адміністратору. Захист macOS має залишатися увімкненим.</p>
+<p>На Mac відкриється браузер. На Ubuntu відкрийте одноразове посилання з приватного термінала впродовж 30 хвилин. У разі розбіжності відбитка TLS зупиніться. Посилання власника призначене лише для вас.</p>
+<p>За наступного запуску відкриється наявний офіс. Його адреса <code>https://127.0.0.1:8463</code> працює тільки на цьому пристрої. База й ключі залишаються в <code>~/.bos-x-local</code>. Для копіювання комплекту використовуйте чистий архів.</p>
+</details>
+<details><summary>Надати команді доступ через браузер</summary>
+<p>Для спільної роботи створіть окремий офіс на сервері компанії. Адміністратор готує внутрішню адресу, DNS та сертифікат. Ось приклад запуску в теці <b>Company</b> після заміни значень своїми.</p>
+<pre>export BOS_BIND=192.168.10.8
+export BOS_ORIGIN=https://office.example.org:8443
+export BOS_TLS_CERT_FILE="$HOME/tls/office-chain.pem"
+export BOS_TLS_KEY_FILE="$HOME/tls/office.key"
+bash "Open bOS.command" --team</pre>
+<p>Власник входить першим, створює запрошення в розділі команди, перевіряє роль та підтверджує код. Працівники користуються власними обліковими записами. Для командного режиму дані зберігаються в <code>~/.bos-x-team</code>.</p>
+<p><a href="Company/README.md">Вимоги до мережі та доступів</a> · <a href="Company/Server/instructions/local-company.md">Резервні копії</a></p>
+</details>
+<details><summary>Обрати BitLaunch або додати GPU у Vast.ai</summary>
+<p>Для нового хмарного офісу <a href="https://b10s.click/install/x/#uk" rel="noopener noreferrer">відкрийте майстер</a>, введіть ключ BitLaunch і перевірте пропозиції. Підтвердьте ціну й умови сертифіката. Якщо немає SSH-ключа, збережіть виданий пароль сервера.</p>
+<p>Щоб обробляти запити на сервері компанії, виберіть модель 4B або 9B. Для моделі 35B виберіть окремий GPU, потім введіть ключ Vast.ai у власному офісі. Звірте додаткову ціну оренди, диска та трафіку. Віддалений вузол бачить текст запиту й погоджений контекст. Для цілком автономної роботи використовуйте локальний комплект.</p>
+<p>Зупиняючи bOS, перевірте активні ресурси в обох кабінетах провайдерів. <a href="Company/Server/instructions/x.md">Інструкція для сервера</a></p>
+</details>
+<details><summary>Зібрати команду в Studio й призначити агентів</summary>
+<p>У каталозі застосунків власника виберіть <b>Агенти Core</b> та <b>Studio · Конструктор</b>. Необхідні компоненти ERP підключаться разом зі Studio.</p>
+<ol>
+<li>Відкрийте <a href="Company/Server/instructions/access.md">Карту доступу</a>. Перевірте права конкретної людини й браузера в матриці. Звідти ж можна призначити агентів категорії або ролі.</li>
+<li>У <a href="Company/Server/instructions/enterprise.md">Studio</a> виберіть шаблон, налаштуйте ролі й виконайте симуляцію до публікації.</li>
+<li>Перейдіть в <a href="Company/Server/instructions/core-agents.md">Агенти Core</a> і встановіть потрібний комплект. Перший запуск через <code>/core</code> можна виконати на лічильниках без ключів та оплати. Для мовних моделей є локальний обробник, OpenRouter, OpenAI й Anthropic.</li>
+</ol>
+<p>Для окремого кластера з PostgreSQL і Redis є <a href="Company/Server/instructions/kubernetes.md">інструкція адміністратора Kubernetes</a>.</p>
+</details>
+<details><summary>Додати свого агента</summary>
+<p>Базова робота в браузері не потребує зовнішнього агента. У теці <b>Agents</b> є чотири архіви з інструкціями й перевіркою файлів. Зовнішні агенти можуть використовувати власну мережу та тариф. Давайте їм окремий доступ у межах ролі.</p>
+<p><a href="Agents/codex.md">Codex</a> · <a href="Agents/hermes.md">Hermes</a> · <a href="Agents/openclaw.md">OpenClaw</a> · <a href="Agents/qwencode.md">Qwen Code</a></p>
+</details>
+<details><summary>Продовжити розробку</summary>
+<p>Відкрийте термінал поруч із цим файлом. Гілка <code>release/X</code> містить повний код версії 10.4.0 для вашого форку.</p>
+<pre>git clone --branch release/X Developer/bOS.bundle bOS-dev</pre>
+<p>У новій теці відкрийте <code>README.md</code> та <code>docs/DEVELOPMENT.md</code>. Встановлення залежностей для розробки зазвичай потребує мережі. У користувацькому режимі всі залежності та модель уже в комплекті.</p>
+</details>
+</section>
+</main><footer><span>bOS X · 10.4.0</span><a href="Company/Server/START.html">Довідник адміністратора</a><a href="NOTICE">Подяки й ліцензії</a></footer>
+</body></html>

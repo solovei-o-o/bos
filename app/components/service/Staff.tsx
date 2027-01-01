@@ -1,3 +1,4 @@
+import {inspect as inspectObject} from '../../lib/scene-actions'
 import {ServiceFeed} from './Signal'
 import {lazy,Suspense,useCallback,useContext,useEffect,useMemo,useState} from 'react'
 import {CalendarClock,ClipboardCheck,FileText,Globe2,Mail,MessagesSquare,SlidersHorizontal,LifeBuoy,ArrowLeft,ArrowRight,ArrowUpRight,Check,ChevronRight,History,Inbox as InboxIcon,LockKeyhole,MessageCirclePlus,PanelLeft,PhoneIncoming,Search,Settings2,UsersRound} from 'lucide-react'
@@ -52,6 +53,7 @@ function ClientDesk({mode,open,leadPath}:Props){
     if(d?.claim&&!o.managerId){
       if(!await run('assign',{room:o.id,manager:d.claim,leadRevision:o.leadRevision}))return
     }
+    inspectObject('person')
     route(o.id)
   }
   const options=mode==='setup',link=mode==='link'

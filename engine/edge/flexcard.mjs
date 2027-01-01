@@ -120,3 +120,30 @@ export async function flexcard(req,{env,context:{p,key},flex}){
   await check()
   return response({...base,rows:normalized(category,pack.data),more:pack.more})
 }
+
+// Same encrypted, seat-bound grant set as Finance. No card references,
+// identifiers, provider-wide balances or transaction capabilities leave here.
+export async function sharedCardOverview(db,key,reader,page){
+  const {grants,revision}=metadata(db,key)
+  const offset=page*rowsPerPage
+  const ids=[...grants.values()].slice(offset,offset+rowsPerPage)
+  if(!ids.length)return {rows:[]}
+  if(!reader)return {unavailable:true,rows:[]}
+  rate({db,person:'office'},'flexcard',48)
+  const pack=await reader.list('cards',0,undefined,ids)
+  requireThat(metadata(db,key).revision===revision,409,'scope_changed')
+  if(!pack.ok)return {unavailable:true,rows:[]}
+  const byId=new Map(pack.data.map(row=>[row.id,row]))
+  const rows=[]
+  for(const id of ids){
+    const row=byId.get(id)
+    if(!row)continue
+    const status=code(row.status_code??row.status)
+    rows.push({labelKey:safeRef(key,id),state:['ACTIVE','BLOCKED','CLOSED','FROZEN','PENDING'].includes(status)?status:null,
+      daily:amount(row.daily_limit),dailyUsed:amount(row.daily_limit_used),lifetime:amount(row.lifetime_limit_used)})
+  }
+  return {rows,more:offset+rowsPerPage<grants.size}
+}
+export function authorizedCard(db,key,ref){
+  return typeof ref==='string'&&roleRef.test(ref)&&metadata(db,key).grants.has(ref)
+}

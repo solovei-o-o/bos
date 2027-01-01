@@ -1,6 +1,6 @@
 {
   "name": "workspace-bos",
-  "version": "8.0.0",
+  "version": "10.4.0",
   "private": true,
   "type": "module",
   "engines": {

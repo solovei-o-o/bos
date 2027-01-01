@@ -1,3 +1,4 @@
+import {attachFlow,flowFence,type FlowWrite} from './flow-record.ts'
 import {parser} from './parse-input.ts'
 import {query, all, type Param} from './bindings.ts'
 import {calendarDate as day} from './calendar-date.ts';
@@ -180,10 +181,13 @@ export function taskTarget(a:Actor,nodeId:string,assignee:string,sprintId:string
     sprintId,a.workspaceId,sprintId,nodeId,startDate,endDate,...sprintVisibility.args]};
 }
 
-export async function mutateCorePlanning(db:D1Database,a:Actor,input:unknown, importedTaskId?:string) {
+export async function mutateCorePlanning(db:D1Database,a:Actor,input:unknown, importedTaskId?:string, flow?:FlowWrite) {
   await a.validate(db);
   const p = safe(actions,input);
-  const hash = await digest(p), stamp=crypto.randomUUID(), at=new Date().toISOString();
+  if(flow&&(importedTaskId||flow.member!==self(a)||
+    !(p.action==='create_entry'&&p.kind==='task'&&!p.reference&&!p.assigneeId&&p.nodeId==='core'||
+      p.action==='update_task'&&p.status==='done'&&!p.assigneeId)))throw invalid();
+  const hash = await digest(flow?{p,workflow:flow.template.id}:p), stamp=crypto.randomUUID(), at=new Date().toISOString();
   const lookup = () => query(db,`SELECT entity_id AS id,payload_hash AS hash FROM lg_core_plan_changes
     WHERE workspace_id=? AND actor_id=? AND request_id=?`,a.workspaceId,a.userId,p.requestId).first<{id:string;hash:string}>();
   const prior = await lookup();
@@ -191,8 +195,9 @@ export async function mutateCorePlanning(db:D1Database,a:Actor,input:unknown, im
   if (['create_node','link_project'].includes(p.action) && !execRole(a)) throw forbidden();
   const {nodes,projects} = await planningCatalog(db,a);
   const fence=membershipFence(a);
-  const guard=fence.sql+' AND NOT EXISTS(SELECT 1 FROM lg_core_plan_changes WHERE workspace_id=? AND actor_id=? AND request_id=?)';
-  const g=[...fence.values,a.workspaceId,a.userId,p.requestId];
+  const condition=flow?flowFence(a.workspaceId,flow,p.action==='create_entry'):{sql:'',values:[]};
+  const guard=fence.sql+' AND NOT EXISTS(SELECT 1 FROM lg_core_plan_changes WHERE workspace_id=? AND actor_id=? AND request_id=?) '+condition.sql;
+  const g=[...fence.values,a.workspaceId,a.userId,p.requestId,...condition.values];
   let details:Awaited<ReturnType<typeof cardMutation>>={writes:[],params:[],sql:''};
   let nodeId:string, id:string, title:string, mutation:D1PreparedStatement, table:string, idColumn='id';
   if (p.action==='create_node') {
@@ -271,14 +276,27 @@ export async function mutateCorePlanning(db:D1Database,a:Actor,input:unknown, im
     const goalId=p.goalId===undefined?entry.goalId:p.goalId;
     if (goalId && (p.status==='done' || p.status==='blocked') && !p.progress) throw invalid();
     if (goalId!==entry.goalId && !execRole(a)) throw forbidden();
+    // The classic card must obey the same completion and single-open-run
+    // rules on reassignment and reopening as the guided planner.
+    const retainFlow=p.status==='done'?`AND NOT EXISTS(
+      SELECT 1 FROM lg_team_task_links wf JOIN lg_team_task_steps s ON s.workspace_id=wf.workspace_id AND s.task_id=wf.task_id
+      WHERE wf.workspace_id=lg_core_plan_entries.workspace_id AND wf.task_id=lg_core_plan_entries.id
+        AND wf.kind='workflow' AND s.done=0 AND s.removed=0)`:
+      `AND NOT EXISTS(SELECT 1 FROM lg_team_task_links wf
+        JOIN lg_team_task_links other ON other.workspace_id=wf.workspace_id AND other.kind=wf.kind
+          AND other.record_id=wf.record_id AND other.task_id<>wf.task_id
+        JOIN lg_core_plan_entries run ON run.workspace_id=other.workspace_id AND run.id=other.task_id
+        WHERE wf.workspace_id=lg_core_plan_entries.workspace_id AND wf.task_id=lg_core_plan_entries.id
+          AND wf.kind='workflow' AND run.assignee_id=? AND run.status<>'done')`
     mutation=query(db,`UPDATE lg_core_plan_entries SET title=COALESCE(?,title),body=COALESCE(?,body),status=?,progress=?,start_date=?,end_date=?,assignee_id=?,sprint_id=?,goal_id=?,
       updated_at=?,mutation_id=?,revision=revision+1 WHERE workspace_id=? AND id=? AND revision=? AND ${guard} AND ${target.sql}
       AND (? IS NULL OR EXISTS(SELECT 1 FROM lg_core_goals g WHERE g.workspace_id=? AND g.id=? AND g.stage='active' AND ${appliesToTaskNode}))
-      AND (goal_id IS NULL OR NOT EXISTS(SELECT 1 FROM lg_core_goals g WHERE g.workspace_id=? AND g.id=lg_core_plan_entries.goal_id AND g.stage='completed')) ${details.sql}`,
-      p.title??null,p.body??null,p.status,p.progress,start,end,assignee,sprintId,goalId,at,stamp,a.workspaceId,id,p.revision,...g,...target.values,goalId,a.workspaceId,goalId,nodeId,a.workspaceId,...details.params);
+      AND (goal_id IS NULL OR NOT EXISTS(SELECT 1 FROM lg_core_goals g WHERE g.workspace_id=? AND g.id=lg_core_plan_entries.goal_id AND g.stage='completed')) ${details.sql} ${retainFlow}`,
+      p.title??null,p.body??null,p.status,p.progress,start,end,assignee,sprintId,goalId,at,stamp,a.workspaceId,id,p.revision,...g,...target.values,goalId,a.workspaceId,goalId,nodeId,a.workspaceId,...details.params,...(p.status==='done'?[]:[assignee]));
   }
   // The change doubles as the idempotency receipt and is inserted only by the successful writer.
-  const linked=p.action==='create_entry'&&p.reference?[query(db,`INSERT INTO lg_team_task_links(workspace_id,task_id,kind,record_id)
+  const linked=flow&&p.action==='create_entry'?attachFlow(db,a.workspaceId,id,stamp,at,flow):
+    p.action==='create_entry'&&p.reference?[query(db,`INSERT INTO lg_team_task_links(workspace_id,task_id,kind,record_id)
     SELECT workspace_id,id,?,? FROM lg_core_plan_entries WHERE workspace_id=? AND id=? AND mutation_id=?`,
     p.reference.kind,p.reference.record,a.workspaceId,id,stamp)]:[];
   const scores=(p.action==='create_entry'||p.action==='update_task')&&p.weight?[recordGrade(db,a.workspaceId,id,stamp,p.weight)]:
@@ -289,6 +307,7 @@ export async function mutateCorePlanning(db:D1Database,a:Actor,input:unknown, im
   const stored=await lookup();
   if (!stored) {
     await a.validate(db);
+    if(flow)throw conflict();
     if (importedTaskId && p.action==='create_entry' && await importedTaskDay(db,a,importedTaskId)) {
       return {id:importedTaskId,replayed:true};
     }

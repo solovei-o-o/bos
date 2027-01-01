@@ -3,18 +3,18 @@ import {currencies,validCurrency,today,day,shift,envelope,sum,safe,units,activeS
 import {upstream} from './bridge.mjs'
 import {readFinanceReport} from '../core.mjs'
 
-function totals(db,w,c,from,to){
+export function totals(db,w,c,from,to){
   const group=db.prepare(`SELECT code,SUM(delta) net FROM bos_fin_lines WHERE workspace=? AND currency=?
     AND day BETWEEN ? AND ? GROUP BY code`).all(w,c,from,to)
   const a=Object.fromEntries(group.map(r=>[r.code,safe(r.net)]))
-  const income=-(a.revenue||0),media=a.media||0,expense=a.expense||0,payroll=a.payroll||0,fees=a.fees||0
+  const income=-safe((a.revenue||0)+(a.otherincome||0)),media=a.media||0,expense=safe((a.expense||0)+(a.adjustment||0)+(a.depreciation||0)),payroll=a.payroll||0,fees=a.fees||0
   const costs=safe(media+expense+payroll+fees)
-  const assets=safe((a.cash||0)+(a.prepaid||0)+(a.transit||0)+(a.receivable||0))
-  const result=safe(income-costs),liabilities=-(a.payable||0),capital=-(a.capital||0)
+  const assets=safe((a.cash||0)+(a.prepaid||0)+(a.transit||0)+(a.receivable||0)+(a.inventory||0)+(a.fixed||0)+(a.contra||0))
+  const result=safe(income-costs),liabilities=-safe((a.payable||0)+(a.provisions||0)+(a.deferred||0)),capital=-safe((a.capital||0)+(a.retained||0))
   return {income,media,expense,payroll,fees,costs,result,cash:a.cash||0,prepaid:a.prepaid||0,transit:a.transit||0,
-    receivable:a.receivable||0,payable:liabilities,capital,assets,balanced:assets===safe(liabilities+capital+result)}
+    receivable:a.receivable||0,payable:-(a.payable||0),liabilities,nonCash:safe((a.inventory||0)+(a.fixed||0)+(a.contra||0)),capital,assets,balanced:assets===safe(liabilities+capital+result)}
 }
-function flow(db,w,c,from,to){
+export function flow(db,w,c,from,to){
   const entries=db.prepare(`SELECT day,SUM(CASE WHEN delta>0 THEN delta ELSE 0 END) incoming,
     SUM(CASE WHEN delta<0 THEN -delta ELSE 0 END) outgoing FROM bos_fin_lines
     WHERE workspace=? AND currency=? AND code='cash' AND kind<>'account' AND counter IS NULL
@@ -50,7 +50,7 @@ function performance(db,w,c,from,to,member=null,projects=[],interval=null){
   })
   return {...full(total),byTeam:rows.map(r=>({...r,...full(r)})),byPeriod}
 }
-function liquidity(db,w,c,cash,now){
+export function liquidity(db,w,c,cash,now){
   const end=shift(now,30)
   const {plans,agenda}=upstream(db,w,c,now,end)
   const due=db.prepare(`SELECT id,node,kind,ref,due,remaining amount FROM bos_fin_open WHERE workspace=? AND currency=?
@@ -110,7 +110,7 @@ export function pulse(db,w,now=today()){
       pending,overdue,shortfall,asOf:now}
   })
 }
-function reconcile(db,w,c){
+export function reconcile(db,w,c){
   const open=db.prepare(`SELECT l.id,l.account origin,l.pocket account,l.delta,l.ref,l.day,l.kind
     FROM bos_fin_lines l WHERE l.workspace=? AND l.currency=? AND l.code='cash' AND l.kind IN ('paid','receipt')
     AND NOT EXISTS(SELECT 1 FROM bos_fin_events a WHERE a.workspace=l.workspace AND a.target=l.id
@@ -173,6 +173,26 @@ export async function read(ctx,p,env){
     permit(ctx.db.prepare('SELECT 1 WHERE '+ctx.fence.sql).get(...ctx.fence.values))
     const r=performance(ctx.db,ctx.workspace,c,from,to,ctx.actor.membershipId,ctx.actor.projectIds)
     return {currency:c,from,to,...r}
+  }
+  if(ctx.financeWork){
+    await ctx.validate()
+    const d=load(ctx,c,from,to,page,now,month,p.interval??null)
+    // The form uses internal ledger keys, never bank identifiers or free text from another seat.
+    const ref=id=>'№ '+id.slice(0,8)
+    d.accounts=d.accounts.map(({id,day,balance})=>({id,day,balance,name:ref(id)}))
+    d.invoices=d.invoices.map(({id,kind,node,day,due,amount,remaining,fee})=>
+      ({id,kind,node,day,due,amount,remaining,fee,ref:ref(id),peer:''}))
+    d.orders=d.orders.map(({id,kind,node,target,account,counter,fee,amount,day,due,state,mine,source,buyer,available,previousDue})=>
+      ({id,kind,node,target,account,counter,fee,amount,day,due,state,mine,source,buyer,available,previousDue,ref:ref(id),peer:'',note:''}))
+    d.journal.items=d.journal.items.map(({id,seq,kind,day,due,amount,fee,qty,at,role,legs,node,source,buyer,author})=>
+      ({id,seq,kind,day,due,amount,fee,qty,at,role,legs,node,source,buyer,author,ref:ref(id),note:'',peer:''}))
+    d.forecast.scheduled=d.forecast.scheduled.map(({kind,due,amount,overdue,inbound,tentative},i)=>
+      ({kind,due,amount,overdue,inbound,tentative,id:String(i),ref:'№ '+(i+1)}))
+    d.forecast.plans=d.forecast.plans.map(({id,version,start,end,revenue,media,expense,accrued})=>
+      ({id,version,start,end,revenue,media,expense,accrued,title:ref(id)}))
+    d.budgets=d.budgets.map(b=>({...b,ref:null}))
+    d.reconciliation={feed:[],open:d.reconciliation.open.map(({id,account,delta,day,kind})=>({id,account,delta,day,kind,ref:ref(id)}))}
+    return {...d,delegated:true,core:{eligible:false,cash:null,totals:null},demo:false}
   }
   permit(ctx.owner||ctx.actor.appRole==='finance')
   const report=await readFinanceReport(env.DB,ctx.actor,new URLSearchParams({from,to}))

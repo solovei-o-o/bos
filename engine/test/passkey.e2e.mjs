@@ -26,7 +26,7 @@ test('On-device passkey creation, HTTP-only session, replay fence, revocation fr
     await p.fill('input[name=login]',a.input.email)
     await p.fill('input[name=password]',a.input.password)
     await p.click('.sign-in-submit')
-    await p.locator('.ym[data-page=overview]').waitFor()
+    await p.locator('[data-webdesk=thread]').waitFor()
     await go()
   }
   const key=v=>p.locator('[data-passkey='+v+']')
@@ -52,7 +52,7 @@ test('On-device passkey creation, HTTP-only session, replay fence, revocation fr
     await key('login').click()
     const finish=await req
     assert.equal((await finish.response()).status(),200)
-    await p.locator('.ym[data-page=overview]').waitFor()
+    await p.locator('[data-webdesk=thread]').waitFor()
     assert.equal(await p.evaluate(()=>document.cookie.includes('leadgen_session')),false)
     const {cookie,origin}=await finish.allHeaders()
     const response=await a.query(finish.url().slice(a.origin.length),{headers:{origin,cookie},body:finish.postDataJSON()})

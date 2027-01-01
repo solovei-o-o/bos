@@ -2,7 +2,7 @@ import {Buffer} from 'node:buffer'
 const requireTLS=ok=>{if(!ok)throw Error('Secure provider connection unavailable')}
 // Restricted WASI adapter. No filesystem, process environment, stdio or host
 // networking. Each request gets fresh rustls state and Web Crypto entropy.
-export function session(wasm){
+export function session(wasm,affiliate=false){
   let instance
   const memory=()=>instance.exports.memory.buffer
   const fail=()=>{throw Error('TLS runtime')}
@@ -25,7 +25,8 @@ export function session(wasm){
   }})
   const e=instance.exports
   e._initialize?.()
-  requireTLS(e.begin(Math.floor(Date.now()/1000))===0)
+  const begin=affiliate?e.affiliate_begin:e.begin
+  requireTLS(typeof begin==='function'&&begin(Math.floor(Date.now()/1000))===0)
   const area=e.area()
   const output=n=>{
     requireTLS(n>=0&&n<=32768)

@@ -17,7 +17,7 @@ const actions={
 }
 const lines=['id','workspace','actor','member','role','kind','currency','day','due','ref','sig','node','project','source',
   'buyer','geo','peer','account','counter','target','amount','fee','qty','note','at']
-function record(ctx,e,legs){
+export function record(ctx,e,legs){
   const {db,actor}=ctx
   const nonZero=legs.filter(x=>x[1])
   requireThat(!sum(nonZero,x=>x[1]),409,'unbalanced')
@@ -74,6 +74,9 @@ function apply(ctx,b){
   const dateDue=()=>{e.due=day(b.due);requireThat(e.due>=e.day,422,'invalid_due')}
   const get=(id,kinds,view='bos_fin_events')=>{
     requireThat(isId(id))
+    if(!ctx.erpRun&&one(kind,['approve','decline','paid','cancel','receipt','settle'])){
+      requireThat(!db.prepare("SELECT 1 FROM bos_erp_links WHERE workspace=? AND source='finance' AND ref=?").get(w,id),409,'use_process')
+    }
     const r=available(db.prepare(`SELECT * FROM ${view} WHERE workspace=? AND currency=? AND id=?`).get(w,c,id))
     requireThat(one(r.kind,kinds)&&e.day>=r.day,409,'invalid_link')
     return r
@@ -88,6 +91,9 @@ function apply(ctx,b){
   const pocket=id=>get(id,['account']).id
   const inherit=r=>Object.assign(e,dimensions(r),{target:r.id,account:r.account,counter:r.counter,amount:r.amount,fee:r.fee})
   if(actions[kind].includes('node'))Object.assign(e,chooseDimension(db,w,b))
+  // Operations started by an ERP case may hold an existing, verified Core
+  // project without a campaign. This value is never taken from a request.
+  if(ctx.approvedProject&&['invoice','bill'].includes(kind))e.project=ctx.approvedProject
   if(actions[kind].includes('account'))e.account=pocket(b.account)
   if(actions[kind].includes('amount'))e.amount=money(b.amount,kind==='account'||kind==='limit'?0:1)
   if(one(kind,['invoice','bill','payroll','topup','settle','transfer']))dateDue()

@@ -1,18 +1,19 @@
 // Bounded capabilities shared by the in-product control room and the worker.
 // There is intentionally no generic fetch, command, user, text or SQL argument.
 export const areas=['work','sales','traffic'] as const
-export const clients=['codex','claude','mcp'] as const
+export const clients=['codex','claude','openclaw','hermes','qwencode','mcp'] as const
 export const choices=['tasks','intake','callbacks','sources'] as const
 export const periods=[5,15,30] as const
 export type Area=typeof areas[number]
 export type Client=typeof clients[number]
 export type Choice=typeof choices[number]
 export type Decision='opened'|'dismissed'
-export const clientName:Record<Client,string>={codex:'Codex',claude:'Claude Code',mcp:'MCP'}
+export const clientName:Record<Client,string>={codex:'Codex',claude:'Claude Code',openclaw:'OpenClaw',hermes:'Hermes Agent',qwencode:'Qwen Code',mcp:'MCP'}
 export type Activity={id:string;client:Client;area:Area;at:number;reviewed:number|null;
   action:'read'|Choice;decision:Decision|null}
-export type Grant={id:string;protocol:'BOS1'|'BOS2';client:Client;areas:Area[];created:number;expires:number;uses:number;allowReview:boolean}
-export type Control={at:number;grants:Grant[];events:Activity[];ready:boolean;blocked:null|'pin'|'settings'|'session';areas:Area[]}
+export type Grant={id:string;lastRead?:Pick<Receipt,'at'|'area'>|null;protocol:'BOS1'|'BOS2';client:Client;areas:Area[];created:number;expires:number;uses:number;allowReview:boolean}
+export type Receipt=Pick<Activity,'client'|'area'|'at'>
+export type Control={at:number;reads?:Receipt[];grants:Grant[];events:Activity[];ready:boolean;blocked:null|'pin'|'settings'|'session';areas:Area[]}
 export type Counts={open:number;due:number;late:number;blocked:number;doneDueToday:number}
 export const entry='/api/team/frontier'
 export const signal='bos:frontier'

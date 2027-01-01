@@ -8,7 +8,7 @@ import {containsCredential,readPairCode} from '../dist/runtime/core.mjs'
 
 test('Briefs and workspace grants read the same complete pairing code',()=>{
   const publicKey=Buffer.alloc(32,1).toString('base64url')
-  for(const protocol of ['BOS1','BOS2'])for(const client of ['codex','claude','mcp']){
+  for(const protocol of ['BOS1','BOS2'])for(const client of ['codex','claude','openclaw','hermes','qwencode','mcp']){
     const code=[protocol,client,publicKey].join('.')
     assert.deepEqual(readPairCode(code),{protocol,client,publicKey})
     assert.equal(readPairCode(code+'='),null)
@@ -107,4 +107,28 @@ test('The client bounds an upstream response before JSON parsing without sharing
   const r=await rpc('tools/call',{name:'bos_my_day',arguments:{}})
   assert.equal(JSON.parse(r.result.content[0].text).error,'connection_unavailable')
   assert.ok(cancelled)
+})
+test('Removing an app ends report access through an already paired agent. Revocation is still available.',async t=>{
+  const {a,owner}=await rooms(t)
+  const client=await assistant(offline)
+  const session={cookie:owner.cookie}
+  assert.equal((await control(a,owner,allow(client.code))).status,200)
+  const [grant]=(await control(a,owner)).data.grants
+  const packages={format:'bos.pack/1',modules:[],apps:[],connectors:[]}
+  const path='/api/bos/packages'
+  const {revision}=(await a.query(path,{headers:session})).data
+  const r=await a.query(path,{headers:session,body:{revision,password:a.input.password,packages}})
+  assert.equal(r.status,200)
+  const view=(await control(a,owner)).data
+  assert.deepEqual(view.areas,[])
+  assert.equal(view.grants[0].id,grant.id)
+  await client.call('bos_my_day')
+  const result=await a.query(summary,{body:client.frames.at(-1)})
+  assert.equal(result.status,403)
+  assert.equal(result.data.counts,undefined)
+  assert.equal((await a.query('/api/team/frontier?part=report&area=sales',{headers:session})).status,403)
+  assert.equal((await a.query('/api/bos/core?lead-brief',{headers:session})).status,404)
+  assert.equal((await a.query('/api/bos/core',{headers:session})).data.finance,undefined)
+  assert.equal((await control(a,owner,{action:'close',id:grant.id})).status,200)
+  assert.equal((await control(a,owner)).data.grants.length,0)
 })

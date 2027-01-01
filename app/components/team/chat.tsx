@@ -1,4 +1,5 @@
 'use client'
+import {inspect as inspectObject} from '../../lib/scene-actions'
 import {watchReads} from '../../lib/refresh-loop.ts'
 import {lazy,Suspense,useEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react'
 import {Link2,Archive,ArchiveRestore,ArrowLeft,AtSign,Bell,BellOff,Bookmark,CheckCheck,ChevronRight,Hash,LockKeyhole,MessageCircle,MessagesSquare,
@@ -16,7 +17,8 @@ import {chatLink,selection,type ThreadChoice,useMessenger} from './messenger-sta
 import {providerName,linkSource,LinkSources,RemoteRow,sourcePath,syncLabel,same,type PickSource,type OpenSource} from './chat/sources'
 import {type ChatSource,type ChatSources,sourceKey} from '../../lib/chat-sources'
 import {canNavigate,send,State,useAction,useLoad,type Desk} from './tools'
-import {Avatar,chats,Counts,display,notifyInbox,optionsFor,pretty,previewText,Receipt,useInboxRefresh,when,writing} from './chat/common'
+import {useChatClock} from './chat/clock'
+import {Avatar,chats,Counts,display,notifyInbox,optionsFor,pretty,previewText,Receipt,useInboxRefresh,writing} from './chat/common'
 import {NewChat,say} from './chat/spaces'
 import {SearchResults} from './chat/search'
 import {ConversationView} from './chat/conversation'
@@ -30,6 +32,7 @@ type Folder='all'|'unread'|'groups'|'people'|'archived'|'saved'|'attention'|`fol
 const folders=[['all','imAll'],['unread','imUnread'],['groups','imRooms'],['people','imPeople']] as const
 const needle=(q:string)=>q.trim().normalize('NFKC').toLowerCase()
 export default function Chat({desk,target,onChoose}:Props){
+  const {when}=useChatClock()
   const {query:{data:pet}}=useAstra()
   const {drafts,remember,outbox,live,openSlack}=useMessenger()
   useSyncExternalStore(outbox.subscribe,outbox.snapshot,outbox.snapshot)
@@ -99,6 +102,7 @@ export default function Chat({desk,target,onChoose}:Props){
   },[outbox,data])
   const choose=(to:ThreadChoice,jump?:string)=>{
     if(panel&&!canNavigate())return
+    inspectObject('messages')
     focus(undefined);openSlack(undefined);manage(undefined)
     returnTo(undefined);remember(to);setFilter('')
     setFolder(to.people&&!to.recipient?'people':'all')

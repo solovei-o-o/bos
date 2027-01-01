@@ -1,6 +1,8 @@
 import {useEffect,useState,useRef} from 'react'
 import {ArrowLeft,Download,FileCode2,ShieldCheck,Sparkles} from 'lucide-react'
 import {api} from '../api'
+import {surfaceVersion} from '../../lib/surface-release'
+import {useDraftGuard} from '../draft-guard'
 import {useI18n} from '../i18n'
 import {words} from '../../lib/journey'
 import {showSidecar} from '../../lib/server-seat'
@@ -29,10 +31,51 @@ function saveCopy(item:File){
   document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),5000)
 }
 
-export default function ServerLab({exit}:{exit:()=>void}){
+export default function ServerLab({exit,finance=false,workspace=false}:{workspace?:boolean;exit:()=>void;finance?:boolean}){
+ const w=words(useI18n().locale)
+ const [note,write]=useState(''),[status,mark]=useState<'ready'|'busy'|'failed'|'sent'>('ready')
+ const [advanced,expand]=useState(false)
+ const request=useRef(''),pending=useRef(false)
+ useDraftGuard(!!note.trim()||status==='busy')
+ if(!finance&&!workspace)return <Editor exit={exit}/>
+ const busy=status==='busy'
+ async function share(){
+   if(pending.current||!note.trim())return
+   pending.current=true
+   request.current||=crypto.randomUUID()
+   mark('busy')
+   try{
+     await api('/api/core/comms',{method:'POST',body:JSON.stringify({action:'send',kind:'chat',
+       recipientId:'@owner',requestId:request.current,body:workspace?'bOS Workspace\n'+note.trim():'bOS Finance\n'+note.trim()})})
+     request.current='';write('');mark('sent')
+   }catch{mark('failed')}finally{pending.current=false}
+ }
+ return <section className="bd-lab bd-finance" data-bos="finance-request">
+   <button className="bd-back" type="button" onClick={exit}><ArrowLeft size={15}/>{workspace?'bOS Workspace':'bOS Finance'}</button>
+   <form className="bd-request" onSubmit={e=>{e.preventDefault();void share()}}>
+     <label htmlFor="bd-note">{workspace?w('Що змінити у bOS?','Что изменить в bOS?','What would you change in bOS?','מה כדאי לשנות ב-bOS?'):w('Що змінити у фінансах?','Что изменить в финансах?','What would you change in Finance?','מה כדאי לשנות בכספים?')}</label>
+     <textarea id="bd-note" dir="auto" maxLength={2800} rows={4} disabled={busy} value={note}
+       placeholder={w('Наприклад, у звіті потрібен фільтр за валютою','Например, в отчёте нужен фильтр по валюте','For example, filter reports by currency','לדוגמה, סינון דוחות לפי מטבע')}
+       onChange={e=>{request.current='';write(e.target.value);mark('ready')}}/>
+     <div className="bd-row">
+       <button className="ym-btn ym-primary" type="submit" disabled={!note.trim()||busy} data-dev="send-owner">
+         {w('Надіслати власнику','Отправить владельцу','Send to owner','שליחה לבעלים')}</button>
+       <small>{w('Особистий чат','Личный чат','Private chat','צ׳אט פרטי')}</small>
+     </div>
+     {status==='sent'&&<p role="status">{w('Пропозицію надіслано. Відповідь прийде в чат.','Предложение отправлено. Ответ придёт в чат.','Sent. Look for a reply in chat.','נשלח. התשובה תגיע בצ׳אט.')}</p>}
+     {status==='failed'&&<p role="alert">{w('Не вдалося підтвердити надсилання. Спробуй ще раз.','Отправка не подтверждена. Попробуй ещё раз.','Delivery unconfirmed. Retry.','השליחה לא אושרה. נסו שוב.')}</p>}
+   </form>
+   <details onToggle={e=>{if(e.currentTarget.open)expand(true)}}>
+     <summary>{workspace?w('Правка інтерфейсу','Правка интерфейса','Edit interface','עריכת ממשק'):w('Підготувати правку інтерфейсу','Подготовить правку интерфейса','Edit a Finance view','עריכת ממשק הכספים')}</summary>
+     {advanced&&<Editor finance={finance}/>}
+   </details>
+ </section>
+}
+
+function Editor({exit,finance=false}:{exit?:()=>void;finance?:boolean}){
  const w=words(useI18n().locale)
  const [files,list]=useState<Record<string,string>>({})
- const [file,pick]=useState('chat'),[current,select]=useState<File>()
+ const [file,pick]=useState(finance?'reports':'chat'),[current,select]=useState<File>()
  const [text,set]=useState(''),[review,show]=useState<Review>()
  const [issue,error]=useState(''),[busy,wait]=useState(false),[confirm,discard]=useState(false)
  const [tick,load]=useState(0),source=useRef<HTMLTextAreaElement>(null)
@@ -83,8 +126,8 @@ export default function ServerLab({exit}:{exit:()=>void}){
  const saved=current?.draft
  const preview=review?.preview??saved?.preview
  return <section className="bd-lab bd-server" data-bos="server-development">
-   <button className="bd-back" type="button" onClick={exit}><ArrowLeft size={15}/>bOS Core</button>
-   <header><h2>{w('Розробка','Разработка','Development','פיתוח')}</h2><bdi>8.0.0 · ChatGPT</bdi></header>
+   {exit&&<button className="bd-back" type="button" onClick={exit}><ArrowLeft size={15}/>bOS Core</button>}
+   {!finance&&<header><h2>{w('Розробка','Разработка','Development','פיתוח')}</h2><bdi>{surfaceVersion} · ChatGPT</bdi></header>}
    <div className="bd-grid">
    <div className="bc-pane">
     <label><FileCode2 size={16}/> {w('Файл релізу','Файл релиза','Release file','קובץ גרסה')}

@@ -20,6 +20,16 @@ test('A live HTTPS installation accepts hybrid TLS, isolates cookies, protects c
   assert.deepEqual(brotliDecompressSync(wrapped.raw),current.raw)
   assert.equal((await q(revision+'.br')).status,404)
   assert.equal((await q('/runtime/web.json')).status,404)
+  // Vite can resolve only the public assets that ship in the signed kit.
+  const signInStyles=(await q('/signin.css')).raw.toString()
+  for(const lang of ['en','uk','ru','he']){
+    const file='/ym-auth/apple-'+lang+'.png'
+    assert.ok(signInStyles.includes(file))
+    const button=await q(file)
+    assert.equal(button.status,200)
+    assert.match(button.h['content-type'],/^image\/png/)
+    assert.equal(button.raw.subarray(0,8).toString('hex'),'89504e470d0a1a0a')
+  }
   assert.match((await q('/app.css?v=wrong')).h['cache-control'],/no-cache/)
   assert.ok(!shell.h['content-security-policy'].includes('walletconnect'))
   const login='/api/leadgen/auth/login'

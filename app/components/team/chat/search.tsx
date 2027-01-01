@@ -1,4 +1,5 @@
 'use client'
+import {useChatClock} from './clock'
 import {watchReads} from '../../../lib/refresh-loop.ts'
 import {useEffect,useState} from 'react'
 import {AtSign,Bookmark,FileText,ImageIcon,LoaderCircle,MessageCircle,Mic,RefreshCw} from 'lucide-react'
@@ -7,7 +8,7 @@ import {api,jsonBody} from '../../api'
 import {ui} from '../../i18n/interface'
 import {readError} from '../tools'
 import {t} from '../astra-text'
-import {chats,display,pretty,when} from './common'
+import {chats,display,pretty} from './common'
 
 export type Filter='all'|'attention'|'saved'|'media'|'files'|'voice'
 type SearchProps={q:string;to?:ChatTarget;rows:Conversation[];jump:(hit:ChatHit)=>void;initial?:Filter;visible?:boolean}
@@ -15,6 +16,7 @@ const filters=[
   ['all','imMessages',MessageCircle],['attention','imForMe',AtSign],['media','imPhoto',ImageIcon],['files','imFiles',FileText],['voice','imVoices',Mic],['saved','imSaved',Bookmark],
 ] as const
 export function SearchResults({q,to,rows,jump,initial='all',visible=true}:SearchProps){
+  const {when}=useChatClock()
   const [filter,choose]=useState<Filter>(initial)
   const [next,move]=useState(1)
   const query=JSON.stringify({action:'search',q,filter,to,page:next})

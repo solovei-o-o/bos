@@ -3,7 +3,7 @@ import {correspondence} from '../core-comms.ts'
 import {planningCatalog,visibleEntries} from '../core-planning.ts'
 import {cardJoin} from '../work-cards.ts'
 import {forbidden,input,invalid,type Team} from './access.ts'
-import type {SpatialCard,Partner,Floor,Beacon} from '../../lib/spatial.ts'
+import type {SpatialCard,Partner,Floor,Beacon,WorkStep} from '../../lib/spatial.ts'
 
 // A signal is explicitly chosen in the room. No browsing inference, durable
 // activity history, chat contents or private assistant state. It expires even
@@ -11,7 +11,25 @@ import type {SpatialCard,Partner,Floor,Beacon} from '../../lib/spatial.ts'
 const lights=new WeakMap<D1Database,Map<string,{until:number;signal:Beacon}>>()
 const signal=z.object({beacon:z.enum(['focus','free','talk','off'])}).strict()
 type Peer=Pick<Partner,'id'|'label'|'role'|'revision'|'unread'>&{identity:string}
-type Row=Omit<SpatialCard,'waiting'>&{member:string;links:string}
+type Row=Omit<SpatialCard,'waiting'|'trail'>&{member:string;links:string;trail:string|null}
+
+// Same 30-revision window as the task journal. A plain edit must not move
+// the start of a phase, and a missing record must not invent a transition.
+function progress(raw:string,card:Pick<SpatialCard,'revision'|'updated'|'status'>){
+  const rows:[number,string,WorkStep['phase']][]=JSON.parse(raw)
+  const steps:WorkStep[]=[]
+  const latest=Date.parse(card.updated)
+  let prev=0
+  for(const [rev,date,phase] of rows.sort((a,b)=>a[0]-b[0])){
+    const at=Date.parse(date)
+    if(!Number.isSafeInteger(rev)||rev<=prev||rev>card.revision||!Number.isFinite(at)||at<1||
+       at>latest||at<(steps.at(-1)?.at??0)||!['planned','active','blocked','done'].includes(phase))continue
+    prev=rev
+    if(steps.at(-1)?.phase!==phase)steps.push({at,phase})
+  }
+  if(steps.length&&steps.at(-1)?.phase!==card.status)steps.push({at:latest,phase:card.status})
+  return steps.slice(-30)
+}
 
 export async function spatial(req:Request,t:Team):Promise<Floor>{
   if(new URL(req.url).search)throw invalid()
@@ -39,21 +57,29 @@ export async function spatial(req:Request,t:Team):Promise<Floor>{
       WHERE e.workspace_id=? AND e.kind='task' AND e.node_id IN (SELECT value FROM json_each(?)) AND
       (${scope.sql}) AND ${t.fence.sql} AND NOT EXISTS (SELECT 1 FROM lg_symbiotic_cases c
       WHERE c.workspace_id=e.workspace_id AND c.id=e.id AND c.kind IN ('onboarding','budget_draft','budget_review')))
-    SELECT id,member,day,title,revision,status,updated,links FROM ranked
+    SELECT id,member,day,title,revision,status,updated,links,
+      CASE WHEN member=? AND rank<=60 AND revision>1 THEN
+        (SELECT json_group_array(json_array(rev,stamp,phase)) FROM (
+          SELECT h.revision rev,h.updated_at stamp,
+            CASE WHEN json_valid(h.changed) THEN json_extract(h.changed,'$.status') END phase
+          FROM lg_work_history h WHERE h.workspace_id=? AND h.task_id=ranked.id
+          ORDER BY h.updated_at DESC,h.revision DESC LIMIT 30))
+      END trail FROM ranked
     WHERE rank<=CASE WHEN member=? THEN 61 ELSE 1 END ORDER BY rank,member`)
-    .bind(workspace,JSON.stringify(allowed),...scope.args,...t.fence.values,key)
+    .bind(workspace,JSON.stringify(allowed),...scope.args,...t.fence.values,key,workspace,key)
   const [directory,assigned]=await db.batch([people,tasks])
   await t.validate()
   const members=directory.results as Peer[],rows=assigned.results as Row[]
   const visible=new Set([key,...members.map(m=>m.id)])
   const owners=new Map(rows.filter(r=>visible.has(r.member)&&r.status!=='done').map(r=>[r.id,r.member]))
-  const project=({member,links,...card}:Row):SpatialCard=>{
+  const project=({member,links,trail,...card}:Row):SpatialCard=>{
     const waiting=new Set<string>()
     for(const related of JSON.parse(links)){
       const who=owners.get(related)
       if(who&&who!==member)waiting.add(who)
     }
-    return {...card,waiting:[...waiting]}
+    const steps=member===key&&trail?progress(trail,card):undefined
+    return {...card,waiting:[...waiting],...(steps?.length?{trail:steps}:{})}
   }
   const name=(id:string,rev:number,identity:string)=>JSON.stringify([workspace,id,rev,identity])
   const mineKey=name(key,actor.membershipRevision??0,t.owner?actor.ownerMailboxKey!:actor.userId!)

@@ -1,6 +1,6 @@
 {
   "name": "bos-app-sources",
-  "version": "8.0.0",
+  "version": "10.4.0",
   "private": true,
   "engines": {
     "node": "^24.24.0 || >=26.15.1"
@@ -39,7 +39,9 @@
   },
   "devDependencies": {
     "@babel/parser": "7.29.20",
+    "@cloudflare/workers-oauth-provider": "1.5.0",
     "@cloudflare/workers-types": "5.20261123.1",
+    "@redis/client": "6.4.0",
     "@tailwindcss/postcss": "4.2.1",
     "@types/node": "24.19.5",
     "@types/react": "19.2.14",
@@ -47,6 +49,8 @@
     "@types/three": "0.187.0",
     "@vitejs/plugin-react": "6.0.2",
     "esbuild": "0.28.2",
+    "fflate": "0.8.4",
+    "pg": "8.23.1",
     "playwright-core": "1.66.0",
     "tailwindcss": "4.2.1",
     "tsx": "4.22.1",

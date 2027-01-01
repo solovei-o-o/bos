@@ -9,7 +9,7 @@ const field=(name,label,kind='id',optional=false)=>({name,label,kind,optional})
 const secret=(name,label,optional=false)=>field(name,label,'secret',optional)
 const file=(name,label,optional=false)=>field(name,label,'json',optional)
 const flag=name=>field(name,'','flag',true)
-const catalog={
+const builtIn={
   google:[field('TEAM_GOOGLE_CLIENT_ID','Client ID'),secret('TEAM_GOOGLE_CLIENT_SECRET','Client secret'),field('TEAM_GOOGLE_DOMAIN','Workspace domain','domain',true)],
   sharedMail:[field('LEADGEN_MS_MAIL_TENANT_ID','Tenant ID'),field('LEADGEN_MS_MAIL_CLIENT_ID','Application ID'),
     secret('LEADGEN_MS_MAIL_CLIENT_SECRET','Client secret')],
@@ -49,30 +49,37 @@ function deny(status,code){
 }
 const record=v=>!!v&&typeof v==='object'&&!Array.isArray(v)
 export async function ownerLinks(req,instance){
-  const {env,settings}=instance
+  const {env,settings,inventory}=instance
+  const packages=new Set(inventory?.catalog()??[])
+  const catalog={...builtIn,...Object.fromEntries(Array.from(packages,id=>[id,inventory.forms[id]]))}
+  const canVerify=id=>packages.has(id)||canCheck(id)
+  const tag=id=>packages.has(id)?inventory.serviceTag(env,id,inventory.binding(id)):probeTag(env,id)
   const actor=await resolveSiteActor(req,env)
   await actor.validate(env.DB)
-  if(actor.appRole!=='owner')return deny(403,'owner_required')
+  if(actor.appRole!=='owner'||actor.mobileGrant)return deny(403,'owner_required')
   if(new URL(req.url).search)return deny(400,'invalid_query')
   const lastCheck=id=>{
-    if(!canCheck(id))return
+    if(!canVerify(id))return
     const row=env.DB.handle.prepare('SELECT * FROM bos_link_checks WHERE provider=?').get(id)
-    if(row&&row.fingerprint===probeTag(env,id))return {at:row.checked_at,resources:JSON.parse(row.resources)}
+    if(row&&row.fingerprint===tag(id)){
+      const saved=JSON.parse(row.resources)
+      return {at:row.checked_at,...(packages.has(id)?saved:{resources:saved})}
+    }
   }
   // ChatGPT seats use anonymized identifiers. An optional Workspace address
   // pins the owner's provider consent without granting a second login.
   const fieldsFor=id=>id==='google'&&env.BOS_SITES_SESSION
     ?[...catalog[id],field('TEAM_GOOGLE_OWNER_EMAIL','Owner Workspace email','id',true)]:catalog[id]
   const view=()=>Response.json({revision:settings.revision(),providers:Object.entries(catalog).map(([id,fields])=>({
-    id,fields:fieldsFor(id),checked:lastCheck(id),verifiable:canCheck(id),callback:Object.hasOwn(returns,id)?env.LEADGEN_SITE_ORIGIN+returns[id]:null,
-    configured:fields.some(f=>f.kind!=='flag'&&!!env[f.name]&&f.name!=='TEAM_GOOGLE_DOMAIN'),
+    id,internal:packages.has(id)&&inventory.internal(id)||undefined,fields:fieldsFor(id),checked:lastCheck(id),verifiable:canVerify(id),callback:Object.hasOwn(returns,id)?env.LEADGEN_SITE_ORIGIN+returns[id]:null,
+    configured:packages.has(id)?!!inventory.binding(id):fields.some(f=>f.kind!=='flag'&&!!env[f.name]&&f.name!=='TEAM_GOOGLE_DOMAIN'),
     automatic:fields.some(f=>f.kind==='flag'&&env[f.name]==='enabled'),
   }))})
   if(req.method==='GET')return view()
   if(req.method!=='POST')return deny(405,'unsupported_method')
   const input=await req.json().catch(()=>null)
   if(!record(input)||Object.keys(input).some(key=>!['id','revision','action','fields','password'].includes(key))||
-     typeof input.id!=='string'||!Object.hasOwn(catalog,input.id)||!['save','remove','verify'].includes(input.action)||input.action==='verify'&&!canCheck(input.id)||
+     typeof input.id!=='string'||!Object.hasOwn(catalog,input.id)||!['save','remove','verify'].includes(input.action)||input.action==='verify'&&!canVerify(input.id)||
      typeof input.password!=='string'||input.password.length>128||!record(input.fields))return deny(422,'invalid_connection')
   if(input.revision!==settings.revision())return deny(409,'stale_settings')
   const db=env.DB.handle
@@ -108,17 +115,20 @@ export async function ownerLinks(req,instance){
   if(credential()?.version!==secret.version||settings.revision()!==input.revision)return deny(409,'stale_settings')
   try{
     const verify=input.action==='verify'
-    const apply=verify?null:settings.prepare(clear,patch)
+    const addon=packages.has(input.id)
+    const binding=addon&&input.action==='save'?inventory.prepare(input.id,patch):null
+    const apply=verify?null:addon?settings.binding(input.id,binding):settings.prepare(clear,patch)
     let resources
-    if(canCheck(input.id)&&input.action!=='remove'){
-      if(verify&&!clear.some(key=>env[key]))return deny(422,'invalid_connection')
+    if(canVerify(input.id)&&input.action!=='remove'){
+      if(verify&&(addon?!inventory.binding(input.id):!clear.some(key=>env[key])))return deny(422,'invalid_connection')
       // Verify an explicit selection without sending unrelated settings, even
       // to a test transport. Recheck authority after network I/O.
-      const saved=Object.fromEntries(clear.map(key=>[key,env[key]]))
-      resources=await checkInfra(input.id,verify?saved:patch,instance.infrastructureFetch)
+      const saved=addon?inventory.binding(input.id):Object.fromEntries(clear.map(key=>[key,env[key]]))
+      resources=addon?await inventory.inspectService(input.id,verify?saved:binding,instance.serviceFetch):
+        await checkInfra(input.id,verify?saved:patch,instance.infrastructureFetch)
       await actor.validate(env.DB)
       if(credential()?.version!==secret.version||settings.revision()!==input.revision)return deny(409,'stale_settings')
-      if(!resources?.length){
+      if(addon?!resources?.metric:!resources?.length){
         db.transaction(()=>{
           if(verify)db.prepare('DELETE FROM bos_link_checks WHERE provider=?').run(input.id)
           logOperation(db,actor,'bos.link.unverified.'+input.id)
@@ -127,12 +137,19 @@ export async function ownerLinks(req,instance){
       }
     }
     db.transaction(()=>{
+      // Retain one point of comparison only for the same verified binding.
+      // A replacement or removal starts a new history, even for the same ID.
+      if(addon&&verify){
+        const prev=lastCheck(input.id)
+        if(prev?.metric&&prev.metric.kind===resources.metric.kind)
+          resources.prior={at:prev.at,metric:prev.metric}
+      }
       logOperation(db,actor,'bos.link.'+input.action+'.'+input.id)
       if(apply)apply()
-      if(canCheck(input.id)){
+      if(canVerify(input.id)){
         db.prepare('DELETE FROM bos_link_checks WHERE provider=?').run(input.id)
         if(resources)db.prepare('INSERT INTO bos_link_checks VALUES(?,?,?,?)')
-          .run(input.id,probeTag(env,input.id),new Date().toISOString(),JSON.stringify(resources))
+          .run(input.id,tag(input.id),new Date().toISOString(),JSON.stringify(resources))
       }
     }).immediate()
   }catch(e){

@@ -38,6 +38,12 @@ export function supported(version){
 }
 // End standalone verification helpers
 export function inspect(pin,root=base){
+  return verifiedFiles(pin,root).status
+}
+
+// A redistributable kit must only copy entries covered by this proof.
+// A second directory walk could accidentally include files added later.
+export function verifiedFiles(pin,root=base){
   assert.ok(supported(process.versions.node))
   assert.ok(pin===undefined||typeof pin==='string'&&/^[a-f0-9]{64}$/.test(pin))
   const f=join(root,'PROOF.json')
@@ -56,7 +62,19 @@ export function inspect(pin,root=base){
   assert.deepEqual(inventory(root),manifest.files)
   const p=JSON.parse(readFileSync(join(root,'package.json'),'utf8'))
   assert.ok(p.name===manifest.name&&p.version===manifest.release)
-  return {release:p.version,algorithm,files:manifest.files.length,fingerprint:id,verifiedPin:!!pin}
+  const status={release:p.version,algorithm,files:manifest.files.length,fingerprint:id,verifiedPin:!!pin}
+  const entries=new Map(manifest.files.map(([name,size,digest])=>[name,{size,digest}]))
+  function read(name){
+    if(name==='PROOF.json')return Buffer.from(text)
+    const expected=entries.get(name)
+    assert.ok(expected)
+    const path=join(root,name),info=lstatSync(path)
+    assert.ok(info.isFile()&&info.nlink===1&&info.size===expected.size)
+    const data=readFileSync(path)
+    assert.equal(hash(data),expected.digest)
+    return data
+  }
+  return {status,names:[...entries.keys(),'PROOF.json'],read}
 }
 if(process.argv[1]&&realpathSync(resolve(process.argv[1]))===fileURLToPath(import.meta.url)){
   try{

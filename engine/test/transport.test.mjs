@@ -216,7 +216,9 @@ test('Leaving a tab during JSON upload releases the reservation without a false 
   assert.equal(aborted,0)
 })
 
-test('Stop holds database ownership after a socket has closed, until outstanding handlers leave',{timeout:12000},async t=>{
+for(const parent of [false,true])test(parent?
+  'Office shutdown waits for outstanding handlers on every secondary socket':
+  'Stop holds database ownership after a socket has closed, until outstanding handlers leave',{timeout:12000},async t=>{
   const a=await tenant(t)
   const arrived=Promise.withResolvers(),last=Promise.withResolvers(),hidden=Promise.withResolvers()
   const order=[]
@@ -239,7 +241,7 @@ test('Stop holds database ownership after a socket has closed, until outstanding
     await arrived.promise
     req.destroy()
     await hidden.promise
-    const shutdown=local.stop().then(()=>order.push('stopped'))
+    const shutdown=(parent?a.stop():local.stop()).then(()=>order.push('stopped'))
     await new Promise(ok=>setTimeout(ok,40))
     last.resolve()
     await shutdown

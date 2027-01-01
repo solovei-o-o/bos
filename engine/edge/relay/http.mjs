@@ -28,7 +28,7 @@ export function framing(){
     }
   }
 }
-// Strictly parse a single, bounded response to a fixed GET. Nothing on the
+// Strictly parse a single, bounded response to a fixed provider. Nothing on the
 // wire can select the next request, set a cookie or change the destination.
 function chunks(data){
   const decoded=[]
@@ -56,7 +56,7 @@ export function response(bytes){
   const [status,...rows]=bytes.toString('latin1',0,divider).split('\r\n')
   const code=Number(/^HTTP\/1\.[01] ([2-5]\d\d)(?: [^\r\n]*)?$/.exec(status)?.[1])
   requireHTTP(code>=200&&code<600)
-  if(code!==200)return new Response(null,{status:code})
+  if(code!==200&&code!==201)return new Response(null,{status:code})
   const headers=new Headers()
   for(const row of rows){
     const i=row.indexOf(':')
@@ -72,5 +72,5 @@ export function response(bytes){
   const data=bytes.subarray(divider+4)
   if(!enc)requireHTTP(/^(0|[1-9]\d{0,6})$/.test(len||'')&&Number(len)===data.length&&data.length<=limit)
   else requireHTTP(enc.toLowerCase()==='chunked'&&!len)
-  return new Response(enc?chunks(data):data,{headers:{'Content-Type':'application/json','Cache-Control':'no-store'}})
+  return new Response(enc?chunks(data):data,{status:code,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}})
 }

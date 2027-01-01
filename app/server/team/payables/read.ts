@@ -31,17 +31,17 @@ export function permissions(t:Team,r:Row,file:Approval|null){
   return {
     mine:t.key===r.member,
     canFile:(t.finance||t.key===r.member)&&['missing','hold'].includes(r.stage),
-    canDecide:checker&&r.stage==='review',canPay:reviewer&&r.stage==='approved',
+    canDecide:checker&&r.stage==='review',canPay:reviewer&&(!t.assistantFinance||r.currency!=='USDT')&&r.stage==='approved',
     canVerify:reviewer&&file?.submittedBy?.key!==t.key&&r.stage==='verify',
-    canReverse:reviewer&&r.stage==='settled'&&file?.verifier?.key!==t.key,
-    canCancel:reviewer&&r.stage==='approved'&&file?.controller?.key!==t.key
+    canReverse:!t.assistantFinance&&reviewer&&r.stage==='settled'&&file?.verifier?.key!==t.key,
+    canCancel:!t.assistantFinance&&reviewer&&r.stage==='approved'&&file?.controller?.key!==t.key
   }
 }
 function digest(t:Team,r:Row,file:Approval|null,today=kyivDay()):Payable{
-  return {id:r.id,askRevision:r.askRevision,purpose:reveal(t,r.id,'purpose',r.purpose),name:reveal(t,r.id,'requester',r.requester),
+  return {id:r.id,askRevision:r.askRevision,purpose:t.assistantFinance&&t.key!==r.member?r.category+' · № '+r.id.slice(0,8):reveal(t,r.id,'purpose',r.purpose),name:reveal(t,r.id,'requester',r.requester),
     category:r.category,currency:r.currency,department:r.department,amount:r.amount,due:r.due,stage:r.stage,revision:r.revision,
     updated:r.updated,late:r.stage!=='settled'&&r.due<today,maker:file?.maker.name??null,
-    issues:file?.issues??[],reason:file?.reason??'',reference:file?.invoice??null,account:file?.vendor??null,
+    issues:file?.issues??[],reason:t.assistantFinance?'':file?.reason??'',reference:t.assistantFinance?null:file?.invoice??null,account:t.assistantFinance?null:file?.vendor??null,
     ...permissions(t,r,file)}
 }
 export const entryColumns=`SELECT id,request_id request,revision,day,debit,credit,units amount,currency,reverses,actor AS "by",created_at AS "at"
@@ -55,7 +55,7 @@ export async function dossier(t:Team,id:string):Promise<Dossier>{
   const r=await get(t,id),file=unlock(t,r),grants=permissions(t,r,file)
   const [trail,attachments,register,transfers]=await Promise.all([
     history(t,id,r.revision),documents(t,id),t.db.prepare(entryColumns+' AND request_id=? ORDER BY revision').bind(t.workspace,id).all<Posting>(),
-    t.finance&&file&&r.currency==='USDT'&&['approved','verify'].includes(r.stage)?
+    !t.assistantFinance&&t.finance&&file&&r.currency==='USDT'&&['approved','verify'].includes(r.stage)?
       t.db.prepare('SELECT id,tx,block_time time,sender,recipient,amount '+eligible+
         ' AND block_time>=? ORDER BY (id=?) DESC,block_time DESC,id LIMIT 50')
         .bind(...filterFor(t,r,file),Date.parse(file.issued),file.proof?.transfer??'').all<Transaction>():null])
@@ -63,11 +63,16 @@ export async function dossier(t:Team,id:string):Promise<Dossier>{
   if(snapshots.length!==register.results.length||!register.results.every((entry,i)=>
     Object.entries(entry).every(([key,value])=>(snapshots[i] as Record<string,unknown>)[key]===value)))
     throw fail(409,'evidence','Не вдалося підтвердити цілісність журналу.')
-  const publicFile=t.finance?file:file?{...file,proof:null,submittedBy:null}:null
+  const delegated=t.assistantFinance
+  const mine=file?.maker.key===t.key
+  const publicFile=delegated&&file?{...file,costCenter:mine?file.costCenter:'',beneficiary:'',proof:file.proof?{day:file.proof.day,currency:file.proof.currency,
+    amount:file.proof.amount,reference:'',file:null,transfer:null}:null,reason:'',memo:mine?file.memo:'',
+    invoice:mine?file.invoice:'',receipt:mine?file.receipt:'',order:mine?file.order:'',vendor:mine?file.vendor:'',
+    invoiceFile:mine?file.invoiceFile:null,receiptFile:mine?file.receiptFile:null}:t.finance?file:file?{...file,proof:null,submittedBy:null}:null
   const brief=digest(t,r,file)
-  return {...brief,...grants,full:t.finance,invoice:publicFile,documents:attachments.filter(d=>d.kind!=='payment'||t.finance),
+  return {...brief,...grants,full:t.finance&&!delegated,invoice:publicFile,documents:attachments.filter(d=>d.kind!=='payment'||t.finance),
     transactions:transfers?.results??[],entries:t.finance?register.results:[],trail:trail.map(v=>({
-      at:v.at,revision:v.revision,action:v.action,person:v.person,reason:t.finance||['clarify','cancel'].includes(v.action)?v.reason:'',
+      at:v.at,revision:v.revision,action:v.action,person:v.person,reason:!delegated&&(t.finance||['clarify','cancel'].includes(v.action))?v.reason:'',
       digest:v.digest,previous:v.previous
     })) as EventRow[]}
 }

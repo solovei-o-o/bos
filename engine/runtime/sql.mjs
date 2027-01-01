@@ -53,6 +53,8 @@ function parameters(sql,values){
   return [named,...values.filter((v,i)=>!numbered.has(i+1))]
 }
 export class CompanyDB{
+  // Named capability for month close across the AP and enterprise journals.
+  bosErpPeriods=true
   #cache=new Map()
   constructor(handle){
     this.handle=handle

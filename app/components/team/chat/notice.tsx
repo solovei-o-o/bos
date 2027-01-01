@@ -1,13 +1,15 @@
 'use client'
+import {useChatClock} from './clock'
 import {useState} from 'react'
 import {List,Pin,PinOff} from 'lucide-react'
 import type {Highlight} from '../../../lib/messenger'
 import {t} from '../astra-text'
-import {Modal,stamp} from '../tools'
+import {Modal} from '../tools'
 import {pretty,previewText} from './common'
 
 type Props={items:Highlight[];busy:boolean;jump:(id:string)=>void;unpin?:(m:Highlight)=>Promise<unknown>}
 export function Notice({items,busy,jump,unpin}:Props){
+  const {stamp}=useChatClock()
   const [expanded,open]=useState(false)
   const first=items[0]
   const visit=(m:Highlight)=>{open(false);requestAnimationFrame(()=>jump(m.id))}

@@ -34,10 +34,12 @@ html[data-office-theme=light] .ym.ya{
 .ya .ym-nav-title.ya-secondary{margin:17px 0 9px;padding:19px 12px 0;border-top:1px solid var(--edge)}
 .ya .ym-sidebar nav>button,.ya .ya-group summary{display:flex;align-items:center;line-height:1.36;gap:12px;font-size:13.5px;min-height:39px;cursor:pointer;
   color:var(--muted);padding:8px 12px;list-style:none;border-radius:10px;font-weight:500}
-.ya .ya-group summary:hover,.ya .ya-group[open] summary{background:var(--inset);color:var(--ink)}
+.ya .ya-group summary:hover,.ya .ya-group[open]>summary{background:var(--inset);color:var(--ink)}
+.ya .ym-sidebar .ya-more{margin-top:12px;padding-top:12px;border-top:1px solid var(--edge)}
+.ya .ym-sidebar .ya-more>.ya-group{margin-inline-start:6px;margin-block:3px}
 .ya .ya-group summary::-webkit-details-marker{display:none}
 .ya .ya-group summary svg:last-child{margin-inline-start:auto;transition:transform .16s}
-.ya .ya-group[open] summary svg:last-child{transform:rotate(180deg)}
+.ya .ya-group[open]>summary svg:last-child{transform:rotate(180deg)}
 .ya .ym-sidebar nav .ya-group button{font-size:13px;padding-inline:12px 8px;min-height:36px;gap:9px}
 .ya .ya-group button svg{width:15px}
 .ya .ya-group>div{margin-block:6px;margin-inline-start:19px;padding-inline-start:6px;border-inline-start:1px solid var(--edge)}

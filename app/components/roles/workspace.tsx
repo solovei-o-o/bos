@@ -69,7 +69,7 @@ export function RoleWorkspace({ session, apiClient, technical = false }: { sessi
     apiClient<WorkspaceSnapshot>(adminBase + (isOwner||isAdmin?'/admin-desk?view='+(technical?'catalog':'dashboard'):'/snapshot'), { signal }),
     isOwner && !technical ? apiClient<MemberDirectory>(adminBase + '/access/members', { signal }) : Promise.resolve(null),
     isOwner && tab==='overview' ? apiClient<{configured:boolean}>(adminBase + '/dot/settings', { signal }) : Promise.resolve(null),
-    technical ? apiClient<{ tools: Tool[] }>(adminBase + '/technical/tools', { signal }) : Promise.resolve({ tools: [] }),
+    technical && tab === 'tools' ? apiClient<{ tools: Tool[] }>(adminBase + '/technical/tools', { signal }) : Promise.resolve({ tools: [] }),
     isOwner&&!technical?apiClient<{stats:{matchContact:number;matchHandoff:number;matchFeedback:number}}>(adminBase+'/manager-desk?scope=all&tab=work',{signal}):Promise.resolve(null),
   ]).then(([snapshot, directory, dotData, toolData, queue])=>{
    if (signal?.aborted || sequence !== requestSequence.current) return
